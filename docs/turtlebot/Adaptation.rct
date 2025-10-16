@@ -1,0 +1,75 @@
+package Adaptation
+
+import Turtlebot::* 
+import Adaptation_Plan::* 
+import Adaptation_Monitor::* 
+import Adaptation_Analyse::* 
+import Adaptation_Execute::* 
+import Adaptation_Knowledge::* 
+import Types::* 
+
+
+
+
+
+controller Adaptation {
+	
+	 event laserScan : LaserScan
+	 event spinConfig : SpinConfig
+
+	sref stm_ref1 = Adaptation_Analyse
+
+	sref stm_ref5 = Adaptation_Knowledge
+
+	sref stm_ref2 = Adaptation_Plan
+
+	sref stm_ref4 = Adaptation_Execute
+
+	sref stm_ref0 = Adaptation_Monitor
+
+	connection stm_ref2 on get_directions to stm_ref5 on get_directions
+
+	connection stm_ref2 on planningCompleted to stm_ref4 on executePlan
+
+	connection stm_ref2 on get_lidarMask to stm_ref5 on get_lidarMask_Plan
+
+	connection stm_ref1 on anomalyFound to stm_ref2 on requestPlan
+
+	connection stm_ref5 on lidarMask to stm_ref1 on lidarMask
+
+	connection stm_ref2 on set_directions to stm_ref5 on set_directions
+
+	connection stm_ref4 on spinConfig to Adaptation on spinConfig
+
+	connection stm_ref4 on get_directions to stm_ref5 on get_directions_Execute
+
+	connection stm_ref5 on lidarMask_Plan to stm_ref2 on lidarMask
+
+	connection Adaptation on laserScan to stm_ref0 on laserScan
+
+	connection stm_ref0 on processedData to stm_ref1 on processedData
+
+	connection stm_ref5 on plannedLidarMask to stm_ref1 on plannedLidarMask
+
+	connection stm_ref2 on get_plannedLidarMask to stm_ref5 on get_plannedLidarMask_Plan
+
+	connection stm_ref5 on directions_Execute to stm_ref4 on directions
+
+	connection stm_ref5 on directions to stm_ref2 on directions
+
+	connection stm_ref1 on set_lidarMask to stm_ref5 on set_lidarMask
+
+	connection stm_ref1 on get_plannedLidarMask to stm_ref5 on get_plannedLidarMask
+
+	connection stm_ref4 on adaptationCompleted to stm_ref1 on adaptationCompleted
+
+	connection stm_ref1 on get_lidarMask to stm_ref5 on get_lidarMask
+
+	connection stm_ref5 on plannedLidarMask_Plan to stm_ref2 on plannedLidarMask
+
+	connection stm_ref1 on set_plannedLidarMask to stm_ref5 on set_plannedLidarMask
+
+} 
+
+
+

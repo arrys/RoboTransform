@@ -1,0 +1,23 @@
+
+--
+-- RoboChart generator version 3.0.0.qualifier
+-- Automatically generated on 30-09-2025 22:43:04
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "defs/state_timed_defs.csp"
+include "defs/core_defs.csp"
+include "defs/sequence_toolkit_defs.csp"
+include "defs/Types_defs.csp"
+include "defs/sequence_functions_defs.csp"
+include "defs/function_toolkit_defs.csp"
+include "defs/robochart_defs.csp"
+include "defs/Adaptation_Plan.csp"
+include "defs/core_timed_defs.csp"
+include "defs/Adaptation_Plan_defs.csp"
+include "defs/set_toolkit_defs.csp"
+include "instantiations.csp"
+include "defs/relation_toolkit_defs.csp"
+channel r__
