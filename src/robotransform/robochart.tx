@@ -1,0 +1,34 @@
+RCPackage:
+    'package'? name=QualifiedName
+    (
+        'diagram' diagram=ID
+      | imports+=Import
+      | interfaces+=Interface
+      | robots+=RoboticPlatformDef
+      | types+=TypeDecl
+      | controllers+=ControllerDef
+      | machines+=StateMachineDef
+      | operations+=OperationDef
+      | functions+=Function
+      | modules+=RCModule
+    )*
+;
+
+
+QualifiedName: ID ('.' ID)*;
+
+Import: 'import' importedNamespace=QualifiedNameWithWildcard;
+
+QualifiedNameWithWildcard: QualifiedName ('.*')?;
+
+
+ID: /[a-zA-Z_]\w*/;
+Interface: 'interface' name=ID;
+RoboticPlatformDef: 'robot' name=ID;
+TypeDecl: 'type' name=ID;
+ControllerDef: 'controller' name=ID;
+StateMachineDef: 'stateMachine' name=ID;
+OperationDef: 'operation' name=ID;
+Function: 'function' name=ID;
+RCModule: 'module' name=ID;
+STRING: /"[^"]*"/;

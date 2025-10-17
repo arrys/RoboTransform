@@ -1,19 +1,19 @@
 package Adaptation
 
-import Turtlebot::* 
-import Adaptation_Plan::* 
-import Adaptation_Monitor::* 
-import Adaptation_Analyse::* 
-import Adaptation_Execute::* 
-import Adaptation_Knowledge::* 
-import Types::* 
+import Turtlebot::*
+import Adaptation_Plan::*
+import Adaptation_Monitor::*
+import Adaptation_Analyse::*
+import Adaptation_Execute::*
+import Adaptation_Knowledge::*
+import Types::*
 
 
 
 
 
 controller Adaptation {
-	
+
 	 event laserScan : LaserScan
 	 event spinConfig : SpinConfig
 
@@ -69,7 +69,7 @@ controller Adaptation {
 
 	connection stm_ref1 on set_plannedLidarMask to stm_ref5 on set_plannedLidarMask
 
-} 
+}
 
 
 

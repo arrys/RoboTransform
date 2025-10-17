@@ -68,7 +68,7 @@ FunctionType returns Type:
 ;
 
 ProductType returns Type:
-	VectorType ({ProductType.types+=current} ('*' types+=TypeRef)+)? 
+	VectorType ({ProductType.types+=current} ('*' types+=TypeRef)+)?
 ;
 
 VectorType returns Type:
@@ -171,7 +171,7 @@ Controller: ControllerDef | ControllerRef;
 StateMachine: StateMachineDef | StateMachineRef;
 
 StateMachineDef:
-	{StateMachineDef}'stm' name=ID 
+	{StateMachineDef}'stm' name=ID
 	'{'
 		(
 			'uses' interfaces+=[Interface|QualifiedName] |
@@ -196,7 +196,7 @@ OperationSig:
 			parameters+=Parameter
 			(',' parameters+=Parameter)*
 		)?
-	')' ('[' terminates?='terminates' ']')? 
+	')' ('[' terminates?='terminates' ']')?
 ;
 
 Function:
@@ -210,7 +210,7 @@ Function:
 	(
 		'precondition' preconditions+=Expression |
 		'postcondition' postconditions+=Expression
-	)*			
+	)*
 	'}'
 ;
 
@@ -235,7 +235,7 @@ OperationDef:
 			transitions+=Transition |
 			clocks+=Clock
 		)*
-	'}'	
+	'}'
 ;
 
 Node: State | Initial | Junction | Final | ProbabilisticJunction;
@@ -288,21 +288,21 @@ ClockReset:
 	'#' clock=[Clock]
 ;
 
-Clock: 
-	'clock' name=ID 
+Clock:
+	'clock' name=ID
 ;
 
 Communication returns Communication:
-	event=[Event] 
+	event=[Event]
 	(
-		'[|' 
+		'[|'
 		(
 			_from=[Variable] '=' 'from'
 			(
 				'|]' |
 				'|' _predicate=Expression '|]'
 			) |
-			_predicate=Expression? '|]'		
+			_predicate=Expression? '|]'
 		)
 	)?
 	(
@@ -361,7 +361,7 @@ Expression:
 ;
 
 LambdaExp returns Expression:
-	{LambdaExp} 'lambda' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=Expression 
+	{LambdaExp} 'lambda' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=Expression
 ;
 
 Iff returns Expression:
@@ -371,13 +371,13 @@ Iff returns Expression:
 Implies returns Expression:
 	Or ({Implies.left=current} '=>' right=Or)*
 	;
-	
+
 Or returns Expression:
 	And ({Or.left=current} '\\/' right=And)*
 ;
 
 And returns Expression:
-	Not ({And.left=current} '/\\' right=Not)* 
+	Not ({And.left=current} '/\\' right=Not)*
 ;
 
 Not returns Expression:
@@ -388,12 +388,12 @@ Not returns Expression:
 Comp returns Expression:
 	DefiniteDescription (
 		(
-			{Equals.left=current} '==' | 
+			{Equals.left=current} '==' |
 			{Different.left=current} '!=' |
 			{GreaterThan.left=current} '>' |
 			{GreaterOrEqual.left=current} '>=' |
 			{LessThan.left=current} '<' |
-			{LessOrEqual.left=current} '<='	
+			{LessOrEqual.left=current} '<='
 		)
 		right=DefiniteDescription |
 		{InExp.member=current} 'in' set=DefiniteDescription
@@ -402,16 +402,16 @@ Comp returns Expression:
 
 DefiniteDescription returns Expression:
 	{DefiniteDescription} 'the' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=DefiniteDescription |
-	LetExpression 	
+	LetExpression
 ;
 
-Declaration: 
+Declaration:
 	name=ID '==' value=Expression
 ;
 
-LetExpression returns Expression: 
+LetExpression returns Expression:
 	{LetExpression} 'let' declarations+=Declaration (',' declarations+=Declaration)* '@' expression=LetExpression |
-	IfExpression	
+	IfExpression
 ;
 
 IfExpression returns Expression:
@@ -419,7 +419,7 @@ IfExpression returns Expression:
 	TypedExpression
 ;
 
-TypedExpression returns Expression: 
+TypedExpression returns Expression:
 	PlusMinus (
 		{AsExp.exp=current} 'as' type=Type |
 		{IsExp.exp=current} 'is' type=Type
@@ -463,7 +463,7 @@ Selection returns Expression:
 
 ArrayExp returns Expression:
 	CallExp (
-		{ArrayExp.value=current}'[' parameters+=Expression (',' parameters+=Expression)* ']' 
+		{ArrayExp.value=current}'[' parameters+=Expression (',' parameters+=Expression)* ']'
 	)?
 ;
 
@@ -536,7 +536,7 @@ ClockExp:
 	{ClockExp}'since' '(' clock=[Clock] ')'
 ;
 
-/* Range eg. [1,2] for easily specifying timed intervals, but not only. 
+/* Range eg. [1,2] for easily specifying timed intervals, but not only.
  * Ideally should introduce an interval type. */
 RangeAndParExp returns Expression:
 	{RangeExp} linterval='[' lrange=Expression ',' rrange=Expression rinterval=(']'|')') |
@@ -622,8 +622,8 @@ RCModule:
 ConnectionNode: Controller | StateMachine | RoboticPlatform;
 
 Connection:
-	'connection' from=[ConnectionNode] 'on' efrom=[Event] 'to' to=[ConnectionNode] 'on' eto=[Event] 
-		('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?  
+	'connection' from=[ConnectionNode] 'on' efrom=[Event] 'to' to=[ConnectionNode] 'on' eto=[Event]
+		('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?
 ;
 
 Else returns Expression:
