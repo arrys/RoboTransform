@@ -106,7 +106,7 @@ Enumeration:
 ;
 
 Literal:
-  name=ID ('(' types+=Type (',' types+=Type)*)?
+  name=ID ('(' types+=Type[','])?
 ;
 
 // Definition of interfaces
@@ -192,7 +192,7 @@ OperationRef:
 
 OperationSig:
   name=ID '('
-    (parameters+=Parameter (',' parameters+=Parameter)*)?
+    (parameters+=Parameter[','])?
   ')' ('[' terminates?='terminates' ']')?
 ;
 
@@ -201,7 +201,7 @@ OperationSig:
 
 Function:
   'function' name=ID '('
-    (parameters+=Parameter (',' parameters+=Parameter)*)?
+    (parameters+=Parameter[','])?
   ')' ':' type=Type
   '{'
     (
@@ -279,7 +279,7 @@ Transition:
       | 'probability' probability=Expression
     )?
     (reset+=ClockReset)* ('<{' deadline=Expression '}')?
-    ('condition' condition=(Expression|Else))?
+    ('condition' condition=ConditionExpr)?
     ('action' action=Statement)?
   '}'
 ;
@@ -296,9 +296,10 @@ Communication:
   event=[Event]
   (
     '[|'
-    ( '_from'=[Variable] '=' 'from'
+    (
+      _from=[Variable] '=' 'from'
       ( '|]' | '|' _predicate=Expression '|]' )
-    | _predicate=Expression? '|]'
+      | _predicate=Expression? '|]'
     )
   )?
   (
@@ -307,7 +308,6 @@ Communication:
     | _type=SyncType value=CallExp
   )?
 ;
-
 
 
 
@@ -334,7 +334,7 @@ ExitAction: 'exit' action=Statement;
 //TriggeredAction: trigger=[Event] '/' action=Statement;
 
 VariableList:
-  modifier=VariableModifier vars+=Variable (',' vars+=Variable)*
+  modifier=VariableModifier vars+=Variable[',']
 ;
 
 VariableModifier:
@@ -354,14 +354,14 @@ Parameter:
 ;
 
 Expression:
-  'forall' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' predicate=Expression
-  | ('exists' | unique?='exists1') variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' predicate=Expression
+  'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
+  | ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
   | LambdaExp
   | Iff
 ;
 
 LambdaExp:
-  'lambda' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=Expression
+  'lambda' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=Expression
 ;
 
 Iff:
@@ -386,22 +386,22 @@ Not:
 ;
 
 Comp:
-  DefiniteDescription (
-    (
-      '==' right=DefiniteDescription
-      | '!=' right=DefiniteDescription
-      | '>'  right=DefiniteDescription
-      | '>=' right=DefiniteDescription
-      | '<'  right=DefiniteDescription
-      | '<=' right=DefiniteDescription
-    )
-    | 'in' set=DefiniteDescription
-  )*
+  left=DefiniteDescription
+  comparisons+=Comparison*
 ;
 
 
+
+
+
+
+
+
+
+
+
 DefiniteDescription:
-  'the' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=DefiniteDescription
+  'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
   | LetExpression
 ;
 
@@ -410,7 +410,7 @@ Declaration:
 ;
 
 LetExpression:
-  'let' declarations+=Declaration (',' declarations+=Declaration)* '@' expression=LetExpression
+  'let' declarations+=Declaration[','] '@' expression=LetExpression
   | IfExpression
 ;
 
@@ -462,7 +462,7 @@ Selection:
 
 
 ArrayExp:
-  CallExp ('[' parameters+=Expression (',' parameters+=Expression)* ']')?
+  CallExp ('[' parameters+=Expression[','] ']')?
 ;
 
 
@@ -472,13 +472,13 @@ BOOLEAN:
 ;
 
 CallExp:
-  Atomic ('(' (args+=Expression (',' args+=Expression)*)? ')')?
+  Atomic ('(' (args+=Expression[','])? ')')?
 ;
 
 
 
 RecordExp:
-  record=[RecordType] '(|' definitions+=FieldDefinition (',' definitions+=FieldDefinition)* '|)'
+  record=[RecordType] '(|' definitions+=FieldDefinition[','] '|)'
 ;
 
 
@@ -504,7 +504,7 @@ Atomic:
   | '<' (values+=PlusMinus (',' values+=PlusMinus)*)? '>'
   | '{' ( Expression ( ',' values+=Expression )* '}' | Expression 'to' end=Expression '}' | '}')
   | VectorOrMatrixExp
-  | '{' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' predicate=Expression)? ('@' expression=Expression)? '}'
+  | '{' variables+=VariableNoInit[','] ('|' predicate=Expression)? ('@' expression=Expression)? '}'
   | '(|' (values+=Expression (',' values+=Expression)*)? '|)'
 ;
 
@@ -515,7 +515,7 @@ Atomic:
 
 
 Row:
-  values+=Expression (',' values+=Expression)*
+  values+=Expression[',']
 ;
 
 VectorOrMatrixExp:
@@ -548,182 +548,113 @@ RangeAndParExp:
 
 // Definition of statements and actions
 
+Statement:
+  statements+=EndStatement[';']
+;
 
 
 
 
+//StartStatement:
+//  BasicStatement ('<{' end=Expression '}')?
+//  | EndStatement
+//;
 
+EndStatement:
+  BasicStatement ('<{' deadline=Expression '}')?
+;
 
+BasicStatement:
+  IfStmt
+  | CommunicationStmt
+  | Skip
+  | Call
+  | Assignment
+  | '(' stmt=Statement ')'
+  | Wait
+  | ClockReset
+;
 
+Wait:
+  'wait' '(' duration=Expression ')'
+;
 
+Call:
+  operation=[OperationSig|QualifiedName] '(' (args+=Expression[','])? ')'
+;
 
+Skip:
+  'skip'
+;
 
+IfStmt:
+  'if' expression=Expression 'then' then=Statement ('else' else=Statement)? 'end'
+;
 
+Assignment:
+  left=VariableSelection '=' right=Expression
+;
 
+VariableSelection:
+  VariableReference (
+    '.' member=[Member]
+    | '[' parameters+=Expression[','] ']'
+  )*
+;
 
+VariableReference:
+  name=[Variable|QualifiedName]
+;
 
+CommunicationStmt:
+  ('send')? communication=Communication
+;
 
+RCModule:
+  'module' name=ID '{'
+    (connections+=Connection | nodes+=ConnectionNode)*
+  '}'
+;
 
 
 
 
+ConnectionNode: Controller | StateMachine | RoboticPlatform;
 
+Connection:
+  'connection' from=[ConnectionNode] 'on' efrom=[Event] 'to' to=[ConnectionNode] 'on' eto=[Event]
+  ('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?
+;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Else:
+  'else'
+;
 
 INT: /[0-9]+/;
 STRING: /"([^"\\]|\\.)*"/;
 ID: /[a-zA-Z_][a-zA-Z0-9_]*/;
+
+// Used in 282
+ConditionExpr:
+  Expression
+  | Else
+;
+
+// Used in 388
+Comparison:
+  '==' right=DefiniteDescription
+  | '!=' right=DefiniteDescription
+  | '>'  right=DefiniteDescription
+  | '>=' right=DefiniteDescription
+  | '<'  right=DefiniteDescription
+  | '<=' right=DefiniteDescription
+  | 'in' set=DefiniteDescription
+;
+
+// Used in 356
+QuantifiedExpression:
+    quantifier=('forall' | 'exists' | unique?='exists1')
+    firstVar=VariableNoInit
+    restVars+=(',' var=VariableNoInit)*
+    ('|' suchthat=Expression)? '@' predicate=Expression
+;
