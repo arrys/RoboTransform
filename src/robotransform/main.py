@@ -41,17 +41,6 @@ class MapleKStore:
 def parse_robochart(source: Path) -> RCPackage:
     arklog.debug(f"Parsing ({source}).")
     metamodel_path = Path(__file__).resolve().parent / "robochart.tx"
-    if not metamodel_path.exists():
-        text = metamodel_path.with_suffix(".xtext").read_text()
-        pattern = r"""//.*?$|/\*.*?\*/"""
-        text = re.sub(pattern, "", text, flags=re.DOTALL | re.MULTILINE | re.VERBOSE)
-        text = "\n".join([line for line in text.splitlines() if not any(line.startswith(p) for p in ["grammar", "import", "generate"])])
-        # text = re.sub(r"\{[A-Za-z_][A-Za-z0-9_]*\}", "", text)
-        # text = re.sub(r"returns\s+\w+", "", text)
-        # text = re.sub(r"current", "", text)
-        # text = re.sub(r"\[([A-Za-z_]\w*)\|[A-Za-z_]\w*\]", r"\1", text)
-        # text = re.sub(r"\+", "*", text)  # optional: unify multiplicities
-        metamodel_path.write_text(text)
     # metamodel = metamodel_from_str(metamodel_path.read_text(), classes=[RCPackage])
     metamodel = metamodel_from_str(metamodel_path.read_text())
     return metamodel.model_from_str(source.read_text())
@@ -86,6 +75,7 @@ def extract_messages(robo_chart_package: RCPackage) -> None:
     template = get_template("messages")
     output_filepath = Path("output/generated/messages/messages.aadl")
     output_filepath.parent.mkdir(parents=True, exist_ok=True)
+    print(robo_chart_package.types)
     output_filepath.write_text(template.render(types=robo_chart_package.types))
 
 

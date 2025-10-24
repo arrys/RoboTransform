@@ -5,7 +5,9 @@ from src.robotransform.main import MapleKStore, extract_messages, parse_robochar
 
 def test_basic():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
-    extract_messages(parse_robochart(datapath / "Adaptation_Simple.rct"))
+    rcpackage = parse_robochart(datapath / Path("Adaptation.rct"))
+    # extract_messages(rcpackage)
+
     # store = MapleKStore(
     #     datapath / Path("Adaptation_Monitor.rct"),
     #     datapath / Path("Adaptation_Analyse.rct"),

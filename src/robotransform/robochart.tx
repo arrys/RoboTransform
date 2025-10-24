@@ -1,34 +1,287 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 RCPackage:
-    'package'? name=QualifiedName
+    'package' name=QualifiedName?
     (
-        'diagram' diagram=ID
-      | imports+=Import
-      | interfaces+=Interface
-      | robots+=RoboticPlatformDef
-      | types+=TypeDecl
-      | controllers+=ControllerDef
-      | machines+=StateMachineDef
-      | operations+=OperationDef
-      | functions+=Function
-      | modules+=RCModule
+        'diagram' ID |
+        imports+=Import |
+        interfaces+=Interface |
+        robots+=RoboticPlatformDef |
+        types+=TypeDecl |
+        controllers+=ControllerDef |
+        machines+=StateMachineDef |
+        operations+=OperationDef |
+        functions+=Function |
+        modules+=RCModule
     )*
 ;
 
+FLOAT: /[0-9]+\.[0-9]+/;
 
-QualifiedName: ID ('.' ID)*;
+Import:
+    'import' importedNamespace=QualifiedNameWithWildcard
+;
 
-Import: 'import' importedNamespace=QualifiedNameWithWildcard;
+QualifiedNameWithWildcard:
+    qualifiedName=QualifiedName ('::*')?
+;
 
-QualifiedNameWithWildcard: QualifiedName ('.*')?;
+QualifiedName:
+    parts+=ID['::']
+;
+
+Event:
+    ('_broadcast')? 'event' name=ID (':' type=[TypeDecl|QualifiedName])?
+;
+
+TypeDecl:
+    PrimitiveType | RecordType | Enumeration
+;
+
+PrimitiveType:
+    'type' name=ID '=' base=PrimitiveBase
+;
+
+PrimitiveBase:
+    'real' | 'int' | 'bool' | 'string'
+;
+
+RecordType:
+    'record' name=ID '{' fields+=FieldDecl[','] '}'
+;
+
+FieldDecl:
+    name=ID ':' type=[TypeDecl|QualifiedName]
+;
+
+Enumeration:
+    'enum' name=ID '{' literals+=ID[','] '}'
+;
+
+Type:
+    RelationType
+;
+
+RelationType:
+    FunctionType ('<->' range=RelationType)?
+;
+
+FunctionType:
+    ProductType ('->' range=FunctionType)?
+;
+
+ProductType:
+    VectorType ('*' types+=TypeRef)*
+;
+
+VectorType:
+    ('vector' '(' base=[TypeDecl|QualifiedName] ',' size=Atomic ')')
+  | ('matrix' '(' base=[TypeDecl|QualifiedName] ',' rows=Atomic ',' columns=Atomic ')')
+  | TypeRef
+;
+
+TypeRef:
+    ref=[TypeDecl|QualifiedName]
+;
+
+Atomic:
+    INT | FLOAT | STRING | ID
+;
+
+StateMachine: StateMachineDef | StateMachineRef;
+
+ControllerDef:
+    'controller' name=ID '{'
+        (
+        variables+=VarDecl |
+        machines+=StateMachine |
+        events+=EventRef |
+        operations+=OperationDef |
+        functions+=Function
+        )*
+    '}'
+;
+
+RCModule:
+    'module' name=ID '{'
+        (controllers+=ControllerDef | operations+=OperationDef | functions+=Function)*
+    '}'
+;
+
+OperationDef:
+    'operation' name=ID
+    '(' params+=ParamDecl[','] ')'
+    (':' returnType=[TypeDecl|QualifiedName])?
+    ('=' body=Expr)?
+;
+
+Function:
+    'function' name=ID
+    '(' params+=ParamDecl[','] ')'
+    (':' returnType=[TypeDecl|QualifiedName])?
+    ('=' body=Expr)?
+;
+
+ParamDecl:
+    name=ID ':' type=[TypeDecl|QualifiedName]
+;
+
+Expr:
+    OrExpr
+;
+
+OrExpr:
+    AndExpr ('||' right+=AndExpr)*
+;
+
+AndExpr:
+    EqExpr ('&&' right+=EqExpr)*
+;
+
+EqExpr:
+    RelExpr (('==' | '!=') right+=RelExpr)*
+;
+
+RelExpr:
+    AddExpr (('<' | '<=' | '>' | '>=') right+=AddExpr)*
+;
+
+AddExpr:
+    MulExpr (('+' | '-') right+=MulExpr)*
+;
+
+MulExpr:
+    UnaryExpr (('*' | '/' | '%') right+=UnaryExpr)*
+;
+
+UnaryExpr:
+    (op='!' | op='-')? Primary
+;
+
+Primary:
+    literal=Atomic | '(' Expr ')'
+;
+
+StateMachineDef:
+    'machine' name=ID
+    '{'
+        (variables+=VarDecl
+        | states+=State
+        | transitions+=Transition
+        | events+=EventRef)*
+    '}'
+;
+
+State:
+    'state' name=ID ('initial')? ('final')?
+;
+
+Transition:
+    'from' source=[State]
+    'to' target=[State]
+    ('when' condition=Expr)?
+    ('do' action=Expr)?
+;
+
+VarDecl:
+    'var' name=ID ':' type=[TypeDecl|QualifiedName] ('=' value=Expr)?
+;
+
+StateMachineRef:
+    'machine' ref=[StateMachineDef|QualifiedName]
+;
+
+EventRef:
+   'event' name=ID ':' type=ID
+;
+
+RoboticPlatformDef:
+    'robot' name=ID '{'
+        (sensors+=SensorDef | actuators+=ActuatorDef | operations+=OperationDef)*
+    '}'
+;
+
+SensorDef:
+    'sensor' name=ID ':' type=[TypeDecl|QualifiedName]
+;
+
+ActuatorDef:
+    'actuator' name=ID ':' type=[TypeDecl|QualifiedName]
+;
+
+Parameter:
+	name=ID ':' type=Type
+;
+
+VariableModifier :
+	 'var' | 'const'
+;
+
+VariableList:
+	modifier=VariableModifier vars+=Variable (',' vars+=Variable)*
+;
+
+Variable:
+	name=ID  ':' type=Type ('=' initial=Expression)?
+;
+
+VariableNoInit:
+	name=ID  ':' type=Type
+;
+
+Expression:
+	'forall' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' predicate=Expression |
+	('exists' | unique?='exists1') variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' predicate=Expression |
+	LambdaExp |
+	Iff
+;
+
+LambdaExp:
+	'lambda' variables+=VariableNoInit (',' variables+=VariableNoInit)* ('|' suchthat=Expression)? '@' expression=Expression
+;
 
 
-ID: /[a-zA-Z_]\w*/;
-Interface: 'interface' name=ID;
-RoboticPlatformDef: 'robot' name=ID;
-TypeDecl: 'type' name=ID;
-ControllerDef: 'controller' name=ID;
-StateMachineDef: 'stateMachine' name=ID;
-OperationDef: 'operation' name=ID;
-Function: 'function' name=ID;
-RCModule: 'module' name=ID;
-STRING: /"[^"]*"/;
+Iff:
+	Implies ({Iff.left=current} 'iff' right=Implies)*
+;
+
+OperationSig:
+	name=ID '('
+		(
+			parameters+=Parameter
+			(',' parameters+=Parameter)*
+		)?
+	')' ('[' terminates?='terminates' ']')?
+;
+
+Interface:
+    'interface' name=ID '{'
+        (
+        operations+=OperationSig |
+        events+=Event |
+			  variableList+=VariableList |
+			  clocks+=Clock
+        )*
+    '}'
+;
+
+INT: /[0-9]+/;
+STRING: /"([^"\\]|\\.)*"/;
+ID: /[a-zA-Z_][a-zA-Z0-9_]*/;
