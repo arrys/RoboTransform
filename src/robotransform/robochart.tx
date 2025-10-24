@@ -106,7 +106,7 @@ Enumeration:
 ;
 
 Literal:
-  name=ID ('(' types+=Type[','])?
+  name=ID ('(' types+=Type[','] ')')?
 ;
 
 // Definition of interfaces
@@ -649,12 +649,4 @@ Comparison:
   | '<'  right=DefiniteDescription
   | '<=' right=DefiniteDescription
   | 'in' set=DefiniteDescription
-;
-
-// Used in 356
-QuantifiedExpression:
-    quantifier=('forall' | 'exists' | unique?='exists1')
-    firstVar=VariableNoInit
-    restVars+=(',' var=VariableNoInit)*
-    ('|' suchthat=Expression)? '@' predicate=Expression
 ;
