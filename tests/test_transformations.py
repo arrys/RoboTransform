@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.robotransform.main import MapleKStore, extract_messages, parse_robochart, extract_logical
+from src.robotransform.main import MapleKStore, dump_messages, parse_robochart, dump_logical
 
 
 def test_basic():
