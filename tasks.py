@@ -73,3 +73,24 @@ def release(c, version):
     c.run(f"git push")
     c.run(f"git branch -d release-{_major}.{_minor}.{_patch}")
     c.run(f"git push origin --tags")
+
+@task(name="ecore")
+def generate_ecore(c):
+    """Generate the static ecore mapping the way I like it."""
+    project_dirs = [p.name for p in Path("src").iterdir() if p.is_dir() and not p.name.startswith(".")]
+    system = project_dirs[0] if project_dirs else None
+    ecore_file = Path(__file__).parent / Path("docs/static/models/robochart.ecore")
+    output = Path(__file__).parent / "src" / system / "ecore"
+    output.mkdir(parents=True, exist_ok=True)
+    c.run(f"uvx pyecoregen -e {ecore_file} -o {output}")
+    for generated_file in output.rglob("*.py"):
+        generated_file.rename(output.absolute() / Path(generated_file.name.lower()))
+    import shutil
+    shutil.rmtree(output / Path("robochart"))
+    init_file = output / Path("__init__.py")
+    init_file.write_text(
+        init_file.read_text().replace(
+            "from .robochart import", f"from {system}.ecore.robochart import"
+        ).replace(
+            "from . import robochart", f"from {system}.ecore import robochart")
+    )
