@@ -1,22 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 RCPackage:
   'package' name=QualifiedName?
   (
@@ -75,15 +56,10 @@ VectorType: VectorDef | MatrixDef | TypeRef;
 VectorDef: 'vector' '(' base=Type ',' size=Atomic ')';
 MatrixDef: 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')';
 
-
-
 TypeRef: ref=[TypeDecl|QualifiedName] | SetType | SeqType | AnyType | '(' type=Type ')';
 SetType: 'Set(' domain=Type ')';
 SeqType: 'Seq(' domain=Type ')';
 AnyType: '?' identifier=ID;
-
-
-
 
 PrimitiveType:
   'type' name=ID
@@ -185,7 +161,6 @@ StateMachineDef:
   '}'
 ;
 
-
 OperationRef:
   'opref' name=ID '=' ref=[OperationDef|QualifiedName]
 ;
@@ -195,9 +170,6 @@ OperationSig:
     (parameters+=Parameter[','])?
   ')' ('[' terminates?='terminates' ']')?
 ;
-
-
-
 
 Function:
   'function' name=ID '('
@@ -211,12 +183,9 @@ Function:
   '}'
 ;
 
-
-
-
 OperationDef:
   'operation' name=ID '('
-    (parameters+=Parameter (',' parameters+=Parameter)*)?
+    (parameters+=Parameter[','])?
   ')'
   '{'
     (
@@ -234,9 +203,6 @@ OperationDef:
     )*
   '}'
 ;
-
-
-
 
 Node: State | Initial | Junction | Final | ProbabilisticJunction;
 
@@ -309,9 +275,6 @@ Communication:
   )?
 ;
 
-
-
-
 InputType:
   'INPUT'
 ;
@@ -353,6 +316,11 @@ Parameter:
   name=ID ':' type=Type
 ;
 
+// ADDED: Define NamedExpression (referenced by RefExp)
+NamedExpression:
+  Variable | Parameter | Field
+;
+
 Expression:
   'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
   | ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
@@ -390,16 +358,6 @@ Comp:
   comparisons+=Comparison*
 ;
 
-
-
-
-
-
-
-
-
-
-
 DefiniteDescription:
   'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
   | LetExpression
@@ -432,7 +390,6 @@ PlusMinus:
   )*
 ;
 
-
 MultDivMod:
   CatExp (
     (
@@ -455,17 +412,14 @@ Neg:
   | Selection
 ;
 
+// FIXED: Use [Field] instead of undefined [Member]
 Selection:
-  ArrayExp ('.' member=[Member])*
+  ArrayExp ('.' member=[Field|QualifiedName])*
 ;
-
-
 
 ArrayExp:
   CallExp ('[' parameters+=Expression[','] ']')?
 ;
-
-
 
 BOOLEAN:
   'true' | 'false'
@@ -475,18 +429,15 @@ CallExp:
   Atomic ('(' (args+=Expression[','])? ')')?
 ;
 
-
-
 RecordExp:
   record=[RecordType] '(|' definitions+=FieldDefinition[','] '|)'
 ;
-
-
 
 FieldDefinition:
   field=[Field] '=' value=Expression
 ;
 
+// FIXED: Separated ambiguous constructs into distinct rules
 Atomic:
   'result'
   | 'to'
@@ -502,17 +453,26 @@ Atomic:
   | ClockExp
   | StateClockExp
   | '<' (values+=PlusMinus (',' values+=PlusMinus)*)? '>'
-  | '{' ( Expression ( ',' values+=Expression )* '}' | Expression 'to' end=Expression '}' | '}')
+  | SetExpression
   | VectorOrMatrixExp
-  | '{' variables+=VariableNoInit[','] ('|' predicate=Expression)? ('@' expression=Expression)? '}'
-  | '(|' (values+=Expression (',' values+=Expression)*)? '|)'
+  | SetComprehension
+  | TupleExp
 ;
 
+// ADDED: Separate set expression to avoid ambiguity
+SetExpression:
+  '{' (Expression (',' values+=Expression)* | Expression 'to' end=Expression)? '}'
+;
 
+// ADDED: Set comprehension (extracted from Atomic)
+SetComprehension:
+  '{' variables+=VariableNoInit[','] ('|' predicate=Expression)? ('@' expression=Expression)? '}'
+;
 
-
-
-
+// ADDED: Tuple expression (extracted from Atomic)
+TupleExp:
+  '(|' (values+=Expression (',' values+=Expression)*)? '|)'
+;
 
 Row:
   values+=Expression[',']
@@ -536,24 +496,18 @@ ClockExp:
   'since' '(' clock=[Clock] ')'
 ;
 
-
-
+// FIXED: Simplified to avoid ambiguity
 RangeAndParExp:
   '[' lrange=Expression ',' rrange=Expression rinterval=(']'|')')
-  | '(' Expression ( ',' rrange=Expression rinterval=(']'|')') | ')')
+  | '(' lrange=Expression ',' rrange=Expression rinterval=(']'|')')
+  | '(' Expression ')'
 ;
-
-
-
 
 // Definition of statements and actions
 
 Statement:
   statements+=EndStatement[';']
 ;
-
-
-
 
 //StartStatement:
 //  BasicStatement ('<{' end=Expression '}')?
@@ -595,9 +549,10 @@ Assignment:
   left=VariableSelection '=' right=Expression
 ;
 
+// FIXED: Use [Field] instead of undefined [Member]
 VariableSelection:
   VariableReference (
-    '.' member=[Member]
+    '.' member=[Field|QualifiedName]
     | '[' parameters+=Expression[','] ']'
   )*
 ;
@@ -616,9 +571,6 @@ RCModule:
   '}'
 ;
 
-
-
-
 ConnectionNode: Controller | StateMachine | RoboticPlatform;
 
 Connection:
@@ -634,13 +586,13 @@ INT: /[0-9]+/;
 STRING: /"([^"\\]|\\.)*"/;
 ID: /[a-zA-Z_][a-zA-Z0-9_]*/;
 
-// Used in 282
+// Used in Transition condition
 ConditionExpr:
   Expression
   | Else
 ;
 
-// Used in 388
+// Used in Comp
 Comparison:
   '==' right=DefiniteDescription
   | '!=' right=DefiniteDescription
