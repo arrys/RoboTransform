@@ -1,5 +1,24 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 RCPackage:
-  ('package' name=QualifiedName)?
+  'package' name=QualifiedName?
   (
     'diagram' ID |
     imports+=Import |
@@ -21,16 +40,16 @@ Import:
 ;
 
 QualifiedNameWithWildcard:
-  QualifiedName ('::*')?
+  qualifiedName=QualifiedName ('::*')?
 ;
 
 QualifiedName:
-  ID ('::' ID)*
+  parts+=ID['::']
 ;
 
 // Definition of events
 
-Event: (broadcast?='_broadcast')? 'event' name=ID (':' type=Type)?;
+Event: broadcast?='_broadcast'? 'event' name=ID (':' type=Type)?;
 
 // Definition of types
 
@@ -41,30 +60,30 @@ TypeDecl:
 Type: RelationType;
 
 RelationType:
-  FunctionType (('<->' range=RelationType))?
+  FunctionType (domain=FunctionType '<->' range=RelationType)?
 ;
 
 FunctionType:
-  ProductType (('->' range=FunctionType))?
+  ProductType (domain=ProductType '->' range=FunctionType)?
 ;
 
 ProductType:
   VectorType (('*' types+=TypeRef)+)?
 ;
 
-VectorType:
-  'vector' '(' base=Type ',' size=Atomic ')'
-  | 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')'
-  | TypeRef
-;
+VectorType: VectorDef | MatrixDef | TypeRef;
+VectorDef: 'vector' '(' base=Type ',' size=Atomic ')';
+MatrixDef: 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')';
 
-TypeRef:
-  ref=[TypeDecl|QualifiedName]
-  | 'Set(' domain=Type ')'
-  | 'Seq(' domain=Type ')'
-  | '?' identifier=ID
-  | '(' Type ')'
-;
+
+
+TypeRef: ref=[TypeDecl|QualifiedName] | SetType | SeqType | AnyType | '(' type=Type ')';
+SetType: 'Set(' domain=Type ')';
+SeqType: 'Seq(' domain=Type ')';
+AnyType: '?' identifier=ID;
+
+
+
 
 PrimitiveType:
   'type' name=ID
@@ -124,6 +143,7 @@ RoboticPlatformRef:
   'rref' name=ID '=' ref=[RoboticPlatformDef|QualifiedName]
 ;
 
+//NamedConstructs: RoboticPlatform | Controller | StateMachineDef | StateMachineRef;
 // Definition of state machines
 
 ControllerDef:
@@ -134,7 +154,8 @@ ControllerDef:
       | 'requires' rInterfaces+=[Interface|QualifiedName]
       | variableList*=VariableList
       | events*=Event
-      | lOperations*=Operation
+      | lOperations*=OperationDef
+      | lOperations*=OperationRef
       | machines*=StateMachine
       | connections*=Connection
     )*
@@ -164,7 +185,6 @@ StateMachineDef:
   '}'
 ;
 
-Operation: OperationDef | OperationRef;
 
 OperationRef:
   'opref' name=ID '=' ref=[OperationDef|QualifiedName]
@@ -175,6 +195,9 @@ OperationSig:
     (parameters+=Parameter[','])?
   ')' ('[' terminates?='terminates' ']')?
 ;
+
+
+
 
 Function:
   'function' name=ID '('
@@ -188,9 +211,12 @@ Function:
   '}'
 ;
 
+
+
+
 OperationDef:
   'operation' name=ID '('
-    (parameters+=Parameter[','])?
+    (parameters+=Parameter (',' parameters+=Parameter)*)?
   ')'
   '{'
     (
@@ -208,6 +234,9 @@ OperationDef:
     )*
   '}'
 ;
+
+
+
 
 Node: State | Initial | Junction | Final | ProbabilisticJunction;
 
@@ -280,16 +309,19 @@ Communication:
   )?
 ;
 
+
+
+
 InputType:
-  '?'
+  'INPUT'
 ;
 
 OutputType:
-  '!'
+  'OUTPUT'
 ;
 
 SyncType:
-  '.'
+  'SYNC'
 ;
 
 Action:
@@ -299,6 +331,7 @@ Action:
 EntryAction: 'entry' action=Statement;
 DuringAction: 'during' action=Statement;
 ExitAction: 'exit' action=Statement;
+//TriggeredAction: trigger=[Event] '/' action=Statement;
 
 VariableList:
   modifier=VariableModifier vars+=Variable[',']
@@ -321,39 +354,30 @@ Parameter:
 ;
 
 Expression:
-  Forall
-  | Exists
+  'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
+  | ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
   | LambdaExp
   | Iff
 ;
 
-Forall:
-  'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
-;
-
-Exists:
-  ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
-;
-
 LambdaExp:
   'lambda' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=Expression
-  | Iff
 ;
 
 Iff:
-  Implies (iffop='iff' right=Implies)*
+  Implies ('iff' right=Implies)*
 ;
 
 Implies:
-  Or (impliesop='=>' right=Or)*
+  Or ('=>' right=Or)*
 ;
 
 Or:
-  And (orop='\\/' right=And)*
+  And ('\\/' right=And)*
 ;
 
 And:
-  Not (andop='/\\' right=Not)*
+  Not ('/\\' right=Not)*
 ;
 
 Not:
@@ -362,40 +386,19 @@ Not:
 ;
 
 Comp:
-  DefiniteDescription (comparisons+=Comparison)
+  left=DefiniteDescription
+  comparisons+=Comparison*
 ;
 
-Comparison:
-  EqualsComp | DifferentComp | GreaterComp | GreaterEqComp | LessComp | LessEqComp | InComp
-;
 
-EqualsComp:
-  '==' right=DefiniteDescription
-;
 
-DifferentComp:
-  '!=' right=DefiniteDescription
-;
 
-GreaterComp:
-  '>' right=DefiniteDescription
-;
 
-GreaterEqComp:
-  '>=' right=DefiniteDescription
-;
 
-LessComp:
-  '<' right=DefiniteDescription
-;
 
-LessEqComp:
-  '<=' right=DefiniteDescription
-;
 
-InComp:
-  'in' set=DefiniteDescription
-;
+
+
 
 DefiniteDescription:
   'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
@@ -418,61 +421,33 @@ IfExpression:
 
 TypedExpression:
   PlusMinus (
-    asop='as' type=Type
-    | isop='is' type=Type
+    'as' type=Type
+    | 'is' type=Type
   )?
 ;
 
 PlusMinus:
-  MultDivMod (ops+=PlusMinusOp)*
+  MultDivMod (
+    ('+' right=MultDivMod | '-' right=MultDivMod)
+  )*
 ;
 
-PlusMinusOp:
-  PlusOp | MinusOp
-;
-
-PlusOp:
-  '+' right=MultDivMod
-;
-
-MinusOp:
-  '-' right=MultDivMod
-;
 
 MultDivMod:
-  CatExp (ops+=MultDivModOp)*
-;
-
-MultDivModOp:
-  MultOp | DivOp | ModOp
-;
-
-MultOp:
-  '*' right=CatExp
-;
-
-DivOp:
-  '/' right=CatExp
-;
-
-ModOp:
-  '%' right=CatExp
+  CatExp (
+    (
+      '*' right=CatExp
+      | '/' right=CatExp
+      | '%' right=CatExp
+    )
+  )*
 ;
 
 CatExp:
-  Neg (ops+=CatOp)*
-;
-
-CatOp:
-  CatKeywordOp | CaretOp
-;
-
-CatKeywordOp:
-  'cat' right=Neg
-;
-
-CaretOp:
-  '^' right=Neg
+  Neg ((
+      'cat' right=Neg
+      | '^' right=Neg
+  ))*
 ;
 
 Neg:
@@ -481,102 +456,72 @@ Neg:
 ;
 
 Selection:
-  ArrayExp (selections+=SelectionOp)*
+  ArrayExp ('.' member=[Member])*
 ;
 
-SelectionOp:
-  '.' member=[Member]
-;
+
 
 ArrayExp:
-  CallExp (array=ArrayOp)?
+  CallExp ('[' parameters+=Expression[','] ']')?
 ;
 
-ArrayOp:
-  '[' parameters+=Expression[','] ']'
-;
+
 
 BOOLEAN:
   'true' | 'false'
 ;
 
 CallExp:
-  Atomic (call=CallOp)?
+  Atomic ('(' (args+=Expression[','])? ')')?
 ;
 
-CallOp:
-  '(' (args+=Expression[','])? ')'
-;
+
 
 RecordExp:
   record=[RecordType] '(|' definitions+=FieldDefinition[','] '|)'
 ;
+
+
 
 FieldDefinition:
   field=[Field] '=' value=Expression
 ;
 
 Atomic:
-  ResultExp
-  | ToExp
-  | FromExp
-  | IntegerExp
-  | FloatExp
-  | StringExp
-  | BooleanExp
+  'result'
+  | 'to'
+  | 'from'
+  | value=INT
+  | value=FLOAT
+  | value=STRING
+  | value=BOOLEAN
   | RefExp
   | RecordExp
-  | EnumExp
+  | type=[Enumeration] '::' literal=[Literal]
   | RangeAndParExp
   | ClockExp
   | StateClockExp
-  | SeqExp
-  | SetExpression
+  | '<' (values+=PlusMinus (',' values+=PlusMinus)*)? '>'
+  | '{' ( Expression ( ',' values+=Expression )* '}' | Expression 'to' end=Expression '}' | '}')
   | VectorOrMatrixExp
-  | SetComp
-  | TupleExp
+  | '{' variables+=VariableNoInit[','] ('|' predicate=Expression)? ('@' expression=Expression)? '}'
+  | '(|' (values+=Expression (',' values+=Expression)*)? '|)'
 ;
 
-ResultExp: 'result';
-ToExp: 'to';
-FromExp: 'from';
-IntegerExp: value=INT;
-FloatExp: value=FLOAT;
-StringExp: value=STRING;
-BooleanExp: value=BOOLEAN;
-EnumExp: type=[Enumeration] '::' literal=[Literal];
-SeqExp: '<' (values+=PlusMinus[','])? '>';
-SetComp: '{' variables+=VariableNoInit[','] ('|' predicate=Expression)? ('@' expression=Expression)? '}';
-TupleExp: '(|' (values+=Expression[','])? '|)';
 
-SetExpression:
-  '{' (
-    values+=Expression[','] '}'
-    | start=Expression 'to' end=Expression '}'
-    | '}'
-  )
-;
+
+
+
+
 
 Row:
   values+=Expression[',']
 ;
 
 VectorOrMatrixExp:
-  MatrixExp
-  | InverseExp
-  | TransposeExp
-;
-
-MatrixExp:
-  '[|' values+=Row (';' values+=Row)* '|]'
-;
-
-InverseExp:
-  'inverse' '(' value=Expression ')'
-;
-
-TransposeExp:
-  'transpose' '(' value=Expression ')'
+  '[|' Row ( (';' values+=Row)+ )? '|]'
+  | 'inverse' '(' value=Expression ')'
+  | 'transpose' '(' value=Expression ')'
 ;
 
 RefExp:
@@ -591,30 +536,32 @@ ClockExp:
   'since' '(' clock=[Clock] ')'
 ;
 
+
+
 RangeAndParExp:
-  RangeExp | ParExp
+  '[' lrange=Expression ',' rrange=Expression rinterval=(']'|')')
+  | '(' Expression ( ',' rrange=Expression rinterval=(']'|')') | ')')
 ;
 
-RangeExp:
-  linterval='[' lrange=Expression ',' rrange=Expression rinterval=(']'|')')
-;
 
-ParExp:
-  '(' exp=Expression ')'
-;
+
 
 // Definition of statements and actions
 
 Statement:
-  statements+=EndStatement[';']?
+  statements+=EndStatement[';']
 ;
+
+
+
+
+//StartStatement:
+//  BasicStatement ('<{' end=Expression '}')?
+//  | EndStatement
+//;
 
 EndStatement:
-  BasicStatement (timed=TimedOp)?
-;
-
-TimedOp:
-  '<{' deadline=Expression '}'
+  BasicStatement ('<{' deadline=Expression '}')?
 ;
 
 BasicStatement:
@@ -623,13 +570,9 @@ BasicStatement:
   | Skip
   | Call
   | Assignment
-  | ParStmt
+  | '(' stmt=Statement ')'
   | Wait
   | ClockReset
-;
-
-ParStmt:
-  '(' stmt=Statement ')'
 ;
 
 Wait:
@@ -653,19 +596,10 @@ Assignment:
 ;
 
 VariableSelection:
-  VariableReference (selections+=VarSelectionOp)*
-;
-
-VarSelectionOp:
-  VarMemberSelection | VarArraySelection
-;
-
-VarMemberSelection:
-  '.' member=[Member]
-;
-
-VarArraySelection:
-  '[' parameters+=Expression[','] ']'
+  VariableReference (
+    '.' member=[Member]
+    | '[' parameters+=Expression[','] ']'
+  )*
 ;
 
 VariableReference:
@@ -682,6 +616,9 @@ RCModule:
   '}'
 ;
 
+
+
+
 ConnectionNode: Controller | StateMachine | RoboticPlatform;
 
 Connection:
@@ -693,11 +630,23 @@ Else:
   'else'
 ;
 
+INT: /[0-9]+/;
+STRING: /"([^"\\]|\\.)*"/;
+ID: /[a-zA-Z_][a-zA-Z0-9_]*/;
+
+// Used in 282
 ConditionExpr:
   Expression
   | Else
 ;
 
-INT: /[0-9]+/;
-STRING: /"([^"\\]|\\.)*"/;
-ID: /[a-zA-Z_][a-zA-Z0-9_]*/;
+// Used in 388
+Comparison:
+  '==' right=DefiniteDescription
+  | '!=' right=DefiniteDescription
+  | '>'  right=DefiniteDescription
+  | '>=' right=DefiniteDescription
+  | '<'  right=DefiniteDescription
+  | '<=' right=DefiniteDescription
+  | 'in' set=DefiniteDescription
+;
