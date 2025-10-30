@@ -10,9 +10,9 @@ import io
 from typing import Union, Optional
 
 
-class RCPackage:
-    def __init__(self, name):
-        self.name = name
+# class RCPackage:
+#     def __init__(self, name):
+#         self.name = name
 
 
 @dataclass
