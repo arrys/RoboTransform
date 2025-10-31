@@ -14,6 +14,11 @@ def test_import_parsing():
 #     rcpackage = parse_robochart(datapath / Path("functions.rct"))
 
 
+def test_uses_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("uses.rct"))
+
+
 # def test_controller_parsing():
 #     datapath = Path(__file__).resolve().parent / "data" / "parser"
 #     rcpackage = parse_robochart(datapath / Path("controller.rct"))
@@ -30,3 +35,7 @@ def test_import_parsing():
 # def test_types_parsing():
 #     datapath = Path(__file__).resolve().parent / "data" / "parser"
 #     rcpackage = parse_robochart(datapath / Path("types.rct"))
+
+# def test_module_parsing():
+#     datapath = Path(__file__).resolve().parent / "data" / "parser"
+#     rcpackage = parse_robochart(datapath / Path("module.rct"))
