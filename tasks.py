@@ -94,3 +94,10 @@ def generate_ecore(c):
         ).replace(
             "from . import robochart", f"from {system}.ecore import robochart")
     )
+
+@task(name="dot", aliases=("grammar",))
+def dot(c):
+    project_dirs = [p.name for p in Path("src").iterdir() if p.is_dir() and not p.name.startswith(".")]
+    system = project_dirs[0] if project_dirs else None
+
+    c.run(f"uvx textx --debug generate --grammar robot.tx program.rbt --target dot")
