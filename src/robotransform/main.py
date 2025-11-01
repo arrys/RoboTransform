@@ -11,7 +11,8 @@ from typing import Union, Optional, List, Any
 
 
 class ControllerDef:
-    def __init__(self,name, interfaces, provides, requires, connections, machines, events, operations, variables, parent: Any):
+    def __init__(self, name, interfaces, provides, requires, connections, machines, events, operations, variables,
+                 parent: Any):
         self.name = name
         self.interfaces = interfaces
         self.provides = provides
@@ -34,9 +35,9 @@ class ControllerDef:
         return f"{self.name}: ({interface_count} interfaces), ({provide_count} provides), ({require_count} requires), ({connection_count} connections), ({machine_count} machines, ({event_count} events), ({operation_count} operations), ({variable_count} variables)"
 
 
-
 class RCPackage:
-    def __init__(self, name, imports, controllers: List[ControllerDef], modules, functions, types, machines):
+    def __init__(self, name, imports, controllers: List[ControllerDef], modules, functions, types, machines, interfaces,
+                 robots, operations):
         self.name = name
         self.imports = imports
         self.controllers = controllers
@@ -44,6 +45,9 @@ class RCPackage:
         self.functions = functions
         self.types = types
         self.machines = machines
+        self.interfaces = interfaces
+        self.robots = robots
+        self.operations = operations
 
     def __repr__(self):
         import_count = len(self.imports)
@@ -76,9 +80,6 @@ class Import:
         return str(self.name)
 
 
-
-
-
 @dataclass
 class MapleKStore:
     monitor: Path
@@ -106,8 +107,8 @@ def parse_robochart(source: Path) -> RCPackage:
     metamodel_path = Path(__file__).resolve().parent / "robochart.tx"
     metamodel = metamodel_from_str(
         metamodel_path.read_text(),
-        classes=[RCPackage, QualifiedName, Import, QualifiedNameWithWildcard, ControllerDef]
-        # , memoization=True, debug=True
+        classes=[RCPackage, QualifiedName, Import, QualifiedNameWithWildcard, ControllerDef],
+        # , memoization=True, debug=True,
     )
     return metamodel.model_from_str(source.read_text())
 

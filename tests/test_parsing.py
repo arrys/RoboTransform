@@ -9,9 +9,10 @@ def test_import_parsing():
     assert len(rcpackage.imports) == 7
     assert str(rcpackage.imports[6]) == "Types::*"
 
-# def test_function_parsing():
-#     datapath = Path(__file__).resolve().parent / "data" / "parser"
-#     rcpackage = parse_robochart(datapath / Path("functions.rct"))
+
+def test_function_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("functions.rct"))
 
 
 def test_uses_parsing():
@@ -19,23 +20,26 @@ def test_uses_parsing():
     rcpackage = parse_robochart(datapath / Path("uses.rct"))
 
 
-# def test_controller_parsing():
-#     datapath = Path(__file__).resolve().parent / "data" / "parser"
-#     rcpackage = parse_robochart(datapath / Path("controller.rct"))
-#     assert str(rcpackage.name) == "Adaptation"
-#     assert len(rcpackage.imports) == 7
-#     assert str(rcpackage.imports[6]) == "Types::*"
-#     controller = rcpackage.controllers[0]
-#     print(controller)
+def test_controller_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("controller.rct"))
+    assert str(rcpackage.name) == "Adaptation"
+    assert len(rcpackage.imports) == 7
+    assert str(rcpackage.imports[6]) == "Types::*"
+    controller = rcpackage.controllers[0]
+    print(controller)
 
-# def test_state_parsing():
-#     datapath = Path(__file__).resolve().parent / "data" / "parser"
-#     rcpackage = parse_robochart(datapath / Path("state.rct"))
 
-# def test_types_parsing():
-#     datapath = Path(__file__).resolve().parent / "data" / "parser"
-#     rcpackage = parse_robochart(datapath / Path("types.rct"))
+def test_state_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("state.rct"))
 
-# def test_module_parsing():
-#     datapath = Path(__file__).resolve().parent / "data" / "parser"
-#     rcpackage = parse_robochart(datapath / Path("module.rct"))
+
+def test_types_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("types.rct"))
+
+
+def test_module_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("module.rct"))
