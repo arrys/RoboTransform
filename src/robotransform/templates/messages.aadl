@@ -1,6 +1,6 @@
 package messages
 public
-	with Base_Types, Data_Model;
+  with Base_Types, Data_Model;
     {% for type in types %}
     data {{type.name}}
         features

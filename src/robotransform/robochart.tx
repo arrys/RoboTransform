@@ -33,17 +33,18 @@ Controller: ControllerDef | ControllerRef;
 
 ControllerDef:
   'controller' name=ID '{' (
-      'uses' interfaces+=Interface|QualifiedName
-      | 'provides' provides+=Interface|QualifiedName
-      | 'requires' requires+=Interface|QualifiedName
-      | events+=Event
-      | operations+=OperationDef | OperationRef
-      | machines+=StateMachine
-      | connections+=Connection
-      | variables+=VariableList
-    )*
-  '}'
+    'uses' interfaces+=IQN
+    | 'provides' provides+=IQN
+    | 'requires' requires+=IQN
+    | events+=Event
+    | operations+=Operation
+    | machines+=StateMachine
+    | connections+=Connection
+    | variables+=VariableList
+  )* '}'
 ;
+
+IQN: Interface | QualifiedName;
 
 VariableList:
   modifier=VariableModifier vars+=Variable[',']
@@ -58,11 +59,11 @@ Variable:
 Type: 'real' | RelationType;
 
 RelationType:
-  domain=FunctionType ('<->' range=RelationType)?
+  source=FunctionType ('<->' target=RelationType)?
 ;
 
 FunctionType:
-  domain=ProductType ('->' range=FunctionType)?
+  source=ProductType ('->' target=FunctionType)?
 ;
 
 ProductType:
@@ -99,7 +100,7 @@ Atomic:
   | RangeAndParExp
   | ClockExp
   | StateClockExp
-  | '<' (values+=PlusMinus (',' values+=PlusMinus)*)? '>'
+  | '<' (values+=PlusMinus[','])? '>'
   | SetExpression
   | VectorOrMatrixExp
   | SetComprehension
@@ -137,29 +138,30 @@ LambdaExp:
 ;
 
 Iff:
-  Implies ('iff' right=Implies)*
+  left=Implies ('iff' right=Implies)*
 ;
 
 Implies:
-  Or ('=>' right=Or)*
+  left=Or ('=>' right=Or)*
 ;
 
 Or:
-  And ('\/' right=And)*
+  left=And ('\/' right=And)*
 ;
 
 And:
-  Not ('3' right=Not)* // Needs to be replaced by /\
+  left=Not ('3' right=Not)* // Needs to be replaced by /\
 ;
 
 Not:
-  'not' exp=Not | Comp
+  'not' exp=Not | exp=Comp
 ;
 
-Comp: left=DefiniteDescription comparisons+=Comparison*;
+Comp: left=DefiniteDescription (Comparison right=DefiniteDescription | 'in' set=DefiniteDescription)*;
 
 DefiniteDescription:
-  'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription | LetExpression
+  'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
+  | expression=LetExpression
 ;
 
 LetExpression:
@@ -185,33 +187,34 @@ TypedExpression:
 
 PlusMinus:
   MultDivMod (
-    ('+' right=MultDivMod | '-' right=MultDivMod)
+    '+' right=MultDivMod
+    | '-' right=MultDivMod
   )*
 ;
 
 MultDivMod:
   CatExp (
-    (
-      '*' right=CatExp
-      | '/' right=CatExp
-      | '%' right=CatExp
-    )
+    '*' right=CatExp
+    | '/' right=CatExp
+    | '%' right=CatExp
   )*
 ;
 
 CatExp:
-  Neg ((
-      'cat' right=Neg
-      | '^' right=Neg
-  ))*
+  Neg (
+    'cat' right=Neg
+    | '^' right=Neg
+  )*
 ;
 
-Neg: '-' exp=Neg | Selection;
+Neg: '-' exp=Neg | exp=Selection;
 
 Selection:
   //ArrayExp ('.' member=[Field|QualifiedName])*
-  ArrayExp ('.' member= Field|QualifiedName )*
+  ArrayExp ('.' member=FQ)*
 ;
+
+FQ:Field|QualifiedName;
 
 ArrayExp: CallExp ('[' parameters+=Expression[','] ']')?;
 
@@ -257,8 +260,9 @@ Comparison:
   | 'in' set=DefiniteDescription
 ;
 
-Event: broadcast?='_broadcast'? 'event' name=ID (':' type=Type)?;
+Event: broadcast?='_broadcast'? 'event' name=ID (':' event_type=Type)?;
 
+Operation: OperationRef | OperationDef;
 
 OperationDef:
   'operation' name=ID '(' (parameters+=Parameter[','])? ')' '{' (
@@ -266,11 +270,11 @@ OperationDef:
       | 'precondition' preconditions+=Expression
       | 'postcondition' postconditions+=Expression
       //| 'uses' interfaces+=[Interface|QualifiedName]
-      | 'uses' interfaces+=Interface|QualifiedName
+      | 'uses' interfaces+=IQN
       //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=Interface|QualifiedName
+      | 'provides' pInterfaces+=IQN
       //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=Interface|QualifiedName
+      | 'requires' rInterfaces+=IQN
       | variableList*=VariableList
       | events*=Event
       | nodes*=Node
@@ -446,11 +450,11 @@ StateMachineDef:
   'stm' name=ID '{'
     (
       //'uses' interfaces+=[Interface|QualifiedName]
-      'uses' interfaces+=Interface|QualifiedName
+      'uses' interfaces+=IQN
       //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=Interface|QualifiedName
+      | 'provides' pInterfaces+=IQN
       //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=Interface|QualifiedName
+      | 'requires' rInterfaces+=IQN
       | variableList*=VariableList
       | events*=Event
       | nodes*=Node
@@ -471,11 +475,11 @@ RoboticPlatformDef:
   'robotic' 'platform' name=ID '{'
     (
       //'uses' interfaces+=[Interface|QualifiedName]
-      'uses' interfaces+=Interface|QualifiedName
+      'uses' interfaces+=IQN
       //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=Interface|QualifiedName
+      | 'provides' pInterfaces+=IQN
       //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=Interface|QualifiedName
+      | 'requires' rInterfaces+=IQN
       | variableList*=VariableList
       | operations*=OperationSig
       | events*=Event

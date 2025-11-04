@@ -10,6 +10,15 @@ def test_import_parsing():
     assert str(rcpackage.imports[6]) == "Types::*"
 
 
+def test_event_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("event.rct"))
+    assert str(rcpackage.name) == "Control"
+    assert len(rcpackage.imports) == 0
+    controller = rcpackage.controllers[0]
+    assert len(controller.events) == 1
+
+
 def test_function_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("functions.rct"))
