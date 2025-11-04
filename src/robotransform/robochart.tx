@@ -24,8 +24,10 @@ RCModule:
 ;
 
 Connection:
-  'connection' from=ConnectionNode 'on' efrom=Event 'to' to=ConnectionNode 'on' eto=Event ('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?
+  'connection' from=CNUK 'on' efrom=EUK 'to' to=CNUK 'on' eto=EUK ('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?
 ;
+
+CNUK: ref=[ConnectionNode] | unknown=QualifiedName;
 
 ConnectionNode: Controller | StateMachine | RoboticPlatform;
 
@@ -33,18 +35,18 @@ Controller: ControllerDef | ControllerRef;
 
 ControllerDef:
   'controller' name=ID '{' (
-    'uses' interfaces+=IQN
-    | 'provides' provides+=IQN
-    | 'requires' requires+=IQN
+    'uses' uses+=IQN[',']
+    | 'provides' provides+=IQN[',']
+    | 'requires' requires+=IQN[',']
     | events+=Event
-    | operations+=Operation
     | machines+=StateMachine
+    | operations+=Operation
     | connections+=Connection
     | variables+=VariableList
   )* '}'
 ;
 
-IQN: Interface | QualifiedName;
+IQN: unknown=ID | unknown=QualifiedName | ref=[Interface | QualifiedName]; // The reference might not exists in a file hence we use the ID
 
 VariableList:
   modifier=VariableModifier vars+=Variable[',']
@@ -77,7 +79,9 @@ VectorDef: 'vector' '(' base=Type ',' size=Atomic ')';
 MatrixDef: 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')';
 
 //TypeRef: ref=[TypeDecl|QualifiedName] | SetType | SeqType | AnyType | '(' type=Type ')';
-TypeRef: SetType | SeqType | AnyType | '(' type=Type ')' | TypeDecl | QualifiedName;
+TypeRef: SetType | SeqType | AnyType | '(' type=Type ')' | TDQNUK;
+
+TDQNUK: ref=[TypeDecl|QualifiedName] | unknown=ID;
 
 SetType: 'Set(' domain=Type ')';
 
@@ -95,32 +99,37 @@ Atomic:
   | value=BOOL
   | RefExp
   | RecordExp
-  //| type=[Enumeration] '::' literal=[Literal]
-  | type=Enumeration '::' literal=Literal
+  | TypeLit
   | RangeAndParExp
   | ClockExp
   | StateClockExp
-  | '<' (values+=PlusMinus[','])? '>'
+  | EqualDelim
   | SetExpression
   | VectorOrMatrixExp
   | SetComprehension
   | TupleExp
 ;
 
+TypeLit: type=EUK '::' literal=LUK;
+EUK: ref=[Enumeration] | unknown=ID | unknown=QualifiedName;
+LUK: ref=[Literal] | unknown=ID | unknown=QualifiedName;
+EqualDelim: '<' (values+=PlusMinus[','])? '>';
+
 RefExp:
-  //ref=[NamedExpression]
-  ref=NamedExpression
+  ref=NamedExpression | unknown=ID | unknown=QualifiedName
 ;
 
 RecordExp:
-  //record=[RecordType] '(|' definitions+=FieldDefinition[','] '|)'
-  record=RecordType '(|' definitions+=FieldDefinition[','] '|)'
+  record=RecUk '(|' definitions+=FieldDefinition[','] '|)'
 ;
 
+RecUk: ref=[RecordType] | unknown=ID | unknown=QualifiedName;
+
 FieldDefinition:
-  //field=[Field] '=' value=Expression
-  field=Field '=' value=Expression
+  field=FieldUK '=' value=Expression
 ;
+
+FieldUK:field=[Field] | unknown=ID | unknown=QualifiedName;
 
 Expression:
   'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
@@ -166,7 +175,7 @@ DefiniteDescription:
 
 LetExpression:
   'let' declarations+=Declaration[','] '@' expression=LetExpression
-  | IfExpression
+  | expression=IfExpression
 ;
 
 Declaration:
@@ -175,60 +184,48 @@ Declaration:
 
 IfExpression:
   'if' condition=Expression 'then' ifexp=Expression 'else' elseexp=Expression 'end'
-  | TypedExpression
+  | expression=TypedExpression
 ;
 
 TypedExpression:
-  PlusMinus (
-    'as' type=Type
-    | 'is' type=Type
-  )?
+  expression=PlusMinus ('as' type=Type | 'is' type=Type)?
 ;
 
 PlusMinus:
-  MultDivMod (
-    '+' right=MultDivMod
-    | '-' right=MultDivMod
-  )*
+  expression=MultDivMod ('+' right=MultDivMod | '-' right=MultDivMod)*
 ;
 
 MultDivMod:
-  CatExp (
-    '*' right=CatExp
-    | '/' right=CatExp
-    | '%' right=CatExp
-  )*
+  expression=CatExp ('*' right=CatExp | '/' right=CatExp | '%' right=CatExp)*
 ;
 
 CatExp:
-  Neg (
-    'cat' right=Neg
-    | '^' right=Neg
-  )*
+  expression=Neg ('cat' right=Neg | '^' right=Neg)*
 ;
 
 Neg: '-' exp=Neg | exp=Selection;
 
 Selection:
-  //ArrayExp ('.' member=[Field|QualifiedName])*
-  ArrayExp ('.' member=FQ)*
+  expression=ArrayExp ('.' member=FQ)*
 ;
 
-FQ:Field|QualifiedName;
+FQ:ref=[Field|QualifiedName] | unknown=ID | unknown=QualifiedName;
 
-ArrayExp: CallExp ('[' parameters+=Expression[','] ']')?;
+ArrayExp: expression=CallExp ('[' parameters+=Expression[','] ']')?;
 
-CallExp: Atomic ('(' (args+=Expression[','])? ')')?;
+CallExp: expression=Atomic ('(' (args+=Expression[','])? ')')?;
 
 RangeAndParExp: delimiter_start='[' | '(' range_start=Expression (',' range_end=Expression)? delimiter_end=']' | ')';
 
-//ClockExp: 'since' '(' clock=[Clock] ')';
-ClockExp: 'since' '(' clock=Clock ')';
+ClockExp: 'since' '(' clock=CUK ')';
+
+CUK: clock=[Clock] | unknown=ID | unknown=QualifiedName;
 
 StateClockExp:
-  //'sinceEntry' '(' state=[State|QualifiedName] ')'
-  'sinceEntry' '(' state=State|QualifiedName ')'
+  'sinceEntry' '(' state=SQNUK ')'
 ;
+
+SQNUK: state=[State|QualifiedName] | unknown=ID | unknown=QualifiedName;
 
 SetExpression:
   '{' (Expression (',' values+=Expression)* | Expression 'to' end=Expression)? '}' // Replace with [',']
@@ -269,17 +266,14 @@ OperationDef:
       terminates='terminates'
       | 'precondition' preconditions+=Expression
       | 'postcondition' postconditions+=Expression
-      //| 'uses' interfaces+=[Interface|QualifiedName]
-      | 'uses' interfaces+=IQN
-      //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=IQN
-      //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=IQN
-      | variableList*=VariableList
-      | events*=Event
-      | nodes*=Node
-      | transitions*=Transition
-      | clocks*=Clock
+      | 'uses' uses+=IQN[',']
+      | 'provides' provides+=IQN[',']
+      | 'requires' requires+=IQN[',']
+      | variables+=VariableList
+      | events+=Event
+      | nodes+=Node
+      | transitions+=Transition
+      | clocks+=Clock
     )*
   '}'
 ;
@@ -293,9 +287,9 @@ Node: State | Initial | Junction | Final | ProbabilisticJunction;
 State:
   'state' name=ID '{'
     (
-      nodes*=Node
-      | transitions*=Transition
-      | actions*=Action
+      nodes+=Node
+      | transitions+=Transition
+      | actions+=Action
     )*
   '}'
 ;
@@ -318,39 +312,37 @@ ProbabilisticJunction:
 
 Transition:
   'transition' name=ID '{'
-    //'from' source=[Node]
-    'from' source=Node
-    //'to' target=[Node]
-    'to' target=Node
-    (
-      'trigger' trigger=Communication
-      | 'probability' probability=Expression
-    )?
-    (reset+=ClockReset)* ('<{' deadline=Expression '}')?
-    ('condition' condition=ConditionExpr)?
-    ('action' action=Statement)?
+    'from' source=[Node|ID]
+    'to' target=[Node|ID]
+    //trigger?=Trigger
+    //(reset+=ClockReset)* ('<{' deadline=Expression '}')?
+    //('condition' condition=ConditionExpr)?
+    //('action' action=Statement)?
   '}'
 ;
 
+Trigger: 'trigger' trigger=Communication | 'probability' probability=Expression;
+
 Communication:
-  //event=[Event]
-  event=Event
+  event=EUK
   (
     '[|'
     (
-      //_from=[Variable] '=' 'from'
-      _from=Variable '=' 'from'
+      _from=VUK '=' 'from'
       ( '|]' | '|' _predicate=Expression '|]' )
       | _predicate=Expression? '|]'
     )
   )?
   (
-    //_type=InputType parameter=[Variable|QualifiedName]
-    _type=InputType parameter=Variable|QualifiedName
+    _type=InputType parameter=VQNUK
     | _type=OutputType value=CallExp
     | _type=SyncType value=CallExp
   )?
 ;
+
+EUK:ref=[Event] | unknown=QualifiedName;
+VUK:ref=[Variable] | unknown=QualifiedName;
+VQNUK: ref=[Variable|QualifiedName] | unknown=QualifiedName;
 
 InputType: 'INPUT';
 
@@ -358,8 +350,7 @@ OutputType: 'OUTPUT';
 
 SyncType: 'SYNC';
 
-//ClockReset: '#' clock=[Clock];
-ClockReset: '#' clock=Clock;
+ClockReset: '#' clock=[Clock];
 
 ConditionExpr: Expression | Else;
 
@@ -397,9 +388,10 @@ Skip:
 ;
 
 Call:
-  //operation=[OperationSig|QualifiedName] '(' (args+=Expression[','])? ')'
-  operation=OperationSig|QualifiedName '(' (args+=Expression[','])? ')'
+  operation=OSQNUK '(' (args+=Expression[','])? ')'
 ;
+
+OSQNUK: ref=[OperationSig|QualifiedName] | unknown=QualifiedName;
 
 Assignment:
   left=VariableSelection '=' right=Expression
@@ -407,15 +399,15 @@ Assignment:
 
 VariableSelection:
   VariableReference (
-    //'.' member=[Field|QualifiedName]
-    '.' member=Field|QualifiedName
+    '.' member=FQNUK
     | '[' parameters+=Expression[','] ']'
   )*
 ;
 
+FQNUK: ref=[Field|QualifiedName] | unknown=QualifiedName;
+
 VariableReference:
-  //name=[Variable|QualifiedName]
-  name=Variable|QualifiedName
+  name=VQNUK
 ;
 
 Wait:
@@ -437,52 +429,51 @@ Clock:
 ;
 
 OperationRef:
-  'opref' name=ID '=' ref= QualifiedName | OperationDef
+  'opref' name=ID '=' ref=QNODUK
 ;
 
+QNODUK: ref=[OperationDef|QualifiedName] | unknown=ID | unknown=QualifiedName;
+
 StateMachineRef:
-  'sref' name=ID '=' ref=QualifiedName | StateMachineDef
+  'sref' name=ID '=' ref=QNSMDUK
 ;
+
+QNSMDUK: ref=[StateMachineDef|QualifiedName] | unknown=ID | unknown=QualifiedName;
 
 StateMachine: StateMachineDef | StateMachineRef;
 
 StateMachineDef:
   'stm' name=ID '{'
     (
-      //'uses' interfaces+=[Interface|QualifiedName]
-      'uses' interfaces+=IQN
-      //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=IQN
-      //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=IQN
-      | variableList*=VariableList
-      | events*=Event
-      | nodes*=Node
-      | transitions*=Transition
-      | clocks*=Clock
+      'uses' interfaces+=IQN[',']
+      | 'provides' provides+=IQN[',']
+      | 'requires' requires+=IQN[',']
+      | variables+=VariableList
+      | events+=Event
+      | nodes+=Node
+      | transitions+=Transition
+      | clocks+=Clock
     )*
   '}'
 ;
 
 ControllerRef:
-  //'cref' name=ID '=' ref=[ControllerDef|QualifiedName]
-  'cref' name=ID '=' ref=ControllerDef|QualifiedName
+  'cref' name=ID '=' ref=CDQNUK
 ;
+
+CDQNUK: ref=[ControllerDef|QualifiedName] | unknown=ID | unknown=QualifiedName;
 
 RoboticPlatform: RoboticPlatformDef | RoboticPlatformRef;
 
 RoboticPlatformDef:
   'robotic' 'platform' name=ID '{'
     (
-      //'uses' interfaces+=[Interface|QualifiedName]
-      'uses' interfaces+=IQN
-      //| 'provides' pInterfaces+=[Interface|QualifiedName]
-      | 'provides' pInterfaces+=IQN
-      //| 'requires' rInterfaces+=[Interface|QualifiedName]
-      | 'requires' rInterfaces+=IQN
-      | variableList*=VariableList
-      | operations*=OperationSig
-      | events*=Event
+      'uses' uses+=IQN[',']
+      | 'provides' provides+=IQN[',']
+      | 'requires' requires+=IQN[',']
+      | variables+=VariableList
+      | operations+=OperationSig
+      | events+=Event
     )*
   '}'
 ;
@@ -494,9 +485,10 @@ OperationSig:
 ;
 
 RoboticPlatformRef:
-  //'rref' name=ID '=' ref=[RoboticPlatformDef|QualifiedName]
-  'rref' name=ID '=' ref=RoboticPlatformDef|QualifiedName
+  'rref' name=ID '=' ref=RPDQNUK
 ;
+
+RPDQNUK: ref=[RoboticPlatformDef|QualifiedName] | unknown=ID ;
 
 Interface:
   'interface' name=ID '{'

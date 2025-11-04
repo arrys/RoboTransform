@@ -8,6 +8,7 @@ controller Control {
   event laserScan : LaserScan
   uses Sensors
   requires Movement
+
   stm stm0 {
     initial i0
     state s0 {}

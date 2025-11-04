@@ -2,10 +2,10 @@ from typing import Type as ClassType, Any, List
 
 
 class ControllerDef:
-    def __init__(self, name, interfaces, provides, requires, connections, machines, events, operations, variables,
+    def __init__(self, name, uses, provides, requires, connections, machines, events, operations, variables,
                  parent: Any):
         self.name = name
-        self.interfaces = interfaces
+        self.uses = uses
         self.provides = provides
         self.requires = requires
         self.connections = connections
@@ -15,7 +15,7 @@ class ControllerDef:
         self.variables = variables
 
     def __repr__(self):
-        interface_count = len(self.interfaces)
+        use_count = len(self.uses)
         provide_count = len(self.provides)
         require_count = len(self.requires)
         connection_count = len(self.connections)
@@ -23,7 +23,7 @@ class ControllerDef:
         event_count = len(self.events)
         operation_count = len(self.operations)
         variable_count = len(self.variables)
-        return f"{self.name}: ({interface_count} interfaces), ({provide_count} provides), ({require_count} requires), ({connection_count} connections), ({machine_count} machines, ({event_count} events), ({operation_count} operations), ({variable_count} variables)"
+        return f"{self.name}: ({use_count} uses), ({provide_count} provides), ({require_count} requires), ({connection_count} connections), ({machine_count} machines, ({event_count} events), ({operation_count} operations), ({variable_count} variables)"
 
 
 class RCPackage:
@@ -53,6 +53,21 @@ class QualifiedName:
 
     def __repr__(self):
         return "".join(self.parts)
+
+
+class StateMachineDef:
+    def __init__(self, name, interfaces, provides, requires, variables, events, nodes, transitions, clocks, parent: Any):
+        self.name = name
+        self.nodes = nodes
+        self.transitions = transitions
+
+
+class Transition:
+    def __init__(self, name,source,target, parent: Any):
+        self.name = name
+        self.source = source
+        self.target = target
+
 
 
 class QualifiedNameWithWildcard:

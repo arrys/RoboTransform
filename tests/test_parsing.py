@@ -27,7 +27,18 @@ def test_function_parsing():
 def test_uses_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("uses.rct"))
-
+    assert str(rcpackage.name) == "Control"
+    assert len(rcpackage.imports) == 2
+    controller = rcpackage.controllers[0]
+    assert controller.name == "Control"
+    assert len(controller.events) == 2
+    assert len(controller.uses) == 1
+    assert len(controller.requires) == 1
+    assert len(controller.machines) == 1
+    machine = controller.machines[0]
+    assert len(machine.nodes) == 2
+    assert len(machine.transitions) == 1
+    #transition = machine.transitions[0]
 
 def test_controller_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"

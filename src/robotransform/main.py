@@ -40,7 +40,8 @@ def parse_robochart(source: Path) -> RCPackage:
     metamodel = metamodel_from_str(
         metamodel_path.read_text(),
         classes=all_concepts(),
-        # , memoization=True, debug=True,
+        # memoization=True,
+        # debug=True,
     )
     return metamodel.model_from_str(source.read_text())
 
