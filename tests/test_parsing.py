@@ -74,3 +74,23 @@ def test_module_parsing():
 def test_problem_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("problem.rct"))
+
+def test_monitor_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("monitor.rct"))
+
+def test_analyse_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("analyse.rct"))
+
+def test_plan_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("plan.rct"))
+
+def test_execute_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("execute.rct"))
+
+def test_knowledge_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("knowledge.rct"))

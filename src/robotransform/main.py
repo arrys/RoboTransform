@@ -1,6 +1,5 @@
-# https://git.rys.one/phd/robosapiens/rsio/-/blob/main/src/rsio/
-# https://github.com/textX/textX
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import arklog
@@ -34,18 +33,21 @@ class MapleKStore:
         return m, a, p, l, e, k
 
 
+@lru_cache(maxsize=1)
+def get_robochart_metamodel(name: str = "robochart.tx"):
+    arklog.debug(f"Loading ({name}) metamodel.")
+    metamodel_path = Path(__file__).resolve().parent / name
+    return metamodel_from_str(metamodel_path.read_text(), classes=all_concepts(), memoization=True)
+
+
+@lru_cache(maxsize=1)
 def parse_robochart(source: Path) -> RCPackage:
     arklog.debug(f"Parsing ({source}).")
-    metamodel_path = Path(__file__).resolve().parent / "robochart.tx"
-    metamodel = metamodel_from_str(
-        metamodel_path.read_text(),
-        classes=all_concepts(),
-        # memoization=True,
-        # debug=True,
-    )
+    metamodel = get_robochart_metamodel()
     return metamodel.model_from_str(source.read_text())
 
 
+@lru_cache(maxsize=2)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
     templates = {
@@ -73,17 +75,16 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     return data
 
 
-# def dump_messages(robo_chart_package: RCPackage, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
-#     template = get_template("messages")
-#     output = output if output else Path("output/generated/messages/messages.aadl")
-#     write_output(template.render(types=robo_chart_package.types), output)
+def dump_messages(package: RCPackage, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
+    template = get_template("messages")
+    output = output if output else Path("output/generated/messages/messages.aadl")
+    write_output(template.render(types=package.types), output)
 
 
 def dump_logical(store: MapleKStore, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
     template = get_template("logical")
     output = output if output else Path("output/generated/LogicalArchitecture.aadl")
-    elements = store.load()
-    write_output(template.render(elements=elements), output)
+    write_output(template.render(elements=store.load()), output)
 
 
 def main():

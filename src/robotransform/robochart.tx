@@ -35,9 +35,9 @@ Controller: ControllerDef | ControllerRef;
 
 ControllerDef:
   'controller' name=ID '{' (
-    'uses' uses+=IQN[',']
-    | 'provides' provides+=IQN[',']
-    | 'requires' requires+=IQN[',']
+    'uses' uses+=IQNUK[',']
+    | 'provides' provides+=IQNUK[',']
+    | 'requires' requires+=IQNUK[',']
     | events+=Event
     | machines+=StateMachine
     | operations+=Operation
@@ -46,7 +46,7 @@ ControllerDef:
   )* '}'
 ;
 
-IQN: unknown=ID | unknown=QualifiedName | ref=[Interface | QualifiedName]; // The reference might not exists in a file hence we use the ID
+IQNUK: unknown=ID | unknown=QualifiedName | ref=[Interface | QualifiedName]; // The reference might not exists in a file hence we use the ID
 
 VariableList:
   modifier=VariableModifier vars+=Variable[',']
@@ -55,33 +55,29 @@ VariableList:
 VariableModifier: 'var' | 'const';
 
 Variable:
-  name=ID ':' type=Type ('=' initial=Expression)?
+  name=ID ':' kind=Type ('=' initial=Expression)?
 ;
 
-Type: RelationType;
-
-RelationType:
-  source=FunctionType ('<->' target=RelationType)?
-;
+Type: source=FunctionType ('<->' target=Type)?;
 
 FunctionType:
   source=ProductType ('->' target=FunctionType)?
 ;
 
 ProductType:
-  VectorType (('*' types+=TypeRef)+)?
+  source=VectorType (('*' types+=TypeRef)+)? // TODO This seems strange with the +=, +, and ?
 ;
 
-VectorType: VectorDef | MatrixDef | TypeRef;
+VectorType: source=VectorDef | source=MatrixDef | source=TypeRef;
 
 VectorDef: 'vector' '(' base=Type ',' size=Atomic ')';
 
 MatrixDef: 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')';
 
-//TypeRef: ref=[TypeDecl|QualifiedName] | SetType | SeqType | AnyType | '(' type=Type ')';
-TypeRef: SetType | SeqType | AnyType | '(' type=Type ')' | TDQNUK;
+//TypeRef: ref=[TypeDecl|QualifiedName] | SetType | SeqType | AnyType | '(' kind=Type ')';
+TypeRef: kind=SetType | kind=SeqType | kind=AnyType | '(' kind=Type ')' | kind=TDQNUK;
 
-TDQNUK: unknown=QualifiedName | ref=[TypeDecl|QualifiedName]; // We add QualifiedName because otherwise this fails when x is not present.
+TDQNUK: name=QualifiedName | ref=[TypeDecl|QualifiedName]; // We add QualifiedName because otherwise this fails when x is not present.
 
 SetType: 'Set(' domain=Type ')';
 
@@ -112,7 +108,7 @@ Atomic:
   | TupleExp
 ;
 
-TypeLit: type=EUK '::' literal=LUK;
+TypeLit: kind=EUK '::' literal=LUK;
 EUK: unknown=QualifiedName | ref=[Enumeration];
 LUK: unknown=QualifiedName | ref=[Literal];
 EqualDelim: '<' (values+=PlusMinus[','])? '>';
@@ -141,7 +137,7 @@ Expression:
 ;
 
 VariableNoInit:
-  name=ID ':' type=Type
+  name=ID ':' kind=Type
 ;
 
 LambdaExp:
@@ -157,11 +153,11 @@ Implies:
 ;
 
 Or:
-  left=And ("\/" right=And)* // Backslash escape is not implemented for double quotes
+  left=And ("\/" right=And)*
 ;
 
 And:
-  left=Not ("/\" right=Not)* // Backslash escape is not implemented for double quotes
+  left=Not ("/\" right=Not)*
 ;
 
 Not:
@@ -190,7 +186,7 @@ IfExpression:
 ;
 
 TypedExpression:
-  expression=PlusMinus ('as' type=Type | 'is' type=Type)?
+  expression=PlusMinus ('as' kind=Type | 'is' kind=Type)?
 ;
 
 PlusMinus:
@@ -259,7 +255,7 @@ Comparison:
   | 'in' set=DefiniteDescription
 ;
 
-Event: broadcast?='_broadcast'? 'event' name=ID (':' event_type=Type)?;
+Event: broadcast?='_broadcast'? 'event' name=ID (':' kind=Type)?;
 
 Operation: OperationRef | OperationDef;
 
@@ -268,9 +264,9 @@ OperationDef:
       terminates='terminates'
       | 'precondition' preconditions+=Expression
       | 'postcondition' postconditions+=Expression
-      | 'uses' uses+=IQN[',']
-      | 'provides' provides+=IQN[',']
-      | 'requires' requires+=IQN[',']
+      | 'uses' uses+=IQNUK[',']
+      | 'provides' provides+=IQNUK[',']
+      | 'requires' requires+=IQNUK[',']
       | variables+=VariableList
       | events+=Event
       | nodes+=Node
@@ -281,7 +277,7 @@ OperationDef:
 ;
 
 Parameter:
-  name=ID ':' type=Type
+  name=ID ':' kind=Type
 ;
 
 Node: State | Initial | Junction | Final | ProbabilisticJunction;
@@ -336,9 +332,9 @@ Communication:
     )
   )?
   (
-    _type=InputType parameter=VQNUK
-    | _type=OutputType value=CallExp
-    | _type=SyncType value=CallExp
+    kind=InputType parameter=VQNUK
+    | kind=OutputType value=CallExp
+    | kind=SyncType value=CallExp
   )?
 ;
 
@@ -368,10 +364,10 @@ EndStatement:
 
 BasicStatement:
   IfStmt
+  | Assignment
   | CommunicationStmt
   | Skip
   | Call
-  | Assignment
   | '(' stmt=Statement ')'
   | Wait
   | ClockReset
@@ -400,17 +396,12 @@ Assignment:
 ;
 
 VariableSelection:
-  VariableReference (
-    '.' member=FQNUK
-    | '[' parameters+=Expression[','] ']'
-  )*
+  reference=VariableReference ('.' member=FQNUK | '[' parameters+=Expression[','] ']')*
 ;
 
 FQNUK: unknown=QualifiedName | ref=[Field|QualifiedName];
 
-VariableReference:
-  name=VQNUK
-;
+VariableReference: name=VQNUK;
 
 Wait:
   'wait' '(' duration=Expression ')'
@@ -447,9 +438,9 @@ StateMachine: StateMachineDef | StateMachineRef;
 StateMachineDef:
   'stm' name=ID '{'
     (
-      'uses' interfaces+=IQN[',']
-      | 'provides' provides+=IQN[',']
-      | 'requires' requires+=IQN[',']
+      'uses' interfaces+=IQNUK[',']
+      | 'provides' provides+=IQNUK[',']
+      | 'requires' requires+=IQNUK[',']
       | variables+=VariableList
       | events+=Event
       | nodes+=Node
@@ -470,9 +461,9 @@ RoboticPlatform: RoboticPlatformDef | RoboticPlatformRef;
 RoboticPlatformDef:
   'robotic' 'platform' name=ID '{'
     (
-      'uses' uses+=IQN[',']
-      | 'provides' provides+=IQN[',']
-      | 'requires' requires+=IQN[',']
+      'uses' uses+=IQNUK[',']
+      | 'provides' provides+=IQNUK[',']
+      | 'requires' requires+=IQNUK[',']
       | variables+=VariableList
       | operations+=OperationSig
       | events+=Event
@@ -516,7 +507,7 @@ RecordType:
 ;
 
 Field:
-  name=ID ':' type=Type
+  name=ID ':' kind=Type
 ;
 
 Enumeration:
@@ -535,7 +526,7 @@ NamedExpression:
 
 // TODO The FunctionBody is there to parse all contents of the function and replaces the pre and post condition parsing to simplify the translation to textx
 Function:
-  'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' type=Type
+  'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' kind=Type
   '{' body=FunctionBody
     //( 'precondition' preconditions+=Expression | 'postcondition' postconditions+=Expression)*
   '}'

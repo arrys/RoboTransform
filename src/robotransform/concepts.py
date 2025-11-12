@@ -1,5 +1,8 @@
-from typing import Type as ClassType, Any, List
+from __future__ import annotations
+from typing import Type as ClassType, Any, List, Optional, Union
 
+
+# TODO Flatten this a little bit
 
 class ControllerDef:
     def __init__(self, name, uses, provides, requires, connections, machines, events, operations, variables,
@@ -26,8 +29,44 @@ class ControllerDef:
         return f"{self.name}: ({use_count} uses), ({provide_count} provides), ({require_count} requires), ({connection_count} connections), ({machine_count} machines, ({event_count} events), ({operation_count} operations), ({variable_count} variables)"
 
 
+class Type:
+    def __init__(self, source: FunctionType, target: Optional[Type], parent: Any):
+        self.source = source
+        self.target = target
+
+    def __repr__(self):
+        if self.target:
+            return f"{self.source} <-> {self.target}"
+        return f"{self.source}"
+
+
+
+class Field:
+    def __init__(self, name: str, kind: Type, parent: Any):
+        self.name = name
+        self.type = kind
+
+    @property
+    def typename(self) -> str:
+        return str(self.type)
+
+    def __repr__(self):
+        return f"{self.name}[{self.type}]"
+
+
+class RecordType:
+    def __init__(self, name: str, fields: List[Field], parent: Any):
+        # Can be datatype or record
+        self.name = name
+        self.fields = fields
+
+    def __repr__(self):
+        return f"{self.name}({self.fields})"
+
+
 class RCPackage:
-    def __init__(self, name, imports, controllers: List[ControllerDef], modules, functions, types, machines, interfaces,
+    def __init__(self, name, imports, controllers: List[ControllerDef], modules, functions, types: List[RecordType],
+                 machines, interfaces,
                  robots, operations):
         self.name = name
         self.imports = imports
@@ -86,37 +125,76 @@ class Import:
         return str(self.name)
 
 
-class RelationType:
-    def __init__(self, source, target, parent: Any):
-        self.source = source
-        self.target = target
-
-    def __repr__(self):
-        return f"{self.source} -> {self.target}"
-
-
 class FunctionType:
-    def __init__(self, source, target, parent: Any):
+    def __init__(self, source: ProductType, target: Optional[FunctionType], parent: Any):
         self.source = source
         self.target = target
 
     def __repr__(self):
-        return f"{self.source} -> {self.target}"
+        if self.target:
+            return f"{self.source} -> {self.target}"
+        return f"{self.source}"
+
+
+
+class TDQNUK:
+    def __init__(self, ref, name, parent: Any):
+        self.ref = ref
+        self.name = name
+
+    def __repr__(self):
+        if self.ref:
+            return f"{self.ref}"
+        return f"{self.name}"
+
+
+
+class TypeRef:
+    def __init__(self, kind, parent: Any):
+        self.type = kind
+
+    def __repr__(self):
+        return f"{self.type}"
+
+
+
+
+
+class VectorType:
+    # def __init__(self, source: Union[VectorDef, MatrixDef, TypeRef], parent: Any):
+    def __init__(self, source: Union[TypeRef], parent: Any):
+        self.source = source
+
+    def __repr__(self):
+        return f"{self.source}"
 
 
 class ProductType:
-    def __init__(self, types, parent: Any):
+    def __init__(self, source: VectorType, types: Optional[List[TypeRef]], parent: Any):
+        self.source = source
         self.types = types
 
     def __repr__(self):
-        return f"{self.types}"
+        if self.types:
+            joined = "*".join(map(str, self.types))
+            return f"{self.source} * [{joined}]"
+        return f"{self.source}"
+
+
+
+class SeqType:
+    def __init__(self, domain, parent: Any):
+        self.domain = domain
+
+    def __repr__(self):
+        return f"Seq({self.domain})"
 
 
 class Event:
-    def __init__(self, name: str, broadcast: bool, event_type, parent: Any):
+    def __init__(self, name: str, broadcast: bool, kind: Type, parent: Any):
         self.name = name
         self.broadcast = broadcast
-        self.type = event_type
+        self.type = kind
 
     def __repr__(self):
         return f"Event: {self.name} {self.broadcast, self.type}"

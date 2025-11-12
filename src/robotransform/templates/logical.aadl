@@ -1,7 +1,7 @@
 package LogicalArchitecture
 public
   with messages,Base_Types,MBED;
-{% for element in elements %}
+{%- for element in elements %}
 -- ****************************** {{element.name}} component ****************************** --
   process {{element.name}}
     features
