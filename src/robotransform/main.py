@@ -37,7 +37,8 @@ class MapleKStore:
 def get_robochart_metamodel(name: str = "robochart.tx"):
     arklog.debug(f"Loading ({name}) metamodel.")
     metamodel_path = Path(__file__).resolve().parent / name
-    return metamodel_from_str(metamodel_path.read_text(), classes=all_concepts(), memoization=True)
+    metamodel = metamodel_from_str(metamodel_path.read_text(), classes=all_concepts(), memoization=True)
+    return metamodel
 
 
 @lru_cache(maxsize=1)

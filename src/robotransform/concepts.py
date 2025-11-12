@@ -40,7 +40,6 @@ class Type:
         return f"{self.source}"
 
 
-
 class Field:
     def __init__(self, name: str, kind: Type, parent: Any):
         self.name = name
@@ -136,28 +135,12 @@ class FunctionType:
         return f"{self.source}"
 
 
-
-class TDQNUK:
-    def __init__(self, ref, name, parent: Any):
-        self.ref = ref
-        self.name = name
-
-    def __repr__(self):
-        if self.ref:
-            return f"{self.ref}"
-        return f"{self.name}"
-
-
-
 class TypeRef:
     def __init__(self, kind, parent: Any):
         self.type = kind
 
     def __repr__(self):
         return f"{self.type}"
-
-
-
 
 
 class VectorType:
@@ -170,16 +153,14 @@ class VectorType:
 
 
 class ProductType:
-    def __init__(self, source: VectorType, types: Optional[List[TypeRef]], parent: Any):
-        self.source = source
+    def __init__(self, types: List[Union[VectorType, TypeRef]], parent: Any):
         self.types = types
 
     def __repr__(self):
-        if self.types:
+        if len(self.types) > 1:
             joined = "*".join(map(str, self.types))
-            return f"{self.source} * [{joined}]"
-        return f"{self.source}"
-
+            return f"{joined}]"
+        return f"{self.types[0]}"
 
 
 class SeqType:
