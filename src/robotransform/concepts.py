@@ -56,18 +56,18 @@ class QualifiedName:
 
 
 class StateMachineDef:
-    def __init__(self, name, interfaces, provides, requires, variables, events, nodes, transitions, clocks, parent: Any):
+    def __init__(self, name, interfaces, provides, requires, variables, events, nodes, transitions, clocks,
+                 parent: Any):
         self.name = name
         self.nodes = nodes
         self.transitions = transitions
 
 
 class Transition:
-    def __init__(self, name,source,target, parent: Any):
+    def __init__(self, name, source, target, trigger, reset, deadline, condition, action, parent: Any):
         self.name = name
         self.source = source
         self.target = target
-
 
 
 class QualifiedNameWithWildcard:
@@ -94,6 +94,7 @@ class RelationType:
     def __repr__(self):
         return f"{self.source} -> {self.target}"
 
+
 class FunctionType:
     def __init__(self, source, target, parent: Any):
         self.source = source
@@ -101,6 +102,7 @@ class FunctionType:
 
     def __repr__(self):
         return f"{self.source} -> {self.target}"
+
 
 class ProductType:
     def __init__(self, types, parent: Any):

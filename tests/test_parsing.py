@@ -38,7 +38,8 @@ def test_uses_parsing():
     machine = controller.machines[0]
     assert len(machine.nodes) == 2
     assert len(machine.transitions) == 1
-    #transition = machine.transitions[0]
+    transition = machine.transitions[0]
+
 
 def test_controller_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
@@ -55,6 +56,11 @@ def test_state_parsing():
     rcpackage = parse_robochart(datapath / Path("state.rct"))
 
 
+def test_record_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("record.rct"))
+
+
 def test_types_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("types.rct"))
@@ -63,3 +69,8 @@ def test_types_parsing():
 def test_module_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("module.rct"))
+
+
+def test_problem_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    rcpackage = parse_robochart(datapath / Path("problem.rct"))

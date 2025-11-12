@@ -1,0 +1,5 @@
+package Types
+
+interface Sensors {
+  event lidar : Seq(real)
+}
