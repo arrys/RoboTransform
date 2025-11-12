@@ -61,7 +61,7 @@ FunctionType:
 ;
 
 ProductType:
-  types=VectorType (('*' types+=TypeRef)+)? // TODO This seems strange with the +=, +, and ?
+  types=VectorType ('*' types=TypeRef)*
 ;
 
 VectorType: source=VectorDef | source=MatrixDef | source=TypeRef;
@@ -207,7 +207,7 @@ StateClockExp:
 ;
 
 SetExpression:
-  '{' (Expression (',' values+=Expression)* | Expression 'to' end=Expression)? '}' // Replace with [',']
+  '{' (values+=Expression[','] | Expression 'to' end=Expression)? '}'
 ;
 
 VectorOrMatrixExp:
@@ -274,25 +274,25 @@ State:
 ;
 
 Initial:
-  'initial' name=ID
+  'initial' name=QualifiedName
 ;
 
 Junction:
-  'junction' name=ID
+  'junction' name=QualifiedName
 ;
 
 Final:
-  'final' name=ID
+  'final' name=QualifiedName
 ;
 
 ProbabilisticJunction:
-  'probabilistic' name=ID
+  'probabilistic' name=QualifiedName
 ;
 
 Transition:
   'transition' name=ID '{'
-    'from' source=[Node|ID]
-    'to' target=[Node|ID]
+    'from' source=QualifiedName
+    'to' target=QualifiedName
     trigger?=Trigger
     (reset*=ClockReset '<{' deadline=Expression '}')?
     ('condition' condition=ConditionExpr)?
@@ -325,7 +325,7 @@ OutputType: '!';
 
 SyncType: '.';
 
-ClockReset: '#' clock=[Clock];
+ClockReset: '#' clock=QualifiedName;
 
 ConditionExpr: Expression | Else;
 
