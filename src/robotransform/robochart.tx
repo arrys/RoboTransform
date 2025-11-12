@@ -94,6 +94,7 @@ Atomic:
   | 'to'
   | 'from'
   | 'real'
+  | "<>"
   | value=INT
   | value=FLOAT
   | value=STRING
@@ -152,7 +153,7 @@ Iff:
 ;
 
 Implies:
-  left=Or ('=>' right=Or)*
+  left=Or ("=>" right=Or)*
 ;
 
 Or:
@@ -207,10 +208,10 @@ CatExp:
 Neg: '-' exp=Neg | exp=Selection;
 
 Selection:
-  expression=ArrayExp ('.' member=FQ)*
+  expression=ArrayExp ('.' member=FQUK)*
 ;
 
-FQ:ref=[Field|QualifiedName] | unknown=ID | unknown=QualifiedName;
+FQUK: unknown=QualifiedName | ref=[Field|QualifiedName] ;
 
 ArrayExp: expression=CallExp ('[' parameters+=Expression[','] ']')?;
 
@@ -532,17 +533,16 @@ NamedExpression:
   Variable | Parameter | Field
 ;
 
+// TODO The FunctionBody is there to parse all contents of the function and replaces the pre and post condition parsing to simplify the translation to textx
 Function:
-  'function' name=ID '('
-    (parameters+=Parameter[','])?
-  ')' ':' type=Type
-  '{'
-    (
-      'precondition' preconditions+=Expression
-      | 'postcondition' postconditions+=Expression
-    )*
+  'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' type=Type
+  '{' body=FunctionBody
+    //( 'precondition' preconditions+=Expression | 'postcondition' postconditions+=Expression)*
   '}'
 ;
+FunctionBody: elements*=FunctionBodyContent;
+FunctionBodyContent: /[^{}]+/ | NestedBlock;
+NestedBlock: '{' body=FunctionBody '}';
 
 Comment:
   /\/\/.*$/
