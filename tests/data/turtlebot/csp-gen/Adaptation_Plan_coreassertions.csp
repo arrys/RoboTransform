@@ -1,0 +1,29 @@
+
+--
+-- RoboChart generator version 3.0.0.qualifier
+-- Automatically generated on 30-09-2025 22:43:04
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "Adaptation_Plan.csp"
+
+-- generate Adaptation_Plan_Adaptation_Plan
+P_Adaptation_Plan_Adaptation_Plan = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Plan::Adaptation_Plan::O__(
+		id__,
+		const_Adaptation_Plan_Adaptation_Plan_PI
+	)
+assert P_Adaptation_Plan_Adaptation_Plan :[deadlock-free]	
+assert P_Adaptation_Plan_Adaptation_Plan;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Plan_Adaptation_Plan :[deterministic]
+assert P_Adaptation_Plan_Adaptation_Plan :[divergence-free]
+
+
+

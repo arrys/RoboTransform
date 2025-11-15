@@ -1,0 +1,94 @@
+package Types
+
+interface Sensors {
+  event lidar : Seq(real)
+}
+
+interface Movement {
+  move (lv : real, av : real)
+  moveToLocation (location : real * real)
+}
+
+interface Adaptation_PlanData_Execute_events {
+  event directions_Execute : SpinConfig
+  event get_directions_Execute
+}
+
+interface IAdaptation {}
+
+interface Adaptation_AnalysisResults_events {
+  event lidarMask : BoolLidarMask
+  event get_lidarMask
+  event plannedLidarMask : BoolLidarMask
+  event get_plannedLidarMask
+}
+
+interface Adaptation_PlanData_set_events {
+  event set_directions : SpinConfig
+}
+
+interface Adaptation_AnalysisResults_set_events {
+  event set_lidarMask : BoolLidarMask
+  event set_plannedLidarMask : BoolLidarMask
+}
+
+interface Adaptation_AnalysisResults_Plan_events {
+  event lidarMask_Plan : BoolLidarMask
+  event get_lidarMask_Plan
+  event plannedLidarMask_Plan : BoolLidarMask
+  event get_plannedLidarMask_Plan
+}
+
+interface Adaptation_RecordedData {}
+
+interface Adaptation_RecordedData_Analyse_events {}
+
+interface Adaptation_PlanData {
+  var directions_var : SpinConfig
+}
+
+interface Adaptation_PlanData_events {
+  event directions : SpinConfig
+  event get_directions
+}
+
+interface Adaptation_RecordedData_ext_events {}
+
+interface Adaptation_InputVars {
+  var laserScan_data : LaserScan
+}
+
+interface Adaptation_InputFlags {
+  var laserScan_flag : boolean
+}
+
+interface Adaptation_RecordedData_events {}
+
+interface Adaptation_PlanData_ext_events {
+  event directions_ext : SpinConfig
+  event get_directions_ext
+}
+
+interface Adaptation_Outputs {
+  event spinConfig : SpinConfig
+}
+
+interface Adaptation_RecordedData_Plan_events {}
+
+interface Adaptation_AnalysisResults {
+  var lidarMask_var : BoolLidarMask
+  var plannedLidarMask_var : BoolLidarMask
+}
+
+interface Adaptation_AnalysisResults_ext_events {
+  event lidarMask_ext : BoolLidarMask
+  event get_lidarMask_ext
+  event plannedLidarMask_ext : BoolLidarMask
+  event get_plannedLidarMask_ext
+}
+
+interface Adaptation_Inputs {
+  event laserScan : LaserScan
+}
+
+interface Adaptation_RecordedData_set_events {}

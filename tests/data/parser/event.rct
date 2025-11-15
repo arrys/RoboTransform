@@ -1,0 +1,5 @@
+package Control
+
+controller Control {
+  event spinConfig : SpinConfig
+}
