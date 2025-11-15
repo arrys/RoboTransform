@@ -45,7 +45,7 @@ ControllerDef:
 ;
 
 VariableList:
-  modifier=VariableModifier vars+=Variable[',']
+  modifier=VariableModifier variables+=Variable[',']
 ;
 
 VariableModifier: 'var' | 'const';
@@ -453,7 +453,7 @@ Interface:
     (
       operations+=OperationSig
       | events+=Event
-      | variableList+=VariableList
+      | variables+=VariableList
       | clocks+=Clock
     )*
   '}'

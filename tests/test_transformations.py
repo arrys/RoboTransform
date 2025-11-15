@@ -8,21 +8,8 @@ def test_messages():
     package = parse_robochart(datapath / Path("Types.rct"))
     dump_messages(package, Path("messages.aadl"))
 
-    # store = MapleKStore(
-    #     datapath / Path("Adaptation_Monitor.rct"),
-    #     datapath / Path("Adaptation_Analyse.rct"),
-    #     datapath / Path("Adaptation_Plan.rct"),
-    #     datapath / Path("Adaptation_Legitimate.rct"),
-    #     datapath / Path("Adaptation_Execute.rct"),
-    #     datapath / Path("Adaptation_Knowledge.rct"),
-    # )
-    # store.verify()
-    # extract_logical(store)
-
 def test_logical():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
-    package = parse_robochart(datapath / Path("Types.rct"))
-
     store = MapleKStore(
         datapath / Path("Adaptation_Monitor.rct"),
         datapath / Path("Adaptation_Analyse.rct"),

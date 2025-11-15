@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from functools import lru_cache
 from pathlib import Path
 
@@ -6,9 +6,9 @@ import arklog
 from textx import metamodel_from_str
 from jinja2 import Environment, FileSystemLoader, Template
 import io
-from typing import Union, Optional
+from typing import Union, Optional, Iterable, Iterator
 
-from robotransform.concepts import all_concepts, RCPackage
+from robotransform.concepts import all_concepts, RCPackage, Import
 
 
 @dataclass
@@ -19,18 +19,49 @@ class MapleKStore:
     legitimate: Path
     execute: Path
     knowledge: Path
+    additional: Optional[Iterable[Path]] = None
+
+    def __iter__(self) -> Iterator[Path]:
+        for f in fields(self):
+            value = getattr(self, f.name)
+            if isinstance(value, Path):
+                yield value
+                continue
+            if isinstance(value, Iterable):
+                for item in value:
+                    if isinstance(item, Path):
+                        yield item
+                continue
 
     def verify(self):
         pass
 
-    def load(self):
-        m = parse_robochart(self.monitor)
-        a = parse_robochart(self.analysis)
-        p = parse_robochart(self.plan)
-        l = parse_robochart(self.legitimate)
-        e = parse_robochart(self.execute)
-        k = parse_robochart(self.knowledge)
-        return m, a, p, l, e, k
+    def parse_imports(self, package: RCPackage, parent_path: Path, visited):
+        stack = [package]
+        while stack:
+            package = stack.pop()
+            for imp in package.imports:
+                name = imp.name.name.parts[-1]
+                if name in visited:
+                    continue
+                path = parent_path / f"{name}.rct"
+                if not path.exists():
+                    arklog.debug(f"Can't import {path}.")
+                    continue
+                subpkg = parse_robochart(path)
+                visited[path] = subpkg
+                stack.append(subpkg)
+        return visited
+
+    def load(self, imports: bool = True) -> dict[Path, RCPackage]:
+        visited = {}
+        for path in self:
+            package = parse_robochart(path)
+            visited[path] = package
+            if imports:
+                visited |= self.parse_imports(package, path.parent, visited)
+        return visited
+
 
 
 @lru_cache(maxsize=1)
@@ -42,10 +73,11 @@ def get_robochart_metamodel(name: str = "robochart.tx"):
 
 
 @lru_cache(maxsize=1)
-def parse_robochart(source: Path) -> RCPackage:
+def parse_robochart(source: Path | str) -> RCPackage:
     arklog.debug(f"Parsing ({source}).")
     metamodel = get_robochart_metamodel()
-    return metamodel.model_from_str(source.read_text())
+    data = source.read_text() if isinstance(source, Path) else source
+    return metamodel.model_from_str(data)
 
 
 @lru_cache(maxsize=2)
@@ -85,7 +117,7 @@ def dump_messages(package: RCPackage, output: Optional[Union[io.TextIOBase, Path
 def dump_logical(store: MapleKStore, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
     template = get_template("logical")
     output = output if output else Path("output/generated/LogicalArchitecture.aadl")
-    write_output(template.render(elements=store.load()), output)
+    write_output(template.render(packages=store.load().values()), output)
 
 
 def main():

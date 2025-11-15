@@ -29,6 +29,13 @@ class ControllerDef:
         return f"{self.name}: ({use_count} uses), ({provide_count} provides), ({require_count} requires), ({connection_count} connections), ({machine_count} machines, ({event_count} events), ({operation_count} operations), ({variable_count} variables)"
 
 
+class Variable:
+    def __init__(self, name: str, kind, initial, parent: Any):
+        self.name = name
+        self.type = kind
+        self.initial = initial
+
+
 class Type:
     def __init__(self, source: FunctionType, target: Optional[Type], parent: Any):
         self.source = source
@@ -63,10 +70,49 @@ class RecordType:
         return f"{self.name}({self.fields})"
 
 
+class Function:
+    def __init__(self, name: str, parameters, kind, body, parent: Any):
+        self.name = name
+        self.parameters = parameters
+        self.kind = kind
+        self.body = body
+
+
+class RCModule:
+    def __init__(self, name: str, parent: Any):
+        self.name = name
+
+class VariableList:
+    def __init__(self, modifier, variables, parent: Any):
+        self.modifier = modifier
+        self.variables = variables
+
+
+class Interface:
+    def __init__(self, name: str, operations, events, variables: List[VariableList], clocks, parent: Any):
+        self.name = name
+        self.operations = operations
+        self.events = events
+        self._variables = variables
+        self.clocks = clocks
+
+    @property
+    def variables(self) -> List[Variable]:
+        return [var for v in self._variables for var in v.variables]
+
+
+class RoboticPlatformDef:
+    def __init__(self, name: str, parent: Any):
+        self.name = name
+
+class OperationDef:
+    def __init__(self, name: str, parent: Any):
+        self.name = name
+
 class RCPackage:
-    def __init__(self, name, imports, controllers: List[ControllerDef], modules, functions, types: List[RecordType],
-                 machines, interfaces,
-                 robots, operations):
+    def __init__(self, name: QualifiedName, imports: List[Import], controllers: List[ControllerDef], modules: List[RCModule], functions: List[Function], types: List[RecordType],
+                 machines: List[StateMachineDef], interfaces: List[Interface],
+                 robots: List[RoboticPlatformDef], operations: List[OperationDef]):
         self.name = name
         self.imports = imports
         self.controllers = controllers
@@ -79,10 +125,7 @@ class RCPackage:
         self.operations = operations
 
     def __repr__(self):
-        import_count = len(self.imports)
-        controller_count = len(self.controllers)
-        module_count = len(self.modules)
-        return f"{self.name}: ({import_count} imports), ({controller_count} controllers), ({module_count} modules)"
+        return f"{self.name}"
 
 
 class QualifiedName:
@@ -97,9 +140,18 @@ class StateMachineDef:
     def __init__(self, name, interfaces, provides, requires, variables, events, nodes, transitions, clocks,
                  parent: Any):
         self.name = name
+        self.interfaces = interfaces
+        self.provides = provides
+        self.requires = requires
+        self._variables = variables
+        self.events = events
         self.nodes = nodes
+        self.clocks = clocks
         self.transitions = transitions
 
+    @property
+    def variables(self) -> List[Variable]:
+        return [var for v in self._variables for var in v.variables]
 
 class Transition:
     def __init__(self, name, source, target, trigger, reset, deadline, condition, action, parent: Any):
