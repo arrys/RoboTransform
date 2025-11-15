@@ -12,14 +12,8 @@ from robotransform.concepts import all_concepts, RCPackage, Import
 
 
 @dataclass
-class MapleKStore:
-    monitor: Path
-    analysis: Path
-    plan: Path
-    legitimate: Path
-    execute: Path
-    knowledge: Path
-    additional: Optional[Iterable[Path]] = None
+class Store:
+    packages: Iterable[Path]
 
     def __iter__(self) -> Iterator[Path]:
         for f in fields(self):
@@ -32,9 +26,6 @@ class MapleKStore:
                     if isinstance(item, Path):
                         yield item
                 continue
-
-    def verify(self):
-        pass
 
     def parse_imports(self, package: RCPackage, parent_path: Path, visited):
         stack = [package]
@@ -62,6 +53,30 @@ class MapleKStore:
                 visited |= self.parse_imports(package, path.parent, visited)
         return visited
 
+
+@dataclass
+class MapleKStore(Store):
+    monitor: Path
+    analysis: Path
+    plan: Path
+    legitimate: Path
+    execute: Path
+    knowledge: Path
+
+    def __init__(self, monitor: Path, analysis: Path, plan: Path, legitimate: Path, execute: Path, knowledge: Path,
+                 additional: Optional[Iterable[Path]] = None):
+        self.monitor = monitor
+        self.analysis = analysis
+        self.plan = plan
+        self.legitimate = legitimate
+        self.execute = execute
+        self.knowledge = knowledge
+        self.packages = [monitor, analysis, plan, legitimate, execute, knowledge]
+        if additional is not None:
+            self.packages += additional
+
+    def verify(self):
+        pass
 
 
 @lru_cache(maxsize=1)
@@ -108,13 +123,13 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     return data
 
 
-def dump_messages(package: RCPackage, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
+def dump_messages(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
     template = get_template("messages")
     output = output if output else Path("output/generated/messages/messages.aadl")
-    write_output(template.render(types=package.types), output)
+    write_output(template.render(packages=store.load().values()), output)
 
 
-def dump_logical(store: MapleKStore, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
+def dump_logical(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
     template = get_template("logical")
     output = output if output else Path("output/generated/LogicalArchitecture.aadl")
     write_output(template.render(packages=store.load().values()), output)
