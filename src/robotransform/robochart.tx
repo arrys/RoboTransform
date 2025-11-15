@@ -265,13 +265,18 @@ Node: State | Initial | Junction | Final | ProbabilisticJunction;
 
 State:
   'state' name=ID '{'
-    (
-      nodes+=Node
-      | transitions+=Transition
-      | actions+=Action
-    )*
+    body=StateBody
+    //(
+    //  nodes+=Node
+    //  | transitions+=Transition
+    //  | actions+=Action
+    //)*
   '}'
 ;
+StateBody: elements*=StateBodyContent;
+StateBodyContent: /[^{}]+/ | NestedStateBlock;
+NestedStateBlock: '{' body=StateBody '}';
+
 
 Initial:
   'initial' name=QualifiedName
