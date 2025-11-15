@@ -1,11 +1,12 @@
 from pathlib import Path
 
-from src.robotransform.main import MapleKStore, dump_messages, parse_robochart, dump_logical, Store
+from src.robotransform.main import MapleKStore, dump_messages, dump_logical, Store
 
 
 def test_messages():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
     dump_messages(Store((datapath / Path("Types.rct"),)), Path("messages.aadl"))
+
 
 def test_logical():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"

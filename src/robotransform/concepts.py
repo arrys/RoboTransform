@@ -8,6 +8,7 @@ class Node:
     def __init__(self, parent: Optional[Any] = None):
         self.parent = parent
 
+
 class ControllerDef(Node):
     def __init__(self, name, uses, provides, requires, connections, machines, events, operations, variables,
                  parent: Any):
@@ -137,6 +138,7 @@ class OperationDef(Node):
     def __init__(self, name: str, parent: Any):
         super().__init__(parent)
         self.name = name
+
 
 class RCPackage(Node):
     def __init__(self, name: QualifiedName, imports: List[Import], controllers: List[ControllerDef],

@@ -8,7 +8,7 @@ from jinja2 import Environment, FileSystemLoader, Template
 import io
 from typing import Union, Optional, Iterable, Iterator
 
-from robotransform.concepts import all_concepts, RCPackage, Import
+from robotransform.concepts import all_concepts, RCPackage
 
 
 @dataclass
