@@ -9,6 +9,7 @@ import io
 from typing import Union, Optional, Iterable, Iterator
 
 from robotransform.concepts import all_concepts, RCPackage
+from robotransform.filters import typename_to_port
 
 
 @dataclass
@@ -98,6 +99,8 @@ def parse_robochart(source: Path | str) -> RCPackage:
 @lru_cache(maxsize=2)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
+    environment.filters["typename_to_port"] = typename_to_port # For use with pipes
+    # environment.globals["typename_to_port"] = typename_to_port # For use as a function
     templates = {
         "messages": "messages.aadl",
         "logical": "logical.aadl",
