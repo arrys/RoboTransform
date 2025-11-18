@@ -5,6 +5,10 @@ History
 NEXT (2025-)
 ------------
 
+0.0.2 (2025-11-18)
+------------------
+* Improve template generation.
+
 0.0.1 (2025-11-15)
 ------------------
 * Initial version missing some parser features.
