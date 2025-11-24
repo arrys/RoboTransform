@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "robotransform"
-version = "0.0.2"
+version = "0.0.3"
 description="Perform model transformations for the RoboSapiens project."
 authors = [
     {name = "Arkadiusz Michał Ryś", email = "Arkadiusz.Michal.Rys@gmail.com"},
