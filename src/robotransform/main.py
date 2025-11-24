@@ -40,9 +40,9 @@ class Store:
                 if not path.exists():
                     arklog.debug(f"Can't import {path}.")
                     continue
-                subpkg = parse_robochart(path)
-                visited[path] = subpkg
-                stack.append(subpkg)
+                sub_package = parse_robochart(path)
+                visited[path] = sub_package
+                stack.append(sub_package)
         return visited
 
     def load(self, imports: bool = True) -> dict[Path, RCPackage]:
