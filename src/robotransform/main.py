@@ -8,8 +8,8 @@ from jinja2 import Environment, FileSystemLoader, Template
 import io
 from typing import Union, Optional, Iterable, Iterator
 
-from robotransform.concepts import all_concepts, RCPackage
-from robotransform.filters import typename_to_port
+from robotransform.concepts import all_concepts, Package
+from robotransform.filters import type_to_port
 
 
 @dataclass
@@ -28,7 +28,7 @@ class Store:
                         yield item
                 continue
 
-    def parse_imports(self, package: RCPackage, parent_path: Path, visited):
+    def parse_imports(self, package: Package, parent_path: Path, visited):
         stack = [package]
         while stack:
             package = stack.pop()
@@ -45,7 +45,7 @@ class Store:
                 stack.append(sub_package)
         return visited
 
-    def load(self, imports: bool = True) -> dict[Path, RCPackage]:
+    def load(self, imports: bool = True) -> dict[Path, Package]:
         visited = {}
         for path in self:
             package = parse_robochart(path)
@@ -89,7 +89,7 @@ def get_robochart_metamodel(name: str = "robochart.tx"):
 
 
 @lru_cache(maxsize=1)
-def parse_robochart(source: Path | str) -> RCPackage:
+def parse_robochart(source: Path | str) -> Package:
     arklog.debug(f"Parsing ({source}).")
     metamodel = get_robochart_metamodel()
     data = source.read_text() if isinstance(source, Path) else source
@@ -99,8 +99,8 @@ def parse_robochart(source: Path | str) -> RCPackage:
 @lru_cache(maxsize=2)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["typename_to_port"] = typename_to_port # For use with pipes
-    # environment.globals["typename_to_port"] = typename_to_port # For use as a function
+    environment.filters["type_to_port"] = type_to_port # For use with pipes
+    # environment.globals["type_to_port"] = type_to_port # For use as a function
     templates = {
         "messages": "messages.aadl",
         "logical": "logical.aadl",

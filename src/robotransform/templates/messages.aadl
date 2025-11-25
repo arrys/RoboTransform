@@ -18,7 +18,8 @@ public
         {{ field.name }}: provides data access Base_Types::Unsigned_8;
           {%- else %}
         -- Unknown type '{{ field.typename }}'; adjust mapping
-        {{ field.name }}: provides data access Data_Model::Generic_Type;
+        -- Possible types: Boolean, Character, Float, Float_32, Float_64, Integer, Integer_8, Integer_16, Integer_32, Integer_64, Natural, String, Unsigned_8, Unsigned_16, Unsigned_32, Unsigned_64
+        {{ field.name }}: provides data access Base_Types::String;
           {%- endif %}
         {%- endfor %}
     end {{type.name}};

@@ -1,4 +1,4 @@
-RCPackage:
+Package:
   'package' name=QualifiedName? (
     'diagram' ID
     | imports+=Import
@@ -9,7 +9,7 @@ RCPackage:
     | machines+=StateMachineDef
     | operations+=OperationDef
     | functions+=Function
-    | modules+=RCModule
+    | modules+=Module
   )*
 ;
 
@@ -19,12 +19,12 @@ Import: 'import' name=QualifiedNameWithWildcard;
 
 QualifiedNameWithWildcard: name=QualifiedName ('::*')?;
 
-RCModule:
+Module:
   'module' name=ID '{' (connections+=Connection | nodes+=ConnectionNode)* '}'
 ;
 
 Connection:
-  'connection' from=QualifiedName 'on' efrom=QualifiedName 'to' to=QualifiedName 'on' eto=QualifiedName ('(' async?='_async' ')')? ('[' bidirec?='mult' ']')?
+  'connection' source=QualifiedName 'on' event_source=QualifiedName 'to' target=QualifiedName 'on' event_target=QualifiedName ('(' asynchronous?='_async' ')')? ('[' bidirectional?='mult' ']')?
 ;
 
 ConnectionNode: Controller | StateMachine | RoboticPlatform;
@@ -51,7 +51,7 @@ VariableList:
 VariableModifier: 'var' | 'const';
 
 Variable:
-  name=ID ':' kind=Type ('=' initial=Expression)?
+  name=ID ':' type=Type ('=' initial=Expression)?
 ;
 
 Type: source=FunctionType ('<->' target=Type)?;
@@ -70,7 +70,7 @@ VectorDef: 'vector' '(' base=Type ',' size=Atomic ')';
 
 MatrixDef: 'matrix' '(' base=Type ',' rows=Atomic ',' columns=Atomic ')';
 
-TypeRef: kind=SetType | kind=SeqType | kind=AnyType | '(' kind=Type ')' | kind=QualifiedName;
+TypeRef: type=SetType | type=SeqType | type=AnyType | '(' type=Type ')' | type=QualifiedName;
 
 SetType: 'Set(' domain=Type ')';
 
@@ -101,7 +101,7 @@ Atomic:
   | TupleExp
 ;
 
-TypeLit: kind=QualifiedName '::' literal=QualifiedName;
+TypeLit: type=QualifiedName '::' literal=QualifiedName;
 EqualDelim: '<' (values+=PlusMinus[','])? '>';
 
 RefExp:
@@ -117,14 +117,22 @@ FieldDefinition:
 ;
 
 Expression:
+  expression=ForAll
+  | expression=Exists
+  | expression=LambdaExp
+  | expression=Iff
+;
+
+ForAll:
   'forall' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
-  | ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
-  | LambdaExp
-  | Iff
+;
+
+Exists:
+  ('exists' | unique?='exists1') variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' predicate=Expression
 ;
 
 VariableNoInit:
-  name=ID ':' kind=Type
+  name=ID ':' type=Type
 ;
 
 LambdaExp:
@@ -151,7 +159,7 @@ Not:
   'not' exp=Not | exp=Comp
 ;
 
-Comp: left=DefiniteDescription (Comparison right=DefiniteDescription | 'in' set=DefiniteDescription)*;
+Comp: left=DefiniteDescription (comp=Comparison right=DefiniteDescription | 'in' set=DefiniteDescription)*;
 
 DefiniteDescription:
   'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
@@ -164,7 +172,7 @@ LetExpression:
 ;
 
 Declaration:
-  name=ID '==' value=Expression
+  name=ID '==' expression=Expression
 ;
 
 IfExpression:
@@ -173,7 +181,7 @@ IfExpression:
 ;
 
 TypedExpression:
-  expression=PlusMinus ('as' kind=Type | 'is' kind=Type)?
+  expression=PlusMinus ('as' type=Type | 'is' type=Type)?
 ;
 
 PlusMinus:
@@ -188,7 +196,7 @@ CatExp:
   expression=Neg ('cat' right=Neg | '^' right=Neg)*
 ;
 
-Neg: '-' exp=Neg | exp=Selection;
+Neg: '-' expression=Neg | expression=Selection;
 
 Selection:
   expression=ArrayExp ('.' member=QualifiedName)*
@@ -227,18 +235,18 @@ TupleExp:
 ;
 
 Comparison:
-  '==' right=DefiniteDescription
-  | '!=' right=DefiniteDescription
-  | '>'  right=DefiniteDescription
-  | '>=' right=DefiniteDescription
-  | '<'  right=DefiniteDescription
-  | '<=' right=DefiniteDescription
-  | 'in' set=DefiniteDescription
+  operator='==' right=DefiniteDescription
+  | operator='!=' right=DefiniteDescription
+  | operator='>'  right=DefiniteDescription
+  | operator='>=' right=DefiniteDescription
+  | operator='<'  right=DefiniteDescription
+  | operator='<=' right=DefiniteDescription
+  | operator='in' set=DefiniteDescription
 ;
 
-Event: broadcast?='_broadcast'? 'event' name=ID (':' kind=Type)?;
+Event: broadcast?='_broadcast'? 'event' name=ID (':' type=Type)?;
 
-Operation: OperationRef | OperationDef;
+Operation: operation=OperationRef | operation=OperationDef;
 
 OperationDef:
   'operation' name=ID '(' (parameters+=Parameter[','])? ')' '{' (
@@ -258,14 +266,14 @@ OperationDef:
 ;
 
 Parameter:
-  name=ID ':' kind=Type
+  name=ID ':' type=Type
 ;
 
 Node: State | Initial | Junction | Final | ProbabilisticJunction;
 
 State:
   'state' name=ID '{'
-    body=StateBody
+    body=Body
     //(
     //  nodes+=Node
     //  | transitions+=Transition
@@ -273,10 +281,6 @@ State:
     //)*
   '}'
 ;
-StateBody: elements*=StateBodyContent;
-StateBodyContent: /[^{}]+/ | NestedStateBlock;
-NestedStateBlock: '{' body=StateBody '}';
-
 
 Initial:
   'initial' name=QualifiedName
@@ -312,23 +316,23 @@ Communication:
   (
     '[|'
     (
-      _from=QualifiedName '=' 'from'
-      ( '|]' | '|' _predicate=Expression '|]' )
-      | _predicate=Expression? '|]'
+      source=QualifiedName '=' 'from'
+      ( '|]' | '|' predicate=Expression '|]' )
+      | predicate=Expression? '|]'
     )
   )?
   (
-    kind=InputType parameter=QualifiedName
-    | kind=OutputType value=CallExp
-    | kind=SyncType value=CallExp
+    type=InputType
+    | type=OutputType
+    | type=SyncType
   )?
 ;
 
-InputType: '?';
+InputType: '?' parameter=QualifiedName;
 
-OutputType: '!';
+OutputType: '!' value=CallExp;
 
-SyncType: '.';
+SyncType: '.' value=CallExp;
 
 ClockReset: '#' clock=QualifiedName;
 
@@ -413,7 +417,7 @@ StateMachine: StateMachineDef | StateMachineRef;
 StateMachineDef:
   'stm' name=ID '{'
     (
-      'uses' interfaces+=QualifiedName[',']
+      'uses' uses+=QualifiedName[',']
       | 'provides' provides+=QualifiedName[',']
       | 'requires' requires+=QualifiedName[',']
       | variables+=VariableList
@@ -474,7 +478,7 @@ RecordType:
 ;
 
 Field:
-  name=ID ':' kind=Type
+  name=ID ':' type=Type
 ;
 
 Enumeration:
@@ -493,14 +497,14 @@ NamedExpression:
 
 // TODO The FunctionBody is there to parse all contents of the function and replaces the pre and post condition parsing to simplify the translation to textx
 Function:
-  'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' kind=Type
-  '{' body=FunctionBody
+  'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' type=Type
+  '{' body=Body
     //( 'precondition' preconditions+=Expression | 'postcondition' postconditions+=Expression)*
   '}'
 ;
-FunctionBody: elements*=FunctionBodyContent;
-FunctionBodyContent: /[^{}]+/ | NestedBlock;
-NestedBlock: '{' body=FunctionBody '}';
+Body: elements*=BodyContent;
+BodyContent: /[^{}]+/ | NestedBlock;
+NestedBlock: '{' body=Body '}';
 
 Comment:
   /\/\/.*$/

@@ -69,6 +69,7 @@ def test_types_parsing():
 def test_module_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("module.rct"))
+    print(rcpackage.modules)
 
 
 def test_problem_parsing():
