@@ -95,3 +95,8 @@ def test_execute_parsing():
 def test_knowledge_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     rcpackage = parse_robochart(datapath / Path("knowledge.rct"))
+
+def test_case_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "screw"
+    for file_path in datapath.iterdir():
+        rcpackage = parse_robochart(file_path)
