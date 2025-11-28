@@ -2,6 +2,11 @@
 History
 =======
 
+0.0.4 (2025-11-28)
+------------
+* Opt for variables instead of variable lists.
+* Simplify types in the templates.
+
 0.0.3 (2025-11-24)
 ------------
 * Export stores and dumps.
