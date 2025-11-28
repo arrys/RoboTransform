@@ -28,12 +28,12 @@ public
     features
       {%- for interface in package.interfaces -%}
         {%- for variable in interface.variables %}
-      {{ render_port(variable.name, 'in',  variable.type) }}
+      {{ render_port(variable.name, "in",  variable.type) }}
         {%- endfor %}
       {%- endfor %}
       {%- for machine in package.machines -%}
         {%- for variable in machine.variables %}
-      {{ render_port(variable.name, 'in',  variable.type) }}
+      {{ render_port(variable.name, "in",  variable.type) }}
         {%- endfor %}
       {%- endfor -%}
       {%- endif %}

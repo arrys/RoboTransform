@@ -20,9 +20,9 @@ def type_to_aadl_type(type) -> str:
     # String,
     # Unsigned_8, Unsigned_16, Unsigned_32, Unsigned_64
     mapping = {
-        'boolean': "Base_Types::Boolean",
-        'nat': "Base_Types::Natural",
-        'real': "Base_Types::Float",
+        "boolean": "Base_Types::Boolean",
+        "nat": "Base_Types::Natural",
+        "real": "Base_Types::Float",
     }
     # TODO Seq -> Array[...]
     # TODO Matrix to Array[Array[...]]

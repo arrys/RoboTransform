@@ -8,9 +8,9 @@ from jinja2 import Environment, FileSystemLoader, Template
 import io
 from typing import Union, Optional, Iterable, Iterator
 
-from robotransform.concepts import all_concepts, Package, Variable
+from robotransform.concepts import all_concepts, Package
 from robotransform.filters import type_to_port, type_to_aadl_type
-from robotransform.processors import flatten_product_type, flatten_function_type, flatten_variable_list, convert_variable_no_init
+from robotransform.processors import processors
 
 
 @dataclass
@@ -86,12 +86,7 @@ def get_robochart_metamodel(name: str = "robochart.tx"):
     arklog.debug(f"Loading ({name}) metamodel.")
     metamodel_path = Path(__file__).resolve().parent / name
     metamodel = metamodel_from_str(metamodel_path.read_text(), classes=all_concepts(), memoization=True)
-    metamodel.register_obj_processors({
-        'ProductType': flatten_product_type,
-        'FunctionType': flatten_function_type,
-        'VariableList': flatten_variable_list,
-        'VariableNoInit': convert_variable_no_init,
-    })
+    metamodel.register_obj_processors(processors)
     return metamodel
 
 
@@ -116,7 +111,7 @@ def get_template(name: str) -> Template:
     if found := templates.get(name):
         return environment.get_template(found)
     else:
-        raise ValueError(f"No template found for name '{name}'")
+        raise ValueError(f"No template found for name ({name}).")
 
 
 def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> str:
@@ -130,7 +125,7 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
         output.write(data)
         output.flush()
     else:
-        raise TypeError(f"Unsupported output type: {type(output)}.")
+        raise TypeError(f"Unsupported output type ({type(output)}).")
     return data
 
 

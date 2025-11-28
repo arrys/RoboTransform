@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from inspect import Parameter
 from typing import Type as ClassType, Any, List, Optional, Union
 
 
@@ -242,27 +241,19 @@ class Node:  # TODO Add subs
 @dataclass
 class Type:
     source: FunctionType
-    parent: Any
-    target: Optional[Type]
+    target: Optional[Type] = None
+    parent: Any = None
 
     def __repr__(self):
         if self.target:
             return f"{self.source} <-> {self.target}"
         return f"{self.source}"
 
-
 @dataclass
 class Field:
     name: str
     type: Type
     parent: Any
-
-    @property
-    def typename(self) -> str:
-        return str(self.type)
-
-    def __repr__(self):
-        return f"{self.name}[{self.type}]"
 
 
 @dataclass
@@ -271,9 +262,11 @@ class RecordType:
     fields: List[Field]
     parent: Any
 
-    def __repr__(self):
-        return f"{self.name}({self.fields})"
-
+@dataclass
+class Parameter:
+    name: str
+    type: Type
+    parent: Any
 
 @dataclass
 class Function:
@@ -543,7 +536,7 @@ class TypeRef:
 @dataclass
 class VectorDef:
     base: Type
-    size: Atomic
+    size: int # TODO Add processor to set this to into from Atomic
     parent: Any
 
 
@@ -567,7 +560,8 @@ class VectorType:
 @dataclass
 class ProductType:
     types: List[Union[VectorType, TypeRef]]
-    parent: Any
+    flat_types: List[VectorType] = field(default_factory=list)
+    parent: Any = None
 
     def __repr__(self):
         if len(self.types) > 1:
