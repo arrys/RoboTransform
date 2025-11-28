@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from inspect import Parameter
 from typing import Type as ClassType, Any, List, Optional, Union
 
@@ -15,12 +15,8 @@ class ControllerDef:
     machines: List[Union[StateMachineDef, StateMachineRef]]
     events: List[Event]
     operations: List[Operation]
-    variables: List[VariableList]
+    variables: List[Variable]
     parent: Any
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return [var for v in self.variables for var in v.variables]
 
 
 @dataclass
@@ -59,7 +55,9 @@ class Variable:
     name: str
     type: Type
     parent: Any
-    initial: Optional[Expression]
+    initial: Optional[Expression] = None
+    modifier: Optional[VariableModifier] = None
+
 
 @dataclass
 class Expression:
@@ -68,47 +66,28 @@ class Expression:
 
 
 @dataclass
-class VariableNoInit:
-    name: str
-    type: Type
-    parent: Any
-
-
-@dataclass
 class ForAll:
-    variables: List[VariableNoInit]
+    variables: List[Variable]
     predicate: Expression
     parent: Any
     suchthat: Optional[Expression]
 
-    @property
-    def unpacked_variables(self) -> List[VariableNoInit]:
-        return self.variables
-
 
 @dataclass
 class Exists:
-    variables: List[VariableNoInit]
+    variables: List[Variable]
     unique: bool
     predicate: Expression
     parent: Any
     suchthat: Optional[Expression]
 
-    @property
-    def unpacked_variables(self) -> List[VariableNoInit]:
-        return self.variables
-
 
 @dataclass
 class LambdaExp:
-    variables: List[VariableNoInit]
+    variables: List[Variable]
     predicate: Expression
     parent: Any
     suchthat: Optional[Expression]
-
-    @property
-    def unpacked_variables(self) -> List[VariableNoInit]:
-        return self.variables
 
 
 @dataclass
@@ -157,14 +136,10 @@ class Comp:
 
 @dataclass
 class DefiniteDescription:
-    variables: List[VariableNoInit]
+    variables: List[Variable]
     expression: Union[Expression, LetExpression]
     parent: Any
     suchthat: Optional[Expression]
-
-    @property
-    def unpacked_variables(self) -> List[VariableNoInit]:
-        return self.variables
 
 
 @dataclass
@@ -329,17 +304,6 @@ class Module:
 
 
 @dataclass
-class VariableList:
-    modifier: VariableModifier
-    variables: List[Variable]
-    parent: Any
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return self.variables
-
-
-@dataclass
 class VariableModifier:
     parent: Any
 
@@ -351,11 +315,7 @@ class Interface:
     events: List[Event]
     parent: Any
     clocks: List[Clock]
-    variables: List[VariableList]
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return [var for v in self.variables for var in v.variables]
+    variables: List[Variable]
 
 
 @dataclass
@@ -380,14 +340,7 @@ class RoboticPlatformDef:
     operations: List[OperationSig]
     events: List[Event]
     parent: Any
-    variables: List[VariableList]
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return [var for v in self.variables for var in v.variables]
-
-    # @property
-    # def variables(self)
+    variables: List[Variable]
 
 
 @dataclass
@@ -399,16 +352,12 @@ class OperationDef:
     postconditions: List[Expression]
     uses: List[QualifiedName]
     provides: List[QualifiedName]
-    variables: List[VariableList]
+    variables: List[Variable]
     events: List[Event]
     nodes: List[Node]
     transitions: List[Transition]
     clock: List[Transition]
     parent: Any
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return [var for v in self.variables for var in v.variables]
 
 
 @dataclass
@@ -423,9 +372,6 @@ class Package:
     interfaces: List[Interface]
     robots: List[RoboticPlatformDef]
     operations: List[OperationDef]
-
-    def __repr__(self):
-        return f"{self.name}"
 
 
 @dataclass
@@ -456,11 +402,7 @@ class StateMachineDef:
     transitions: List[Transition]
     clocks: List[Clock]
     parent: Any
-    variables: List[VariableList]
-
-    @property
-    def unpacked_variables(self) -> List[Variable]:
-        return [var for v in self.variables for var in v.variables]
+    variables: List[Variable]
 
 
 @dataclass
@@ -565,9 +507,11 @@ class Import:
 @dataclass
 class FunctionType:
     source: ProductType
-
     parent: Any
     target: Optional[FunctionType]
+    # added by processor
+    source_chain: list = field(default_factory=list)
+    final_target: Any = None
 
     def __repr__(self):
         if self.target:

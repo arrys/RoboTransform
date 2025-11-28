@@ -1,5 +1,5 @@
 {%- macro render_port(name, direction, type) -%}
-  {{ name }}: {{ direction }} {{ type | type_to_port }} port messages::{{ type }};
+  {{ name }}: {{ direction }} {{ type | type_to_port }} port {{ type | type_to_aadl_type}};
 {%- endmacro -%}
 
 {%- macro render_state_threads(machine) -%}
@@ -22,17 +22,17 @@ public
   with messages, Base_Types;
 {%- for package in packages %}
   process {{package.name}}
-    {%- set interface_vars = package.interfaces | map(attribute="unpacked_variables") | sum(start=[]) -%}
-    {%- set machine_vars = package.machines | map(attribute="unpacked_variables") | sum(start=[]) -%}
+    {%- set interface_vars = package.interfaces | map(attribute="variables") | sum(start=[]) -%}
+    {%- set machine_vars = package.machines | map(attribute="variables") | sum(start=[]) -%}
     {%- if interface_vars or machine_vars %}
     features
       {%- for interface in package.interfaces -%}
-        {%- for variable in interface.unpacked_variables %}
+        {%- for variable in interface.variables %}
       {{ render_port(variable.name, 'in',  variable.type) }}
         {%- endfor %}
       {%- endfor %}
       {%- for machine in package.machines -%}
-        {%- for variable in machine.unpacked_variables %}
+        {%- for variable in machine.variables %}
       {{ render_port(variable.name, 'in',  variable.type) }}
         {%- endfor %}
       {%- endfor -%}
