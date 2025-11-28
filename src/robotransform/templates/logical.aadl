@@ -1,5 +1,5 @@
-{%- macro render_port(name, direction, typename) -%}
-  {{ name }}: {{ direction }} {{ typename | typename_to_port }} port messages::{{ typename }};
+{%- macro render_port(name, direction, type) -%}
+  {{ name }}: {{ direction }} {{ type | type_to_port }} port {{ type | type_to_aadl_type}};
 {%- endmacro -%}
 
 {%- macro render_state_threads(machine) -%}
@@ -19,7 +19,7 @@ end {{ state.name }}.impl;
 
 package LogicalArchitecture
 public
-  with messages, Base_Types, MBED;
+  with messages, Base_Types;
 {%- for package in packages %}
   process {{package.name}}
     {%- set interface_vars = package.interfaces | map(attribute="variables") | sum(start=[]) -%}
@@ -28,12 +28,12 @@ public
     features
       {%- for interface in package.interfaces -%}
         {%- for variable in interface.variables %}
-      {{ render_port(variable.name, 'in',  variable.type) }}
+      {{ render_port(variable.name, "in",  variable.type) }}
         {%- endfor %}
       {%- endfor %}
       {%- for machine in package.machines -%}
         {%- for variable in machine.variables %}
-      {{ render_port(variable.name, 'in',  variable.type) }}
+      {{ render_port(variable.name, "in",  variable.type) }}
         {%- endfor %}
       {%- endfor -%}
       {%- endif %}
