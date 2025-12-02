@@ -1,17 +1,11 @@
-def type_to_port(type) -> str:
+def type_to_port(_type) -> str:
     # TODO this is wrong
-    typename = str(type)
-    data_types = {"int", "integer", "real", "float", "double", "string"}
-    mixed_types = {"event_data", "event data"}
-
-    if typename in data_types:
-        return "data"
-    if typename in mixed_types:
-        return "event data"
+    if str(_type) in {"event", }:
+        return "event"
     return "data"
 
-def type_to_aadl_type(type) -> str:
-    typename = str(type)
+def type_to_aadl_type(_type) -> str:
+    typename = str(_type)
     # Boolean,
     # Character,
     # Float, Float_32, Float_64,
@@ -21,9 +15,15 @@ def type_to_aadl_type(type) -> str:
     # Unsigned_8, Unsigned_16, Unsigned_32, Unsigned_64
     mapping = {
         "boolean": "Base_Types::Boolean",
-        "nat": "Base_Types::Natural",
-        "real": "Base_Types::Float",
+        "nat"    : "Base_Types::Natural",
+        "real"   : "Base_Types::Float",
     }
     # TODO Seq -> Array[...]
     # TODO Matrix to Array[Array[...]]
+    # REASON: AADL does not support variable length arrays
+    # TODO Very hacky, not correct
+    if typename.startswith("[") and typename.endswith("]"):
+        typename = typename[1:-1]
+    elif "*" in typename:
+        typename = typename.split("*")[0]
     return mapping.get(typename, f"messages::{typename}")

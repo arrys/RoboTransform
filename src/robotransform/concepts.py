@@ -566,7 +566,7 @@ class ProductType:
     def __repr__(self):
         if len(self.types) > 1:
             joined = "*".join(map(str, self.types))
-            return f"{joined}]"
+            return f"{joined}"
         return f"{self.types[0]}"
 
 
@@ -576,7 +576,7 @@ class SeqType:
     parent: Any
 
     def __repr__(self):
-        return f"Seq({self.domain})"
+        return f"[{self.domain}]"
 
 
 @dataclass
