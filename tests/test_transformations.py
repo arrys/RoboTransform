@@ -26,4 +26,5 @@ def test_nested_state_machines():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
     for filepath in (Path("Adaptation_Analyse.rct"), Path("Adaptation_Plan.rct")):
         store = Store((datapath / filepath,))
+        package = store.load().get(datapath / filepath)
         dump_logical(store, Path(f"{filepath.stem}_logical.aadl"))
