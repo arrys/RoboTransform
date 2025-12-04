@@ -7,5 +7,5 @@ __pycache__/
 output
 #ecore
 
-tests/logical.aadl
-tests/messages.aadl
+tests/*logical.aadl
+tests/*messages.aadl

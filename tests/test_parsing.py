@@ -49,12 +49,25 @@ def test_controller_parsing():
     assert len(package.imports) == 7
     assert str(package.imports[6]) == "Types::*"
     controller = package.controllers[0]
-    print(controller)
 
 
 def test_state_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
+    assert str(package.name) == "Adaptation_Execute"
+    assert len(package.imports) == 1
+    assert str(package.imports[0]) == "Types::*"
+    assert len(package.machines) == 1
+    machine = package.machines[0]
+    assert str(machine.name) == "Adaptation_Execute"
+    nodes = machine.nodes
+    assert len(nodes) == 5
+    transitions = machine.transitions
+
+    assert len(transitions) == 5
+    assert len(machine.variables) == 0
+    assert len(machine.provides) == 0
+    assert len(machine.requires) == 0
 
 
 def test_record_parsing():
@@ -77,25 +90,31 @@ def test_problem_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("problem.rct"))
 
+
 def test_monitor_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("monitor.rct"))
+
 
 def test_analyse_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("analyse.rct"))
 
+
 def test_plan_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("plan.rct"))
+
 
 def test_execute_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("execute.rct"))
 
+
 def test_knowledge_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("knowledge.rct"))
+
 
 def test_variable_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
@@ -109,6 +128,7 @@ def test_variable_parsing():
             modifier_counts[variable.modifier] += 1
     assert modifier_counts["const"] == 4
     assert modifier_counts["var"] == 6
+
 
 def test_case_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "screw"

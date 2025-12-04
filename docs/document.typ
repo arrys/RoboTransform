@@ -54,7 +54,7 @@ VectorType returns Type:
 
 = Introduction
 
-== Differences
+== Grammar differences
 
 The grammar has key differences from the original RoboSAPIENS #xtext grammar.
 #figure(
@@ -91,5 +91,12 @@ As the grammar is based on #textx, we use the built-in terminals where possible.
 
 Lastly we replaced all the rules which make use of subclassing, simply because #textx does not support these.
 #subclassing
+
+== Transformation
+The current transformation does not support Matrices and Sequences. This is because AADL doesn't properly support unbounded arrays.
+We also don't parse nested elements like state machine states.
+The event to port mapping is missing.
+The transition and connection parts might not be correct.
+We don't convert all Variables and Types to data because this would add a lot of extra.
 
 #bibliography("references.bib")
