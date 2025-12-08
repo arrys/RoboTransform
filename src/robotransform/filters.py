@@ -27,3 +27,6 @@ def type_to_aadl_type(_type) -> str:
     elif "*" in typename:
         typename = typename.split("*")[0]
     return mapping.get(typename, f"messages::{typename}")
+
+def aadl_case_fix(indetifier: str) -> str:
+    return identifier
