@@ -2,6 +2,12 @@
 History
 =======
 
+0.0.6 (2025-12-09)
+------------------
+* Improve template transitions.
+* Expand documentation.
+* Include examples.
+
 0.0.5 (2025-12-04)
 ------------------
 * Fix incorrect data types.
