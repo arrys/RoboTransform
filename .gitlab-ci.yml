@@ -20,9 +20,8 @@ stages:
   - release
 
 before_script:
-  - docker info
-  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
+  - docker info || echo "docker not available"
+  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY || echo "login skipped"
 
 test-package:
   image: ghcr.io/astral-sh/uv:python3.13-alpine
