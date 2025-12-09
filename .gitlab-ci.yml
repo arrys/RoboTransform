@@ -136,7 +136,7 @@ typst:
     name: ghcr.io/typst/typst:latest
     entrypoint: [""]
   script:
-    - typst compile --font-path assets/templates/fonts docs/static/documents/main.typ
+    - typst compile --font-path assets/templates/fonts docs/static/documents/main.typ main.pdf
   artifacts:
     paths:
       - main.pdf
