@@ -16,6 +16,7 @@ services:
 
 stages:
   - test
+  - build
   - release
 
 before_script:
@@ -129,6 +130,21 @@ release-package-pypi:
     - docker push $DOCKER_TAG
   rules:
     - if: $CI_COMMIT_TAG
+
+typst:
+  stage: build
+  image:
+    name: ghcr.io/typst/typst:latest
+    entrypoint: [""]
+  script:
+    - typst compile --font-path assets/templates/fonts docs/static/documents/main.typ
+  artifacts:
+    paths:
+      - main.pdf
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 pages:
   image: ghcr.io/astral-sh/uv:python3.13-alpine
