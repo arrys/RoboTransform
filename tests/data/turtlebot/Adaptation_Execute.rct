@@ -12,9 +12,10 @@ stm Adaptation_Execute {
 	 event executePlan
 	 event adaptationCompleted
 	
-	uses Adaptation_PlanData
 	uses Adaptation_PlanData_events
 	uses Adaptation_Outputs
+	
+	uses Adaptation_PlanData
 
 	initial i0
 

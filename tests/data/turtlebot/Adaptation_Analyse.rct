@@ -10,15 +10,16 @@ stm Adaptation_Analyse {
 	 event processedData : LaserScan
 	 event adaptationCompleted
 	
-	uses Adaptation_AnalysisResults
 	uses Adaptation_AnalysisResults_events
 	uses Adaptation_AnalysisResults_set_events
 	uses Adaptation_RecordedData_events
 	
+	uses Adaptation_AnalysisResults
+	
 	var data : LaserScan 
 	var anomalyDetected : boolean 
-	var awaitingAdaptation : boolean 
-
+	var awaitingAdaptation : boolean
+	
 	var slidingProbLidarMasks : Seq( ProbLidarMask )
 	var probLidarMask : ProbLidarMask
 	var lidarMask : BoolLidarMask
@@ -29,10 +30,10 @@ stm Adaptation_Analyse {
 
 	initial i0
 
-	state Initialise { 
+	state Initialise {
 	}
 
-	state WaitForData { 
+	state WaitForData {
 	}
 
 	state AnalyseAnomaly {
@@ -82,8 +83,10 @@ stm Adaptation_Analyse {
 							weakenBackward == foldSeq(orLidarMasks, backwardRotations, weakenForward),
 							strengthenForward == foldSeq(andLidarMasks, forwardRotations, weakenBackward),
 							strengthenBackward == foldSeq(andLidarMasks, backwardRotations, strengthenForward) @
-					strengthenBackward
+					strengthenBackward;
 				// TODO: mask out area behind robot
+				// update lidarMasks in knowledge base
+				get_lidarMasks; lidarMasks?lidarMasks_var; set_lidarMasks!(lidarMasks_var ^ <lidarMask>)
 		}
 		state CheckForAnomaly {
 			entry get_plannedLidarMask; plannedLidarMask?plannedLidarMask_var;
@@ -136,7 +139,7 @@ stm Adaptation_Analyse {
 		}
 	}
 
-	state AnalysisComplete { 
+	state AnalysisComplete {
 	}
 
 	transition t0 {
@@ -153,7 +156,7 @@ stm Adaptation_Analyse {
 		from WaitForData
 		to WaitForData
 		trigger adaptationCompleted 
-	  	action awaitingAdaptation = false  
+	  	action awaitingAdaptation = 	false  
 	
 	}
 
@@ -173,13 +176,14 @@ stm Adaptation_Analyse {
 		to WaitForData
 		condition 	anomalyDetected  
 	
-	  	action anomalyFound ; awaitingAdaptation = true
+	  	action anomalyFound ; awaitingAdaptation = 	true  
+	
 	}
 
 	transition t6 {
 		from AnalysisComplete
 		to WaitForData
-		condition not anomalyDetected
+		condition 	not anomalyDetected  
 	
 	}
 

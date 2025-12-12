@@ -29,7 +29,8 @@ import Types::*
 	connection ctrl_ref1 on laserScan to ctrl_ref0 on laserScan ( _async ) 
 
 	connection ctrl_ref0 on spinConfig to ctrl_ref1 on spinConfig ( _async ) 
-	
+
+		 
 }
 
 

@@ -3,10 +3,6 @@ package Adaptation_Monitor
 import Types::* 
 
 
-
-
-
-
 stm Adaptation_Monitor { 
 	
 	 event processedData : LaserScan
@@ -16,8 +12,7 @@ stm Adaptation_Monitor {
 	uses Adaptation_InputFlags
 	uses Adaptation_RecordedData_events
 	uses Adaptation_RecordedData_set_events
-	
-	
+	uses Adaptation_RecordedData
 	
 	
 	var outputData : LaserScan 
@@ -25,10 +20,10 @@ stm Adaptation_Monitor {
 
 	initial i0
 
-	state Initialise { 
+	state Initialise {
 	}
 
-	state ReadInput { 
+	state ReadInput {
 	}
 
 	state ProcessData {
@@ -36,11 +31,12 @@ stm Adaptation_Monitor {
 	}
 
 	state RecordData {
+		entry get_laserScans; laserScans?laserScans_var; set_laserScans!(laserScans_var ^ <laserScan_data>)
 	}
 
 	junction j0
 
-	state SendData { 
+	state SendData {
 	}
 
 	transition t0 {
@@ -57,7 +53,7 @@ stm Adaptation_Monitor {
 		from ReadInput
 		to ProcessData
 		trigger laserScan ? laserScan_data 
-	  	action laserScan_flag = 	true  
+	  	action laserScan_flag = true  
 	
 	}
 
