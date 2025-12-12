@@ -2,20 +2,17 @@
   {{ name }}: {{ direction }} {{ type | type_to_port }} port {{ type | type_to_aadl_type}};
 {%- endmacro -%}
 
-{%- macro render_state_threads(machine) -%}
-  {%- for state in machine.states %}
-thread {{ state.name }}
-  features
-    {# TODO: Replace these with real resolved fields #}
-    input:  in  data port messages::input_type;
-    output: out data port messages::output_type;
-end {{ state.name }};
-
-thread implementation {{ state.name }}.impl
-end {{ state.name }}.impl;
+{%- macro render_node_threads(machine) -%}
+  {%- for node in machine.nodes %}
+  thread {{ node.name }}
+    --features {# TODO: Replace these with real resolved fields #}
+      --input:  in  data port Base_Types::Float;
+      --output: out data port Base_Types::Float;
+  end {{ node.name }};
+  thread implementation {{ node.name }}.impl
+  end {{ node.name }}.impl;
   {%- endfor %}
 {%- endmacro -%}
-
 
 package LogicalArchitecture
 public
@@ -39,38 +36,38 @@ public
       {%- endif %}
   end {{package.name}};
   process implementation {{package.name}}.impl
-  {%- set machines_with_states = package.machines | selectattr("states") | select("truthy") | list %}
-  {%- set machines_with_transitions = package.machines | selectattr("states") | select("truthy") | list %}
-    {%- if machines_with_states %}
+  {%- set machines_with_nodes = package.machines | selectattr('nodes') | selectattr('nodes', '!=', []) | list %}
+    {%- if machines_with_nodes %}
     modes
-      {%- for machine in machines_with_states -%}
-        {% for state in machine.states %}
-      {{state.name}}: mode;
+      {%- for machine in machines_with_nodes -%}
+        {% for node in machine.nodes %}
+      {{node.name}}: {% if loop.first %}initial {% endif %}mode;
         {%- endfor %}
       {%- endfor %}
   {%- endif %}
-  {%- if machines_with_states %}
-    subcomponents
-      {%- for machine in machines_with_states -%}
-        {% for state in machine.states %}
-          {# TODO: Filter so not all states are transformed into threads #}
-      {{state.name}}: thread {{state.name}};
+  {%- if machines_with_nodes %}
+    --subcomponents
+      {%- for machine in machines_with_nodes -%}
+        {% for node in machine.nodes %}
+      --{{node.name}}: thread {{node.name}}; {# TODO: Filter so not all nodes are transformed into threads #}
         {%- endfor %}
       {%- endfor %}
   {%- endif %}
+  {%- set machines_with_transitions = package.machines | selectattr("transitions") | selectattr('transitions', '!=', []) | list %}
   {%- if machines_with_transitions %}
-    connections
+    annex behaviour_specification {**
+      mode transitions
       {%- for machine in machines_with_transitions -%}
         {% for transition in machine.transitions %}
-      {# TODO: Check if these are correct #}
-      {{ transition.name }}: port {{ transition.source }} -> {{ transition.target }};
+        {{ transition.source }} -> {{ transition.target }}; {# TODO: Check if these are correct #}
         {%- endfor %}
       {%- endfor %}
+    **};
   {%- endif %}
   end {{package.name}}.impl;
-  {%- if machines_with_states %}
-    {%- for machine in machines_with_states %}
-      {{ render_state_threads(machine) }}
+  {%- if machines_with_nodes %}
+    {%- for machine in machines_with_nodes -%}
+      {{ render_node_threads(machine) }}
     {%- endfor %}
   {%- endif %}
 {%- endfor %}

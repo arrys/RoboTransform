@@ -2,13 +2,24 @@
 History
 =======
 
+0.0.6 (2025-12-09)
+------------------
+* Improve template transitions.
+* Expand documentation.
+* Include examples.
+
+0.0.5 (2025-12-04)
+------------------
+* Fix incorrect data types.
+* Fix missing modes and transitions.
+
 0.0.4 (2025-11-28)
-------------
+------------------
 * Opt for variables instead of variable lists.
 * Simplify types in the templates.
 
 0.0.3 (2025-11-24)
-------------
+------------------
 * Export stores and dumps.
 
 0.0.2 (2025-11-18)
