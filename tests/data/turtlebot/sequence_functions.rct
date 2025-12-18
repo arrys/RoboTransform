@@ -13,11 +13,11 @@ function foldSeq(f : ?X * ?X -> ?X, seq : Seq(?X), init : ?X) : ?X {
 	postcondition seq != <> => result == f(head(seq), foldSeq(f, tail(seq), init))
 }
 
-function rotateSeq(seq : Seq(?X), n : int) : Seq(?X) {
-	postcondition seq == <> => result == <>
- 	postcondition seq != <> /\ n == 0 => result == seq 
-	postcondition seq != <> /\ n > 0 => result == rotateSeq(<last(seq)> ^ front(seq), n-1)
-	postcondition seq != <> /\ n < 0 => result == rotateSeq(tail(seq) ^ <head(seq)>, n+1)
+function rotateSeq(s : Seq(?X), n : int) : Seq(?X) {
+	postcondition s == <> => result == <>
+ 	postcondition s != <> /\ n == 0 => result == s 
+	postcondition s != <> /\ n > 0 => result == rotateSeq(<last(s)> ^ front(s), n-1)
+	postcondition s != <> /\ n < 0 => result == rotateSeq(tail(s) ^ <head(s)>, n+1)
 }
 
 function zipSeqs(seq1 : Seq(?X), seq2 : Seq(?Y)) : Seq(?X * ?Y) {

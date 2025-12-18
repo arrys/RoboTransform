@@ -4,21 +4,19 @@ import Types::*
 import sequence_functions::*
 import sequence_toolkit::*
 
-
-
-
-
-
 stm Adaptation_Plan { 
 	
 	 event planningCompleted
+	 event planRejected
 	 event requestPlan
 	
 	uses Adaptation_PlanData_events
 	uses Adaptation_PlanData_set_events
 	uses Adaptation_RecordedData_events
-	uses Adaptation_AnalysisResults
+	uses Adaptation_VerificationInfo_events
 	uses Adaptation_AnalysisResults_events
+	
+	uses Adaptation_AnalysisResults
 	
 	var minMaxRotation : real * real
 	const PI : real
@@ -26,10 +24,10 @@ stm Adaptation_Plan {
 
 	initial i0
 
-	state Initialise { 
+	state Initialise {
 	}
 
-	state WaitForSignal { 
+	state WaitForSignal {
 	}
 
 	state MakePlan {
@@ -148,6 +146,14 @@ stm Adaptation_Plan {
 		entry set_directions!(SpinConfig (| commands = commands, period = 8 |))
 	}
 
+	state WaitForVerification {
+	}
+
+	state Replan {
+		// unconditionally do a full spin to ensure we check everything
+		entry commands = <Direction (| omega = 1, duration = 2*PI |)>
+	}
+
 	transition t0 {
 		from i0
 		to Initialise
@@ -171,8 +177,25 @@ stm Adaptation_Plan {
 
 	transition t4 {
 		from PlanMade
-		to WaitForSignal
+		to WaitForVerification
 	  	action planningCompleted 
+	}
+
+	transition t5 {
+		from WaitForVerification
+		to MakePlan
+		trigger requestPlan 
+	}
+
+	transition t6 {
+		from WaitForVerification
+		to Replan
+		trigger planRejected 
+	}
+
+	transition t7 {
+		from Replan
+		to PlanMade
 	}
 
 	 

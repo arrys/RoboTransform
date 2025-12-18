@@ -2,6 +2,10 @@
 History
 =======
 
+0.0.7 (2025-12-18)
+------------------
+* Update test cases
+
 0.0.6 (2025-12-09)
 ------------------
 * Improve template transitions.
