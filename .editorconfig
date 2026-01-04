@@ -3,6 +3,8 @@ root = true
 [*]
 charset = utf-8
 end_of_line = lf
+indent_size = 4
+indent_style = space
 insert_final_newline = true
 trim_trailing_whitespace = true
 
@@ -10,13 +12,18 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{html,css,scss,json,yml,svg,xml,ttl}]
+[*.{html,css,scss,json,yml,yaml,svg,xml,ttl,js,nix,rule,typ}]
 indent_style = space
 indent_size = 2
 max_line_length = 140
 
-[*.md]
+[*.{log,md},LICENSE]
+insert_final_newline = false
 trim_trailing_whitespace = false
+
+[*.rst]
+indent_size = 3
+
 
 [*.project]
 indent_style = space
