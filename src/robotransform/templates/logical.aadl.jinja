@@ -1,18 +1,5 @@
-{%- macro render_port(name, direction, type) -%}
-  {{ name }}: {{ direction }} {{ type | type_to_port }} port {{ type | type_to_aadl_type}};
-{%- endmacro -%}
-
-{%- macro render_node_threads(machine) -%}
-  {%- for node in machine.nodes %}
-  thread {{ node.name }}
-    --features {# TODO: Replace these with real resolved fields #}
-      --input:  in  data port Base_Types::Float;
-      --output: out data port Base_Types::Float;
-  end {{ node.name }};
-  thread implementation {{ node.name }}.impl
-  end {{ node.name }}.impl;
-  {%- endfor %}
-{%- endmacro -%}
+{% from "macros/port.aadl.jinja" import render_port %}
+{% from "macros/threads.aadl.jinja" import render_node_threads %}
 
 package LogicalArchitecture
 public
