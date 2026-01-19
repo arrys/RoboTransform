@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass, fields
 from functools import lru_cache
 from pathlib import Path
@@ -6,7 +7,7 @@ import arklog
 from textx import metamodel_from_str
 from jinja2 import Environment, FileSystemLoader, Template
 import io
-from typing import Union, Optional, Iterable, Iterator
+from typing import Union, Optional, Iterable, Iterator, Callable
 
 from robotransform.concepts import all_concepts, Package
 from robotransform.filters import type_to_port, type_to_aadl_type, render_component_impl
@@ -29,30 +30,37 @@ class Store:
                         yield item
                 continue
 
-    def parse_imports(self, package: Package, parent_path: Path, visited):
+    def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
         stack = [package]
         while stack:
-            package = stack.pop()
-            for imp in package.imports:
+            current_package = stack.pop()
+            for imp in current_package.imports:
                 name = imp.name.name.parts[-1]
-                if name in visited:
-                    continue
                 path = parent_path / f"{name}.rct"
+
+                if path in visited:  # check path, not name
+                    continue
                 if not path.exists():
                     arklog.debug(f"Can't import {path}.")
                     continue
+
                 sub_package = parse_robochart(path)
-                visited[path] = sub_package
+                visited[path] = sub_package  # mark visited immediately
                 stack.append(sub_package)
+
         return visited
 
     def load(self, imports: bool = True) -> dict[Path, Package]:
-        visited = {}
+        visited: dict[Path, Package] = {}
+
         for path in self:
-            package = parse_robochart(path)
-            visited[path] = package
-            if imports:
-                visited |= self.parse_imports(package, path.parent, visited)
+            if path not in visited:
+                package = parse_robochart(path)
+                visited[path] = package  # mark visited immediately
+                if imports:
+                    # parse imports recursively
+                    visited |= self.parse_imports(package, path.parent, visited)
+
         return visited
 
 
@@ -131,16 +139,16 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     return data
 
 
-def dump_messages(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
+def dump_messages(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> Optional[str]:
     template = get_template("messages")
     output = output if output else Path("output/generated/messages/messages.aadl")
-    write_output(template.render(packages=store.load().values()), output)
+    return write_output(template.render(packages=store.load().values()), output)
 
 
-def dump_logical(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
+def dump_logical(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> Optional[str]:
     template = get_template("logical")
     output = output if output else Path("output/generated/LogicalArchitecture.aadl")
-    write_output(template.render(packages=store.load().values()), output)
+    return write_output(template.render(packages=store.load().values()), output)
 
 
 def main():
