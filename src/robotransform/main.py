@@ -101,12 +101,12 @@ def parse_robochart(source: Path | str) -> Package:
 @lru_cache(maxsize=2)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["type_to_port"] = type_to_port # For use with pipes
-    environment.filters["type_to_aadl_type"] = type_to_aadl_type # For use with pipes
+    environment.filters["type_to_port"] = type_to_port  # For use with pipes
+    environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
     # environment.globals["type_to_port"] = type_to_port # For use as a function
     templates = {
-        "messages": "messages.aadl",
-        "logical": "logical.aadl",
+        "messages": "messages.aadl.jinja",
+        "logical": "logical.aadl.jinja",
     }
     if found := templates.get(name):
         return environment.get_template(found)

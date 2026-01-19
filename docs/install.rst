@@ -2,6 +2,7 @@ Development
 ===========
 
 You should grab all the requirements first::
+
     uv venv
     uv sync
     uv pip install -r pyproject.toml --all-extras
