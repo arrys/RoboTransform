@@ -1,0 +1,44 @@
+{# Iterate over all AADL packages #}
+{% for pkg in packages %}
+package {{ pkg.name }}
+
+{% for comp in pkg.public_implementations.values() %}
+  {% if comp.__class__.__name__ == "SystemImplementation" %}
+system implementation {{ comp.name }} for {{ comp.type_name }}
+  {% for sub in comp.subcomponents.values() %}
+    {% include "aadl_component.jinja" with context %}
+  {% endfor %}
+  {% for conn in comp.connections %}
+  connection {{ conn.name }}: {{ conn.source }} -> {{ conn.destination }}{% if conn.bidirectional %} [mult]{% endif %};
+  {% endfor %}
+end {{ comp.name }}
+
+  {% elif comp.__class__.__name__ == "ProcessImplementation" %}
+process implementation {{ comp.name }} for {{ comp.type_name }}
+  {% for thread in comp.subcomponents.values() %}
+    {% include "aadl_component.jinja" with context %}
+  {% endfor %}
+  {% if comp.modes %}
+  modes
+    {% for m in comp.modes %}
+    {{ m.name }}
+    {% endfor %}
+  {% endif %}
+  {% if comp.behavior %}
+  annex behaviour_specification {**
+    {% for t in comp.behavior.transitions %}
+    {{ t.source }} -> {{ t.target }}{% if t.guard %} [guard: {{ t.guard }}]{% endif %};
+    {% endfor %}
+  **};
+  {% endif %}
+end {{ comp.name }}
+
+  {% elif comp.__class__.__name__ == "SubprogramImplementation" %}
+subprogram implementation {{ comp.name }} for {{ comp.type_name }}
+end {{ comp.name }}
+
+  {% endif %}
+{% endfor %}
+end {{ pkg.name }}
+
+{% endfor %}

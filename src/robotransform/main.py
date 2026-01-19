@@ -9,7 +9,7 @@ import io
 from typing import Union, Optional, Iterable, Iterator
 
 from robotransform.concepts import all_concepts, Package
-from robotransform.filters import type_to_port, type_to_aadl_type
+from robotransform.filters import type_to_port, type_to_aadl_type, render_component_impl
 from robotransform.processors import processors
 
 
@@ -98,15 +98,17 @@ def parse_robochart(source: Path | str) -> Package:
     return metamodel.model_from_str(data)
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["type_to_port"] = type_to_port # For use with pipes
-    environment.filters["type_to_aadl_type"] = type_to_aadl_type # For use with pipes
+    environment.filters["type_to_port"] = type_to_port  # For use with pipes
+    environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
+    environment.filters["render_component_impl"] = render_component_impl  # For use with pipes
     # environment.globals["type_to_port"] = type_to_port # For use as a function
     templates = {
-        "messages": "messages.aadl",
-        "logical": "logical.aadl",
+        "messages": "messages.aadl.jinja",
+        "logical": "logical.aadl.jinja",
+        "aadl": "aadl.jinja",
     }
     if found := templates.get(name):
         return environment.get_template(found)
