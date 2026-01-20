@@ -32,16 +32,18 @@ class Store:
 
     def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
         stack = [package]
+        unresolved = []
         while stack:
             current_package = stack.pop()
             for imp in current_package.imports:
                 name = imp.name.name.parts[-1]
                 path = parent_path / f"{name}.rct"
 
-                if path in visited:  # check path, not name
+                if path in visited or path in unresolved:  # check path, not name
                     continue
                 if not path.exists():
-                    arklog.debug(f"Can't import {path}.")
+                    arklog.debug(f"Can't import ({path}).")
+                    unresolved.append(path)
                     continue
 
                 sub_package = parse_robochart(path)

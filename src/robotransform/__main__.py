@@ -18,12 +18,12 @@ def main():
     args = parser.parse_args()
 
     if args.path.exists():
-        arklog.debug(f"Path exists: {args.path.resolve()}")
+        arklog.debug(f"Path exists: ({args.path}).")
         store = Store((args.path,))
         arklog.info(dump_messages(store))
         arklog.info(dump_logical(store))
     else:
-        arklog.debug(f"Path does not exist: {args.path}")
+        arklog.debug(f"Path does not exist: ({args.path.resolve()}).")
 
 
 if __name__ == "__main__":
