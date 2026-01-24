@@ -30,7 +30,8 @@ class Mode:
     properties: List[PropertyAssociation] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
-        lines = [f"{indent}mode {self.name}"]
+        initial = "initial " if self.initial else ""
+        lines = [f"{indent}{self.name}: {initial}mode;"]
         for prop in self.properties:
             lines.append(f"{indent}  {prop.to_aadl()}")
         return "\n".join(lines)
@@ -44,7 +45,7 @@ class Feature:
     properties: List[PropertyAssociation] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
-        lines = [f"{indent}feature {self.name}: {self.category} {self.direction};"]
+        lines = [f"{indent}{self.name}: {self.direction} {self.category};"]
         for p in self.properties:
             lines.append(f"{indent}  {p.to_aadl()}")
         return "\n".join(lines)
@@ -56,8 +57,13 @@ class Port(Feature):
     data_type: Optional[str] = None
 
     def to_aadl(self, indent: str = "") -> str:
+        port_type = "data port"
+        if self.port_category == "event":
+            port_type = "event port"
+        elif self.port_category == "event_data":
+            port_type = "event data port"
         dt = f" {self.data_type}" if self.data_type else ""
-        lines = [f"{indent}port {self.name}: {self.port_category}{dt} {self.direction};"]
+        lines = [f"{indent}{self.name}: {self.direction} {port_type}{dt};"]
         for p in self.properties:
             lines.append(f"{indent}  {p.to_aadl()}")
         return "\n".join(lines)
@@ -72,8 +78,8 @@ class Subcomponent:
     properties: List[PropertyAssociation] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
-        impl_part = f" implementation {self.component_implementation}" if self.component_implementation else ""
-        lines = [f"{indent}{self.category} {self.name}: {self.component_type}{impl_part};"]
+        impl_part = f".{self.component_implementation}" if self.component_implementation else ""
+        lines = [f"{indent}{self.name}: {self.category} {self.component_type}{impl_part};"]
         for p in self.properties:
             lines.append(f"{indent}  {p.to_aadl()}")
         return "\n".join(lines)
@@ -89,7 +95,7 @@ class Connection:
 
     def to_aadl(self, indent: str = "") -> str:
         arrow = "<->" if self.bidirectional else "->"
-        lines = [f"{indent}connection {self.name}: {self.source} {arrow} {self.destination};"]
+        lines = [f"{indent}{self.name}: {self.source} {arrow} {self.destination};"]
         for p in self.properties:
             lines.append(f"{indent}  {p.to_aadl()}")
         return "\n".join(lines)
@@ -104,13 +110,20 @@ class ComponentType:
     properties: List[PropertyAssociation] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
-        lines = [f"{indent}{self.category} type {self.name}"]
-        for f in self.features.values():
-            lines.append(f"{f.to_aadl(indent + '  ')}")
-        for m in self.modes:
-            lines.append(f"{m.to_aadl(indent + '  ')}")
-        for p in self.properties:
-            lines.append(f"{indent}  {p.to_aadl()}")
+        lines = [f"{indent}{self.category} {self.name}"]
+        if self.features:
+            lines.append(f"{indent}  features")
+            for f in self.features.values():
+                lines.append(f.to_aadl(indent + "    "))
+        if self.modes:
+            lines.append(f"{indent}  modes")
+            for m in self.modes:
+                lines.append(m.to_aadl(indent + "    "))
+        if self.properties:
+            lines.append(f"{indent}  properties")
+            for p in self.properties:
+                lines.append(f"{indent}    {p.to_aadl()}")
+        lines.append(f"{indent}end {self.name};")
         return "\n".join(lines)
 
 
@@ -136,8 +149,9 @@ class BehaviorTransition:
     guard: Optional[BehaviorGuard] = None
 
     def to_aadl(self) -> str:
-        guard_str = self.guard.to_aadl() if self.guard else ""
-        return f"{self.source} {guard_str}-> {self.destination};"
+        if self.guard and self.guard.expression:
+            return f"{self.source} -[{self.guard.expression}]-> {self.destination};"
+        return f"{self.source} -> {self.destination};"
 
 
 @dataclass
@@ -203,6 +217,7 @@ class SubprogramImplementation:
             lines.append(f"{indent}  {prop.to_aadl()}")
         if self.behavior:
             lines.append(self.behavior.to_aadl(indent + "  "))
+        lines.append(f"{indent}end {self.name};")
         return "\n".join(lines)
 
 
@@ -223,7 +238,7 @@ class ComponentImplementation:
     name: str
     category: str
     type_name: str
-    subcomponents: Dict[str, 'ComponentImplementation'] = field(default_factory=dict)
+    subcomponents: Dict[str, Subcomponent] = field(default_factory=dict)
     connections: List['Connection'] = field(default_factory=list)
     modes: List['Mode'] = field(default_factory=list)
     properties: List['PropertyAssociation'] = field(default_factory=list)
@@ -235,18 +250,27 @@ class ComponentImplementation:
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [self.to_aadl_header(indent)]
-        for p in self.properties:
-            lines.append(f"{indent}  {p.to_aadl()}")
-        for m in self.modes:
-            lines.append(m.to_aadl(indent + "  "))
-        for s in self.subcomponents.values():
-            lines.append(s.to_aadl(indent + "  "))
-        for c in self.connections:
-            lines.append(c.to_aadl(indent + "  "))
+        if self.properties:
+            lines.append(f"{indent}  properties")
+            for p in self.properties:
+                lines.append(f"{indent}    {p.to_aadl()}")
+        if self.subcomponents:
+            lines.append(f"{indent}  subcomponents")
+            for s in self.subcomponents.values():
+                lines.append(s.to_aadl(indent + "    "))
+        if self.connections:
+            lines.append(f"{indent}  connections")
+            for c in self.connections:
+                lines.append(c.to_aadl(indent + "    "))
+        if self.modes:
+            lines.append(f"{indent}  modes")
+            for m in self.modes:
+                lines.append(m.to_aadl(indent + "    "))
         if self.behavior:
             lines.append(self.behavior.to_aadl(indent + "  "))
         for call in self.subprogram_calls:
             lines.append(call.to_aadl(indent + "  "))
+        lines.append(f"{indent}end {self.name};")
         return "\n".join(lines)
 
 
@@ -274,18 +298,20 @@ class AADLPackage:
     properties: List[PropertyAssociation] = field(default_factory=list)
 
     def to_aadl(self) -> str:
-        lines = [f"package {self.name}"]
-        for p in self.with_packages:
-            lines.append(f"with {p};")
+        lines = [f"package {self.name}", "public"]
+        if self.with_packages:
+            lines.append(f"  with {', '.join(self.with_packages)};")
         for p in self.properties:
-            lines.append(p.to_aadl())
+            lines.append(f"  {p.to_aadl()}")
         for t in self.public_types.values():
-            lines.append(t.to_aadl())
+            lines.append(t.to_aadl("  "))
         for i in self.public_implementations.values():
-            lines.append(i.to_aadl())
-        for t in self.private_types.values():
-            lines.append(t.to_aadl())
-        for i in self.private_implementations.values():
-            lines.append(i.to_aadl())
-        lines.append(f"end {self.name}")
+            lines.append(i.to_aadl("  "))
+        if self.private_types or self.private_implementations:
+            lines.append("private")
+            for t in self.private_types.values():
+                lines.append(t.to_aadl("  "))
+            for i in self.private_implementations.values():
+                lines.append(i.to_aadl("  "))
+        lines.append(f"end {self.name};")
         return "\n".join(lines)
