@@ -75,7 +75,7 @@ and actions:
    Transition:
      'transition' name=ID '{'
        'from' source=QualifiedName 'to' target=QualifiedName
-       trigger?=Trigger (reset*=ClockReset '<{' deadline=Expression '}')?
+       (trigger=Trigger)? (reset*=ClockReset '<{' deadline=Expression '}')?
        ('condition' condition=ConditionExpr)? ('action' action=Statement)?
      '}'
 

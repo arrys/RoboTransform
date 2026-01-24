@@ -53,6 +53,7 @@ class Feature:
 
 @dataclass
 class Port(Feature):
+    category: FeatureCategory = field(init=False, default="port")
     port_category: PortCategory = "data"
     data_type: Optional[str] = None
 
