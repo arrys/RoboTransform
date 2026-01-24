@@ -10,7 +10,7 @@ import io
 from typing import Union, Optional, Iterable, Iterator, Callable
 
 from robotransform.concepts import all_concepts, Package
-from robotransform.filters import type_to_port, type_to_aadl_type, render_component_impl
+from robotransform.filters import type_to_aadl_type
 from robotransform.processors import processors
 
 
@@ -111,13 +111,9 @@ def parse_robochart(source: Path | str) -> Package:
 @lru_cache(maxsize=3)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["type_to_port"] = type_to_port  # For use with pipes
     environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
-    environment.filters["render_component_impl"] = render_component_impl  # For use with pipes
-    # environment.globals["type_to_port"] = type_to_port # For use as a function
     templates = {
         "messages": "messages.aadl.jinja",
-        "logical": "logical.aadl.jinja",
         "aadl": "aadl.jinja",
     }
     if found := templates.get(name):
@@ -139,18 +135,6 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     else:
         raise TypeError(f"Unsupported output type ({type(output)}).")
     return data
-
-
-def dump_messages(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> Optional[str]:
-    template = get_template("messages")
-    output = output if output else Path("output/generated/messages/messages.aadl")
-    return write_output(template.render(packages=store.load().values()), output)
-
-
-def dump_logical(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> Optional[str]:
-    template = get_template("logical")
-    output = output if output else Path("output/generated/LogicalArchitecture.aadl")
-    return write_output(template.render(packages=store.load().values()), output)
 
 
 def main():

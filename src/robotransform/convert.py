@@ -122,14 +122,10 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
 
     # ---- registries ----
     def register_type(comp_type: ComponentType) -> ComponentType:
-        if comp_type.name not in aadl_pkg.public_types:
-            aadl_pkg.public_types[comp_type.name] = comp_type
-        return comp_type
+        return aadl_pkg.public_types.setdefault(comp_type.name, comp_type)
 
     def register_impl(comp_impl):
-        if comp_impl.name not in aadl_pkg.public_implementations:
-            aadl_pkg.public_implementations[comp_impl.name] = comp_impl
-        return comp_impl
+        return aadl_pkg.public_implementations.setdefault(comp_impl.name, comp_impl)
 
     local_type_names = {str(getattr(t, "name", "")) for t in getattr(rc_pkg, "types", [])}
 
@@ -182,34 +178,37 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
         proc_impl = ProcessImplementation(name=impl_name, type_name=type_name)
 
         nodes = list(getattr(sm, "nodes", []) or [])
-        state_nodes = [n for n in nodes if n.__class__.__name__ == "State"]
-        initial_nodes = [n for n in nodes if n.__class__.__name__ == "Initial"]
+        state_names: list[str] = []
+        initial_names: set[str] = set()
+        for idx, node in enumerate(nodes):
+            node_type = node.__class__.__name__
+            if node_type == "State":
+                raw_name = getattr(node, "name", f"state_{idx}")
+                state_names.append(_aadl_name(raw_name))
+            elif node_type == "Initial":
+                initial_names.add(_aadl_name(getattr(node, "name", "")))
 
-        state_names = set()
-        for idx, state in enumerate(state_nodes):
-            raw_name = getattr(state, "name", f"state_{idx}")
-            state_names.add(_aadl_name(raw_name))
-
-        initial_names = {_aadl_name(getattr(n, "name", "")) for n in initial_nodes}
-        initial_targets = set()
+        state_name_set = set(state_names)
+        initial_targets: set[str] = set()
+        transitions: list[BehaviorTransition] = []
         for t in getattr(sm, "transitions", []):
             src = _aadl_name(getattr(t, "source", ""))
             dst = _aadl_name(getattr(t, "target", ""))
-            if src in initial_names and dst in state_names:
+            if src in initial_names and dst in state_name_set:
                 initial_targets.add(dst)
+            if src in state_name_set and dst in state_name_set:
+                guard_expr = transition_guard(t)
+                guard = BehaviorGuard(guard_expr) if guard_expr else None
+                transitions.append(BehaviorTransition(source=src, destination=dst, guard=guard))
 
-        for idx, state in enumerate(state_nodes):
-            raw_name = getattr(state, "name", f"state_{idx}")
-            state_name = _aadl_name(raw_name)
+        for state_name in state_names:
             proc_impl.modes.append(Mode(name=state_name, initial=state_name in initial_targets))
 
         if proc_impl.modes and not any(m.initial for m in proc_impl.modes):
             proc_impl.modes[0].initial = True
 
         subcomponent_names = set()
-        for idx, state in enumerate(state_nodes):
-            raw_name = getattr(state, "name", f"state_{idx}")
-            state_name = _aadl_name(raw_name)
+        for state_name in state_names:
             thread_type_name = _aadl_id(f"{type_name}_{state_name}_Thread")
             thread_impl_name = f"{thread_type_name}.impl"
             register_type(ComponentType(name=thread_type_name, category="thread"))
@@ -229,16 +228,8 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             subcomponent_names.add(data_sub.name)
             proc_impl.subcomponents[data_sub.name] = data_sub
 
-        behavior = BehaviorSpecification()
-        for t in getattr(sm, "transitions", []):
-            src = _aadl_name(getattr(t, "source", ""))
-            dst = _aadl_name(getattr(t, "target", ""))
-            if src not in state_names or dst not in state_names:
-                continue
-            guard_expr = transition_guard(t)
-            guard = BehaviorGuard(guard_expr) if guard_expr else None
-            behavior.transitions.append(BehaviorTransition(source=src, destination=dst, guard=guard))
-        if behavior.transitions:
+        if transitions:
+            behavior = BehaviorSpecification(transitions=transitions)
             proc_impl.behavior = behavior
 
         register_impl(proc_impl)

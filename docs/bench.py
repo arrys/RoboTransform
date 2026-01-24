@@ -2,12 +2,12 @@ import io
 import logging
 from pathlib import Path
 
-from robotransform.main import MapleKStore, dump_messages, dump_logical, Store
+from robotransform.main import MapleKStore
+from robotransform.convert import dump_aadl
 
 
 def convert(path: Path):
     null_text_stream = io.StringIO()
-    dump_messages(Store((path / Path("Types.rct"),)), null_text_stream)
     store = MapleKStore(
         path / Path("Adaptation_Monitor.rct"),
         path / Path("Adaptation_Analyse.rct"),
@@ -16,7 +16,7 @@ def convert(path: Path):
         path / Path("Adaptation_Execute.rct"),
         path / Path("Adaptation_Knowledge.rct"),
     )
-    dump_logical(store, null_text_stream)
+    dump_aadl(store, null_text_stream)
 
 
 import time
