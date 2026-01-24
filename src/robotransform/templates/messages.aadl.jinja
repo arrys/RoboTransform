@@ -11,4 +11,10 @@ public
     end {{type.name}};
     {%- endfor %}
   {%- endfor %}
+  {%- if extra_types %}
+    {%- for type_name in extra_types %}
+    data {{ type_name }}
+    end {{ type_name }};
+    {%- endfor %}
+  {%- endif %}
 end messages;

@@ -58,6 +58,9 @@ States, Threads, and Transitions
 - Every state in a state machine becomes a mode in the process implementation.
 - Each state also yields a dedicated thread subcomponent; the intent is to model
   state behaviour at the thread level.
+- Nested (hierarchical) states are treated as internal behaviour: only the
+  enclosing state produces a mode and thread, and inner states are not expanded
+  into additional AADL elements.
 - Transitions between states become ``annex behaviour_specification`` transitions.
   If a transition has a trigger event, the event name becomes the transition guard.
 - Initial modes are inferred from transitions that leave ``initial`` nodes.

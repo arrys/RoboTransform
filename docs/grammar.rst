@@ -79,6 +79,10 @@ and actions:
        ('condition' condition=ConditionExpr)? ('action' action=Statement)?
      '}'
 
+The ``State`` body can contain nested states and transitions. These are parsed
+as part of the state's body content and are not lifted to the top-level
+``StateMachineDef`` node list.
+
 Events and Operations
 =====================
 

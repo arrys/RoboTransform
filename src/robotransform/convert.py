@@ -68,6 +68,52 @@ def _unique_name(base: str, existing: set[str]) -> str:
     return name
 
 
+def _message_type_name(type_ref: Optional[str]) -> Optional[str]:
+    if not type_ref or "::" not in type_ref:
+        return None
+    package, name = type_ref.split("::", 1)
+    if package != "messages":
+        return None
+    return name
+
+
+def _collect_message_types(packages: list[AADLPackage]) -> set[str]:
+    names: set[str] = set()
+    for pkg in packages:
+        for comp in pkg.public_types.values():
+            for feature in comp.features.values():
+                if isinstance(feature, Port):
+                    msg_name = _message_type_name(feature.data_type)
+                    if msg_name:
+                        names.add(msg_name)
+        for impl in pkg.public_implementations.values():
+            for sub in impl.subcomponents.values():
+                if sub.category != "data":
+                    continue
+                msg_name = _message_type_name(sub.component_type)
+                if msg_name:
+                    names.add(msg_name)
+    return names
+
+
+def _collect_defined_message_types(robo_packages: list[Package]) -> set[str]:
+    names: set[str] = set()
+    for pkg in robo_packages:
+        for record in getattr(pkg, "types", []):
+            names.add(str(getattr(record, "name", "")))
+    return names
+
+
+def _render_messages(robo_packages: list[Package], aadl_packages: list[AADLPackage],
+                     output: Optional[Union[io.TextIOBase, Path, str]]) -> str:
+    used_types = _collect_message_types(aadl_packages)
+    defined_types = _collect_defined_message_types(robo_packages)
+    extra_types = sorted(used_types - defined_types)
+    template = get_template("messages")
+    data = template.render(packages=robo_packages, extra_types=extra_types)
+    return write_output(data, output)
+
+
 def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
     aadl_pkg = AADLPackage(
         name=_aadl_name(rc_pkg.name),
@@ -404,15 +450,24 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
 
 
 def dump_aadl(rc_input: Union["Package", "Store"], output: Optional[Union[io.TextIOBase, Path, str]] = None,
-              template_name: str = "aadl") -> str:
+              template_name: str = "aadl",
+              messages_output: Optional[Union[io.TextIOBase, Path, str]] = None) -> str:
     # If a Store, render all packages inside it
     if hasattr(rc_input, "__iter__") and not isinstance(rc_input, Package):
-        packages = []
-        for pkg in rc_input.load().values():
-            packages.append(robocart_package_to_aadl_full(pkg))
+        robo_packages = list(rc_input.load().values())
+        packages = [robocart_package_to_aadl_full(pkg) for pkg in robo_packages]
     else:
+        robo_packages = [rc_input]
         packages = [robocart_package_to_aadl_full(rc_input)]
 
     template = get_template(template_name)
     data = template.render(packages=packages)
-    return write_output(data, output)
+    write_output(data, output)
+
+    if messages_output is None and isinstance(output, (str, Path)):
+        messages_output = Path(output).parent / "messages.aadl"
+
+    if messages_output is not None:
+        _render_messages(robo_packages, packages, messages_output)
+
+    return data

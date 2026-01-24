@@ -59,3 +59,17 @@ def test_record_types_to_data_components():
 
     assert "data Direction" in output
     assert "end Direction;" in output
+
+
+def test_dump_aadl_writes_messages_aadl(tmp_path):
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("controller.rct"))
+    output_path = tmp_path / "main.aadl"
+    dump_aadl(package, output_path)
+
+    messages_path = tmp_path / "messages.aadl"
+    messages_output = messages_path.read_text()
+
+    assert "package messages" in messages_output
+    assert "data LaserScan" in messages_output
+    assert "data SpinConfig" in messages_output
