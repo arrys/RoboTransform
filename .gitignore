@@ -11,3 +11,4 @@ output
 
 tests/*logical.aadl
 tests/*messages.aadl
+tests/*aadl.aadl

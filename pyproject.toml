@@ -4,13 +4,13 @@ build-backend = "uv_build"
 
 [project]
 name = "robotransform"
-version = "0.0.7"
+version = "0.1.0"
 description="Perform model transformations for the RoboSapiens project."
 authors = [
     {name = "Arkadiusz Michał Ryś", email = "Arkadiusz.Michal.Rys@gmail.com"},
 ]
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
@@ -28,8 +28,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = [
+gui = []
+[dependency-groups]
+dev = [
+    "rys",
+    "ruff",
     "pytest",
+    "invoke",
+    "vermin",
+    "restview",
+    {include-group = "doc"},
 ]
 doc = [
     "sphinx",
@@ -41,14 +49,6 @@ doc = [
     "sphinxcontrib-drawio",
     "readthedocs-sphinx-search",
     "myst-parser",
-]
-[dependency-groups]
-dev = [
-    "rys",
-    "ruff",
-    "invoke",
-    "vermin",
-    "restview",
 ]
 
 [project.urls]

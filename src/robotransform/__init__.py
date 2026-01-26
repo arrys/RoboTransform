@@ -1,7 +1,7 @@
-from robotransform.main import Store, MapleKStore, dump_messages, dump_logical
+from robotransform.main import Store, MapleKStore
+from robotransform.convert import dump_aadl
 __all__ = (
     "Store",
     "MapleKStore",
-    "dump_messages",
-    "dump_logical",
+    "dump_aadl",
 )

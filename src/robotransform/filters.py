@@ -1,9 +1,4 @@
-def type_to_port(_type) -> str:
-    # TODO this is wrong
-    if str(_type) in {"event", }:
-        return "event"
-    return "data"
-
+from __future__ import annotations
 def type_to_aadl_type(_type) -> str:
     typename = str(_type)
     # Boolean,
@@ -27,6 +22,3 @@ def type_to_aadl_type(_type) -> str:
     elif "*" in typename:
         typename = typename.split("*")[0]
     return mapping.get(typename, f"messages::{typename}")
-
-def aadl_case_fix(indetifier: str) -> str:
-    return identifier
