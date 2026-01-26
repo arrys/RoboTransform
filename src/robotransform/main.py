@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass, fields
 from functools import lru_cache
 from pathlib import Path
@@ -6,10 +7,10 @@ import arklog
 from textx import metamodel_from_str
 from jinja2 import Environment, FileSystemLoader, Template
 import io
-from typing import Union, Optional, Iterable, Iterator
+from typing import Union, Optional, Iterable, Iterator, Callable
 
 from robotransform.concepts import all_concepts, Package
-from robotransform.filters import type_to_port, type_to_aadl_type
+from robotransform.filters import type_to_aadl_type
 from robotransform.processors import processors
 
 
@@ -29,30 +30,39 @@ class Store:
                         yield item
                 continue
 
-    def parse_imports(self, package: Package, parent_path: Path, visited):
+    def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
         stack = [package]
+        unresolved = []
         while stack:
-            package = stack.pop()
-            for imp in package.imports:
+            current_package = stack.pop()
+            for imp in current_package.imports:
                 name = imp.name.name.parts[-1]
-                if name in visited:
-                    continue
                 path = parent_path / f"{name}.rct"
-                if not path.exists():
-                    arklog.debug(f"Can't import {path}.")
+
+                if path in visited or path in unresolved:  # check path, not name
                     continue
+                if not path.exists():
+                    arklog.debug(f"Can't import ({path}).")
+                    unresolved.append(path)
+                    continue
+
                 sub_package = parse_robochart(path)
-                visited[path] = sub_package
+                visited[path] = sub_package  # mark visited immediately
                 stack.append(sub_package)
+
         return visited
 
     def load(self, imports: bool = True) -> dict[Path, Package]:
-        visited = {}
+        visited: dict[Path, Package] = {}
+
         for path in self:
-            package = parse_robochart(path)
-            visited[path] = package
-            if imports:
-                visited |= self.parse_imports(package, path.parent, visited)
+            if path not in visited:
+                package = parse_robochart(path)
+                visited[path] = package  # mark visited immediately
+                if imports:
+                    # parse imports recursively
+                    visited |= self.parse_imports(package, path.parent, visited)
+
         return visited
 
 
@@ -98,15 +108,13 @@ def parse_robochart(source: Path | str) -> Package:
     return metamodel.model_from_str(data)
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def get_template(name: str) -> Template:
     environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["type_to_port"] = type_to_port  # For use with pipes
     environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
-    # environment.globals["type_to_port"] = type_to_port # For use as a function
     templates = {
         "messages": "messages.aadl.jinja",
-        "logical": "logical.aadl.jinja",
+        "aadl": "aadl.jinja",
     }
     if found := templates.get(name):
         return environment.get_template(found)
@@ -127,18 +135,6 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     else:
         raise TypeError(f"Unsupported output type ({type(output)}).")
     return data
-
-
-def dump_messages(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
-    template = get_template("messages")
-    output = output if output else Path("output/generated/messages/messages.aadl")
-    write_output(template.render(packages=store.load().values()), output)
-
-
-def dump_logical(store: Store, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> None:
-    template = get_template("logical")
-    output = output if output else Path("output/generated/LogicalArchitecture.aadl")
-    write_output(template.render(packages=store.load().values()), output)
 
 
 def main():

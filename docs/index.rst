@@ -7,3 +7,6 @@ RoboTransform
    :name: sec-contents
 
    install
+   conversion
+   mapping
+   grammar
