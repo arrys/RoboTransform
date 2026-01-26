@@ -2,9 +2,16 @@
 History
 =======
 
+0.1.0 (2026-01-26)
+------------------
+* Release more integrated mapping.
+* Include guards.
+* Perform level checking.
+* Improve docs.
+
 0.0.7 (2025-12-18)
 ------------------
-* Update test cases
+* Update test cases.
 
 0.0.6 (2025-12-09)
 ------------------
