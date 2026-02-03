@@ -4,7 +4,7 @@ from robotransform.convert import dump_aadl
 from robotransform.main import parse_robochart, MapleKStore
 
 
-def test_conversion():
+def test_turtlebot_conversion():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
     store = MapleKStore(
         datapath / Path("Adaptation_Monitor.rct"),
@@ -18,7 +18,20 @@ def test_conversion():
         #     datapath / Path("sequence_functions.rct"),
         # )
     )
-    dump_aadl(store, Path("aadl.aadl"))
+    dump_aadl(store, Path("turtlebot.aadl"))
+
+
+def test_screw_conversion():
+    datapath = Path(__file__).resolve().parent / "data" / "screw"
+    store = MapleKStore(
+        datapath / Path("Adaptation_Monitor.rct"),
+        datapath / Path("Adaptation_Analyse.rct"),
+        datapath / Path("Adaptation_Plan.rct"),
+        datapath / Path("Adaptation_Legitimate.rct"),
+        datapath / Path("Adaptation_Execute.rct"),
+        datapath / Path("Adaptation_Knowledge.rct"),
+    )
+    dump_aadl(store, Path("screw.aadl"))
 
 
 def test_state_machine_to_process_modes_threads_transitions():
