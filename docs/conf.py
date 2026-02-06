@@ -9,7 +9,7 @@ project = "robotransform"
 ogp_site_name = project
 copyright = f"{datetime.now().year}"
 author = "Arkadiusz Ryś"
-release = "0.1.0"
+release = "0.1.1"
 
 extensions = [
     "myst_parser",
