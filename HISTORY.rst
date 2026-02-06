@@ -2,6 +2,10 @@
 History
 =======
 
+0.1.1 (2026-02-06)
+------------------
+* Split up generation stages.
+
 0.1.0 (2026-01-26)
 ------------------
 * Release more integrated mapping.

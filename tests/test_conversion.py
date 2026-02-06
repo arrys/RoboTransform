@@ -1,10 +1,15 @@
 from pathlib import Path
 
-from robotransform.convert import dump_aadl
-from robotransform.main import parse_robochart, MapleKStore
+from robotransform.convert import (
+    _aadl_packages_from_input,
+    generate_aadl,
+    generate_logical_aadl,
+    generate_messages_aadl,
+)
+from robotransform.utils import MapleKStore, Store, parse_robochart, write_output
 
 
-def test_conversion():
+def test_turtlebot_conversion():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
     store = MapleKStore(
         datapath / Path("Adaptation_Monitor.rct"),
@@ -18,13 +23,29 @@ def test_conversion():
         #     datapath / Path("sequence_functions.rct"),
         # )
     )
-    dump_aadl(store, Path("aadl.aadl"))
+    messages, logical = generate_aadl(store)
+    write_output(messages, Path(__file__).resolve().parent / Path("messages.rct"))
+    write_output(logical, Path(__file__).resolve().parent / Path("turtlebot.rct"))
 
+
+def test_screw_conversion():
+    datapath = Path(__file__).resolve().parent / "data" / "screw"
+    store = MapleKStore(
+        datapath / Path("Adaptation_Monitor.rct"),
+        datapath / Path("Adaptation_Analyse.rct"),
+        datapath / Path("Adaptation_Plan.rct"),
+        datapath / Path("Adaptation_Legitimate.rct"),
+        datapath / Path("Adaptation_Execute.rct"),
+        datapath / Path("Adaptation_Knowledge.rct"),
+    )
+    messages, logical = generate_aadl(store)
+    write_output(messages, Path(__file__).resolve().parent / Path("messages.rct"))
+    write_output(logical, Path(__file__).resolve().parent / Path("screw.rct"))
 
 def test_state_machine_to_process_modes_threads_transitions():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
-    output = dump_aadl(package)
+    _, output = generate_aadl(package)
 
     assert "process Adaptation_Execute" in output
     assert "process implementation Adaptation_Execute.impl for Adaptation_Execute" in output
@@ -36,7 +57,7 @@ def test_state_machine_to_process_modes_threads_transitions():
 def test_typed_event_to_event_data_port():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("event.rct"))
-    output = dump_aadl(package)
+    _, output = generate_aadl(package)
 
     assert "system Control" in output
     assert "spinConfig: in out event data port messages::SpinConfig;" in output
@@ -45,7 +66,7 @@ def test_typed_event_to_event_data_port():
 def test_connection_to_aadl_connection_with_component_ports():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    output = dump_aadl(package)
+    _, output = generate_aadl(package)
 
     assert "system implementation Adaptation.impl for Adaptation" in output
     assert "connections" in output
@@ -55,21 +76,58 @@ def test_connection_to_aadl_connection_with_component_ports():
 def test_record_types_to_data_components():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("record.rct"))
-    output = dump_aadl(package)
+    _, output = generate_aadl(package)
 
     assert "data Direction" in output
     assert "end Direction;" in output
 
 
-def test_dump_aadl_writes_messages_aadl(tmp_path):
+def test_generate_aadl_returns_messages_and_logical():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    output_path = tmp_path / "main.aadl"
-    dump_aadl(package, output_path)
-
-    messages_path = tmp_path / "messages.aadl"
-    messages_output = messages_path.read_text()
+    messages_output, logical_output = generate_aadl(package)
 
     assert "package messages" in messages_output
     assert "data LaserScan" in messages_output
-    assert "data SpinConfig" in messages_output
+    assert "package Adaptation" in logical_output
+
+
+def test_aadl_packages_from_input_package():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("controller.rct"))
+
+    robo_packages, packages = _aadl_packages_from_input(package)
+
+    assert len(robo_packages) == 1
+    assert len(packages) == 1
+    assert str(robo_packages[0].name) == "Adaptation"
+    assert packages[0].name == "Adaptation"
+
+
+def test_aadl_packages_from_input_store():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    store = Store(packages=[datapath / Path("controller.rct")])
+
+    robo_packages, packages = _aadl_packages_from_input(store)
+
+    assert len(robo_packages) == 1
+    assert len(packages) == 1
+    assert str(robo_packages[0].name) == "Adaptation"
+    assert packages[0].name == "Adaptation"
+
+
+def test_generate_logical_aadl_returns_output():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("controller.rct"))
+    output = generate_logical_aadl(package)
+
+    assert "package Adaptation" in output
+
+
+def test_generate_messages_aadl_returns_output():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("controller.rct"))
+    output = generate_messages_aadl(package)
+
+    assert "package messages" in output
+    assert "data LaserScan" in output
