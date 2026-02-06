@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional, Union, Tuple
 
 from robotransform.aadl import (
     AADLPackage,
@@ -20,7 +20,7 @@ from robotransform.aadl import (
     SystemImplementation,
 )
 from robotransform.filters import type_to_aadl_type
-from robotransform.main import get_template, write_output
+from robotransform.utils import get_template, Store
 from robotransform.concepts import Package, StateMachineDef, ControllerDef, RoboticPlatformDef, Variable, Event, Module
 
 _IDENTIFIER_RE = re.compile(r"[^0-9A-Za-z_]")
@@ -104,14 +104,13 @@ def _collect_defined_message_types(robo_packages: list[Package]) -> set[str]:
     return names
 
 
-def _render_messages(robo_packages: list[Package], aadl_packages: list[AADLPackage],
-                     output: Optional[Union[io.TextIOBase, Path, str]]) -> str:
+def _render_messages(robo_packages: list[Package], aadl_packages: list[AADLPackage]) -> str:
     used_types = _collect_message_types(aadl_packages)
     defined_types = _collect_defined_message_types(robo_packages)
     extra_types = sorted(used_types - defined_types)
     template = get_template("messages")
     data = template.render(packages=robo_packages, extra_types=extra_types)
-    return write_output(data, output)
+    return data
 
 
 def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
@@ -440,25 +439,26 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
     return aadl_pkg
 
 
-def dump_aadl(rc_input: Union["Package", "Store"], output: Optional[Union[io.TextIOBase, Path, str]] = None,
-              template_name: str = "aadl",
-              messages_output: Optional[Union[io.TextIOBase, Path, str]] = None) -> str:
-    # If a Store, render all packages inside it
+def _aadl_packages_from_input(rc_input: Union[Package, Store]) -> tuple[list[Package], list[AADLPackage]]:
     if hasattr(rc_input, "__iter__") and not isinstance(rc_input, Package):
         robo_packages = list(rc_input.load().values())
         packages = [robocart_package_to_aadl_full(pkg) for pkg in robo_packages]
     else:
         robo_packages = [rc_input]
         packages = [robocart_package_to_aadl_full(rc_input)]
+    return robo_packages, packages
 
-    template = get_template(template_name)
-    data = template.render(packages=packages)
-    write_output(data, output)
 
-    if messages_output is None and isinstance(output, (str, Path)):
-        messages_output = Path(output).parent / "messages.aadl"
+def generate_logical_aadl(rc_input: Union[Package, Store]) -> str:
+    robo_packages, packages = _aadl_packages_from_input(rc_input)
+    return get_template("logical").render(packages=packages)
 
-    if messages_output is not None:
-        _render_messages(robo_packages, packages, messages_output)
 
-    return data
+def generate_messages_aadl(rc_input: Union[Package, Store]) -> str:
+    robo_packages, packages = _aadl_packages_from_input(rc_input)
+    return _render_messages(robo_packages, packages)
+
+
+def generate_aadl(rc_input: Union[Package, Store]) -> Tuple[str, str]:
+    robo_packages, packages = _aadl_packages_from_input(rc_input)
+    return _render_messages(robo_packages, packages), get_template("logical").render(packages=packages)

@@ -10,8 +10,8 @@ from functools import partial
 from pathlib import Path
 from typing import Callable
 
-from robotransform.main import MapleKStore
-from robotransform.convert import dump_aadl
+from robotransform.utils import MapleKStore
+from robotransform.convert import generate_aadl
 
 
 def convert(path: Path, out_file: Path | None = None) -> str:
@@ -28,7 +28,7 @@ def convert(path: Path, out_file: Path | None = None) -> str:
         path / Path("Adaptation_Execute.rct"),
         path / Path("Adaptation_Knowledge.rct"),
     )
-    dump_aadl(store, text_stream)
+    generate_aadl(store, text_stream)
     text = text_stream.getvalue()
     if out_file is not None:
         out_file.parent.mkdir(parents=True, exist_ok=True)

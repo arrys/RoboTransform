@@ -114,7 +114,7 @@ def get_template(name: str) -> Template:
     environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
     templates = {
         "messages": "messages.aadl.jinja",
-        "aadl": "aadl.jinja",
+        "logical": "logical.aadl.jinja",
     }
     if found := templates.get(name):
         return environment.get_template(found)
@@ -135,11 +135,3 @@ def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = 
     else:
         raise TypeError(f"Unsupported output type ({type(output)}).")
     return data
-
-
-def main():
-    pass
-
-
-if __name__ == "__main__":
-    main()

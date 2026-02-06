@@ -1,6 +1,6 @@
 from collections import Counter
 from pathlib import Path
-from robotransform.main import parse_robochart
+from robotransform.utils import parse_robochart
 
 
 def test_import_parsing():
