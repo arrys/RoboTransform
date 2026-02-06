@@ -36,7 +36,6 @@ source_suffix = {
 source_encoding = "utf-8-sig"
 master_doc = "index"
 
-templates_path = ["templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 html_theme = "sphinx_rtd_theme"
 html_theme_options = {
