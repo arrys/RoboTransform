@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "robotransform"
-version = "0.1.0"
+version = "0.1.1"
 description="Perform model transformations for the RoboSapiens project."
 authors = [
     {name = "Arkadiusz Michał Ryś", email = "Arkadiusz.Michal.Rys@gmail.com"},
@@ -52,15 +52,15 @@ doc = [
 ]
 
 [project.urls]
-source = "https://git.rys.one/phd/robosapiens/robotransform"
+source = "https://git.rys.app/phd/robosapiens/robotransform"
 
 [project.scripts]
 rt = "robotransform.__main__:main"
 
 [tool.uv]
 extra-index-url = [
-    "https://pip:rys-Rps1D5WhCGDzRDAXyz2b@git.rys.one/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2026-08
-    "https://pip:glpat-aq2VpazxthkoqZ9b3bDz@git.rys.one/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2025-08
+    "https://pip:rys-Rps1D5WhCGDzRDAXyz2b@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2026-08
+    "https://pip:glpat-aq2VpazxthkoqZ9b3bDz@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2025-08
 ]
 
 [tool.ruff]

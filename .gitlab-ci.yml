@@ -173,3 +173,33 @@ pages:
     - if: $CI_PIPELINE_SOURCE == "push"
       when: manual
       allow_failure: true
+
+bench-run:
+  image: ghcr.io/astral-sh/uv:python3.13-alpine
+  stage: build
+  before_script:
+    - python -V
+    - uv --version
+  script:
+    - uv cache prune --ci
+    - uv venv .venv
+    - source .venv/bin/activate
+    - uv pip install -r pyproject.toml --all-extras
+    - uv pip install -e .
+    - mkdir -p bench_results
+    - uv run python docs/bench.py --runs 250 --out-dir bench_results --save-last --save-results
+  artifacts:
+    paths:
+      - bench_results
+  cache:
+    - key:
+        files:
+          - uv.lock
+      paths:
+        - .uv-cache
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+      when: manual
+      allow_failure: true
+    - if: $CI_COMMIT_TAG
+      when: manual

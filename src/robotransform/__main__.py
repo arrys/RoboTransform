@@ -5,7 +5,7 @@ from pathlib import Path
 
 import arklog
 
-from robotransform import Store, dump_aadl
+from robotransform import Store, generate_aadl
 
 
 def main():
@@ -20,7 +20,9 @@ def main():
     if args.path.exists():
         arklog.debug(f"Path exists: ({args.path}).")
         store = Store((args.path,))
-        arklog.info(dump_aadl(store))
+        messages, logical = generate_aadl(store)
+        arklog.info(messages)
+        arklog.info(logical)
     else:
         arklog.debug(f"Path does not exist: ({args.path.resolve()}).")
 

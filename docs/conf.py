@@ -9,7 +9,7 @@ project = "robotransform"
 ogp_site_name = project
 copyright = f"{datetime.now().year}"
 author = "Arkadiusz Ryś"
-release = "0.1.0"
+release = "0.1.1"
 
 extensions = [
     "myst_parser",
@@ -36,7 +36,6 @@ source_suffix = {
 source_encoding = "utf-8-sig"
 master_doc = "index"
 
-templates_path = ["templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 html_theme = "sphinx_rtd_theme"
 html_theme_options = {
