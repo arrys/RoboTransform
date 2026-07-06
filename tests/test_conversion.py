@@ -42,16 +42,17 @@ def test_screw_conversion():
     write_output(messages, Path(__file__).resolve().parent / Path("messages.rct"))
     write_output(logical, Path(__file__).resolve().parent / Path("screw.rct"))
 
-def test_state_machine_to_process_modes_threads_transitions():
+def test_state_machine_to_thread_behavior_annex():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
     _, output = generate_aadl(package)
 
-    assert "process Adaptation_Execute" in output
-    assert "process implementation Adaptation_Execute.impl for Adaptation_Execute" in output
-    assert "Initialise: initial mode;" in output
-    assert "WaitForSignal -[executePlan]-> SendOutputs;" in output
-    assert "Initialise_thread: thread Adaptation_Execute_Initialise_Thread.impl;" in output
+    assert "thread Adaptation_Execute" in output
+    assert "thread implementation Adaptation_Execute.impl for Adaptation_Execute" in output
+    assert "Initialise: initial state;" in output
+    assert "WaitForSignal -[on dispatch executePlan]-> SendOutputs" in output
+    assert "-- entry: get_directions; directions?directions_var; spinConfig!directions_var;" in output
+    assert "-- event adaptationCompleted;" in output
 
 
 def test_typed_event_to_event_data_port():
@@ -59,7 +60,7 @@ def test_typed_event_to_event_data_port():
     package = parse_robochart(datapath / Path("event.rct"))
     _, output = generate_aadl(package)
 
-    assert "system Control" in output
+    assert "process Control" in output
     assert "spinConfig: in out event data port messages::SpinConfig;" in output
 
 
@@ -68,7 +69,7 @@ def test_connection_to_aadl_connection_with_component_ports():
     package = parse_robochart(datapath / Path("controller.rct"))
     _, output = generate_aadl(package)
 
-    assert "system implementation Adaptation.impl for Adaptation" in output
+    assert "process implementation Adaptation.impl for Adaptation" in output
     assert "connections" in output
     assert "Adaptation_laserScan_to_stm_ref0_laserScan: laserScan -> stm_ref0.laserScan;" in output
 

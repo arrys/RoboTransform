@@ -10,10 +10,12 @@ from robotransform.aadl import (
     ComponentType,
     Connection as AADLConnection,
     Port,
-    Mode,
+    BehaviorState,
     BehaviorSpecification,
     BehaviorTransition,
     BehaviorGuard,
+    BehaviorVariable,
+    SubprogramAccess,
     Subcomponent,
     ProcessImplementation,
     ThreadImplementation,
@@ -87,6 +89,11 @@ def _collect_message_types(packages: list[AADLPackage]) -> set[str]:
                     if msg_name:
                         names.add(msg_name)
         for impl in pkg.public_implementations.values():
+            if impl.behavior:
+                for variable in impl.behavior.variables:
+                    msg_name = _message_type_name(variable.data_type)
+                    if msg_name:
+                        names.add(msg_name)
             for sub in impl.subcomponents.values():
                 if sub.category != "data":
                     continue
@@ -153,32 +160,166 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             component_type=resolve_type(var.type),
         )
 
-    def transition_guard(transition) -> Optional[str]:
-        trigger = getattr(transition, "trigger", None)
-        if not trigger:
-            return None
-        communication = getattr(trigger, "trigger", None)
-        if communication:
-            return _aadl_name(getattr(communication, "event", ""))
-        return None
+    def convert_behavior_variable(var: "Variable") -> BehaviorVariable:
+        return BehaviorVariable(
+            name=_aadl_id(var.name),
+            data_type=resolve_type(var.type),
+        )
 
-    def ensure_process(sm: "StateMachineDef") -> ProcessImplementation:
+    def convert_operation_feature(operation, direction: str = "provides") -> SubprogramAccess:
+        wrapped = getattr(operation, "operation", operation)
+        name = getattr(wrapped, "name", "operation")
+        return SubprogramAccess(name=_aadl_id(name), direction=direction)
+
+    def transition_guard(transition) -> Optional[str]:
+        parts: list[str] = []
+        trigger = getattr(transition, "trigger", None)
+        communication = getattr(trigger, "trigger", None) if trigger else None
+        if communication:
+            parts.append(f"on dispatch {_aadl_name(getattr(communication, 'event', ''))}")
+        condition = getattr(transition, "condition", None)
+        condition_expr = _condition_to_aadl(condition)
+        if condition_expr:
+            parts.append(condition_expr)
+        return " and ".join(parts) if parts else None
+
+    def _expression_to_aadl(expression) -> str:
+        if expression is None:
+            return ""
+        cls_name = expression.__class__.__name__
+        if isinstance(expression, str):
+            return expression.strip()
+        if cls_name == "QualifiedName":
+            return _aadl_qualified_name(expression)
+        if hasattr(expression, "value"):
+            value = getattr(expression, "value")
+            if isinstance(value, bool):
+                return str(value).lower()
+            return str(value)
+        if hasattr(expression, "name"):
+            return _aadl_name(getattr(expression, "name"))
+        if hasattr(expression, "parts"):
+            return _aadl_qualified_name(expression)
+        if cls_name == "Expression":
+            return _expression_to_aadl(getattr(expression, "expression", None))
+        if cls_name == "Atomic":
+            return _expression_to_aadl(getattr(expression, "value", None))
+        return str(expression)
+
+    def _condition_to_aadl(condition) -> Optional[str]:
+        if not condition:
+            return None
+        if condition.__class__.__name__ == "Else":
+            return "else"
+        return _expression_to_aadl(getattr(condition, "expression", condition))
+
+    def _communication_to_action(communication) -> str:
+        event = _aadl_name(getattr(communication, "event", "event"))
+        comm_type = getattr(communication, "type", None)
+        if comm_type:
+            cls_name = comm_type.__class__.__name__
+            if cls_name == "InputType":
+                return f"-- receive {event}?{_aadl_name(getattr(comm_type, 'parameter', ''))};"
+            if cls_name == "OutputType":
+                return f"-- send {event}!{_expression_to_aadl(getattr(comm_type, 'value', None))};"
+            if cls_name == "SyncType":
+                return f"-- sync {event}.{_expression_to_aadl(getattr(comm_type, 'value', None))};"
+        return f"-- event {event};"
+
+    def _variable_selection_to_aadl(selection) -> str:
+        reference = _aadl_name(getattr(selection, "reference", ""))
+        member = getattr(selection, "member", None)
+        if member:
+            reference = ".".join([reference, *[_aadl_name(part) for part in member]])
+        parameters = getattr(selection, "parameters", None)
+        if parameters:
+            rendered = ", ".join(_expression_to_aadl(param) for param in parameters)
+            reference = f"{reference}[{rendered}]"
+        return reference
+
+    def _statement_to_actions(statement) -> list[str]:
+        if not statement:
+            return []
+        cls_name = statement.__class__.__name__
+        if cls_name == "Statement":
+            actions: list[str] = []
+            for item in getattr(statement, "statements", []) or []:
+                actions.extend(_statement_to_actions(item))
+            return actions
+        if cls_name == "EndStatement":
+            for attr in ("statement", "stmt", "action", "communication", "operation", "left"):
+                value = getattr(statement, attr, None)
+                if value is not None:
+                    actions = _statement_to_actions(value)
+                    if getattr(statement, "deadline", None):
+                        actions.append(f"-- action deadline: {_expression_to_aadl(getattr(statement, 'deadline'))};")
+                    return actions
+            return []
+        if cls_name == "Assignment":
+            left = _variable_selection_to_aadl(getattr(statement, "left", ""))
+            right = _expression_to_aadl(getattr(statement, "right", ""))
+            return [f"{left} := {right};"]
+        if cls_name == "CommunicationStmt":
+            return [_communication_to_action(getattr(statement, "communication", None))]
+        if cls_name == "Call":
+            operation = _aadl_name(getattr(statement, "operation", "operation"))
+            args = ", ".join(_expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
+            return [f"{operation}({args});"]
+        if cls_name == "Skip":
+            return ["null;"]
+        if cls_name == "Wait":
+            return [f"-- wait({_expression_to_aadl(getattr(statement, 'duration', None))});"]
+        if cls_name == "ClockReset":
+            return [f"-- reset {_aadl_name(getattr(statement, 'clock', ''))};"]
+        if cls_name == "IfStmt":
+            return [f"-- if {_expression_to_aadl(getattr(statement, 'expression', None))} then ... end;"]
+        if hasattr(statement, "communication"):
+            return [_communication_to_action(getattr(statement, "communication"))]
+        return [f"-- unsupported action: {cls_name};"]
+
+    def _body_action_texts(state, keyword: str) -> list[str]:
+        body = getattr(state, "body", None)
+        elements = getattr(body, "elements", []) if body else []
+        texts = [element for element in elements if isinstance(element, str)]
+        actions: list[str] = []
+        for text in texts:
+            for line in text.splitlines():
+                stripped = line.strip()
+                prefix = f"{keyword} "
+                if stripped.startswith(prefix):
+                    actions.append(f"-- {keyword}: {stripped[len(prefix):]};")
+        return actions
+
+    def _state_action_map(sm: "StateMachineDef", keyword: str) -> dict[str, list[str]]:
+        actions: dict[str, list[str]] = {}
+        for node in getattr(sm, "nodes", []) or []:
+            if node.__class__.__name__ != "State":
+                continue
+            name = _aadl_name(getattr(node, "name", ""))
+            action_texts = _body_action_texts(node, keyword)
+            if action_texts:
+                actions[name] = action_texts
+        return actions
+
+    def ensure_thread(sm: "StateMachineDef") -> ThreadImplementation:
         type_name = _aadl_name(sm.name)
         impl_name = f"{type_name}.impl"
         if impl_name in aadl_pkg.public_implementations:
             return aadl_pkg.public_implementations[impl_name]
 
-        proc_type = ComponentType(name=type_name, category="process")
+        thread_type = ComponentType(name=type_name, category="thread")
         for ev in getattr(sm, "events", []):
             port = convert_event(ev)
-            proc_type.features.setdefault(port.name, port)
-        register_type(proc_type)
+            thread_type.features.setdefault(port.name, port)
+        register_type(thread_type)
 
-        proc_impl = ProcessImplementation(name=impl_name, type_name=type_name)
+        thread_impl = ThreadImplementation(name=impl_name, type_name=type_name)
 
         nodes = list(getattr(sm, "nodes", []) or [])
         state_names: list[str] = []
         initial_names: set[str] = set()
+        final_names: set[str] = set()
+        junction_names: set[str] = set()
         for idx, node in enumerate(nodes):
             node_type = node.__class__.__name__
             if node_type == "State":
@@ -186,53 +327,50 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                 state_names.append(_aadl_name(raw_name))
             elif node_type == "Initial":
                 initial_names.add(_aadl_name(getattr(node, "name", "")))
+            elif node_type == "Final":
+                final_names.add(_aadl_name(getattr(node, "name", "")))
+            elif node_type in {"Junction", "ProbabilisticJunction"}:
+                junction_names.add(_aadl_name(getattr(node, "name", "")))
 
-        state_name_set = set(state_names)
+        behavior_state_names = [*state_names, *sorted(junction_names)]
+        behavior_state_name_set = set(behavior_state_names)
+        terminal_state_name_set = behavior_state_name_set | final_names
         initial_targets: set[str] = set()
+        entry_actions = _state_action_map(sm, "entry")
+        exit_actions = _state_action_map(sm, "exit")
         transitions: list[BehaviorTransition] = []
         for t in getattr(sm, "transitions", []):
             src = _aadl_name(getattr(t, "source", ""))
             dst = _aadl_name(getattr(t, "target", ""))
-            if src in initial_names and dst in state_name_set:
+            if src in initial_names and dst in behavior_state_name_set:
                 initial_targets.add(dst)
-            if src in state_name_set and dst in state_name_set:
+            if src in behavior_state_name_set and dst in terminal_state_name_set:
                 guard_expr = transition_guard(t)
                 guard = BehaviorGuard(guard_expr) if guard_expr else None
-                transitions.append(BehaviorTransition(source=src, destination=dst, guard=guard))
+                actions = []
+                actions.extend(exit_actions.get(src, []))
+                actions.extend(_statement_to_actions(getattr(t, "action", None)))
+                if getattr(t, "deadline", None):
+                    actions.append(f"-- transition deadline: {_expression_to_aadl(getattr(t, 'deadline'))};")
+                for reset in getattr(t, "reset", []) or []:
+                    actions.append(f"-- reset {_aadl_name(getattr(reset, 'clock', ''))};")
+                actions.extend(entry_actions.get(dst, []))
+                transitions.append(BehaviorTransition(source=src, destination=dst, guard=guard, actions=actions))
 
-        for state_name in state_names:
-            proc_impl.modes.append(Mode(name=state_name, initial=state_name in initial_targets))
-
-        if proc_impl.modes and not any(m.initial for m in proc_impl.modes):
-            proc_impl.modes[0].initial = True
-
-        subcomponent_names = set()
-        for state_name in state_names:
-            thread_type_name = _aadl_id(f"{type_name}_{state_name}_Thread")
-            thread_impl_name = f"{thread_type_name}.impl"
-            register_type(ComponentType(name=thread_type_name, category="thread"))
-            register_impl(ThreadImplementation(name=thread_impl_name, type_name=thread_type_name))
-            sub_name = _unique_name(f"{state_name}_thread", subcomponent_names)
-            subcomponent_names.add(sub_name)
-            proc_impl.subcomponents[sub_name] = Subcomponent(
-                name=sub_name,
-                category="thread",
-                component_type=thread_type_name,
-                component_implementation="impl",
-            )
-
+        behavior = BehaviorSpecification()
         for var in getattr(sm, "variables", []):
-            data_sub = convert_variable(var)
-            data_sub.name = _unique_name(data_sub.name, subcomponent_names)
-            subcomponent_names.add(data_sub.name)
-            proc_impl.subcomponents[data_sub.name] = data_sub
+            behavior.variables.append(convert_behavior_variable(var))
+        for state_name in behavior_state_names:
+            behavior.states.append(BehaviorState(name=state_name, initial=state_name in initial_targets))
+        if behavior.states and not any(s.initial for s in behavior.states):
+            behavior.states[0].initial = True
+        for final_name in final_names:
+            behavior.states.append(BehaviorState(name=final_name, final=True))
+        behavior.transitions.extend(transitions)
+        thread_impl.behavior = behavior
 
-        if transitions:
-            behavior = BehaviorSpecification(transitions=transitions)
-            proc_impl.behavior = behavior
-
-        register_impl(proc_impl)
-        return proc_impl
+        register_impl(thread_impl)
+        return thread_impl
 
     def connection_endpoint(component, event, subcomponents: set[str]) -> str:
         component_name = _aadl_name(component)
@@ -254,33 +392,36 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             bidirectional=getattr(conn, "bidirectional", False),
         )
 
-    def ensure_controller(controller: "ControllerDef") -> SystemImplementation:
+    def ensure_controller(controller: "ControllerDef") -> ProcessImplementation:
         type_name = _aadl_name(controller.name)
         impl_name = f"{type_name}.impl"
         if impl_name in aadl_pkg.public_implementations:
             return aadl_pkg.public_implementations[impl_name]
 
-        sys_type = ComponentType(name=type_name, category="system")
+        proc_type = ComponentType(name=type_name, category="process")
         for ev in getattr(controller, "events", []):
             port = convert_event(ev)
-            sys_type.features.setdefault(port.name, port)
-        register_type(sys_type)
+            proc_type.features.setdefault(port.name, port)
+        for op in getattr(controller, "operations", []):
+            feature = convert_operation_feature(op)
+            proc_type.features.setdefault(feature.name, feature)
+        register_type(proc_type)
 
-        sys_impl = SystemImplementation(name=impl_name, type_name=type_name)
+        proc_impl = ProcessImplementation(name=impl_name, type_name=type_name)
         subcomponent_names = set()
         port_subcomponents = set()
 
         for sm in getattr(controller, "machines", []):
             if isinstance(sm, StateMachineDef) or sm.__class__.__name__ == "StateMachineDef":
-                proc_impl = ensure_process(sm)
+                thread_impl = ensure_thread(sm)
                 sub_name = _aadl_name(getattr(sm, "name", "process"))
                 sub_name = _unique_name(sub_name, subcomponent_names)
                 subcomponent_names.add(sub_name)
                 port_subcomponents.add(sub_name)
-                sys_impl.subcomponents[sub_name] = Subcomponent(
+                proc_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="process",
-                    component_type=proc_impl.type_name,
+                    category="thread",
+                    component_type=thread_impl.type_name,
                     component_implementation="impl",
                 )
             elif sm.__class__.__name__ == "StateMachineRef":
@@ -288,9 +429,9 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                 sub_name = _unique_name(sub_name, subcomponent_names)
                 subcomponent_names.add(sub_name)
                 port_subcomponents.add(sub_name)
-                sys_impl.subcomponents[sub_name] = Subcomponent(
+                proc_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="process",
+                    category="thread",
                     component_type=_aadl_qualified_name(getattr(sm, "ref", "")),
                 )
 
@@ -298,13 +439,13 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             data_sub = convert_variable(var)
             data_sub.name = _unique_name(data_sub.name, subcomponent_names)
             subcomponent_names.add(data_sub.name)
-            sys_impl.subcomponents[data_sub.name] = data_sub
+            proc_impl.subcomponents[data_sub.name] = data_sub
 
         for conn in getattr(controller, "connections", []):
-            sys_impl.connections.append(convert_connection(conn, port_subcomponents))
+            proc_impl.connections.append(convert_connection(conn, port_subcomponents))
 
-        register_impl(sys_impl)
-        return sys_impl
+        register_impl(proc_impl)
+        return proc_impl
 
     def ensure_robotic_platform(platform: "RoboticPlatformDef") -> SystemImplementation:
         type_name = _aadl_name(platform.name)
@@ -353,7 +494,7 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                 port_subcomponents.add(sub_name)
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="system",
+                    category="process",
                     component_type=controller_impl.type_name,
                     component_implementation="impl",
                 )
@@ -364,19 +505,19 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                 port_subcomponents.add(sub_name)
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="system",
+                    category="process",
                     component_type=_aadl_qualified_name(getattr(node, "ref", "")),
                 )
             elif node_type == "StateMachineDef":
-                proc_impl = ensure_process(node)
+                thread_impl = ensure_thread(node)
                 sub_name = _aadl_name(getattr(node, "name", "process"))
                 sub_name = _unique_name(sub_name, subcomponent_names)
                 subcomponent_names.add(sub_name)
                 port_subcomponents.add(sub_name)
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="process",
-                    component_type=proc_impl.type_name,
+                    category="thread",
+                    component_type=thread_impl.type_name,
                     component_implementation="impl",
                 )
             elif node_type == "StateMachineRef":
@@ -386,7 +527,7 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                 port_subcomponents.add(sub_name)
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
-                    category="process",
+                    category="thread",
                     component_type=_aadl_qualified_name(getattr(node, "ref", "")),
                 )
             elif node_type == "RoboticPlatformDef":
@@ -428,7 +569,7 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
 
     for sm in getattr(rc_pkg, "machines", []):
         if isinstance(sm, StateMachineDef) or sm.__class__.__name__ == "StateMachineDef":
-            ensure_process(sm)
+            ensure_thread(sm)
 
     for robot in getattr(rc_pkg, "robots", []):
         ensure_robotic_platform(robot)

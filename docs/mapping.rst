@@ -1,9 +1,52 @@
 Mapping Rules
 #############
 
-The conversion follows a small set of direct mappings from RoboChart concepts to
-AADL constructs. The goal is to keep the transformation transparent and easy to
-adjust.
+RoboTransform translates RoboChart models to AADL in layers. RoboChart is built
+around timed state machines with CSP/tock-CSP semantics, mainly for robotic
+controller modelling and verification. AADL separates architecture from
+behaviour: components, ports, processes, threads, deployment properties, and
+optional annexes such as the Behavior Annex.
+
+For that reason, the translation is structural first and behavioural second.
+The architecture and communication structure is emitted as ordinary AADL.
+State-machine behaviour is then emitted inside thread implementations with the
+AADL Behavior Annex.
+
+Current Implementation Status
+=============================
+
+The implementation in ``src/robotransform/convert.py`` follows the layered
+mapping below, with some semantic limitations.
+
+- RoboChart packages become AADL packages.
+- RoboChart modules become AADL ``system`` component types and implementations.
+- RoboChart controllers become AADL ``process`` component types and
+  implementations.
+- RoboChart state machines become AADL ``thread`` component types and
+  implementations.
+- RoboChart states, initial targets, final states, and junctions become Behavior
+  Annex states in the thread implementation.
+- Transitions between RoboChart states become Behavior Annex transitions.
+- Transition triggers are rendered as dispatch guards on the corresponding
+  event port.
+- RoboChart variables declared in a state machine become Behavior Annex local
+  variables.
+- Transition assignments are rendered as Behavior Annex assignments where the
+  parsed action shape is supported.
+- Entry and exit action text is inserted on incoming and outgoing transitions
+  respectively as conservative comments when it cannot be rendered as Behavior
+  Annex statements.
+
+Limitations:
+
+- Complex expressions, communication actions, waits, clock resets, and timed
+  action deadlines are preserved as comments when there is no direct Behavior
+  Annex rendering yet.
+- RoboChart CSP/tock-CSP refusal and interaction semantics are not fully
+  preserved by AADL Behavior Annex syntax.
+- Robotic platforms are still emitted conservatively as AADL ``system``
+  components unless the source model gives enough information to classify them
+  as ``device``, ``bus``, or ``data``.
 
 Core Mapping
 ============
@@ -14,62 +57,237 @@ Core Mapping
 
    * - RoboChart concept
      - AADL concept
+   * - Module
+     - AADL system
+   * - Controller
+     - AADL process
    * - State machine
-     - Process (type + implementation)
+     - AADL thread
    * - State
-     - Mode
-   * - State behaviour
-     - Thread (one thread per state)
+     - Behavior Annex state
+   * - Initial state
+     - Behavior Annex initial state
+   * - Final state
+     - Behavior Annex final state
+   * - Transition
+     - Behavior Annex transition
+   * - Guard
+     - Behavior Annex guard
+   * - Action
+     - Behavior Annex action
    * - Event
-     - Port (event or event data)
-   * - Event connection
-     - Mode transition guard (event name)
-   * - Connection
-     - AADL connection
-   * - Variable / type
-     - Data subcomponent / data type
-   * - Module / controller
-     - System (type + implementation)
+     - AADL event port or event data port
+   * - Operation
+     - AADL subprogram
+   * - Variable
+     - Behavior Annex local variable or AADL data
+   * - Clock / timing constraint
+     - AADL ``Period``, ``Deadline``, latency property, or annex-level timing
+       approximation
+   * - Connection between controllers
+     - AADL port connection
+
+Translation Layers
+==================
+
+Architecture Layer
+------------------
+
+The architecture layer should establish the AADL component hierarchy before
+encoding behaviour.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - RoboChart
+     - AADL
+   * - Module
+     - ``system``
+   * - Controller
+     - ``process``
+   * - State machine
+     - ``thread``
+   * - Robotic platform or external interface
+     - ``device``, ``bus``, ``data``, or external ``system``, depending on the
+       modelled resource
+
+Communication Layer
+-------------------
+
+The communication layer maps RoboChart interfaces and controller connections to
+AADL features and connections.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - RoboChart
+     - AADL
+   * - ``event e``
+     - ``e : in out event port;``
+   * - ``event e : T``
+     - ``e : in out event data port T;``
+   * - Required operation ``op(...)``
+     - ``requires subprogram access op``
+   * - Provided operation ``op(...)``
+     - ``provides subprogram access op``
+   * - Controller connection
+     - AADL ``connection`` between ports
+
+Behaviour Layer
+---------------
+
+The behaviour layer should preserve the shape of each RoboChart state machine
+inside the AADL thread that represents it.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - RoboChart
+     - AADL Behavior Annex
+   * - State
+     - Behavior Annex ``state``
+   * - Initial state
+     - Behavior Annex ``initial state``
+   * - Final state
+     - Behavior Annex ``final state``
+   * - Junction / choice
+     - Intermediate Behavior Annex state or guarded transition set
+   * - Transition trigger
+     - Event-port dispatch or event guard
+   * - Transition guard
+     - Behavior Annex guard
+   * - Transition action
+     - Behavior Annex action block
+   * - Entry action
+     - Action inserted on incoming transitions
+   * - Exit action
+     - Action inserted on outgoing transitions
+
+Example Target Translation
+==========================
+
+Given a simple RoboChart state machine:
+
+.. code-block:: text
+
+   stm Controller {
+     var speed : int
+
+     state Idle initial
+     state Moving
+
+     transition Idle -> Moving
+       trigger start?
+       action speed := 10
+
+     transition Moving -> Idle
+       trigger stop?
+       action speed := 0
+   }
+
+The target AADL shape is roughly:
+
+.. code-block:: text
+
+   thread Controller
+   features
+     start : in event port;
+     stop  : in event port;
+   end Controller;
+
+   thread implementation Controller.impl
+   annex behavior_specification {**
+   variables
+     speed : Base_Types::Integer;
+
+   states
+     Idle   : initial state;
+     Moving : state;
+
+   transitions
+     Idle -[ on dispatch start ]-> Moving {
+       speed := 10;
+     };
+
+     Moving -[ on dispatch stop ]-> Idle {
+       speed := 0;
+     };
+   **};
+   end Controller.impl;
+
+This is the same architectural shape emitted by the current generator. Some
+action and timing details may be rendered as comments when they cannot yet be
+translated safely.
+
+Timing Semantics
+================
+
+Timing is the hardest part of the mapping. RoboChart has explicit timed
+semantics: deadlines, budgets, clocks, time since entering a state, and
+CSP-style refusal and interaction semantics. AADL can model periodic dispatch,
+deadlines, latency, and execution-time properties, but the Behavior Annex is
+mostly a transition-system notation with guards and actions. It does not
+naturally preserve all CSP/tock-CSP timing semantics.
+
+The practical rule is:
+
+- Use AADL properties such as ``Period`` and ``Deadline`` when the RoboChart
+  timing constraint is architectural or dispatch-related.
+- Use latency or execution-time properties when the timing constraint describes
+  end-to-end flow or computation budget.
+- Use annex-level guards or generated variables only as an approximation for
+  clock-like state-machine constraints.
+- Document any timing constraint that cannot be preserved exactly.
+
+Current Mapping Details
+=======================
 
 Naming and Qualification
-========================
+------------------------
 
-- Qualified names (``A::B::C``) are converted to AADL-friendly identifiers by
-  using the last segment for local names and replacing unsupported characters
-  with ``_``.
+- Qualified names such as ``A::B::C`` are converted to AADL-friendly
+  identifiers by using the last segment for local names and replacing
+  unsupported characters with ``_``.
 - Connection names are derived from ``source_event`` and ``target_event`` to
   keep them deterministic.
 
 Ports and Connections
-=====================
+---------------------
 
 - Each RoboChart ``event`` becomes an AADL port on the owning component type.
   Typed events map to ``event data port <type>`` and untyped events map to
   ``event port``.
-- Connections are emitted in the owning implementation (system or module).
-  Endpoints are rendered as ``component.port`` when the endpoint refers to a
-  subcomponent; otherwise the port name is used directly.
-- Bidirectional connections are emitted with ``<->``; asynchronous flags are
+- Connections are emitted in the owning implementation. Endpoints are rendered
+  as ``component.port`` when the endpoint refers to a subcomponent; otherwise
+  the port name is used directly.
+- Bidirectional connections are emitted with ``<->``. Asynchronous flags are
   currently ignored.
 
 States, Threads, and Transitions
-================================
+--------------------------------
 
-- Every state in a state machine becomes a mode in the process implementation.
-- Each state also yields a dedicated thread subcomponent; the intent is to model
-  state behaviour at the thread level.
-- Nested (hierarchical) states are treated as internal behaviour: only the
-  enclosing state produces a mode and thread, and inner states are not expanded
-  into additional AADL elements.
-- Transitions between states become ``annex behaviour_specification`` transitions.
-  If a transition has a trigger event, the event name becomes the transition guard.
-- Initial modes are inferred from transitions that leave ``initial`` nodes.
+- Every state machine becomes a thread type and thread implementation.
+- Every state in a state machine becomes a Behavior Annex state in that thread
+  implementation.
+- Junctions become intermediate Behavior Annex states.
+- Final nodes become final Behavior Annex states.
+- Nested states are treated as internal behaviour. Only the enclosing state is
+  currently expanded.
+- Transitions between top-level states become ``annex behavior_specification``
+  transitions. If a transition has a trigger event, it becomes an
+  ``on dispatch`` guard.
+- Initial states are inferred from transitions that leave ``initial`` nodes. If
+  no initial transition is found, the first state is marked initial.
 
 Types and Data
-==============
+--------------
 
-- Record types declared in the RoboChart package are emitted as local ``data``
-  component types in the AADL package.
-- Variables become ``data`` subcomponents. If the variable type is defined in the
-  same package, the local data type name is used; otherwise the type is mapped to
-  ``messages::`` or ``Base_Types`` according to ``type_to_aadl_type``.
+- Record types declared in the RoboChart package are emitted as local AADL
+  ``data`` component types.
+- Variables become ``data`` subcomponents. If the variable type is defined in
+  the same package, the local data type name is used; otherwise the type is
+  mapped to ``messages::`` or ``Base_Types`` according to
+  ``type_to_aadl_type``.

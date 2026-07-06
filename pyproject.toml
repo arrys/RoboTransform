@@ -24,7 +24,7 @@ dependencies = [
     "arkfast >= 0.1.0, < 1",
     "textx   >= 4.2.3, < 5",
     "jinja2  >= 3.1.6, < 4",
-    "pyecore >=0.15.2, < 1",
+    "pyecore >= 0.15.2, < 1",
 ]
 
 [project.optional-dependencies]
@@ -59,8 +59,7 @@ rt = "robotransform.__main__:main"
 
 [tool.uv]
 extra-index-url = [
-    "https://pip:rys-Rps1D5WhCGDzRDAXyz2b@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2026-08
-    "https://pip:glpat-aq2VpazxthkoqZ9b3bDz@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2025-08
+    "https://pip:rys-pjFdlcM99S27SICUGY5WG286MQp1OmgH.01.0w0sp28zf@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2027-07-01
 ]
 
 [tool.ruff]

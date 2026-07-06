@@ -10,7 +10,8 @@ Parsing
 
 - The grammar in ``src/robotransform/robochart.tx`` is loaded with textX.
 - Model classes come from ``src/robotransform/concepts.py``.
-- Each ``.rct`` file is parsed into a ``Package`` object (see ``robotransform.main``).
+- Each ``.rct`` file is parsed into a ``Package`` object by
+  ``robotransform.utils.parse_robochart``.
 
 Pre-processing
 ==============
@@ -28,39 +29,48 @@ Conversion
 - The converter builds both *types* (e.g., ``system``, ``process``, ``thread``,
   ``data``) and *implementations* (e.g., ``system implementation``), then links
   them via subcomponents and connections.
-- The converter infers initial modes from transitions leaving ``initial`` nodes.
-  If no explicit initial transition is found, the first state becomes initial.
+- The converter emits state-machine behaviour in thread implementations with
+  the AADL Behavior Annex.
+- The converter infers initial Behavior Annex states from transitions leaving
+  ``initial`` nodes. If no explicit initial transition is found, the first state
+  becomes initial.
 
 Nested States
 =============
 
 RoboChart models sometimes use hierarchical states (a state that contains its
 own internal states and transitions). In the current grammar and converter, only
-the top-level nodes of a ``StateMachineDef`` are converted into AADL modes and
-threads. Nested state content lives inside the parent state's body and is not
+the top-level nodes of a ``StateMachineDef`` are converted into Behavior Annex
+states. Nested state content lives inside the parent state's body and is not
 expanded into additional AADL components.
 
-As a result, the parent state becomes the single AADL mode/thread representing
-that nested behavior. If you need explicit AADL modes for nested states, flatten
-the state machine or refactor the nested behavior into its own ``stm`` block.
+As a result, the parent state becomes the single Behavior Annex state
+representing that nested behavior. If you need explicit AADL states for nested
+states, flatten the state machine or refactor the nested behavior into its own
+``stm`` block.
 
 Rendering
 =========
 
-- ``dump_aadl`` renders the in-memory ``AADLPackage`` objects using the
-  Jinja template ``src/robotransform/templates/aadl.jinja``.
+- ``generate_logical_aadl`` renders the in-memory ``AADLPackage`` objects using
+  the Jinja template ``src/robotransform/templates/logical.aadl.jinja``.
+- ``generate_messages_aadl`` renders the supporting message package using
+  ``src/robotransform/templates/messages.aadl.jinja``.
+- ``generate_aadl`` returns both outputs as ``(messages, logical)``.
 - The template calls ``to_aadl()`` on the AADL model classes, which emit
   concrete AADL syntax.
 - The resulting output is a standard AADL package with a ``public`` section
   and optional ``with`` clauses for common packages (e.g., ``Base_Types`` and
   ``messages``).
-- When ``dump_aadl`` writes to a file, it also emits ``messages.aadl`` next to
-  the main output so referenced message types are available.
 
 Entry Points
 ============
 
-- ``robotransform.convert.dump_aadl`` accepts either a single ``Package`` or a
-  ``Store`` and returns (or writes) the generated AADL text.
-- ``robotransform.main.Store`` can load a directory of ``.rct`` files and resolve
+- ``robotransform.convert.generate_aadl`` accepts either a single ``Package`` or
+  a ``Store`` and returns ``(messages, logical)`` AADL text.
+- ``robotransform.convert.generate_logical_aadl`` returns only the logical AADL
+  packages.
+- ``robotransform.convert.generate_messages_aadl`` returns only the supporting
+  ``messages`` package.
+- ``robotransform.utils.Store`` loads one or more ``.rct`` files and resolves
   imports before conversion.

@@ -345,7 +345,7 @@ Statement:
 ;
 
 EndStatement:
-  BasicStatement ('<{' deadline=Expression '}')?
+  statement=BasicStatement ('<{' deadline=Expression '}')?
 ;
 
 BasicStatement:

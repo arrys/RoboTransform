@@ -428,6 +428,7 @@ class Statement:
 class EndStatement:  # TODO
     parent: Any
     deadline: Optional[Expression]
+    statement: Any = None
 
 
 @dataclass

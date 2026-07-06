@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Literal
+from typing import Dict, List, Optional, Literal, Union
 
 ComponentCategory = Literal[
     "system", "process", "thread", "data", "processor", "bus", "device",
@@ -9,6 +9,7 @@ ComponentCategory = Literal[
 
 FeatureDirection = Literal["in", "out", "in out"]
 PortCategory = Literal["event", "event_data", "data"]
+SubprogramAccessDirection = Literal["requires", "provides"]
 
 
 @dataclass
@@ -40,6 +41,20 @@ class Port:
 
 
 @dataclass
+class SubprogramAccess:
+    name: str
+    direction: SubprogramAccessDirection = "provides"
+    subprogram_type: Optional[str] = None
+
+    def to_aadl(self, indent: str = "") -> str:
+        subprogram_type = f" {self.subprogram_type}" if self.subprogram_type else ""
+        return f"{indent}{self.name}: {self.direction} subprogram access{subprogram_type};"
+
+
+Feature = Union[Port, SubprogramAccess]
+
+
+@dataclass
 class Subcomponent:
     name: str
     category: ComponentCategory
@@ -67,7 +82,7 @@ class Connection:
 class ComponentType:
     name: str
     category: ComponentCategory
-    features: Dict[str, Port] = field(default_factory=dict)
+    features: Dict[str, Feature] = field(default_factory=dict)
     modes: List[Mode] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
@@ -93,34 +108,88 @@ class BehaviorGuard:
 
 
 @dataclass
+class BehaviorVariable:
+    name: str
+    data_type: str
+
+    def to_aadl(self, indent: str = "") -> str:
+        return f"{indent}{self.name}: {self.data_type};"
+
+
+@dataclass
+class BehaviorState:
+    name: str
+    initial: bool = False
+    final: bool = False
+
+    def to_aadl(self, indent: str = "") -> str:
+        qualifiers = []
+        if self.initial:
+            qualifiers.append("initial")
+        if self.final:
+            qualifiers.append("final")
+        qualifier = f"{' '.join(qualifiers)} " if qualifiers else ""
+        return f"{indent}{self.name}: {qualifier}state;"
+
+
+@dataclass
 class BehaviorTransition:
     source: str
     destination: str
     guard: Optional[BehaviorGuard] = None
+    actions: List[str] = field(default_factory=list)
 
-    def to_aadl(self) -> str:
+    def to_aadl(self, indent: str = "") -> str:
+        guard = f" -[{self.guard.expression}]-> " if self.guard and self.guard.expression else " -> "
+        head = f"{self.source}{guard}{self.destination}"
+        if self.actions:
+            lines = [f"{indent}{head} {{"]
+            lines.extend(f"{indent}  {action}" for action in self.actions)
+            lines.append(f"{indent}}};")
+            return "\n".join(lines)
         if self.guard and self.guard.expression:
-            return f"{self.source} -[{self.guard.expression}]-> {self.destination};"
-        return f"{self.source} -> {self.destination};"
+            return f"{indent}{head};"
+        return f"{indent}{head};"
 
 
 @dataclass
 class BehaviorSpecification:
+    variables: List[BehaviorVariable] = field(default_factory=list)
+    states: List[BehaviorState] = field(default_factory=list)
     transitions: List[BehaviorTransition] = field(default_factory=list)
 
-    def add_transition(self, source: str, destination: str, guard_expression: Optional[str] = None) -> None:
+    def add_transition(
+        self,
+        source: str,
+        destination: str,
+        guard_expression: Optional[str] = None,
+        actions: Optional[List[str]] = None,
+    ) -> None:
         self.transitions.append(
             BehaviorTransition(
                 source=source,
                 destination=destination,
                 guard=BehaviorGuard(guard_expression) if guard_expression else None,
+                actions=actions or [],
             )
         )
 
     def to_aadl(self, indent: str = "") -> str:
-        lines = [f"{indent}annex behaviour_specification {{**", f"{indent}  mode transitions"]
+        lines = [f"{indent}annex behavior_specification {{**"]
+        if self.variables:
+            lines.append(f"{indent}  variables")
+            for variable in self.variables:
+                lines.append(variable.to_aadl(indent + "    "))
+            lines.append("")
+        if self.states:
+            lines.append(f"{indent}  states")
+            for state in self.states:
+                lines.append(state.to_aadl(indent + "    "))
+            lines.append("")
+        if self.transitions:
+            lines.append(f"{indent}  transitions")
         for t in self.transitions:
-            lines.append(f"{indent}    {t.to_aadl()}")
+            lines.append(t.to_aadl(indent + "    "))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
 
