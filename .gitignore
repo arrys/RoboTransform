@@ -9,6 +9,4 @@ output
 
 *.bkp
 
-tests/*logical.aadl
-tests/*messages.aadl
-tests/*aadl.aadl
+tests/*.aadl

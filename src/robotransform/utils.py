@@ -105,7 +105,9 @@ def parse_robochart(source: Path | str) -> Package:
     arklog.debug(f"Parsing ({source}).")
     metamodel = get_robochart_metamodel()
     data = source.read_text() if isinstance(source, Path) else source
-    return metamodel.model_from_str(data)
+    model = metamodel.model_from_str(data)
+    model._source_text = data
+    return model
 
 
 @lru_cache(maxsize=3)

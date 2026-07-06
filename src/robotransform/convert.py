@@ -70,6 +70,20 @@ def _unique_name(base: str, existing: set[str]) -> str:
     return name
 
 
+def _source_slice(node: object) -> str:
+    current = node
+    while current is not None:
+        source = getattr(current, "_source_text", None)
+        if source is not None:
+            start = getattr(node, "_tx_position", None)
+            end = getattr(node, "_tx_position_end", None)
+            if start is not None and end is not None:
+                return source[start:end].strip()
+            return ""
+        current = getattr(current, "parent", None)
+    return ""
+
+
 def _message_type_name(type_ref: Optional[str]) -> Optional[str]:
     if not type_ref or "::" not in type_ref:
         return None
@@ -228,6 +242,17 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             if right:
                 rendered = " ".join([rendered, *[_expression_to_aadl(item) for item in right]])
             return rendered
+        if cls_name == "RangeAndParExp":
+            rendered = _source_slice(expression)
+            if rendered:
+                return rendered
+            start = getattr(expression, "delimiter_start", "")
+            end = getattr(expression, "delimiter_end", "")
+            range_start = _expression_to_aadl(getattr(expression, "range_start", None))
+            range_end = getattr(expression, "range_end", None)
+            if range_end is None:
+                return f"{start}{range_start}{end}"
+            return f"{start}{range_start}, {_expression_to_aadl(range_end)}{end}"
         if cls_name == "Neg":
             return _expression_to_aadl(getattr(expression, "expression", None))
         if cls_name == "Selection":
@@ -254,7 +279,12 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
         if hasattr(expression, "value"):
             value = getattr(expression, "value")
             if value is None and hasattr(expression, "expression"):
-                return _expression_to_aadl(getattr(expression, "expression"))
+                nested_expression = getattr(expression, "expression")
+                if nested_expression is not None:
+                    return _expression_to_aadl(nested_expression)
+                rendered = _source_slice(expression)
+                if rendered:
+                    return rendered
             if isinstance(value, bool):
                 return str(value).lower()
             return str(value)

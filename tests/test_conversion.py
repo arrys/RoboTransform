@@ -25,8 +25,10 @@ def test_turtlebot_conversion():
         # )
     )
     messages, logical = generate_aadl(store)
-    write_output(messages, Path(__file__).resolve().parent / Path("messages.rct"))
-    write_output(logical, Path(__file__).resolve().parent / Path("turtlebot.rct"))
+    write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
+    write_output(logical, Path(__file__).resolve().parent / Path("turtlebot.aadl"))
+    assert "<textx:" not in logical
+    assert "-- entry: get_laserScans; laserScans?laserScans_var; set_laserScans!(laserScans_var ^ <laserScan_data>);" in logical
 
 
 def test_screw_conversion():
@@ -40,8 +42,8 @@ def test_screw_conversion():
         datapath / Path("Adaptation_Knowledge.rct"),
     )
     messages, logical = generate_aadl(store)
-    write_output(messages, Path(__file__).resolve().parent / Path("messages.rct"))
-    write_output(logical, Path(__file__).resolve().parent / Path("screw.rct"))
+    write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
+    write_output(logical, Path(__file__).resolve().parent / Path("screw.aadl"))
 
 def test_state_machine_to_thread_behavior_annex():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
