@@ -84,7 +84,7 @@ class Exists:
 @dataclass
 class LambdaExp:
     variables: List[Variable]
-    predicate: Expression
+    expression: Expression
     parent: Any
     suchthat: Optional[Expression]
 
@@ -128,9 +128,9 @@ class Comp:
     left: DefiniteDescription
 
     parent: Any
-    comp: Optional[Comparison]  # TODO Unify these
-    right: Optional[DefiniteDescription]  # TODO Unify these
-    set: Optional[DefiniteDescription]  # TODO Unify these
+    comp: List[Comparison] = field(default_factory=list)  # TODO Unify these
+    right: List[DefiniteDescription] = field(default_factory=list)  # TODO Unify these
+    set: List[DefiniteDescription] = field(default_factory=list)  # TODO Unify these
 
 
 @dataclass
@@ -146,6 +146,7 @@ class Comparison:
     operator: str
     right: DefiniteDescription
     parent: Any
+    set: Optional[DefiniteDescription] = None
 
 
 @dataclass
@@ -229,8 +230,9 @@ class CallExp:
 
 @dataclass
 class Atomic:  # TODO Add subs
-    value: Union[str, int, float, bool]
     parent: Any
+    value: Optional[Union[str, int, float, bool]] = None
+    expression: Any = None
 
 
 @dataclass
@@ -273,8 +275,10 @@ class Function:
     name: str
     parameters: List[Parameter]
     type: Type
-    body: Body
     parent: Any
+    preconditions: List[Expression] = field(default_factory=list)
+    postconditions: List[Expression] = field(default_factory=list)
+    body: Optional[Body] = None
 
 
 @dataclass
@@ -314,6 +318,7 @@ class Interface:
 @dataclass
 class Clock:
     name: str
+    parent: Any = None
 
 
 @dataclass

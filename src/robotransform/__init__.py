@@ -2,8 +2,10 @@ __all__ = (
     "Store",
     "MapleKStore",
     "generate_aadl",
+    "generate_aadl_model",
     "generate_messages_aadl",
     "generate_logical_aadl",
+    "generate_python_from_aadl",
     "parse_expression",
     "parse_action",
     "expression_to_python_ast",
@@ -19,10 +21,14 @@ def __getattr__(name: str):
         from robotransform import utils
 
         return getattr(utils, name)
-    if name in {"generate_aadl", "generate_messages_aadl", "generate_logical_aadl"}:
+    if name in {"generate_aadl", "generate_aadl_model", "generate_messages_aadl", "generate_logical_aadl"}:
         from robotransform import convert
 
         return getattr(convert, name)
+    if name in {"generate_python_from_aadl"}:
+        from robotransform import codegen
+
+        return getattr(codegen, name)
     if name in {
         "parse_expression",
         "parse_action",

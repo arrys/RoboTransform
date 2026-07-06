@@ -1,0 +1,216 @@
+package TurtlebotAdaptationExample
+
+record LaserScan {
+  range : real
+}
+
+record SpinConfig {
+  linear : real
+  angular : real
+}
+
+record Direction {
+  linear : real
+  angular : real
+}
+
+stm Monitor {
+  event laserScan : LaserScan
+  event processedData : LaserScan
+  var scan : LaserScan
+
+  initial i0
+
+  state WaitForScan {}
+  state PublishData {
+    entry processedData!scan
+  }
+
+  transition t0 {
+    from i0
+    to WaitForScan
+  }
+
+  transition t1 {
+    from WaitForScan
+    to PublishData
+    trigger laserScan?scan
+  }
+
+  transition t2 {
+    from PublishData
+    to WaitForScan
+  }
+}
+
+stm Analyse {
+  event processedData : LaserScan
+  event anomalyFound
+  event adaptationCompleted
+  var scan : LaserScan
+
+  initial i0
+
+  state WaitForData {}
+  state AnalyseScan {}
+  state ReportAnomaly {
+    entry anomalyFound
+  }
+
+  transition t0 {
+    from i0
+    to WaitForData
+  }
+
+  transition t1 {
+    from WaitForData
+    to AnalyseScan
+    trigger processedData?scan
+  }
+
+  transition t2 {
+    from AnalyseScan
+    to ReportAnomaly
+  }
+
+  transition t3 {
+    from ReportAnomaly
+    to WaitForData
+  }
+
+  transition t4 {
+    from WaitForData
+    to WaitForData
+    trigger adaptationCompleted
+  }
+}
+
+stm Plan {
+  event requestPlan
+  event get_directions
+  event directions : Direction
+  event planningCompleted
+  var nextDirection : Direction
+
+  initial i0
+
+  state WaitForRequest {}
+  state BuildPlan {
+    entry get_directions; directions?nextDirection
+  }
+  state PublishPlan {
+    entry planningCompleted
+  }
+
+  transition t0 {
+    from i0
+    to WaitForRequest
+  }
+
+  transition t1 {
+    from WaitForRequest
+    to BuildPlan
+    trigger requestPlan
+  }
+
+  transition t2 {
+    from BuildPlan
+    to PublishPlan
+  }
+
+  transition t3 {
+    from PublishPlan
+    to WaitForRequest
+  }
+}
+
+stm Execute {
+  event executePlan
+  event get_directions
+  event directions : Direction
+  event spinConfig : SpinConfig
+  event adaptationCompleted
+  var direction : Direction
+
+  initial i0
+
+  state WaitForPlan {}
+  state SendCommand {
+    entry get_directions; directions?direction; spinConfig!direction
+  }
+  state Finish {
+    entry adaptationCompleted
+  }
+
+  transition t0 {
+    from i0
+    to WaitForPlan
+  }
+
+  transition t1 {
+    from WaitForPlan
+    to SendCommand
+    trigger executePlan
+  }
+
+  transition t2 {
+    from SendCommand
+    to Finish
+  }
+
+  transition t3 {
+    from Finish
+    to WaitForPlan
+  }
+}
+
+stm Knowledge {
+  event get_directions
+  event directions : Direction
+  var currentDirection : Direction
+
+  initial i0
+
+  state Ready {}
+  state Reply {
+    entry directions!currentDirection
+  }
+
+  transition t0 {
+    from i0
+    to Ready
+  }
+
+  transition t1 {
+    from Ready
+    to Reply
+    trigger get_directions
+  }
+
+  transition t2 {
+    from Reply
+    to Ready
+  }
+}
+
+controller TurtlebotAdaptation {
+  event laserScan : LaserScan
+  event spinConfig : SpinConfig
+
+  sref monitor = Monitor
+  sref analyse = Analyse
+  sref plan = Plan
+  sref execute = Execute
+  sref knowledge = Knowledge
+
+  connection TurtlebotAdaptation on laserScan to monitor on laserScan
+  connection monitor on processedData to analyse on processedData
+  connection analyse on anomalyFound to plan on requestPlan
+  connection plan on planningCompleted to execute on executePlan
+  connection execute on adaptationCompleted to analyse on adaptationCompleted
+  connection execute on spinConfig to TurtlebotAdaptation on spinConfig
+  connection plan on get_directions to knowledge on get_directions
+  connection knowledge on directions to plan on directions
+  connection execute on get_directions to knowledge on get_directions
+  connection knowledge on directions to execute on directions
+}

@@ -23,6 +23,70 @@ def test_event_parsing():
 def test_function_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("functions.rct"))
+    assert package.functions[0].postconditions
+
+
+def test_transition_reset_without_deadline_parsing():
+    package = parse_robochart(
+        """
+        package ResetCase
+
+        stm ResetCase {
+          clock c
+          initial i0
+          state A {}
+          state B {}
+          transition t0 {
+            from A
+            to B
+            #c
+          }
+        }
+        """
+    )
+
+    transition = package.machines[0].transitions[0]
+    assert len(transition.reset) == 1
+    assert transition.deadline is None
+
+
+def test_structured_state_body_parsing():
+    package = parse_robochart(
+        """
+        package StateBodyCase
+
+        stm StateBodyCase {
+          event done
+          state A {
+            entry done
+            state Nested {}
+            transition t0 {
+              from Nested
+              to Nested
+            }
+          }
+        }
+        """
+    )
+
+    state = package.machines[0].nodes[0]
+    assert len(state.actions) == 1
+    assert len(state.nodes) == 1
+    assert len(state.transitions) == 1
+
+
+def test_textx_range_and_parenthesized_expression_parsing():
+    package = parse_robochart(
+        """
+        package RangeCase
+
+        function f(x : int) : int {
+          precondition x in [1, 3)
+          postcondition result == (x)
+        }
+        """
+    )
+    assert package.functions[0].preconditions
 
 
 def test_uses_parsing():

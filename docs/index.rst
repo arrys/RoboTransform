@@ -9,4 +9,5 @@ RoboTransform
    install
    conversion
    mapping
+   examples
    grammar

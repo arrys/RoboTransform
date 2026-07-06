@@ -88,10 +88,10 @@ Atomic:
   | value=FLOAT
   | value=STRING
   | value=BOOL
-  | RefExp
+  | expression=RefExp
   | RecordExp
   | TypeLit
-  | RangeAndParExp
+  | expression=RangeAndParExp
   | ClockExp
   | StateClockExp
   | EqualDelim
@@ -159,7 +159,7 @@ Not:
   'not' exp=Not | exp=Comp
 ;
 
-Comp: left=DefiniteDescription (comp=Comparison right=DefiniteDescription | 'in' set=DefiniteDescription)*;
+Comp: left=DefiniteDescription (comp+=Comparison)*;
 
 DefiniteDescription:
   'the' variables+=VariableNoInit[','] ('|' suchthat=Expression)? '@' expression=DefiniteDescription
@@ -206,7 +206,12 @@ ArrayExp: expression=CallExp ('[' parameters+=Expression[','] ']')?;
 
 CallExp: expression=Atomic ('(' (args+=Expression[','])? ')')?;
 
-RangeAndParExp: delimiter_start='[' | '(' range_start=Expression (',' range_end=Expression)? delimiter_end=']' | ')';
+RangeAndParExp:
+  delimiter_start='[' range_start=Expression ',' range_end=Expression delimiter_end=RangeDelimiter
+  | delimiter_start='(' range_start=Expression (',' range_end=Expression delimiter_end=RangeDelimiter | delimiter_end=')')
+;
+
+RangeDelimiter: ']' | ')';
 
 ClockExp: 'since' '(' clock=QualifiedName ')';
 
@@ -273,12 +278,12 @@ Node: State | Initial | Junction | Final | ProbabilisticJunction;
 
 State:
   'state' name=ID '{'
-    body=Body
-    //(
-    //  nodes+=Node
-    //  | transitions+=Transition
-    //  | actions+=Action
-    //)*
+    (
+      nodes+=Node
+      | transitions+=Transition
+      | actions+=Action
+      | body+=BodyContent
+    )*
   '}'
 ;
 
@@ -303,7 +308,8 @@ Transition:
     'from' source=QualifiedName
     'to' target=QualifiedName
     (trigger=Trigger)?
-    (reset*=ClockReset '<{' deadline=Expression '}')?
+    reset*=ClockReset
+    ('<{' deadline=Expression '}')?
     ('condition' condition=ConditionExpr)?
     ('action' action=Statement)?
   '}'
@@ -349,14 +355,14 @@ EndStatement:
 ;
 
 BasicStatement:
-  IfStmt
-  | Assignment
-  | CommunicationStmt
-  | Skip
-  | Call
+  if_stmt=IfStmt
+  | assignment=Assignment
+  | communication=CommunicationStmt
+  | skip=Skip
+  | call=Call
   | '(' stmt=Statement ')'
-  | Wait
-  | ClockReset
+  | wait=Wait
+  | clock_reset=ClockReset
 ;
 
 IfStmt:
@@ -495,11 +501,13 @@ NamedExpression:
   Variable | Parameter | Field
 ;
 
-// TODO The FunctionBody is there to parse all contents of the function and replaces the pre and post condition parsing to simplify the translation to textx
 Function:
   'function' name=ID '(' (parameters+=Parameter[','])? ')' ':' type=Type
-  '{' body=Body
-    //( 'precondition' preconditions+=Expression | 'postcondition' postconditions+=Expression)*
+  '{'
+    (
+      'precondition' preconditions+=Expression
+      | 'postcondition' postconditions+=Expression
+    )*
   '}'
 ;
 Body: elements*=BodyContent;

@@ -189,21 +189,82 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
         cls_name = expression.__class__.__name__
         if isinstance(expression, str):
             return expression.strip()
+        if cls_name == "Expression":
+            return _expression_to_aadl(getattr(expression, "expression", None))
+        if cls_name == "Iff":
+            values = [getattr(expression, "left", None), *(getattr(expression, "right", []) or [])]
+            return " iff ".join(_expression_to_aadl(value) for value in values if value is not None)
+        if cls_name == "Implies":
+            values = [getattr(expression, "left", None), *(getattr(expression, "right", []) or [])]
+            return " => ".join(_expression_to_aadl(value) for value in values if value is not None)
+        if cls_name == "Or":
+            values = [getattr(expression, "left", None), *(getattr(expression, "right", []) or [])]
+            return " \\/ ".join(_expression_to_aadl(value) for value in values if value is not None)
+        if cls_name == "And":
+            values = [getattr(expression, "left", None), *(getattr(expression, "right", []) or [])]
+            return " /\\ ".join(_expression_to_aadl(value) for value in values if value is not None)
+        if cls_name == "Not":
+            inner = _expression_to_aadl(getattr(expression, "exp", None))
+            return f"not {inner}" if expression.__dict__.get("not", False) else inner
+        if cls_name == "Comp":
+            left = _expression_to_aadl(getattr(expression, "left", None))
+            comparisons = getattr(expression, "comp", []) or []
+            for comparison in comparisons:
+                left = f"{left} {_expression_to_aadl(comparison)}"
+            return left
+        if cls_name == "Comparison":
+            operator = getattr(expression, "operator", "")
+            if operator == "in":
+                return f"in {_expression_to_aadl(getattr(expression, 'set', None))}"
+            return f"{operator} {_expression_to_aadl(getattr(expression, 'right', None))}"
+        if cls_name in {"DefiniteDescription", "LetExpression", "IfExpression", "TypedExpression"}:
+            for attr in ("expression", "left"):
+                value = getattr(expression, attr, None)
+                if value is not None:
+                    return _expression_to_aadl(value)
+        if cls_name in {"PlusMinus", "MultDivMod", "CatExp"}:
+            rendered = _expression_to_aadl(getattr(expression, "expression", None))
+            right = getattr(expression, "right", []) or []
+            if right:
+                rendered = " ".join([rendered, *[_expression_to_aadl(item) for item in right]])
+            return rendered
+        if cls_name == "Neg":
+            return _expression_to_aadl(getattr(expression, "expression", None))
+        if cls_name == "Selection":
+            rendered = _expression_to_aadl(getattr(expression, "expression", None))
+            for member in getattr(expression, "member", []) or []:
+                rendered = f"{rendered}.{_aadl_name(member)}"
+            return rendered
+        if cls_name == "ArrayExp":
+            rendered = _expression_to_aadl(getattr(expression, "expression", None))
+            parameters = getattr(expression, "parameters", []) or []
+            if parameters:
+                rendered = f"{rendered}[{', '.join(_expression_to_aadl(param) for param in parameters)}]"
+            return rendered
+        if cls_name == "CallExp":
+            rendered = _expression_to_aadl(getattr(expression, "expression", None))
+            args = getattr(expression, "args", []) or []
+            if args:
+                rendered = f"{rendered}({', '.join(_expression_to_aadl(arg) for arg in args)})"
+            return rendered
         if cls_name == "QualifiedName":
             return _aadl_qualified_name(expression)
+        if cls_name == "VariableReference":
+            return _aadl_name(getattr(expression, "name", ""))
         if hasattr(expression, "value"):
             value = getattr(expression, "value")
+            if value is None and hasattr(expression, "expression"):
+                return _expression_to_aadl(getattr(expression, "expression"))
             if isinstance(value, bool):
                 return str(value).lower()
             return str(value)
-        if hasattr(expression, "name"):
+        if expression.__class__.__name__ == "RefExp":
+            ref = getattr(expression, "ref", None) or getattr(expression, "unknown", "")
+            return _aadl_name(ref)
+        if hasattr(expression, "name") and not isinstance(getattr(expression, "name"), list):
             return _aadl_name(getattr(expression, "name"))
         if hasattr(expression, "parts"):
             return _aadl_qualified_name(expression)
-        if cls_name == "Expression":
-            return _expression_to_aadl(getattr(expression, "expression", None))
-        if cls_name == "Atomic":
-            return _expression_to_aadl(getattr(expression, "value", None))
         return str(expression)
 
     def _condition_to_aadl(condition) -> Optional[str]:
@@ -227,7 +288,7 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
         return f"-- event {event};"
 
     def _variable_selection_to_aadl(selection) -> str:
-        reference = _aadl_name(getattr(selection, "reference", ""))
+        reference = _expression_to_aadl(getattr(selection, "reference", ""))
         member = getattr(selection, "member", None)
         if member:
             reference = ".".join([reference, *[_aadl_name(part) for part in member]])
@@ -255,6 +316,12 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
                         actions.append(f"-- action deadline: {_expression_to_aadl(getattr(statement, 'deadline'))};")
                     return actions
             return []
+        if cls_name == "BasicStatement":
+            for attr in ("if_stmt", "assignment", "communication", "skip", "call", "stmt", "wait", "clock_reset"):
+                value = getattr(statement, attr, None)
+                if value is not None:
+                    return _statement_to_actions(value)
+            return []
         if cls_name == "Assignment":
             left = _variable_selection_to_aadl(getattr(statement, "left", ""))
             right = _expression_to_aadl(getattr(statement, "right", ""))
@@ -277,9 +344,84 @@ def robocart_package_to_aadl_full(rc_pkg: "Package") -> AADLPackage:
             return [_communication_to_action(getattr(statement, "communication"))]
         return [f"-- unsupported action: {cls_name};"]
 
+    def _communication_to_source(communication) -> str:
+        event = _aadl_name(getattr(communication, "event", "event"))
+        comm_type = getattr(communication, "type", None)
+        if comm_type:
+            cls_name = comm_type.__class__.__name__
+            if cls_name == "InputType":
+                return f"{event}?{_aadl_name(getattr(comm_type, 'parameter', ''))}"
+            if cls_name == "OutputType":
+                return f"{event}!{_call_to_source(getattr(comm_type, 'value', None))}"
+            if cls_name == "SyncType":
+                return f"{event}.{_call_to_source(getattr(comm_type, 'value', None))}"
+        return event
+
+    def _call_to_source(call) -> str:
+        if not call:
+            return ""
+        expression = getattr(call, "expression", None)
+        args = getattr(call, "args", []) or []
+        name = _expression_to_aadl(expression)
+        if args:
+            return f"{name}({', '.join(_expression_to_aadl(arg) for arg in args)})"
+        return name
+
+    def _statement_to_source(statement) -> str:
+        if not statement:
+            return ""
+        cls_name = statement.__class__.__name__
+        if cls_name == "Statement":
+            return "; ".join(_statement_to_source(item) for item in getattr(statement, "statements", []) or [])
+        if cls_name == "EndStatement":
+            value = getattr(statement, "statement", None)
+            rendered = _statement_to_source(value)
+            if getattr(statement, "deadline", None):
+                return f"{rendered} <{{{_expression_to_aadl(getattr(statement, 'deadline'))}}}"
+            return rendered
+        if cls_name == "BasicStatement":
+            for attr in ("if_stmt", "assignment", "communication", "skip", "call", "stmt", "wait", "clock_reset"):
+                value = getattr(statement, attr, None)
+                if value is not None:
+                    return _statement_to_source(value)
+            return ""
+        if cls_name == "CommunicationStmt":
+            return _communication_to_source(getattr(statement, "communication", None))
+        if cls_name == "Assignment":
+            return f"{_variable_selection_to_aadl(getattr(statement, 'left', ''))} := {_expression_to_aadl(getattr(statement, 'right', ''))}"
+        if cls_name == "Call":
+            args = ", ".join(_expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
+            return f"{_aadl_name(getattr(statement, 'operation', 'operation'))}({args})"
+        if cls_name == "Skip":
+            return "skip"
+        if cls_name == "Wait":
+            return f"wait({_expression_to_aadl(getattr(statement, 'duration', None))})"
+        if cls_name == "ClockReset":
+            return f"#{_aadl_name(getattr(statement, 'clock', ''))}"
+        return ""
+
     def _body_action_texts(state, keyword: str) -> list[str]:
+        action_nodes = getattr(state, "actions", []) or []
+        structured_actions: list[str] = []
+        for action_node in action_nodes:
+            node_name = action_node.__class__.__name__
+            if keyword == "entry" and node_name != "EntryAction":
+                continue
+            if keyword == "exit" and node_name != "ExitAction":
+                continue
+            if keyword == "during" and node_name != "DuringAction":
+                continue
+            rendered = _statement_to_source(getattr(action_node, "action", None))
+            if rendered:
+                structured_actions.append(f"-- {keyword}: {rendered};")
+        if structured_actions:
+            return structured_actions
+
         body = getattr(state, "body", None)
-        elements = getattr(body, "elements", []) if body else []
+        if isinstance(body, list):
+            elements = body
+        else:
+            elements = getattr(body, "elements", []) if body else []
         texts = [element for element in elements if isinstance(element, str)]
         actions: list[str] = []
         for text in texts:
@@ -590,8 +732,13 @@ def _aadl_packages_from_input(rc_input: Union[Package, Store]) -> tuple[list[Pac
     return robo_packages, packages
 
 
+def generate_aadl_model(rc_input: Union[Package, Store]) -> list[AADLPackage]:
+    _, packages = _aadl_packages_from_input(rc_input)
+    return packages
+
+
 def generate_logical_aadl(rc_input: Union[Package, Store]) -> str:
-    robo_packages, packages = _aadl_packages_from_input(rc_input)
+    packages = generate_aadl_model(rc_input)
     return get_template("logical").render(packages=packages)
 
 

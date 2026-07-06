@@ -1,0 +1,18 @@
+package messages
+public
+  with Base_Types, Data_Model;
+    data LaserScan
+      features
+        range: provides data access Base_Types::Float;
+    end LaserScan;
+    data SpinConfig
+      features
+        linear: provides data access Base_Types::Float;
+        angular: provides data access Base_Types::Float;
+    end SpinConfig;
+    data Direction
+      features
+        linear: provides data access Base_Types::Float;
+        angular: provides data access Base_Types::Float;
+    end Direction;
+end messages;

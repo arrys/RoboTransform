@@ -3,6 +3,7 @@ from pathlib import Path
 from robotransform.convert import (
     _aadl_packages_from_input,
     generate_aadl,
+    generate_aadl_model,
     generate_logical_aadl,
     generate_messages_aadl,
 )
@@ -111,10 +112,19 @@ def test_aadl_packages_from_input_store():
 
     robo_packages, packages = _aadl_packages_from_input(store)
 
-    assert len(robo_packages) == 1
+    assert {str(package.name) for package in robo_packages} == {"Adaptation", "Types"}
+    assert {package.name for package in packages} == {"Adaptation", "Types"}
+
+
+def test_generate_aadl_model_returns_in_memory_packages():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("state.rct"))
+
+    packages = generate_aadl_model(package)
+
     assert len(packages) == 1
-    assert str(robo_packages[0].name) == "Adaptation"
-    assert packages[0].name == "Adaptation"
+    assert packages[0].name == "Adaptation_Execute"
+    assert "Adaptation_Execute.impl" in packages[0].public_implementations
 
 
 def test_generate_logical_aadl_returns_output():
