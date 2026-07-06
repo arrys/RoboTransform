@@ -5,10 +5,11 @@ from pathlib import Path
 
 import arklog
 
-from robotransform import Store, generate_aadl
+from robotransform.convert import generate_aadl
+from robotransform.utils import Store
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="RoboTransform CLI.")
     parser.add_argument(
         "path",
