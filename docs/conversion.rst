@@ -5,6 +5,9 @@ This project converts RoboChart packages into AADL packages through a small, exp
 pipeline. The implementation is intentionally simple and keeps the conversion rules
 in code rather than in configuration.
 
+See :doc:`design` for the design rationale and the current coverage of each
+RoboChart-to-AADL and AADL-to-Python transformation.
+
 Parsing
 =======
 
@@ -34,6 +37,19 @@ Conversion
 - The converter infers initial Behavior Annex states from transitions leaving
   ``initial`` nodes. If no explicit initial transition is found, the first state
   becomes initial.
+
+Python Generation
+=================
+
+- ``src/robotransform/codegen.py`` consumes ``AADLPackage`` objects and emits
+  Python source strings.
+- ``generate_python_from_aadl`` writes one module per AADL package plus a small
+  runtime module.
+- The Python target currently represents AADL systems, processes, threads,
+  data types, ports, subprogram access features, and Behavior Annex transition
+  tables.
+- Python generation does not parse AADL text. Use ``generate_aadl_model`` when
+  composing the full RoboChart-to-Python path.
 
 Nested States
 =============
@@ -74,3 +90,6 @@ Entry Points
   ``messages`` package.
 - ``robotransform.utils.Store`` loads one or more ``.rct`` files and resolves
   imports before conversion.
+- ``robotransform.codegen.generate_python_from_aadl`` accepts an ``AADLPackage``
+  or iterable of ``AADLPackage`` objects and returns generated Python files as a
+  ``dict[str, str]``.

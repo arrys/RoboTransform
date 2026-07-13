@@ -7,6 +7,7 @@ RoboTransform
    :name: sec-contents
 
    install
+   design
    conversion
    mapping
    examples
