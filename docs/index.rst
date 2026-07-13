@@ -10,5 +10,7 @@ RoboTransform
    design
    conversion
    mapping
+   statemachines
+   types
    examples
    grammar
