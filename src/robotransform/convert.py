@@ -4,8 +4,11 @@ from typing import TypeAlias
 
 from robotransform.aadl import (
     AADLPackage,
+    BehaviorAction,
     ComponentType,
     Connection as AADLConnection,
+    ConnectionEndpoint,
+    DataField,
     Port,
     BehaviorState,
     BehaviorSpecification,
@@ -17,6 +20,7 @@ from robotransform.aadl import (
     ProcessImplementation,
     ThreadImplementation,
     SystemImplementation,
+    TypeReference,
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_messages import render_messages
@@ -52,6 +56,91 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
             return aadl_id(short_name)
         return type_to_aadl_type(robo_type)
 
+    def resolve_type_reference(robo_type: object) -> TypeReference | str:
+        shape = type_shape(robo_type)
+        if shape is not None:
+            shape_name, payload = shape
+            if shape_name == "sequence":
+                element_type = resolve_type_reference(payload)
+                return TypeReference(
+                    name=str(element_type),
+                    collection_kind="sequence",
+                    element_type=element_type,
+                    source=str(robo_type),
+                )
+            if shape_name == "product":
+                element_types = [resolve_type_reference(part) for part in payload]
+                return TypeReference(
+                    name=str(element_types[0]) if element_types else resolve_type(robo_type),
+                    collection_kind="product",
+                    element_types=element_types,
+                    source=str(robo_type),
+                )
+            if shape_name == "vector":
+                base_type, size = payload
+                element_type = resolve_type_reference(base_type)
+                return TypeReference(
+                    name=str(element_type),
+                    collection_kind="vector",
+                    element_type=element_type,
+                    dimensions=[size],
+                    source=str(robo_type),
+                )
+            if shape_name == "matrix":
+                base_type, rows, columns = payload
+                element_type = resolve_type_reference(base_type)
+                return TypeReference(
+                    name=str(element_type),
+                    collection_kind="matrix",
+                    element_type=element_type,
+                    dimensions=[rows, columns],
+                    source=str(robo_type),
+                )
+        return resolve_type(robo_type)
+
+    def type_shape(robo_type: object) -> tuple[str, object] | None:
+        if robo_type is None:
+            return None
+        cls_name = robo_type.__class__.__name__
+        if cls_name == "Type":
+            return type_shape(getattr(robo_type, "source", None))
+        if cls_name == "FunctionType":
+            return type_shape(getattr(robo_type, "source", None))
+        if cls_name == "ProductType":
+            types = getattr(robo_type, "types", []) or []
+            if len(types) > 1:
+                return "product", types
+            if len(types) == 1:
+                return type_shape(types[0])
+            return None
+        if cls_name == "VectorType":
+            return type_shape(getattr(robo_type, "source", None))
+        if cls_name == "TypeRef":
+            return type_shape(getattr(robo_type, "type", None))
+        if cls_name == "SeqType":
+            return "sequence", getattr(robo_type, "domain", None)
+        if cls_name == "VectorDef":
+            return "vector", (
+                getattr(robo_type, "base", None),
+                atomic_integer(getattr(robo_type, "size", None)),
+            )
+        if cls_name == "MatrixDef":
+            return "matrix", (
+                getattr(robo_type, "base", None),
+                atomic_integer(getattr(robo_type, "rows", None)),
+                atomic_integer(getattr(robo_type, "columns", None)),
+            )
+        return None
+
+    def atomic_integer(value: object) -> int | None:
+        raw_value = getattr(value, "value", value)
+        if isinstance(raw_value, int):
+            return raw_value
+        try:
+            return int(str(raw_value))
+        except (TypeError, ValueError):
+            return None
+
     def convert_event(ev: Event) -> Port:
         data_type = resolve_type(ev.type) if getattr(ev, "type", None) else None
         port_category = "event_data" if data_type else "event"
@@ -80,7 +169,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         name = getattr(wrapped, "name", "operation")
         return SubprogramAccess(name=aadl_id(name), direction=direction)
 
-    def transition_guard(transition: object) -> str | None:
+    def transition_guard(transition: object) -> BehaviorGuard | None:
         parts: list[str] = []
         trigger = getattr(transition, "trigger", None)
         communication = getattr(trigger, "trigger", None) if trigger else None
@@ -90,7 +179,15 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         condition_expr = behavior_renderer.condition_to_aadl(condition)
         if condition_expr:
             parts.append(condition_expr)
-        return " and ".join(parts) if parts else None
+        if not parts:
+            return None
+        if len(parts) > 1:
+            return BehaviorGuard(" and ".join(parts), "compound", parts)
+        if communication:
+            return BehaviorGuard(parts[0], "dispatch", parts)
+        if condition_expr == "else":
+            return BehaviorGuard(parts[0], "else", parts)
+        return BehaviorGuard(parts[0], "condition", parts)
 
     def ensure_thread(sm: StateMachineDef) -> ThreadImplementation:
         type_name = aadl_name(sm.name)
@@ -106,48 +203,131 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
 
         thread_impl = ThreadImplementation(name=impl_name, type_name=type_name)
 
+        def scoped_name(path: tuple[str, ...]) -> str:
+            return aadl_name("__".join(path))
+
+        def local_name(value: object) -> str:
+            return aadl_name(value)
+
         nodes = list(getattr(sm, "nodes", []) or [])
         state_names: list[str] = []
-        initial_names: set[str] = set()
         final_names: set[str] = set()
         junction_names: set[str] = set()
-        for idx, node in enumerate(nodes):
-            node_type = node.__class__.__name__
-            if node_type == "State":
-                raw_name = getattr(node, "name", f"state_{idx}")
-                state_names.append(aadl_name(raw_name))
-            elif node_type == "Initial":
-                initial_names.add(aadl_name(getattr(node, "name", "")))
-            elif node_type == "Final":
-                final_names.add(aadl_name(getattr(node, "name", "")))
-            elif node_type in {"Junction", "ProbabilisticJunction"}:
-                junction_names.add(aadl_name(getattr(node, "name", "")))
+        initial_names_by_context: dict[tuple[str, ...], set[str]] = {}
+        local_targets_by_context: dict[tuple[str, ...], dict[str, str]] = {}
+        state_lineage: dict[str, tuple[str, ...]] = {}
+        entry_actions: dict[str, list[BehaviorAction]] = {}
+        exit_actions: dict[str, list[BehaviorAction]] = {}
+        all_transitions: list[tuple[object, tuple[str, ...]]] = []
+
+        def register_local(context: tuple[str, ...], raw_name: object, flattened_name: str) -> None:
+            local_targets_by_context.setdefault(context, {})[local_name(raw_name)] = flattened_name
+
+        def collect_nodes(current_nodes: list[object], context: tuple[str, ...]) -> None:
+            for idx, node in enumerate(current_nodes):
+                node_type = node.__class__.__name__
+                if node_type == "State":
+                    raw_name = str(getattr(node, "name", f"state_{idx}"))
+                    flat_name = scoped_name((*context, raw_name))
+                    state_names.append(flat_name)
+                    register_local(context, raw_name, flat_name)
+                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+                    entry = behavior_renderer.body_action_texts(node, "entry")
+                    if entry:
+                        entry_actions[flat_name] = entry
+                    exit = behavior_renderer.body_action_texts(node, "exit")
+                    if exit:
+                        exit_actions[flat_name] = exit
+                    nested_context = (*context, raw_name)
+                    collect_nodes(list(getattr(node, "nodes", []) or []), nested_context)
+                    for transition in getattr(node, "transitions", []) or []:
+                        all_transitions.append((transition, nested_context))
+                elif node_type == "Initial":
+                    initial_names_by_context.setdefault(context, set()).add(local_name(getattr(node, "name", "")))
+                elif node_type == "Final":
+                    raw_name = getattr(node, "name", "")
+                    flat_name = scoped_name((*context, str(raw_name)))
+                    final_names.add(flat_name)
+                    register_local(context, raw_name, flat_name)
+                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+                elif node_type in {"Junction", "ProbabilisticJunction"}:
+                    raw_name = getattr(node, "name", "")
+                    flat_name = scoped_name((*context, str(raw_name)))
+                    junction_names.add(flat_name)
+                    register_local(context, raw_name, flat_name)
+                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+
+        def resolve_transition_endpoint(value: object, context: tuple[str, ...]) -> str:
+            name = local_name(value)
+            for size in range(len(context), -1, -1):
+                targets = local_targets_by_context.get(context[:size], {})
+                if name in targets:
+                    return targets[name]
+            return name
+
+        def transition_actions(source: str, destination: str, transition: object) -> list[BehaviorAction]:
+            actions: list[BehaviorAction] = []
+            source_lineage = state_lineage.get(source, (source,))
+            destination_lineage = state_lineage.get(destination, (destination,))
+            common = 0
+            for left, right in zip(source_lineage, destination_lineage):
+                if left != right:
+                    break
+                common += 1
+            for state_name in reversed(source_lineage[common:]):
+                actions.extend(exit_actions.get(state_name, []))
+            actions.extend(behavior_renderer.statement_to_actions(getattr(transition, "action", None)))
+            for state_name in destination_lineage[common:]:
+                actions.extend(entry_actions.get(state_name, []))
+            return unique_actions(actions)
+
+        def unique_actions(actions: list[BehaviorAction]) -> list[BehaviorAction]:
+            unique: list[BehaviorAction] = []
+            seen: set[tuple[str, str]] = set()
+            for action in actions:
+                key = (action.kind, action.to_aadl())
+                if key in seen:
+                    continue
+                seen.add(key)
+                unique.append(action)
+            return unique
+
+        collect_nodes(nodes, ())
+        all_transitions.extend((transition, ()) for transition in getattr(sm, "transitions", []) or [])
 
         behavior_state_names = [*state_names, *sorted(junction_names)]
         behavior_state_name_set = set(behavior_state_names)
         terminal_state_name_set = behavior_state_name_set | final_names
         initial_targets: set[str] = set()
-        entry_actions = behavior_renderer.state_action_map(sm, "entry")
-        exit_actions = behavior_renderer.state_action_map(sm, "exit")
         transitions: list[BehaviorTransition] = []
-        for t in getattr(sm, "transitions", []):
-            src = aadl_name(getattr(t, "source", ""))
-            dst = aadl_name(getattr(t, "target", ""))
-            if src in initial_names and dst in behavior_state_name_set:
+        for t, context in all_transitions:
+            raw_src = local_name(getattr(t, "source", ""))
+            src = resolve_transition_endpoint(getattr(t, "source", ""), context)
+            dst = resolve_transition_endpoint(getattr(t, "target", ""), context)
+            if raw_src in initial_names_by_context.get(context, set()) and dst in behavior_state_name_set:
                 initial_targets.add(dst)
             if src in behavior_state_name_set and dst in terminal_state_name_set:
-                guard_expr = transition_guard(t)
-                guard = BehaviorGuard(guard_expr) if guard_expr else None
-                actions = []
-                actions.extend(exit_actions.get(src, []))
-                actions.extend(behavior_renderer.statement_to_actions(getattr(t, "action", None)))
+                guard = transition_guard(t)
+                actions = transition_actions(src, dst, t)
+                deadline = None
                 if getattr(t, "deadline", None):
                     deadline = behavior_renderer.expression_to_aadl(getattr(t, "deadline"))
-                    actions.append(f"-- transition deadline: {deadline};")
+                    actions.append(BehaviorAction(f"-- transition deadline: {deadline};", "deadline"))
+                resets = []
                 for reset in getattr(t, "reset", []) or []:
-                    actions.append(f"-- reset {aadl_name(getattr(reset, 'clock', ''))};")
-                actions.extend(entry_actions.get(dst, []))
-                transitions.append(BehaviorTransition(source=src, destination=dst, guard=guard, actions=actions))
+                    clock_name = aadl_name(getattr(reset, "clock", ""))
+                    resets.append(clock_name)
+                    actions.append(BehaviorAction(f"-- reset {clock_name};", "clock_reset"))
+                transitions.append(
+                    BehaviorTransition(
+                        source=src,
+                        destination=dst,
+                        guard=guard,
+                        actions=actions,
+                        deadline=deadline,
+                        resets=resets,
+                    )
+                )
 
         behavior = BehaviorSpecification()
         for var in getattr(sm, "variables", []):
@@ -164,12 +344,12 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         register_impl(thread_impl)
         return thread_impl
 
-    def connection_endpoint(component: object, event: object, subcomponents: set[str]) -> str:
+    def connection_endpoint(component: object, event: object, subcomponents: set[str]) -> ConnectionEndpoint:
         component_name = aadl_name(component)
         event_name = aadl_name(event)
         if component_name in subcomponents:
-            return f"{component_name}.{event_name}"
-        return event_name
+            return ConnectionEndpoint(component=component_name, feature=event_name)
+        return ConnectionEndpoint(feature=event_name)
 
     def convert_connection(conn: object, subcomponents: set[str]) -> AADLConnection:
         src = aadl_name(getattr(conn, "source", ""))
@@ -354,7 +534,14 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
     # ---- top-level package conversion ----
     for record in getattr(rc_pkg, "types", []):
         data_name = aadl_name(getattr(record, "name", "data"))
-        register_type(ComponentType(name=data_name, category="data"))
+        data_fields = [
+            DataField(
+                name=aadl_id(getattr(field, "name", "field")),
+                data_type=resolve_type_reference(getattr(field, "type", "")),
+            )
+            for field in getattr(record, "fields", []) or []
+        ]
+        register_type(ComponentType(name=data_name, category="data", data_fields=data_fields))
 
     for ctl in getattr(rc_pkg, "controllers", []):
         ensure_controller(ctl)

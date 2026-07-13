@@ -1,0 +1,48 @@
+package ArtificialController
+
+controller Coordination {
+  event request
+  event response
+
+  stm Producer {
+    event request
+    event ready
+    initial i0
+    state Waiting {}
+    state Produced {
+      entry ready
+    }
+    transition initialize {
+      from i0
+      to Waiting
+    }
+    transition produce {
+      from Waiting
+      to Produced
+      trigger request
+    }
+  }
+
+  stm Consumer {
+    event ready
+    event response
+    initial i0
+    state Waiting {}
+    state Consumed {
+      entry response
+    }
+    transition initialize {
+      from i0
+      to Waiting
+    }
+    transition consume {
+      from Waiting
+      to Consumed
+      trigger ready
+    }
+  }
+
+  connection Coordination on request to Producer on request
+  connection Producer on ready to Consumer on ready
+  connection Consumer on response to Coordination on response
+}

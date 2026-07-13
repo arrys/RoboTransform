@@ -198,3 +198,22 @@ def test_case_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "screw"
     for file_path in datapath.iterdir():
         package = parse_robochart(file_path)
+
+
+def test_artificial_progression_parsing():
+    datapath = Path(__file__).resolve().parent / "data" / "artificial"
+    files = sorted(datapath.glob("*.rct"))
+
+    assert [file_path.name for file_path in files] == [
+        "01_minimal_package.rct",
+        "02_records_and_collections.rct",
+        "03_interfaces_functions.rct",
+        "04_state_machine_basics.rct",
+        "05_controller_connections.rct",
+        "06_module_platform.rct",
+        "07_nested_states_timing.rct",
+        "08_integrated_architecture.rct",
+    ]
+    for file_path in files:
+        package = parse_robochart(file_path)
+        assert str(package.name).startswith("Artificial")

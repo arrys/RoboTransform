@@ -10,6 +10,7 @@ def type_to_aadl_type(_type) -> str:
     # Unsigned_8, Unsigned_16, Unsigned_32, Unsigned_64
     mapping = {
         "boolean": "Base_Types::Boolean",
+        "int"    : "Base_Types::Integer",
         "nat"    : "Base_Types::Natural",
         "real"   : "Base_Types::Float",
     }

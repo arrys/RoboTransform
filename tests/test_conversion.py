@@ -77,13 +77,320 @@ def test_connection_to_aadl_connection_with_component_ports():
     assert "Adaptation_laserScan_to_stm_ref0_laserScan: laserScan -> stm_ref0.laserScan;" in output
 
 
+def test_generate_aadl_model_preserves_structured_connection_endpoints():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("controller.rct"))
+
+    aadl_package = generate_aadl_model(package)[0]
+    connection = next(
+        conn
+        for conn in aadl_package.public_implementations["Adaptation.impl"].connections
+        if conn.name == "Adaptation_laserScan_to_stm_ref0_laserScan"
+    )
+
+    assert connection.source.component is None
+    assert connection.source.feature == "laserScan"
+    assert connection.destination.component == "stm_ref0"
+    assert connection.destination.feature == "laserScan"
+    assert connection.to_aadl("    ") == "    Adaptation_laserScan_to_stm_ref0_laserScan: laserScan -> stm_ref0.laserScan;"
+
+
 def test_record_types_to_data_components():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("record.rct"))
     _, output = generate_aadl(package)
 
     assert "data Direction" in output
+    assert "omega: provides data access Base_Types::Float;" in output
+    assert "duration: provides data access Base_Types::Float;" in output
     assert "end Direction;" in output
+
+
+def test_generate_aadl_model_preserves_record_fields():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("record.rct"))
+
+    aadl_package = generate_aadl_model(package)[0]
+    direction = aadl_package.public_types["Direction"]
+
+    assert [field.name for field in direction.data_fields] == ["omega", "duration"]
+    assert [field.data_type for field in direction.data_fields] == ["Base_Types::Float", "Base_Types::Float"]
+
+
+def test_generate_aadl_model_preserves_sequence_type_metadata():
+    datapath = Path(__file__).resolve().parent / "data" / "parser"
+    package = parse_robochart(datapath / Path("record.rct"))
+
+    aadl_package = generate_aadl_model(package)[0]
+    spin_config = aadl_package.public_types["SpinConfig"]
+    commands = spin_config.data_fields[0]
+
+    assert commands.name == "commands"
+    assert commands.data_type.collection_kind == "sequence"
+    assert str(commands.data_type) == "Direction"
+    assert commands.data_type.source == "[Direction]"
+    assert commands.to_aadl("    ") == "    commands: provides data access Direction;"
+
+
+def test_generate_aadl_model_preserves_product_type_metadata():
+    package = parse_robochart(
+        """
+        package ProductTypes
+
+        record Point {
+          coordinates : real * real
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    coordinates = aadl_package.public_types["Point"].data_fields[0]
+
+    assert coordinates.data_type.collection_kind == "product"
+    assert [str(element_type) for element_type in coordinates.data_type.element_types] == [
+        "Base_Types::Float",
+        "Base_Types::Float",
+    ]
+    assert coordinates.to_aadl("    ") == "    coordinates: provides data access Base_Types::Float;"
+
+
+def test_generate_aadl_model_preserves_vector_and_matrix_type_metadata():
+    package = parse_robochart(
+        """
+        package ArrayTypes
+
+        record Samples {
+          direction : vector(real, 3)
+          transform : matrix(real, 3, 3)
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    fields = aadl_package.public_types["Samples"].data_fields
+
+    assert fields[0].data_type.collection_kind == "vector"
+    assert fields[0].data_type.dimensions == [3]
+    assert str(fields[0].data_type.element_type) == "Base_Types::Float"
+    assert fields[1].data_type.collection_kind == "matrix"
+    assert fields[1].data_type.dimensions == [3, 3]
+    assert str(fields[1].data_type.element_type) == "Base_Types::Float"
+
+
+def test_int_type_maps_to_aadl_integer():
+    package = parse_robochart(
+        """
+        package IntegerTypes
+
+        stm Counter {
+          var count : int
+          state Idle {}
+        }
+        """
+    )
+
+    _, output = generate_aadl(package)
+
+    assert "count: Base_Types::Integer;" in output
+    assert "messages::int" not in output
+
+
+def test_generate_aadl_model_preserves_structured_behavior_actions():
+    package = parse_robochart(
+        """
+        package BehaviorActions
+
+        stm DriveController {
+          var speed : int
+          initial i0
+          state Idle {}
+          state Moving {}
+          transition t0 {
+            from i0
+            to Idle
+          }
+          transition t1 {
+            from Idle
+            to Moving
+            action speed = 10
+          }
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    transition = aadl_package.public_implementations["DriveController.impl"].behavior.transitions[0]
+
+    assert transition.actions[0].kind == "assignment"
+    assert transition.actions[0].to_aadl() == "speed := 10;"
+
+
+def test_generate_aadl_model_preserves_structured_behavior_guards():
+    package = parse_robochart(
+        """
+        package BehaviorGuards
+
+        stm DriveController {
+          event start
+          var speed : int
+          initial i0
+          state Idle {}
+          state Moving {}
+          transition t0 {
+            from i0
+            to Idle
+          }
+          transition t1 {
+            from Idle
+            to Moving
+            trigger start
+            condition speed == 0
+          }
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    transition = aadl_package.public_implementations["DriveController.impl"].behavior.transitions[0]
+
+    assert transition.guard.kind == "compound"
+    assert transition.guard.parts == ["on dispatch start", "speed == 0"]
+    assert transition.guard.expression == "on dispatch start and speed == 0"
+
+
+def test_generate_aadl_model_preserves_transition_timing_metadata():
+    package = parse_robochart(
+        """
+        package BehaviorTiming
+
+        stm Timer {
+          clock c
+          initial i0
+          state Idle {}
+          state Moving {}
+          transition t0 {
+            from i0
+            to Idle
+          }
+          transition t1 {
+            from Idle
+            to Moving
+            #c
+            <{ 10 }
+          }
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    transition = aadl_package.public_implementations["Timer.impl"].behavior.transitions[0]
+
+    assert transition.deadline == "10"
+    assert transition.resets == ["c"]
+    assert [action.kind for action in transition.actions] == ["deadline", "clock_reset"]
+
+
+def test_nested_states_are_flattened_into_behavior_states():
+    package = parse_robochart(
+        """
+        package NestedStates
+
+        stm Controller {
+          initial i0
+          state Parent {
+            initial ni
+            state ChildA {}
+            state ChildB {}
+            transition n0 {
+              from ni
+              to ChildA
+            }
+            transition n1 {
+              from ChildA
+              to ChildB
+            }
+          }
+          transition t0 {
+            from i0
+            to Parent
+          }
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    behavior = aadl_package.public_implementations["Controller.impl"].behavior
+
+    states = {state.name: state for state in behavior.states}
+    transitions = {(transition.source, transition.destination) for transition in behavior.transitions}
+
+    assert {"Parent", "Parent__ChildA", "Parent__ChildB"}.issubset(states)
+    assert states["Parent"].initial
+    assert states["Parent__ChildA"].initial
+    assert ("Parent__ChildA", "Parent__ChildB") in transitions
+
+
+def test_nested_state_transitions_preserve_crossed_entry_and_exit_actions():
+    package = parse_robochart(
+        """
+        package NestedStateActions
+
+        stm Controller {
+          event done
+          initial i0
+          state Parent {
+            entry enterParent
+            exit exitParent
+            initial ni
+            state ChildA {
+              entry enterA
+              exit exitA
+            }
+            state ChildB {
+              entry enterB
+            }
+            transition n0 {
+              from ni
+              to ChildA
+            }
+            transition n1 {
+              from ChildA
+              to ChildB
+              action done
+            }
+          }
+          state Outside {}
+          transition t0 {
+            from i0
+            to Parent
+          }
+          transition t1 {
+            from Parent
+            to Outside
+          }
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    behavior = aadl_package.public_implementations["Controller.impl"].behavior
+    nested_transition = next(
+        transition
+        for transition in behavior.transitions
+        if transition.source == "Parent__ChildA" and transition.destination == "Parent__ChildB"
+    )
+    parent_exit_transition = next(
+        transition
+        for transition in behavior.transitions
+        if transition.source == "Parent" and transition.destination == "Outside"
+    )
+
+    assert [action.to_aadl() for action in nested_transition.actions] == [
+        "-- exit: exitA;",
+        "-- event done;",
+        "-- entry: enterB;",
+    ]
+    assert [action.to_aadl() for action in parent_exit_transition.actions] == ["-- exit: exitParent;"]
 
 
 def test_generate_aadl_returns_messages_and_logical():
@@ -144,3 +451,44 @@ def test_generate_messages_aadl_returns_output():
 
     assert "package messages" in output
     assert "data LaserScan" in output
+
+
+def test_artificial_progression_conversion():
+    datapath = Path(__file__).resolve().parent / "data" / "artificial"
+    files = sorted(datapath.glob("*.rct"))
+
+    for file_path in files:
+        package = parse_robochart(file_path)
+        messages, logical = generate_aadl(package)
+        assert "package messages" in messages
+        assert f"package {package.name}" in logical
+
+    records = generate_aadl_model(parse_robochart(datapath / "02_records_and_collections.rct"))[0]
+    scan_window = records.public_types["ScanWindow"]
+    assert scan_window.data_fields[0].data_type.collection_kind == "sequence"
+    assert scan_window.data_fields[1].data_type.collection_kind == "product"
+    assert scan_window.data_fields[2].data_type.collection_kind == "vector"
+    assert scan_window.data_fields[3].data_type.collection_kind == "matrix"
+
+    controller = generate_aadl_model(parse_robochart(datapath / "05_controller_connections.rct"))[0]
+    controller_impl = controller.public_implementations["Coordination.impl"]
+    assert {"Producer", "Consumer"}.issubset(controller.public_types)
+    assert len(controller_impl.connections) == 3
+
+    nested = generate_aadl_model(parse_robochart(datapath / "07_nested_states_timing.rct"))[0]
+    nested_behavior = nested.public_implementations["RecoveryLoop.impl"].behavior
+    nested_state_names = {state.name for state in nested_behavior.states}
+    assert {"Recovering__Attempt", "Recovering__Backoff"}.issubset(nested_state_names)
+    timed_transition = next(
+        transition
+        for transition in nested_behavior.transitions
+        if transition.source == "Recovering__Attempt" and transition.destination == "Recovering__Backoff"
+    )
+    assert timed_transition.deadline == "10"
+    assert timed_transition.resets == ["retryClock"]
+
+    integrated = generate_aadl_model(parse_robochart(datapath / "08_integrated_architecture.rct"))[0]
+    module_impl = integrated.public_implementations["IntegratedRobot.impl"]
+    assert "Adaptation" in module_impl.subcomponents
+    assert "Base" in module_impl.subcomponents
+    assert len(module_impl.connections) == 2

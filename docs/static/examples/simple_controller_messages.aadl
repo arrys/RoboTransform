@@ -1,6 +1,4 @@
 package messages
 public
   with Base_Types, Data_Model;
-    data int
-    end int;
 end messages;

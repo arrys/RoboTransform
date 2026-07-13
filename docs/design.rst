@@ -140,7 +140,8 @@ It supports the following mappings.
      - Component endpoints are rendered as ``component.port`` where needed.
    * - State
      - Behavior Annex state
-     - Top-level states are expanded.
+     - Top-level and nested states are expanded. Nested states use scoped names
+       such as ``Parent__Child``.
    * - Initial node
      - Initial Behavior Annex state selection
      - The converter marks targets of initial transitions as initial. If none
@@ -153,7 +154,8 @@ It supports the following mappings.
      - Emitted as intermediate states.
    * - Transition
      - Behavior Annex transition
-     - Top-level transitions are emitted when source and target can be mapped.
+     - Top-level and nested transitions are emitted when source and target can
+       be mapped.
    * - Trigger event
      - Behavior Annex dispatch guard
      - Rendered as ``on dispatch <event>``.
@@ -229,6 +231,9 @@ Primitive and referenced RoboChart types are mapped conservatively.
    * - ``boolean``
      - ``Base_Types::Boolean``
      - Direct primitive mapping.
+   * - ``int``
+     - ``Base_Types::Integer``
+     - Direct primitive mapping.
    * - ``nat``
      - ``Base_Types::Natural``
      - Direct primitive mapping.
@@ -275,10 +280,12 @@ generates source strings from ``AADLPackage`` objects.
      - Generated as an empty dataclass shell.
    * - ``system`` component type
      - Class extending ``System``
-     - Initializes the base runtime class and subcomponent placeholders.
+     - Initializes the base runtime class, known structural subcomponents, and
+       generated connection wiring.
    * - ``process`` component type
      - Class extending ``Process``
-     - Initializes ports, subprogram stubs, and subcomponent placeholders.
+     - Initializes ports, subprogram stubs, known structural subcomponents, and
+       generated connection wiring.
    * - ``thread`` component type with Behavior Annex
      - Class extending ``ThreadStateMachine``
      - Initializes the current state and transition table.
@@ -292,11 +299,13 @@ generates source strings from ``AADLPackage`` objects.
      - Python method stub
      - Raises ``NotImplementedError``.
    * - AADL subcomponent
-     - Placeholder attribute
-     - Generated as ``None``; wiring/instantiation is not implemented yet.
+     - Python attribute
+     - Known non-data subcomponents are instantiated. Data or unresolved
+       subcomponents remain ``None``.
    * - Behavior transition
      - Runtime ``Transition`` object
-     - Preserves source, destination, guard text, and action text.
+     - Preserves source, destination, structured guard specs, and structured
+       action specs.
 
 Python Target Limitations
 =========================
@@ -304,11 +313,13 @@ Python Target Limitations
 Generated Python is a runtime skeleton, not a full semantic execution of
 RoboChart.
 
-- Guards and actions are preserved as strings in ``Transition`` objects.
+- Guards and actions are represented as structured runtime specs. Simple
+  assignment actions are executable; other action kinds are preserved for
+  inspection.
 - Transition selection is manual through ``ThreadStateMachine.enabled`` and
   ``ThreadStateMachine.step``.
-- Subcomponents are declared as attributes but are not instantiated or wired.
-- AADL data types are empty dataclasses; record fields are not generated yet.
+- Data or unresolved subcomponents are declared as attributes but remain
+  ``None``.
 - AADL text is not parsed back into model objects for Python generation.
 - Timing, CSP/tock-CSP refusal semantics, and communication synchronization are
   not executed by the generated runtime.

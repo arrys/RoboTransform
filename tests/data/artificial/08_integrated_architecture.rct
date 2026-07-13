@@ -1,0 +1,79 @@
+package ArtificialIntegrated
+
+record Scan {
+  ranges : Seq(real)
+  angleIncrement : real
+}
+
+record Command {
+  linear : real
+  angular : real
+}
+
+interface SensorEvents {
+  event scan : Scan
+}
+
+interface CommandEvents {
+  event command : Command
+}
+
+module IntegratedRobot {
+  controller Adaptation {
+    event scan : Scan
+    event command : Command
+    var latest : Scan
+
+    stm Monitor {
+      event scan : Scan
+      event processed : Scan
+      initial i0
+      state Waiting {}
+      state Publishing {
+        entry processed!latest
+      }
+      transition initialize {
+        from i0
+        to Waiting
+      }
+      transition receiveScan {
+        from Waiting
+        to Publishing
+        trigger scan?latest
+      }
+    }
+
+    stm Planner {
+      event processed : Scan
+      event command : Command
+      initial i0
+      state Waiting {}
+      state Planning {
+        entry command!Command(| linear = 1.0, angular = 0.0 |)
+      }
+      transition initialize {
+        from i0
+        to Waiting
+      }
+      transition plan {
+        from Waiting
+        to Planning
+        trigger processed
+      }
+    }
+
+    connection Adaptation on scan to Monitor on scan
+    connection Monitor on processed to Planner on processed
+    connection Planner on command to Adaptation on command
+  }
+
+  robotic platform Base {
+    provides SensorEvents
+    requires CommandEvents
+    event scan : Scan
+    event command : Command
+  }
+
+  connection Base on scan to Adaptation on scan ( _async )
+  connection Adaptation on command to Base on command ( _async )
+}

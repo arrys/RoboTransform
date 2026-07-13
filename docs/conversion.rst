@@ -55,15 +55,14 @@ Nested States
 =============
 
 RoboChart models sometimes use hierarchical states (a state that contains its
-own internal states and transitions). In the current grammar and converter, only
-the top-level nodes of a ``StateMachineDef`` are converted into Behavior Annex
-states. Nested state content lives inside the parent state's body and is not
-expanded into additional AADL components.
+own internal states and transitions). The converter flattens nested states into
+Behavior Annex states using scoped names such as ``Parent__Child``.
 
-As a result, the parent state becomes the single Behavior Annex state
-representing that nested behavior. If you need explicit AADL states for nested
-states, flatten the state machine or refactor the nested behavior into its own
-``stm`` block.
+Nested transitions are collected from the parent state's body and resolved in
+that local scope. Entry and exit actions are attached according to the states a
+transition crosses: child-to-child transitions use child actions, while
+transitions entering or leaving a parent include the parent entry or exit action
+where applicable.
 
 Rendering
 =========

@@ -4,7 +4,18 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
-from robotransform.aadl import AADLPackage, BehaviorTransition, ComponentImplementation, ComponentType, Port, SubprogramAccess
+from robotransform.aadl import (
+    AADLPackage,
+    BehaviorAction,
+    BehaviorTransition,
+    ComponentImplementation,
+    ComponentType,
+    ConnectionEndpoint,
+    Port,
+    Subcomponent,
+    SubprogramAccess,
+    TypeReference,
+)
 
 
 @dataclass(frozen=True)
@@ -29,6 +40,8 @@ def _render_runtime() -> str:
         [
             "from __future__ import annotations",
             "",
+            "import ast",
+            "",
             "from dataclasses import dataclass, field",
             "from typing import Any, Callable",
             "",
@@ -52,11 +65,37 @@ def _render_runtime() -> str:
             "",
             "",
             "@dataclass",
+            "class GuardSpec:",
+            "    expression: str",
+            "    kind: str = 'expression'",
+            "    parts: list[str] = field(default_factory=list)",
+            "",
+            "",
+            "@dataclass",
+            "class ActionSpec:",
+            "    text: str",
+            "    kind: str = 'comment'",
+            "    source: str | None = None",
+            "",
+            "",
+            "@dataclass",
             "class Transition:",
             "    source: str",
             "    destination: str",
-            "    guard: str | None = None",
-            "    actions: list[str] = field(default_factory=list)",
+            "    guard: GuardSpec | str | None = None",
+            "    actions: list[ActionSpec | str] = field(default_factory=list)",
+            "",
+            "    @property",
+            "    def guard_text(self) -> str | None:",
+            "        if self.guard is None:",
+            "            return None",
+            "        if isinstance(self.guard, GuardSpec):",
+            "            return self.guard.expression",
+            "        return self.guard",
+            "",
+            "    @property",
+            "    def action_texts(self) -> list[str]:",
+            "        return [action.text if isinstance(action, ActionSpec) else action for action in self.actions]",
             "",
             "",
             "class ThreadStateMachine:",
@@ -70,7 +109,34 @@ def _render_runtime() -> str:
             "    def step(self, transition: Transition) -> None:",
             "        if transition not in self.enabled():",
             "            raise ValueError(f'Transition {transition.source}->{transition.destination} is not enabled')",
+            "        for action in transition.actions:",
+            "            self._apply_action(action)",
             "        self.state = transition.destination",
+            "",
+            "    def _apply_action(self, action: ActionSpec | str) -> None:",
+            "        if isinstance(action, str):",
+            "            return",
+            "        if action.kind == 'assignment':",
+            "            self._apply_assignment(action.text)",
+            "",
+            "    def _apply_assignment(self, text: str) -> None:",
+            "        if ':=' not in text:",
+            "            return",
+            "        left, right = text.rstrip(';').split(':=', 1)",
+            "        name = left.strip()",
+            "        value = self._literal_value(right.strip())",
+            "        if name.isidentifier():",
+            "            setattr(self, name, value)",
+            "",
+            "    def _literal_value(self, text: str) -> Any:",
+            "        if text == 'true':",
+            "            return True",
+            "        if text == 'false':",
+            "            return False",
+            "        try:",
+            "            return ast.literal_eval(text)",
+            "        except (SyntaxError, ValueError):",
+            "            return text",
             "",
             "",
             "class Process:",
@@ -89,7 +155,7 @@ def _render_package(package: AADLPackage, options: PythonCodegenOptions) -> str:
         "from __future__ import annotations",
         "",
         "from dataclasses import dataclass",
-        f"from {options.runtime_module} import EventDataPort, EventPort, Process, System, ThreadStateMachine, Transition",
+        f"from {options.runtime_module} import ActionSpec, EventDataPort, EventPort, GuardSpec, Process, System, ThreadStateMachine, Transition",
         "",
         "",
     ]
@@ -100,20 +166,25 @@ def _render_package(package: AADLPackage, options: PythonCodegenOptions) -> str:
     for component_type in package.public_types.values():
         if component_type.category != "data":
             implementation = _find_implementation(package, component_type)
-            lines.extend(_render_component(component_type, implementation))
+            lines.extend(_render_component(package, component_type, implementation))
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 
 def _render_data_type(component_type: ComponentType) -> list[str]:
-    return [
+    lines = [
         "@dataclass",
         f"class {_python_identifier(component_type.name)}:",
-        "    pass",
     ]
+    if not component_type.data_fields:
+        lines.append("    pass")
+        return lines
+    for data_field in component_type.data_fields:
+        lines.append(f"    {_python_identifier(data_field.name)}: {_python_type(data_field.data_type)}")
+    return lines
 
 
-def _render_component(component_type: ComponentType, implementation: ComponentImplementation | None) -> list[str]:
+def _render_component(package: AADLPackage, component_type: ComponentType, implementation: ComponentImplementation | None) -> list[str]:
     class_name = _python_identifier(component_type.name)
     base_class = {
         "system": "System",
@@ -142,13 +213,46 @@ def _render_component(component_type: ComponentType, implementation: ComponentIm
 
     if implementation:
         for subcomponent in implementation.subcomponents.values():
-            lines.append(f"        self.{_python_identifier(subcomponent.name)} = None")
+            initializer = _subcomponent_initializer(package, subcomponent)
+            lines.append(f"        self.{_python_identifier(subcomponent.name)} = {initializer}")
+        for connection in implementation.connections:
+            source = _endpoint_expression(connection.source)
+            destination = _endpoint_expression(connection.destination)
+            if source and destination:
+                lines.append(f"        {destination} = {source}")
+                if connection.bidirectional:
+                    lines.append(f"        {source} = {destination}")
 
     subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
     for feature in subprograms:
         lines.extend(["", f"    def {_python_identifier(feature.name)}(self, *args, **kwargs):", "        raise NotImplementedError"])
 
     return lines
+
+
+def _subcomponent_initializer(package: AADLPackage, subcomponent: Subcomponent) -> str:
+    component_type = _local_component_type_name(subcomponent.component_type)
+    if component_type not in package.public_types:
+        return "None"
+    if package.public_types[component_type].category == "data":
+        return "None"
+    return f"{_python_identifier(component_type)}()"
+
+
+def _local_component_type_name(component_type: str) -> str:
+    return str(component_type).split("::")[-1]
+
+
+def _endpoint_expression(endpoint: ConnectionEndpoint | str) -> str:
+    if isinstance(endpoint, ConnectionEndpoint):
+        feature = _python_identifier(endpoint.feature)
+        if endpoint.component:
+            return f"self.{_python_identifier(endpoint.component)}.{feature}"
+        return f"self.{feature}"
+    parts = str(endpoint).split(".", 1)
+    if len(parts) == 2:
+        return f"self.{_python_identifier(parts[0])}.{_python_identifier(parts[1])}"
+    return f"self.{_python_identifier(str(endpoint))}"
 
 
 def _find_implementation(package: AADLPackage, component_type: ComponentType) -> ComponentImplementation | None:
@@ -168,13 +272,14 @@ def _initial_state(implementation: ComponentImplementation) -> str | None:
 
 
 def _transition_literal(transition: BehaviorTransition) -> str:
-    guard = transition.guard.expression if transition.guard else None
+    guard = _guard_literal(transition.guard)
+    actions = [_action_literal(action) for action in transition.actions]
     return (
         "Transition("
         f"source={transition.source!r}, "
         f"destination={transition.destination!r}, "
-        f"guard={guard!r}, "
-        f"actions={transition.actions!r}"
+        f"guard={guard}, "
+        f"actions=[{', '.join(actions)}]"
         ")"
     )
 
@@ -184,3 +289,74 @@ def _python_identifier(value: str) -> str:
     if not clean or clean[0].isdigit():
         clean = f"_{clean}"
     return clean
+
+
+def _action_text(action: BehaviorAction | str) -> str:
+    if isinstance(action, BehaviorAction):
+        return action.to_aadl()
+    return action
+
+
+def _guard_literal(guard) -> str:
+    if guard is None:
+        return "None"
+    parts = getattr(guard, "parts", []) or []
+    return (
+        "GuardSpec("
+        f"expression={guard.expression!r}, "
+        f"kind={getattr(guard, 'kind', 'expression')!r}, "
+        f"parts={parts!r}"
+        ")"
+    )
+
+
+def _action_literal(action: BehaviorAction | str) -> str:
+    if isinstance(action, BehaviorAction):
+        return (
+            "ActionSpec("
+            f"text={action.to_aadl()!r}, "
+            f"kind={action.kind!r}, "
+            f"source={action.source!r}"
+            ")"
+        )
+    return f"ActionSpec(text={action!r})"
+
+
+def _python_type(aadl_type: TypeReference | str) -> str:
+    if isinstance(aadl_type, TypeReference):
+        if aadl_type.collection_kind == "sequence":
+            element_type = aadl_type.element_type or aadl_type.name
+            return f"list[{_python_type(element_type)}]"
+        if aadl_type.collection_kind == "product":
+            element_types = aadl_type.element_types or [aadl_type.name]
+            return f"tuple[{', '.join(_python_type(element_type) for element_type in element_types)}]"
+        if aadl_type.collection_kind == "vector":
+            element_type = aadl_type.element_type or aadl_type.name
+            return f"list[{_python_type(element_type)}]"
+        if aadl_type.collection_kind == "matrix":
+            element_type = aadl_type.element_type or aadl_type.name
+            return f"list[list[{_python_type(element_type)}]]"
+    type_name = str(aadl_type)
+    mapping = {
+        "Base_Types::Boolean": "bool",
+        "Base_Types::Float": "float",
+        "Base_Types::Float_32": "float",
+        "Base_Types::Float_64": "float",
+        "Base_Types::Integer": "int",
+        "Base_Types::Integer_8": "int",
+        "Base_Types::Integer_16": "int",
+        "Base_Types::Integer_32": "int",
+        "Base_Types::Integer_64": "int",
+        "Base_Types::Natural": "int",
+        "Base_Types::Unsigned_8": "int",
+        "Base_Types::Unsigned_16": "int",
+        "Base_Types::Unsigned_32": "int",
+        "Base_Types::Unsigned_64": "int",
+        "Base_Types::String": "str",
+        "Base_Types::Character": "str",
+    }
+    if type_name in mapping:
+        return mapping[type_name]
+    if "::" in type_name:
+        type_name = type_name.split("::")[-1]
+    return _python_identifier(type_name)

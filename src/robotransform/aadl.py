@@ -10,6 +10,12 @@ ComponentCategory = Literal[
 FeatureDirection = Literal["in", "out", "in out"]
 PortCategory = Literal["event", "event_data", "data"]
 SubprogramAccessDirection = Literal["requires", "provides"]
+BehaviorActionKind = Literal[
+    "assignment", "call", "communication", "null", "wait", "clock_reset",
+    "if", "deadline", "comment", "unsupported"
+]
+BehaviorGuardKind = Literal["expression", "dispatch", "condition", "else", "compound"]
+TypeCollectionKind = Literal["scalar", "sequence", "vector", "matrix", "product"]
 
 
 @dataclass
@@ -55,6 +61,32 @@ Feature = Union[Port, SubprogramAccess]
 
 
 @dataclass
+class TypeReference:
+    name: str
+    collection_kind: TypeCollectionKind = "scalar"
+    element_type: Optional[Union["TypeReference", str]] = None
+    element_types: List[Union["TypeReference", str]] = field(default_factory=list)
+    dimensions: List[Optional[int]] = field(default_factory=list)
+    source: Optional[str] = None
+
+    def to_aadl(self) -> str:
+        return self.name
+
+    def __str__(self) -> str:
+        return self.to_aadl()
+
+
+@dataclass
+class DataField:
+    name: str
+    data_type: Union[TypeReference, str]
+    access: str = "provides"
+
+    def to_aadl(self, indent: str = "") -> str:
+        return f"{indent}{self.name}: {self.access} data access {self.data_type};"
+
+
+@dataclass
 class Subcomponent:
     name: str
     category: ComponentCategory
@@ -67,15 +99,26 @@ class Subcomponent:
 
 
 @dataclass
+class ConnectionEndpoint:
+    feature: str
+    component: Optional[str] = None
+
+    def to_aadl(self) -> str:
+        if self.component:
+            return f"{self.component}.{self.feature}"
+        return self.feature
+
+
+@dataclass
 class Connection:
     name: str
-    source: str
-    destination: str
+    source: Union[ConnectionEndpoint, str]
+    destination: Union[ConnectionEndpoint, str]
     bidirectional: bool = False
 
     def to_aadl(self, indent: str = "") -> str:
         arrow = "<->" if self.bidirectional else "->"
-        return f"{indent}{self.name}: {self.source} {arrow} {self.destination};"
+        return f"{indent}{self.name}: {_endpoint_to_aadl(self.source)} {arrow} {_endpoint_to_aadl(self.destination)};"
 
 
 @dataclass
@@ -83,14 +126,17 @@ class ComponentType:
     name: str
     category: ComponentCategory
     features: Dict[str, Feature] = field(default_factory=dict)
+    data_fields: List[DataField] = field(default_factory=list)
     modes: List[Mode] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [f"{indent}{self.category} {self.name}"]
-        if self.features:
+        if self.features or self.data_fields:
             lines.append(f"{indent}  features")
             for f in self.features.values():
                 lines.append(f.to_aadl(indent + "    "))
+            for data_field in self.data_fields:
+                lines.append(data_field.to_aadl(indent + "    "))
         if self.modes:
             lines.append(f"{indent}  modes")
             for m in self.modes:
@@ -102,9 +148,21 @@ class ComponentType:
 @dataclass
 class BehaviorGuard:
     expression: str
+    kind: BehaviorGuardKind = "expression"
+    parts: List[str] = field(default_factory=list)
 
     def to_aadl(self) -> str:
         return f"-[{self.expression}]-" if self.expression else ""
+
+
+@dataclass
+class BehaviorAction:
+    text: str
+    kind: BehaviorActionKind = "comment"
+    source: Optional[str] = None
+
+    def to_aadl(self) -> str:
+        return self.text
 
 
 @dataclass
@@ -137,14 +195,16 @@ class BehaviorTransition:
     source: str
     destination: str
     guard: Optional[BehaviorGuard] = None
-    actions: List[str] = field(default_factory=list)
+    actions: List[Union[BehaviorAction, str]] = field(default_factory=list)
+    deadline: Optional[str] = None
+    resets: List[str] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
         guard = f" -[{self.guard.expression}]-> " if self.guard and self.guard.expression else " -> "
         head = f"{self.source}{guard}{self.destination}"
         if self.actions:
             lines = [f"{indent}{head} {{"]
-            lines.extend(f"{indent}  {action}" for action in self.actions)
+            lines.extend(f"{indent}  {_action_to_aadl(action)}" for action in self.actions)
             lines.append(f"{indent}}};")
             return "\n".join(lines)
         if self.guard and self.guard.expression:
@@ -163,7 +223,7 @@ class BehaviorSpecification:
         source: str,
         destination: str,
         guard_expression: Optional[str] = None,
-        actions: Optional[List[str]] = None,
+        actions: Optional[List[Union[BehaviorAction, str]]] = None,
     ) -> None:
         self.transitions.append(
             BehaviorTransition(
@@ -192,6 +252,18 @@ class BehaviorSpecification:
             lines.append(t.to_aadl(indent + "    "))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
+
+
+def _action_to_aadl(action: BehaviorAction | str) -> str:
+    if isinstance(action, BehaviorAction):
+        return action.to_aadl()
+    return action
+
+
+def _endpoint_to_aadl(endpoint: ConnectionEndpoint | str) -> str:
+    if isinstance(endpoint, ConnectionEndpoint):
+        return endpoint.to_aadl()
+    return endpoint
 
 
 @dataclass

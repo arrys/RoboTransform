@@ -9,7 +9,7 @@ with Base_Types, messages;
   thread implementation DriveController.impl for DriveController
     annex behavior_specification {**
       variables
-        speed: messages::int;
+        speed: Base_Types::Integer;
 
       states
         Idle: initial state;

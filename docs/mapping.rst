@@ -274,11 +274,11 @@ States, Threads, and Transitions
   implementation.
 - Junctions become intermediate Behavior Annex states.
 - Final nodes become final Behavior Annex states.
-- Nested states are treated as internal behaviour. Only the enclosing state is
-  currently expanded.
-- Transitions between top-level states become ``annex behavior_specification``
-  transitions. If a transition has a trigger event, it becomes an
-  ``on dispatch`` guard.
+- Nested states are flattened into scoped Behavior Annex states such as
+  ``Parent__Child``.
+- Transitions between top-level and nested states become
+  ``annex behavior_specification`` transitions. If a transition has a trigger
+  event, it becomes an ``on dispatch`` guard.
 - Initial states are inferred from transitions that leave ``initial`` nodes. If
   no initial transition is found, the first state is marked initial.
 
