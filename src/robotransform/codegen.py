@@ -107,7 +107,8 @@ def _render_component(
         "thread": "ThreadStateMachine",
     }.get(component_type.category, "object")
     subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
-    lines = [f"class {class_name}({base_class}):", "    def __init__(self):"]
+    constructor_parameters = "self, operations: dict[str, object] | None = None" if subprograms else "self"
+    lines = [f"class {class_name}({base_class}):", f"    def __init__({constructor_parameters}):"]
     if component_type.category == "thread" and implementation and implementation.behavior:
         initial_state = _initial_state(implementation)
         transitions = [_transition_literal(transition) for transition in implementation.behavior.transitions]
@@ -145,6 +146,8 @@ def _render_component(
         lines.append("        super().__init__()")
     else:
         lines.append("        pass")
+    if subprograms:
+        lines.append("        self._operations = operations or {}")
 
     for feature in component_type.features.values():
         if isinstance(feature, Port):
@@ -193,10 +196,14 @@ def _render_component(
         signature = ", ".join(["self", *parameters])
         return_type = _python_type(feature.return_type) if feature.return_type else "None"
         message = f"The operation {feature.name!r} is not implemented."
+        arguments = ", ".join(_python_identifier(parameter.name) for parameter in feature.parameters)
         lines.extend([
             "",
             f"    def {_python_identifier(feature.name)}({signature}) -> {return_type}:",
-            f"        raise NotImplementedError({message!r})",
+            f"        operation = self._operations.get({feature.name!r})",
+            "        if not callable(operation):",
+            f"            raise NotImplementedError({message!r})",
+            f"        return operation({arguments})",
         ])
 
     return lines

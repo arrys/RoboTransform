@@ -481,8 +481,40 @@ def test_generate_python_emits_typed_operation_stubs():
 
     source = generate_python_from_aadl(package)["example.py"]
 
+    assert "def __init__(self, operations: dict[str, object] | None = None):" in source
     assert "def moveTo(self, target: Goal, speed: float) -> None:" in source
+    assert "operation = self._operations.get('moveTo')" in source
     assert "raise NotImplementedError(\"The operation 'moveTo' is not implemented.\")" in source
+
+
+def test_generated_operation_callbacks_execute(monkeypatch):
+    package = AADLPackage(name="Example")
+    package.public_types["Controller"] = ComponentType(
+        name="Controller",
+        category="process",
+        features={
+            "double": SubprogramAccess(
+                name="double",
+                parameters=[SubprogramParameter("value", "Base_Types::Integer")],
+                return_type="Base_Types::Integer",
+            )
+        },
+    )
+    output = generate_python_from_aadl(package)
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        _clear_generated_modules(output)
+        importlib.invalidate_caches()
+        generated = importlib.import_module("example")
+        controller = generated.Controller({"double": lambda value: value * 2})
+
+        assert controller.double(4) == 8
+
+    _clear_generated_modules(output)
 
 
 def test_generated_runtime_evaluates_membership_and_data_access():
