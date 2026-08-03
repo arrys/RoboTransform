@@ -1,0 +1,26 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:25
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+-- data definitions used by platform:/resource/Navigation-RoboChart/sequence_functions.rct
+
+pre_sequence_functions_bconcat(param_seq1,param_seq2) = true
+pre_sequence_functions_length(param_seq) = true
+pre_sequence_functions_mapSeq(param_f,param_seq) = true
+pre_sequence_functions_foldSeq(param_f,param_seq,param_init) = true
+pre_sequence_functions_rotateSeq(param_s,param_n) = true
+pre_sequence_functions_zipSeqs(param_seq1,param_seq2) = true
+pre_sequence_functions_zipWithSeqsReal(param_f,param_seq1,param_seq2) = true
+pre_sequence_functions_round(param_x) = true
+pre_sequence_functions_rangeStep(param_x,param_y,param_step) = true
+pre_sequence_functions_hasMinReal(param_a) = true
+pre_sequence_functions_hasMaxReal(param_a) = true
+pre_sequence_functions_minReal(param_a) =  sequence_functions_hasMinReal(param_a)
+pre_sequence_functions_maxReal(param_a) =  sequence_functions_hasMaxReal(param_a)
+pre_sequence_functions_real(param_x) = true
+	

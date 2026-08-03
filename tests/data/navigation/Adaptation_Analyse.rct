@@ -1,0 +1,174 @@
+package Adaptation_Analyse
+
+import Types::*
+import sequence_functions::*
+//import sequence_toolkit::*
+import sequence_toolkit::size
+import sequence_toolkit::head
+import sequence_toolkit::tail
+import sequence_toolkit::front
+import sequence_toolkit::last
+import mask_functions::*
+
+stm Adaptation_Analyse {
+	uses Adaptation_AnalysisResults_events
+	uses Adaptation_AnalysisResults_set_events
+	uses Adaptation_RecordedData_events
+
+	uses Adaptation_AnalysisResults
+	
+	var data : LaserScan = LaserScan_init()
+	var anomalyDetected : boolean = false
+	var awaitingAdaptation : boolean = false
+	
+	event anomalyFound
+	event processedData : LaserScan
+	event adaptationCompleted
+	
+	// local variables and constants for the analysis
+	var slidingProbLidarMasks : Seq( ProbLidarMask )
+	var probLidarMask : ProbLidarMask = ProbLidarMask_init()
+	var lidarMask : BoolLidarMask = BoolLidarMask_init()
+	const slidingWindowSize : nat // number of past LiDAR masks considered in computing probability of occlusion
+	const occlusionThreshold : real // probability required to say there is an occlusion
+	const occlusionSensitivity : real // width of occlusion considered
+	const replanningSensitivity : real // difference from the previous planned mask required to say there is a new anomaly
+	const PI : real
+	const behindRobotMask : BoolLidarMask
+	
+	var analysisComplete : boolean
+		
+	initial i0
+	
+	state Initialise {
+	}
+	
+	state WaitForData {
+	}
+	
+	state AnalyseAnomaly {
+			entry analysisComplete = false
+		
+		// use a nested state machine for analysis
+		initial i0
+		
+		transition init {
+			from i0
+			to AddToSlidingWindow
+		}
+		
+		state AddToSlidingWindow {
+			entry slidingProbLidarMasks = slidingProbLidarMasks ^ < laserScanToMask(data) >
+			//entry slidingWindow = <boolToProbLidarMask(makeBoolLidarMask(data))> ^ slidingWindow
+		}
+		
+		transition fullWindow {
+			from AddToSlidingWindow
+			to ComputeProbMaskFullWindow
+			condition size(slidingProbLidarMasks) > slidingWindowSize
+		}
+		
+		transition partialWindow {
+			from AddToSlidingWindow
+			to ComputeProbMaskPartialWindow
+			condition size(slidingProbLidarMasks) <= slidingWindowSize
+		}
+		
+		state ComputeProbMaskPartialWindow {
+			entry 
+				probLidarMask = foldSeq(addProbLidarMasks, tail(slidingProbLidarMasks), head(slidingProbLidarMasks));
+				probLidarMask = divProbLidarMask(real(size(slidingProbLidarMasks)), probLidarMask)
+			// entry probLidarMask = scaleLidarMask(1.0/windowSize, sumLidarMasks(slidingWindow)); slidingWindow = front(slidingWindow)
+		}
+		state ComputeProbMaskFullWindow {
+			entry 
+				probLidarMask = subProbLidarMasks(head(slidingProbLidarMasks), last(slidingProbLidarMasks));
+				probLidarMask = divProbLidarMask(real(size(slidingProbLidarMasks)), probLidarMask);
+				slidingProbLidarMasks = front(slidingProbLidarMasks)
+			//entry probLidarMask = scaleLidarMask(1.0/windowSize, subtractLidarMasks(slidingWindow[1], slidingWindow[size(slidingWindow)])); slidingWindow = front(slidingWindow)
+		}
+		state RotateAndWeaken {	
+			entry
+			
+				// check for values over the occlusion threshold
+				lidarMask = mapMask(lambda x : real @ x > occlusionThreshold, probLidarMask);
+				// rotate and weaken based on the occlusion sensitivity
+				lidarMask = foldSeq(orBoolLidarMasks, maskRotations(round(occlusionSensitivity/lidarMask.baseAngle), lidarMask), lidarMask);
+				lidarMask = foldSeq(orBoolLidarMasks, maskRotations(round(-occlusionSensitivity/lidarMask.baseAngle), lidarMask), lidarMask);
+				lidarMask = foldSeq(andBoolLidarMasks, maskRotations(round(occlusionSensitivity/lidarMask.baseAngle), lidarMask), lidarMask);
+				lidarMask = foldSeq(andBoolLidarMasks, maskRotations(round(-occlusionSensitivity/lidarMask.baseAngle), lidarMask), lidarMask);
+				// mask out area behind robot
+				lidarMask = orBoolLidarMasks(lidarMask, behindRobotMask);
+				// update lidarMasks in knowledge base
+				get_lidarMasks; lidarMasks?lidarMasks_var; set_lidarMasks!(bconcat(lidarMasks_var,<lidarMask>))
+		}
+		state CheckForAnomaly {
+			entry get_plannedLidarMask; plannedLidarMask?plannedLidarMask_var;
+				// the initialisation in the Knowledge already ensures we have a valid mask
+				// compare distance of masks
+				anomalyDetected = maskDist(lidarMask, plannedLidarMask_var) > replanningSensitivity /\ (not awaitingAdaptation);
+				if anomalyDetected then set_plannedLidarMask!lidarMask end
+		}
+		final f0
+		
+		
+		transition t2 {
+			from ComputeProbMaskPartialWindow
+			to RotateAndWeaken
+		}
+		transition t3 {
+			from ComputeProbMaskFullWindow
+			to RotateAndWeaken
+		}
+		transition t5 {
+			from RotateAndWeaken
+			to CheckForAnomaly
+		}
+		transition t6 {
+			from CheckForAnomaly
+			to f0
+			action analysisComplete = true
+		}
+	}
+	
+	state AnalysisComplete {
+	}
+	
+	transition t0 {
+		from i0
+		to Initialise
+	}
+	transition t1 {
+		from Initialise
+		to WaitForData
+	}
+	transition t2 {
+		from WaitForData
+		to WaitForData
+		trigger 
+		adaptationCompleted
+		action awaitingAdaptation = false
+	}
+	transition t3 {
+		from WaitForData
+		to AnalyseAnomaly
+		trigger processedData ? data
+	}
+	transition t4 {
+		from AnalyseAnomaly
+		to AnalysisComplete
+		condition analysisComplete
+	}
+	transition t5 {
+		from AnalysisComplete
+		to WaitForData
+		condition anomalyDetected
+		action anomalyFound ; awaitingAdaptation = true
+	}
+	transition t6 {
+		from AnalysisComplete
+		to WaitForData
+		condition not anomalyDetected
+	}
+}
+

@@ -1,0 +1,34 @@
+normalise(x, T) =
+	if x >= sequence_toolkit_max(T) then normalise(sequence_toolkit_min(T)+x-sequence_toolkit_max(T), T)
+	else if x <= sequence_toolkit_min(T) then normalise(-sequence_toolkit_min(T)+x+sequence_toolkit_max(T), T)
+	else x
+	
+
+Types_LaserScan_set = union({(step, vals) | step <- {1}, vals <- {a^b^c | a <- LSeq({0..2}, 1), b <- {<0,0>}, c <- LSeq({0..2}, 1), #a == 1, #c == 1}}, {(0,<>)})
+
+Monitor_spec = Adaptation::Adaptation::stm_ref0::laserScan.in?l -> Adaptation::Adaptation::stm_ref0::get_laserScans.out -> Adaptation::Adaptation::stm_ref0::laserScans.in?ls -> Adaptation::Adaptation::stm_ref0::set_laserScans.out!(if #ls > 1 then tail(ls)^<l> else ls^<l>) -> Adaptation::Adaptation::stm_ref0::processedData.out!l -> Monitor_spec
+
+assert Adaptation::Adaptation::stm_ref0::O__(0)
+	[FD= Monitor_spec
+
+
+-- Analyse_spec(slidingWindow) = Adaptation::Adaptation::stm_ref1::processedData.in?l ->
+
+assert Adaptation::Adaptation::stm_ref1::O__(0, const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize, const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold, const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity, const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity, const_Adaptation_Analyse_Adaptation_Analyse_PI, const_Adaptation_Analyse_Adaptation_Analyse_maxRange, const_Adaptation_Analyse_Adaptation_Analyse_minRange)
+	[FD= SKIP
+	
+
+assert Adaptation::Adaptation::stm_ref2::O__(0, const_Adaptation_Plan_Adaptation_Plan_PI)
+	[FD= SKIP	
+	
+
+assert Adaptation::Adaptation::stm_ref3::O__(0)
+	[FD= SKIP
+	
+	
+assert Adaptation::Adaptation::stm_ref4::O__(0)
+	[FD= SKIP
+	
+	
+assert Adaptation::Adaptation::stm_ref5::O__(0)
+	[FD= SKIP

@@ -1,0 +1,36 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "function_toolkit_defs.csp"
+include "relation_toolkit_defs.csp"
+include "set_toolkit_defs.csp"
+include "Adaptation_Knowledge_Adaptation_Knowledge.csp"
+include "sequence_toolkit_defs.csp"
+include "core_defs.csp"
+include "sequence_functions_defs.csp"
+include "state_defs.csp"
+include "Adaptation_Knowledge_defs.csp"
+include "Types_defs.csp"
+include "robochart_defs.csp"
+include "../instantiations.csp"
+channel r__
+-- generate Adaptation_Knowledge_Adaptation_Knowledge
+P_Adaptation_Knowledge_Adaptation_Knowledge = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Knowledge_Adaptation_Knowledge::O__(
+		id__
+	)
+assert P_Adaptation_Knowledge_Adaptation_Knowledge :[deadlock-free]	
+assert P_Adaptation_Knowledge_Adaptation_Knowledge;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Knowledge_Adaptation_Knowledge :[deterministic]
+assert P_Adaptation_Knowledge_Adaptation_Knowledge :[divergence-free]

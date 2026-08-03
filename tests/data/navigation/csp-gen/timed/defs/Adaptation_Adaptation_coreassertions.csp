@@ -1,0 +1,189 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "Adaptation_Monitor_defs.csp"
+include "function_toolkit_defs.csp"
+include "relation_toolkit_defs.csp"
+include "Adaptation_Adaptation.csp"
+include "core_defs.csp"
+include "mask_functions_defs.csp"
+include "state_timed_defs.csp"
+include "Adaptation_defs.csp"
+include "Adaptation_Knowledge_defs.csp"
+include "Turtlebot_defs.csp"
+include "Types_defs.csp"
+include "../instantiations.csp"
+include "set_toolkit_defs.csp"
+include "core_timed_defs.csp"
+include "sequence_toolkit_defs.csp"
+include "Adaptation_Analyse_defs.csp"
+include "Adaptation_Execute_defs.csp"
+include "Adaptation_Legitimate_defs.csp"
+include "sequence_functions_defs.csp"
+include "Adaptation_Plan_defs.csp"
+include "Control_defs.csp"
+include "robochart_defs.csp"
+
+transparent wbisim
+channel r__
+-- generate Adaptation_Adaptation
+P_Adaptation_Adaptation = let
+	id__ = 0
+	
+	
+	
+	const_Adaptation_Adaptation_stm_ref2_PI = const_Adaptation_Plan_Adaptation_Plan_PI
+	const_Adaptation_Adaptation_stm_ref1_slidingWindowSize = const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize
+	const_Adaptation_Adaptation_stm_ref1_occlusionThreshold = const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold
+	const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity = const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity
+	const_Adaptation_Adaptation_stm_ref1_replanningSensitivity = const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity
+	const_Adaptation_Adaptation_stm_ref1_PI = const_Adaptation_Analyse_Adaptation_Analyse_PI
+	const_Adaptation_Adaptation_stm_ref1_behindRobotMask = const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask
+		
+within
+	Adaptation_Adaptation::O__(id__,
+			    const_Adaptation_Adaptation_stm_ref2_PI,
+			    const_Adaptation_Adaptation_stm_ref1_slidingWindowSize,
+			    const_Adaptation_Adaptation_stm_ref1_occlusionThreshold,
+			    const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity,
+			    const_Adaptation_Adaptation_stm_ref1_replanningSensitivity,
+			    const_Adaptation_Adaptation_stm_ref1_PI,
+			    const_Adaptation_Adaptation_stm_ref1_behindRobotMask)
+
+assert P_Adaptation_Adaptation :[deadlock-free]	
+assert P_Adaptation_Adaptation;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation :[deterministic]
+assert P_Adaptation_Adaptation :[divergence-free]
+
+-- generate Adaptation_Adaptation_stm_ref2
+P_Adaptation_Adaptation_stm_ref2 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref2::O__(
+		id__,
+		const_Adaptation_Plan_Adaptation_Plan_PI
+	)
+assert P_Adaptation_Adaptation_stm_ref2 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref2;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref2 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref2 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref2[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref2
+-- generate Adaptation_Adaptation_stm_ref5
+P_Adaptation_Adaptation_stm_ref5 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref5::O__(
+		id__
+	)
+assert P_Adaptation_Adaptation_stm_ref5 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref5;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref5 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref5 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref5[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref5
+-- generate Adaptation_Adaptation_stm_ref1
+P_Adaptation_Adaptation_stm_ref1 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref1::O__(
+		id__,
+		const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize,
+		const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold,
+		const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity,
+		const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity,
+		const_Adaptation_Analyse_Adaptation_Analyse_PI,
+		const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask
+	)
+assert P_Adaptation_Adaptation_stm_ref1 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref1;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref1 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref1 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref1[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref1
+-- generate Adaptation_Adaptation_stm_ref4
+P_Adaptation_Adaptation_stm_ref4 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref4::O__(
+		id__
+	)
+assert P_Adaptation_Adaptation_stm_ref4 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref4;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref4 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref4 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref4[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref4
+-- generate Adaptation_Adaptation_stm_ref0
+P_Adaptation_Adaptation_stm_ref0 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref0::O__(
+		id__
+	)
+assert P_Adaptation_Adaptation_stm_ref0 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref0;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref0 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref0 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref0[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref0
+-- generate Adaptation_Adaptation_stm_ref3
+P_Adaptation_Adaptation_stm_ref3 = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Adaptation::stm_ref3::O__(
+		id__
+	)
+assert P_Adaptation_Adaptation_stm_ref3 :[deadlock-free]	
+assert P_Adaptation_Adaptation_stm_ref3;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Adaptation_stm_ref3 :[deterministic]
+assert P_Adaptation_Adaptation_stm_ref3 :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation_stm_ref3[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation_stm_ref3
+-- timed deadlock free
+assert prioritise(P_Adaptation_Adaptation[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Adaptation

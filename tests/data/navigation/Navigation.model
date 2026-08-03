@@ -1,0 +1,3237 @@
+<?xml version="1.0" encoding="ASCII"?>
+<robochart:RCPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:robochart="http://www.robocalc.circus/RoboChart">
+  <interfaces name="Sensors">
+    <events name="lidar">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </events>
+  </interfaces>
+  <interfaces name="Movement">
+    <operations name="move">
+      <parameters name="lv">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </parameters>
+      <parameters name="av">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </parameters>
+    </operations>
+    <operations name="moveToLocation">
+      <parameters name="location">
+        <type xsi:type="robochart:ProductType">
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+        </type>
+      </parameters>
+    </operations>
+  </interfaces>
+  <interfaces name="Adaptation_PlanData_Legitimate_events">
+    <events name="directions_Legitimate">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <events name="get_directions_Legitimate"/>
+  </interfaces>
+  <interfaces name="Adaptation_PlanData_Execute_events">
+    <events name="directions_Execute">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <events name="get_directions_Execute"/>
+  </interfaces>
+  <interfaces name="Adaptation_VerificationInfo"/>
+  <interfaces name="Adaptation_AnalysisResults_Plan_events">
+    <events name="lidarMasks_Plan">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </type>
+    </events>
+    <events name="get_lidarMasks_Plan"/>
+    <events name="plannedLidarMask_Plan">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </events>
+    <events name="get_plannedLidarMask_Plan"/>
+  </interfaces>
+  <interfaces name="Adaptation_PlanData">
+    <variableList>
+      <vars name="directions_var">
+        <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+        <initial xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.1/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="directions_var_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+      </vars>
+    </variableList>
+  </interfaces>
+  <interfaces name="Adaptation_VerificationInfo_set_events"/>
+  <interfaces name="Adaptation_Inputs">
+    <events name="laserScan">
+      <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+    </events>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_Analyse_events">
+    <events name="laserScans_Analyse">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+    <events name="get_laserScans_Analyse"/>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_ext_events">
+    <events name="laserScans_ext">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+    <events name="get_laserScans_ext"/>
+  </interfaces>
+  <interfaces name="Adaptation_AnalysisResults_events">
+    <events name="lidarMasks">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </type>
+    </events>
+    <events name="get_lidarMasks"/>
+    <events name="plannedLidarMask">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </events>
+    <events name="get_plannedLidarMask"/>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_Plan_events">
+    <events name="laserScans_Plan">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+    <events name="get_laserScans_Plan"/>
+  </interfaces>
+  <interfaces name="Adaptation_AnalysisResults_set_events">
+    <events name="set_lidarMasks">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </type>
+    </events>
+    <events name="set_plannedLidarMask">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </events>
+  </interfaces>
+  <interfaces name="Adaptation_PlanData_events">
+    <events name="directions">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <events name="get_directions"/>
+  </interfaces>
+  <interfaces name="IAdaptation"/>
+  <interfaces name="Adaptation_Outputs">
+    <events name="spinConfig">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+  </interfaces>
+  <interfaces name="Adaptation_InputFlags">
+    <variableList>
+      <vars name="laserScan_flag">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_Legitimate_events">
+    <events name="laserScans_Legitimate">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+    <events name="get_laserScans_Legitimate"/>
+  </interfaces>
+  <interfaces name="Adaptation_VerificationInfo_Plan_events"/>
+  <interfaces name="Adaptation_VerificationInfo_ext_events"/>
+  <interfaces name="Adaptation_InputVars">
+    <variableList>
+      <vars name="laserScan_data">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+        <initial xsi:type="robochart:RefExp" ref="//@interfaces.21/@variableList.1/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="laserScan_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </vars>
+    </variableList>
+  </interfaces>
+  <interfaces name="Adaptation_AnalysisResults_ext_events">
+    <events name="lidarMasks_ext">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </type>
+    </events>
+    <events name="get_lidarMasks_ext"/>
+    <events name="plannedLidarMask_ext">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </events>
+    <events name="get_plannedLidarMask_ext"/>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData">
+    <variableList>
+      <vars name="laserScans_var">
+        <type xsi:type="robochart:SeqType">
+          <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+        </type>
+      </vars>
+    </variableList>
+  </interfaces>
+  <interfaces name="Adaptation_AnalysisResults">
+    <variableList>
+      <vars name="lidarMasks_var">
+        <type xsi:type="robochart:SeqType">
+          <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="plannedLidarMask_var">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+        <initial xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.2/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="plannedLidarMask_var_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </vars>
+    </variableList>
+  </interfaces>
+  <interfaces name="Adaptation_PlanData_ext_events">
+    <events name="directions_ext">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <events name="get_directions_ext"/>
+  </interfaces>
+  <interfaces name="Adaptation_VerificationInfo_events"/>
+  <interfaces name="Adaptation_PlanData_set_events">
+    <events name="set_directions">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_set_events">
+    <events name="set_laserScans">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+  </interfaces>
+  <interfaces name="Adaptation_AnalysisResults_Legitimate_events">
+    <events name="lidarMasks_Legitimate">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </type>
+    </events>
+    <events name="get_lidarMasks_Legitimate"/>
+    <events name="plannedLidarMask_Legitimate">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </events>
+    <events name="get_plannedLidarMask_Legitimate"/>
+  </interfaces>
+  <interfaces name="Adaptation_RecordedData_events">
+    <events name="laserScans">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </type>
+    </events>
+    <events name="get_laserScans"/>
+  </interfaces>
+  <types xsi:type="robochart:RecordType" name="Direction">
+    <fields name="omega">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+    <fields name="duration">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+  </types>
+  <types xsi:type="robochart:RecordType" name="SpinConfig">
+    <fields name="commands">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef" ref="//@types.0"/>
+      </type>
+    </fields>
+    <fields name="period">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+  </types>
+  <types xsi:type="robochart:RecordType" name="LaserScan">
+    <fields name="angleIncrement">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+    <fields name="ranges">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </fields>
+  </types>
+  <types xsi:type="robochart:RecordType" name="BoolLidarMask">
+    <fields name="values">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </domain>
+      </type>
+    </fields>
+    <fields name="baseAngle">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+  </types>
+  <types xsi:type="robochart:RecordType" name="ProbLidarMask">
+    <fields name="values">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </fields>
+    <fields name="baseAngle">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </fields>
+  </types>
+  <machines interfaces="//@interfaces.11 //@interfaces.13 //@interfaces.30 //@interfaces.24" name="Adaptation_Analyse">
+    <variableList>
+      <vars name="data">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+        <initial xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.1/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="data_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="anomalyDetected">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="awaitingAdaptation">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="slidingProbLidarMasks">
+        <type xsi:type="robochart:SeqType">
+          <domain xsi:type="robochart:TypeRef" ref="//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="probLidarMask">
+        <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+        <initial xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.6/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="probLidarMask_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="lidarMask">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+        <initial xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.8/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="lidarMask_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="slidingWindowSize">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.0"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="occlusionThreshold">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="occlusionSensitivity">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="replanningSensitivity">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="PI">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="maxRange">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="minRange">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="behindRobotStart">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="behindRobotEnd">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="analysisComplete">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <events name="anomalyFound"/>
+    <events name="processedData">
+      <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+    </events>
+    <events name="adaptationCompleted"/>
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Initialise"/>
+    <nodes xsi:type="robochart:State" name="WaitForData"/>
+    <nodes xsi:type="robochart:State" name="AnalyseAnomaly">
+      <nodes xsi:type="robochart:Initial" name="i0"/>
+      <nodes xsi:type="robochart:State" name="AddToSlidingWindow">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:LetExpression">
+              <declarations name="values">
+                <value xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+                  <args xsi:type="robochart:ParExp">
+                    <exp xsi:type="robochart:LambdaExp">
+                      <variables name="range">
+                        <type xsi:type="robochart:TypeRef">
+                          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                        </type>
+                      </variables>
+                      <expression xsi:type="robochart:IfExpression">
+                        <condition xsi:type="robochart:ParExp">
+                          <exp xsi:type="robochart:And">
+                            <left xsi:type="robochart:LessThan">
+                              <left xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.1/@actions.0/@action/@right/@declarations.0/@value/@args.0/@exp/@variables.0"/>
+                              <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.14/@vars.0"/>
+                            </left>
+                            <right xsi:type="robochart:GreaterThan">
+                              <left xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.1/@actions.0/@action/@right/@declarations.0/@value/@args.0/@exp/@variables.0"/>
+                              <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.15/@vars.0"/>
+                            </right>
+                          </exp>
+                        </condition>
+                        <ifexp xsi:type="robochart:IntegerExp" value="1"/>
+                        <elseexp xsi:type="robochart:IntegerExp"/>
+                      </expression>
+                    </exp>
+                  </args>
+                  <args xsi:type="robochart:Selection" member="//@types.2/@fields.1">
+                    <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.0/@vars.0"/>
+                  </args>
+                </value>
+              </declarations>
+              <expression xsi:type="robochart:Cat">
+                <left xsi:type="robochart:SeqExp">
+                  <values xsi:type="robochart:RecordExp" record="//@types.4">
+                    <definitions field="//@types.4/@fields.0">
+                      <value xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.1/@actions.0/@action/@right/@declarations.0"/>
+                    </definitions>
+                    <definitions field="//@types.4/@fields.1">
+                      <value xsi:type="robochart:Selection" member="//@types.2/@fields.0">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.0/@vars.0"/>
+                      </value>
+                    </definitions>
+                  </values>
+                </left>
+                <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.4/@vars.0"/>
+              </expression>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="ComputeProbMaskPartialWindow"/>
+      <nodes xsi:type="robochart:State" name="ComputeProbMaskFullWindow"/>
+      <nodes xsi:type="robochart:State" name="RotateAndWeaken">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:SeqStatement">
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.7"/>
+                <args xsi:type="robochart:LambdaExp">
+                  <variables name="x">
+                    <type xsi:type="robochart:TypeRef">
+                      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                    </type>
+                  </variables>
+                  <expression xsi:type="robochart:GreaterThan">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.4/@actions.0/@action/@statements.0/@right/@args.0/@variables.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.10/@vars.0"/>
+                  </expression>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.5/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+                <args xsi:type="robochart:RefExp" ref="//@functions.4"/>
+                <args xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.6"/>
+                  <args xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp" ref="//@functions.17"/>
+                    <args xsi:type="robochart:Div">
+                      <left xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.11/@vars.0"/>
+                      <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </right>
+                    </args>
+                  </args>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+                <args xsi:type="robochart:RefExp" ref="//@functions.4"/>
+                <args xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.6"/>
+                  <args xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp" ref="//@functions.17"/>
+                    <args xsi:type="robochart:Div">
+                      <left xsi:type="robochart:Neg">
+                        <exp xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.11/@vars.0"/>
+                      </left>
+                      <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </right>
+                    </args>
+                  </args>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+                <args xsi:type="robochart:RefExp" ref="//@functions.5"/>
+                <args xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.6"/>
+                  <args xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp" ref="//@functions.17"/>
+                    <args xsi:type="robochart:Div">
+                      <left xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.11/@vars.0"/>
+                      <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </right>
+                    </args>
+                  </args>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+                <args xsi:type="robochart:RefExp" ref="//@functions.5"/>
+                <args xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.6"/>
+                  <args xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp" ref="//@functions.17"/>
+                    <args xsi:type="robochart:Div">
+                      <left xsi:type="robochart:Neg">
+                        <exp xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.11/@vars.0"/>
+                      </left>
+                      <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </right>
+                    </args>
+                  </args>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.7/@vars.0"/>
+              <right xsi:type="robochart:LetExpression">
+                <declarations name="valuesBehindRobot">
+                  <value xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+                    <args xsi:type="robochart:LambdaExp">
+                      <variables name="x">
+                        <type xsi:type="robochart:TypeRef">
+                          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                        </type>
+                      </variables>
+                      <expression xsi:type="robochart:And">
+                        <left xsi:type="robochart:GreaterThan">
+                          <left xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.4/@actions.0/@action/@statements.5/@right/@declarations.0/@value/@args.0/@variables.0"/>
+                          <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.16/@vars.0"/>
+                        </left>
+                        <right xsi:type="robochart:LessThan">
+                          <left xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.4/@actions.0/@action/@statements.5/@right/@declarations.0/@value/@args.0/@variables.0"/>
+                          <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.17/@vars.0"/>
+                        </right>
+                      </expression>
+                    </args>
+                    <args xsi:type="robochart:CallExp">
+                      <function xsi:type="robochart:RefExp" ref="//@functions.18"/>
+                      <args xsi:type="robochart:IntegerExp" value="1"/>
+                      <args xsi:type="robochart:Mult">
+                        <left xsi:type="robochart:IntegerExp" value="2"/>
+                        <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.13/@vars.0"/>
+                      </args>
+                      <args xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </args>
+                    </args>
+                  </value>
+                </declarations>
+                <expression xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.4"/>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                  <args xsi:type="robochart:RecordExp" record="//@types.3">
+                    <definitions field="//@types.3/@fields.0">
+                      <value xsi:type="robochart:RefExp" ref="//@machines.0/@nodes.3/@nodes.4/@actions.0/@action/@statements.5/@right/@declarations.0"/>
+                    </definitions>
+                    <definitions field="//@types.3/@fields.1">
+                      <value xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                      </value>
+                    </definitions>
+                  </args>
+                </expression>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.1"/>
+            </statements>
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.0" parameter="//@interfaces.24/@variableList.0/@vars.0" _type="INPUT"/>
+            </statements>
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.13/@events.0" _type="OUTPUT">
+                <value xsi:type="robochart:ParExp">
+                  <exp xsi:type="robochart:Cat">
+                    <left xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+                    <right xsi:type="robochart:SeqExp">
+                      <values xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                    </right>
+                  </exp>
+                </value>
+              </communication>
+            </statements>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="CheckForAnomaly">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:SeqStatement">
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.3"/>
+            </statements>
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.2" parameter="//@interfaces.24/@variableList.1/@vars.0" _type="INPUT"/>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@interfaces.24/@variableList.1/@vars.0"/>
+              <right xsi:type="robochart:IfExpression">
+                <condition xsi:type="robochart:Equals">
+                  <left xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                    <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+                  </left>
+                  <right xsi:type="robochart:IntegerExp"/>
+                </condition>
+                <ifexp xsi:type="robochart:RecordExp" record="//@types.3">
+                  <definitions field="//@types.3/@fields.0">
+                    <value xsi:type="robochart:CallExp">
+                      <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+                      <args xsi:type="robochart:LambdaExp">
+                        <variables name="x">
+                          <type xsi:type="robochart:TypeRef">
+                            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                          </type>
+                        </variables>
+                        <expression xsi:type="robochart:BooleanExp" value="false"/>
+                      </args>
+                      <args xsi:type="robochart:Selection" member="//@types.2/@fields.1">
+                        <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.0/@vars.0"/>
+                      </args>
+                    </value>
+                  </definitions>
+                  <definitions field="//@types.3/@fields.1">
+                    <value xsi:type="robochart:Selection" member="//@types.2/@fields.0">
+                      <receiver xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.0/@vars.0"/>
+                    </value>
+                  </definitions>
+                </ifexp>
+                <elseexp xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:Assignment">
+              <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.2/@vars.0"/>
+              <right xsi:type="robochart:GreaterThan">
+                <left xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.9"/>
+                  <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.7/@vars.0"/>
+                  <args xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+                </left>
+                <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.12/@vars.0"/>
+              </right>
+            </statements>
+            <statements xsi:type="robochart:IfStmt">
+              <expression xsi:type="robochart:And">
+                <left xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.2/@vars.0"/>
+                <right xsi:type="robochart:ParExp">
+                  <exp xsi:type="robochart:Not">
+                    <exp xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.3/@vars.0"/>
+                  </exp>
+                </right>
+              </expression>
+              <then xsi:type="robochart:CommunicationStmt">
+                <communication event="//@interfaces.13/@events.1" _type="OUTPUT">
+                  <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+                </communication>
+              </then>
+            </statements>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:Final" name="f0"/>
+      <transitions name="init" source="//@machines.0/@nodes.3/@nodes.0" target="//@machines.0/@nodes.3/@nodes.1"/>
+      <transitions name="fullWindow" source="//@machines.0/@nodes.3/@nodes.1" target="//@machines.0/@nodes.3/@nodes.3">
+        <condition xsi:type="robochart:GreaterThan">
+          <left xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="Adaptation_Analyse.rct#|143"/>
+            </function>
+            <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.4/@vars.0"/>
+          </left>
+          <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.9/@vars.0"/>
+        </condition>
+      </transitions>
+      <transitions name="partialWindow" source="//@machines.0/@nodes.3/@nodes.1" target="//@machines.0/@nodes.3/@nodes.2">
+        <condition xsi:type="robochart:LessOrEqual">
+          <left xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="Adaptation_Analyse.rct#|148"/>
+            </function>
+            <args xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.4/@vars.0"/>
+          </left>
+          <right xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.9/@vars.0"/>
+        </condition>
+      </transitions>
+      <transitions name="t2" source="//@machines.0/@nodes.3/@nodes.2" target="//@machines.0/@nodes.3/@nodes.4"/>
+      <transitions name="t3" source="//@machines.0/@nodes.3/@nodes.3" target="//@machines.0/@nodes.3/@nodes.4"/>
+      <transitions name="t5" source="//@machines.0/@nodes.3/@nodes.4" target="//@machines.0/@nodes.3/@nodes.5"/>
+      <transitions name="t6" source="//@machines.0/@nodes.3/@nodes.5" target="//@machines.0/@nodes.3/@nodes.6">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.18/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="true"/>
+        </action>
+      </transitions>
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.18/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="false"/>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:State" name="AnalysisComplete"/>
+    <transitions name="t0" source="//@machines.0/@nodes.0" target="//@machines.0/@nodes.1"/>
+    <transitions name="t1" source="//@machines.0/@nodes.1" target="//@machines.0/@nodes.2"/>
+    <transitions name="t2" source="//@machines.0/@nodes.2" target="//@machines.0/@nodes.2">
+      <trigger event="//@machines.0/@events.2"/>
+      <action xsi:type="robochart:Assignment">
+        <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.3/@vars.0"/>
+        <right xsi:type="robochart:BooleanExp" value="false"/>
+      </action>
+    </transitions>
+    <transitions name="t3" source="//@machines.0/@nodes.2" target="//@machines.0/@nodes.3">
+      <trigger event="//@machines.0/@events.1" parameter="//@machines.0/@variableList.0/@vars.0" _type="INPUT"/>
+    </transitions>
+    <transitions name="t4" source="//@machines.0/@nodes.3" target="//@machines.0/@nodes.4">
+      <condition xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.18/@vars.0"/>
+    </transitions>
+    <transitions name="t5" source="//@machines.0/@nodes.4" target="//@machines.0/@nodes.2">
+      <condition xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.2/@vars.0"/>
+      <action xsi:type="robochart:SeqStatement">
+        <statements xsi:type="robochart:CommunicationStmt">
+          <communication event="//@machines.0/@events.0"/>
+        </statements>
+        <statements xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.0/@variableList.3/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="true"/>
+        </statements>
+      </action>
+    </transitions>
+    <transitions name="t6" source="//@machines.0/@nodes.4" target="//@machines.0/@nodes.2">
+      <condition xsi:type="robochart:Not">
+        <exp xsi:type="robochart:RefExp" ref="//@machines.0/@variableList.2/@vars.0"/>
+      </condition>
+    </transitions>
+  </machines>
+  <machines interfaces="//@interfaces.14 //@interfaces.16 //@interfaces.6" name="Adaptation_Execute">
+    <events name="executePlan"/>
+    <events name="adaptationCompleted"/>
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Initialise"/>
+    <nodes xsi:type="robochart:State" name="WaitForSignal"/>
+    <nodes xsi:type="robochart:State" name="SendOutputs">
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.14/@events.1"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.14/@events.0" parameter="//@interfaces.6/@variableList.0/@vars.0" _type="INPUT"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.16/@events.0" _type="OUTPUT">
+              <value xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+            </communication>
+          </statements>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:State" name="FinishAdaptation"/>
+    <transitions name="t0" source="//@machines.1/@nodes.0" target="//@machines.1/@nodes.1"/>
+    <transitions name="t1" source="//@machines.1/@nodes.1" target="//@machines.1/@nodes.2"/>
+    <transitions name="t2" source="//@machines.1/@nodes.2" target="//@machines.1/@nodes.3">
+      <trigger event="//@machines.1/@events.0"/>
+    </transitions>
+    <transitions name="t3" source="//@machines.1/@nodes.3" target="//@machines.1/@nodes.4">
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@machines.1/@events.1"/>
+      </action>
+    </transitions>
+    <transitions name="t4" source="//@machines.1/@nodes.4" target="//@machines.1/@nodes.2"/>
+  </machines>
+  <machines interfaces="//@interfaces.23 //@interfaces.24 //@interfaces.6 //@interfaces.4 //@interfaces.30 //@interfaces.28 //@interfaces.10 //@interfaces.9 //@interfaces.12 //@interfaces.18 //@interfaces.11 //@interfaces.13 //@interfaces.22 //@interfaces.5 //@interfaces.29 //@interfaces.14 //@interfaces.27 //@interfaces.25 //@interfaces.2 //@interfaces.3 //@interfaces.26 //@interfaces.7 //@interfaces.20 //@interfaces.19" name="Adaptation_Knowledge">
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Knowledge"/>
+    <transitions name="t0" source="//@machines.2/@nodes.0" target="//@machines.2/@nodes.1"/>
+    <transitions name="laserScans_get_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.30/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.30/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="laserScans_set_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.28/@events.0" parameter="//@interfaces.23/@variableList.0/@vars.0" _type="INPUT"/>
+    </transitions>
+    <transitions name="laserScans_ext_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.10/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.10/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="laserScans_get_Analyse_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.9/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.9/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="laserScans_get_Plan_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.12/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.12/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="laserScans_get_Legitimate_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.18/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.18/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="plannedLidarMask_get_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.11/@events.3"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.11/@events.2" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="plannedLidarMask_set_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.13/@events.1" parameter="//@interfaces.24/@variableList.1/@vars.0" _type="INPUT"/>
+    </transitions>
+    <transitions name="plannedLidarMask_ext_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.22/@events.3"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.22/@events.2" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="lidarMasks_get_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.11/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.11/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="lidarMasks_set_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.13/@events.0" parameter="//@interfaces.24/@variableList.0/@vars.0" _type="INPUT"/>
+    </transitions>
+    <transitions name="lidarMasks_ext_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.22/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.22/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="plannedLidarMask_get_Plan_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.5/@events.3"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.5/@events.2" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="lidarMasks_get_Plan_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.5/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.5/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="plannedLidarMask_get_Legitimate_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.29/@events.3"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.29/@events.2" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="lidarMasks_get_Legitimate_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.29/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.29/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="directions_get_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.14/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.14/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="directions_set_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.27/@events.0" parameter="//@interfaces.6/@variableList.0/@vars.0" _type="INPUT"/>
+    </transitions>
+    <transitions name="directions_ext_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.25/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.25/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="directions_get_Legitimate_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.2/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.2/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+    <transitions name="directions_get_Execute_trans" source="//@machines.2/@nodes.1" target="//@machines.2/@nodes.1">
+      <trigger event="//@interfaces.3/@events.1"/>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@interfaces.3/@events.0" _type="OUTPUT">
+          <value xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+        </communication>
+      </action>
+    </transitions>
+  </machines>
+  <machines interfaces="//@interfaces.26 //@interfaces.7 //@interfaces.30 //@interfaces.11 //@interfaces.14 //@interfaces.24 //@interfaces.6 //@interfaces.4" name="Adaptation_Legitimate">
+    <variableList>
+      <vars name="planLegitimated">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="combinedMask">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+        <initial xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.2/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="combinedMask_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="i">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.0"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="verificationCompleted">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <events name="verifyPlan"/>
+    <events name="planAccepted"/>
+    <events name="planRejected"/>
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Initialise"/>
+    <nodes xsi:type="robochart:State" name="WaitForSignal"/>
+    <nodes xsi:type="robochart:State" name="PerformVerification">
+      <nodes xsi:type="robochart:Initial" name="i0"/>
+      <nodes xsi:type="robochart:State" name="ApplyRotation"/>
+      <nodes xsi:type="robochart:Final" name="f0"/>
+      <transitions name="initalise" source="//@machines.3/@nodes.3/@nodes.0" target="//@machines.3/@nodes.3/@nodes.1">
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.3/@vars.0"/>
+            <right xsi:type="robochart:IntegerExp" value="1"/>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.1/@vars.0"/>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="Adaptation_Legitimate.rct#|18"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+            </right>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.1/@vars.0"/>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="Adaptation_Legitimate.rct#|21"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.0/@vars.0"/>
+            </right>
+          </statements>
+        </action>
+      </transitions>
+      <transitions name="anotherRotationToApply" source="//@machines.3/@nodes.3/@nodes.1" target="//@machines.3/@nodes.3/@nodes.1">
+        <condition xsi:type="robochart:LessOrEqual">
+          <left xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.3/@vars.0"/>
+          <right xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="Adaptation_Legitimate.rct#|26"/>
+            </function>
+            <args xsi:type="robochart:Selection" member="//@types.1/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+            </args>
+          </right>
+        </condition>
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.1/@vars.0"/>
+          <right xsi:type="robochart:LetExpression">
+            <declarations name="currentRotation">
+              <value xsi:type="robochart:ArrayExp">
+                <value xsi:type="robochart:ParExp">
+                  <exp xsi:type="robochart:Selection" member="//@types.1/@fields.0">
+                    <receiver xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+                  </exp>
+                </value>
+                <parameters xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.3/@vars.0"/>
+              </value>
+            </declarations>
+            <declarations name="omega">
+              <value xsi:type="robochart:Selection" member="//@types.0/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.0"/>
+              </value>
+            </declarations>
+            <declarations name="duration">
+              <value xsi:type="robochart:Selection" member="//@types.0/@fields.1">
+                <receiver xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.0"/>
+              </value>
+            </declarations>
+            <declarations name="baseAngle">
+              <value xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                <receiver xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.1/@vars.0"/>
+              </value>
+            </declarations>
+            <declarations name="rotationAmount">
+              <value xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.17"/>
+                <args xsi:type="robochart:Div">
+                  <left xsi:type="robochart:ParExp">
+                    <exp xsi:type="robochart:Mult">
+                      <left xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.1"/>
+                      <right xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.2"/>
+                    </exp>
+                  </left>
+                  <right xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.3"/>
+                </args>
+              </value>
+            </declarations>
+            <declarations name="rotations">
+              <value xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.6"/>
+                <args xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.4"/>
+                <args xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.1/@vars.0"/>
+              </value>
+            </declarations>
+            <expression xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+              <args xsi:type="robochart:RefExp" ref="//@functions.5"/>
+              <args xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.1/@action/@right/@declarations.5"/>
+              <args xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.1/@vars.0"/>
+            </expression>
+          </right>
+        </action>
+      </transitions>
+      <transitions name="allRotationsApplied" source="//@machines.3/@nodes.3/@nodes.1" target="//@machines.3/@nodes.3/@nodes.2">
+        <condition xsi:type="robochart:GreaterThan">
+          <left xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.3/@vars.0"/>
+          <right xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="Adaptation_Legitimate.rct#|53"/>
+            </function>
+            <args xsi:type="robochart:Selection" member="//@types.1/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@interfaces.6/@variableList.0/@vars.0"/>
+            </args>
+          </right>
+        </condition>
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.0/@vars.0"/>
+            <right xsi:type="robochart:Not">
+              <exp xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+                <args xsi:type="robochart:LambdaExp">
+                  <variables name="x">
+                    <type xsi:type="robochart:TypeRef">
+                      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+                    </type>
+                  </variables>
+                  <variables name="y">
+                    <type xsi:type="robochart:TypeRef">
+                      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+                    </type>
+                  </variables>
+                  <expression xsi:type="robochart:Or">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.2/@action/@statements.0/@right/@exp/@args.0/@variables.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.3/@nodes.3/@transitions.2/@action/@statements.0/@right/@exp/@args.0/@variables.1"/>
+                  </expression>
+                </args>
+                <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                  <receiver xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.1/@vars.0"/>
+                </args>
+                <args xsi:type="robochart:BooleanExp" value="false"/>
+              </exp>
+            </right>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:BooleanExp" value="true"/>
+          </statements>
+        </action>
+      </transitions>
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.11/@events.1"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.11/@events.0" parameter="//@interfaces.24/@variableList.0/@vars.0" _type="INPUT"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.14/@events.1"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.14/@events.0" parameter="//@interfaces.6/@variableList.0/@vars.0" _type="INPUT"/>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.3/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:BooleanExp" value="false"/>
+          </statements>
+        </action>
+      </actions>
+    </nodes>
+    <transitions name="t0" source="//@machines.3/@nodes.0" target="//@machines.3/@nodes.1"/>
+    <transitions name="t1" source="//@machines.3/@nodes.1" target="//@machines.3/@nodes.2"/>
+    <transitions name="t2" source="//@machines.3/@nodes.2" target="//@machines.3/@nodes.3">
+      <trigger event="//@machines.3/@events.0"/>
+    </transitions>
+    <transitions name="t3" source="//@machines.3/@nodes.3" target="//@machines.3/@nodes.2">
+      <condition xsi:type="robochart:And">
+        <left xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.0/@vars.0"/>
+        <right xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.4/@vars.0"/>
+      </condition>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@machines.3/@events.1"/>
+      </action>
+    </transitions>
+    <transitions name="t4" source="//@machines.3/@nodes.3" target="//@machines.3/@nodes.2">
+      <condition xsi:type="robochart:And">
+        <left xsi:type="robochart:Not">
+          <exp xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.0/@vars.0"/>
+        </left>
+        <right xsi:type="robochart:RefExp" ref="//@machines.3/@variableList.4/@vars.0"/>
+      </condition>
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@machines.3/@events.2"/>
+      </action>
+    </transitions>
+  </machines>
+  <machines interfaces="//@interfaces.8 //@interfaces.21 //@interfaces.17 //@interfaces.30 //@interfaces.28 //@interfaces.23" name="Adaptation_Monitor">
+    <variableList>
+      <vars name="outputData">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+        <initial xsi:type="robochart:RefExp" ref="//@machines.4/@variableList.1/@vars.0"/>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="outputData_init">
+        <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="dataToSend">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <events name="processedData">
+      <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+    </events>
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Initialise"/>
+    <nodes xsi:type="robochart:State" name="ReadInput"/>
+    <nodes xsi:type="robochart:State" name="ProcessData">
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.4/@variableList.0/@vars.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@interfaces.21/@variableList.0/@vars.0"/>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.4/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:BooleanExp" value="true"/>
+          </statements>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:State" name="RecordData">
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.30/@events.1"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.30/@events.0" parameter="//@interfaces.23/@variableList.0/@vars.0" _type="INPUT"/>
+          </statements>
+          <statements xsi:type="robochart:CommunicationStmt">
+            <communication event="//@interfaces.28/@events.0" _type="OUTPUT">
+              <value xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.10"/>
+                <args xsi:type="robochart:RefExp" ref="//@interfaces.23/@variableList.0/@vars.0"/>
+                <args xsi:type="robochart:SeqExp">
+                  <values xsi:type="robochart:RefExp" ref="//@interfaces.21/@variableList.0/@vars.0"/>
+                </args>
+              </value>
+            </communication>
+          </statements>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:Junction" name="j0"/>
+    <nodes xsi:type="robochart:State" name="SendData"/>
+    <transitions name="t0" source="//@machines.4/@nodes.0" target="//@machines.4/@nodes.1"/>
+    <transitions name="t1" source="//@machines.4/@nodes.1" target="//@machines.4/@nodes.2"/>
+    <transitions name="t2_laserScan" source="//@machines.4/@nodes.2" target="//@machines.4/@nodes.3">
+      <trigger event="//@interfaces.8/@events.0" parameter="//@interfaces.21/@variableList.0/@vars.0" _type="INPUT"/>
+      <action xsi:type="robochart:Assignment">
+        <left xsi:type="robochart:VarRef" name="//@interfaces.17/@variableList.0/@vars.0"/>
+        <right xsi:type="robochart:BooleanExp" value="true"/>
+      </action>
+    </transitions>
+    <transitions name="t3" source="//@machines.4/@nodes.3" target="//@machines.4/@nodes.4"/>
+    <transitions name="t4" source="//@machines.4/@nodes.4" target="//@machines.4/@nodes.5"/>
+    <transitions name="t5" source="//@machines.4/@nodes.5" target="//@machines.4/@nodes.6">
+      <condition xsi:type="robochart:RefExp" ref="//@machines.4/@variableList.2/@vars.0"/>
+    </transitions>
+    <transitions name="t6" source="//@machines.4/@nodes.5" target="//@machines.4/@nodes.2">
+      <condition xsi:type="robochart:Not">
+        <exp xsi:type="robochart:RefExp" ref="//@machines.4/@variableList.2/@vars.0"/>
+      </condition>
+    </transitions>
+    <transitions name="t7" source="//@machines.4/@nodes.6" target="//@machines.4/@nodes.2">
+      <action xsi:type="robochart:SeqStatement">
+        <statements xsi:type="robochart:CommunicationStmt">
+          <communication event="//@machines.4/@events.0" _type="OUTPUT">
+            <value xsi:type="robochart:RefExp" ref="//@machines.4/@variableList.0/@vars.0"/>
+          </communication>
+        </statements>
+        <statements xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.4/@variableList.2/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="false"/>
+        </statements>
+      </action>
+    </transitions>
+  </machines>
+  <machines interfaces="//@interfaces.14 //@interfaces.27 //@interfaces.30 //@interfaces.26 //@interfaces.11 //@interfaces.24" name="Adaptation_Plan">
+    <variableList>
+      <vars name="minRotation">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+      <vars name="maxRotation">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList modifier="CONST">
+      <vars name="PI">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="commands">
+        <type xsi:type="robochart:SeqType">
+          <domain xsi:type="robochart:TypeRef" ref="//@types.0"/>
+        </type>
+        <initial xsi:type="robochart:SeqExp"/>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="planningComplete">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </type>
+      </vars>
+    </variableList>
+    <variableList>
+      <vars name="currentAngle">
+        <type xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </type>
+      </vars>
+    </variableList>
+    <events name="planningCompleted"/>
+    <events name="planRejected"/>
+    <events name="requestPlan"/>
+    <nodes xsi:type="robochart:Initial" name="i0"/>
+    <nodes xsi:type="robochart:State" name="Initialise"/>
+    <nodes xsi:type="robochart:State" name="WaitForSignal"/>
+    <nodes xsi:type="robochart:State" name="MakePlan">
+      <nodes xsi:type="robochart:Initial" name="i0"/>
+      <nodes xsi:type="robochart:State" name="GetPlannedLidarMask">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:SeqStatement">
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.3"/>
+            </statements>
+            <statements xsi:type="robochart:CommunicationStmt">
+              <communication event="//@interfaces.11/@events.2" parameter="//@interfaces.24/@variableList.1/@vars.0" _type="INPUT"/>
+            </statements>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="CalculateRotationsPos">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:IfStmt">
+            <expression xsi:type="robochart:ArrayExp">
+              <value xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                  <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+                </exp>
+              </value>
+              <parameters xsi:type="robochart:IntegerExp"/>
+            </expression>
+            <then xsi:type="robochart:IfStmt">
+              <expression xsi:type="robochart:GreaterThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+              </expression>
+              <then xsi:type="robochart:Assignment">
+                <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.0/@vars.1"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+              </then>
+            </then>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="CalculateRotationsNeg">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:IfStmt">
+            <expression xsi:type="robochart:ArrayExp">
+              <value xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                  <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+                </exp>
+              </value>
+              <parameters xsi:type="robochart:IntegerExp"/>
+            </expression>
+            <then xsi:type="robochart:IfStmt">
+              <expression xsi:type="robochart:LessThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+              </expression>
+              <then xsi:type="robochart:Assignment">
+                <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.0/@vars.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+              </then>
+            </then>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:Junction" name="RotationsCalculated"/>
+      <nodes xsi:type="robochart:State" name="PlanEmptyRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp"/>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="PlanPositiveRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:Neg">
+                    <exp xsi:type="robochart:IntegerExp" value="1"/>
+                  </value>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                  </value>
+                </definitions>
+              </values>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="PlanNegativeRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:Neg">
+                    <exp xsi:type="robochart:IntegerExp" value="1"/>
+                  </value>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:Neg">
+                      <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    </left>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:Neg">
+                      <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    </left>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                  </value>
+                </definitions>
+              </values>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="PlanFullRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:IntegerExp" value="2"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                  </value>
+                </definitions>
+              </values>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="PlanPositiveFirstRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:Neg">
+                    <exp xsi:type="robochart:IntegerExp" value="1"/>
+                  </value>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    <right xsi:type="robochart:ParExp">
+                      <exp xsi:type="robochart:Minus">
+                        <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                        <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                      </exp>
+                    </right>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:Neg">
+                      <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    </left>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                  </value>
+                </definitions>
+              </values>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:State" name="PlanNegativeFirstRotation">
+        <actions xsi:type="robochart:EntryAction">
+          <action xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:Neg">
+                    <exp xsi:type="robochart:IntegerExp" value="1"/>
+                  </value>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:Neg">
+                      <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    </left>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:IntegerExp" value="1"/>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    <right xsi:type="robochart:ParExp">
+                      <exp xsi:type="robochart:Minus">
+                        <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                        <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                      </exp>
+                    </right>
+                  </value>
+                </definitions>
+              </values>
+              <values xsi:type="robochart:RecordExp" record="//@types.0">
+                <definitions field="//@types.0/@fields.0">
+                  <value xsi:type="robochart:Neg">
+                    <exp xsi:type="robochart:IntegerExp" value="1"/>
+                  </value>
+                </definitions>
+                <definitions field="//@types.0/@fields.1">
+                  <value xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:Neg">
+                      <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                    </left>
+                    <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                  </value>
+                </definitions>
+              </values>
+            </right>
+          </action>
+        </actions>
+      </nodes>
+      <nodes xsi:type="robochart:Junction" name="j0"/>
+      <nodes xsi:type="robochart:Final" name="f0"/>
+      <transitions name="init" source="//@machines.5/@nodes.3/@nodes.0" target="//@machines.5/@nodes.3/@nodes.1"/>
+      <transitions name="startCalc" source="//@machines.5/@nodes.3/@nodes.1" target="//@machines.5/@nodes.3/@nodes.2">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.4/@vars.0"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </action>
+      </transitions>
+      <transitions name="nextPosCalc" source="//@machines.5/@nodes.3/@nodes.2" target="//@machines.5/@nodes.3/@nodes.2">
+        <condition xsi:type="robochart:LessThan">
+          <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+          <right xsi:type="robochart:IntegerExp" value="1"/>
+        </condition>
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:Plus">
+              <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+              <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </right>
+            </right>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarSelection" member="//@types.3/@fields.0">
+              <receiver xsi:type="robochart:VarRef" name="//@interfaces.24/@variableList.1/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="Adaptation_Plan.rct#|103"/>
+              </function>
+              <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </args>
+            </right>
+          </statements>
+        </action>
+      </transitions>
+      <transitions name="finishPosCalc" source="//@machines.5/@nodes.3/@nodes.2" target="//@machines.5/@nodes.3/@nodes.3">
+        <condition xsi:type="robochart:GreaterOrEqual">
+          <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+          <right xsi:type="robochart:IntegerExp" value="1"/>
+        </condition>
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:Neg">
+              <exp xsi:type="robochart:IntegerExp" value="1"/>
+            </right>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarSelection" member="//@types.3/@fields.0">
+              <receiver xsi:type="robochart:VarRef" name="//@interfaces.24/@variableList.1/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="Adaptation_Plan.rct#|112"/>
+              </function>
+              <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </args>
+            </right>
+          </statements>
+        </action>
+      </transitions>
+      <transitions name="nextNegCalc" source="//@machines.5/@nodes.3/@nodes.3" target="//@machines.5/@nodes.3/@nodes.3">
+        <condition xsi:type="robochart:LessThan">
+          <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </condition>
+        <action xsi:type="robochart:SeqStatement">
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.4/@vars.0"/>
+            <right xsi:type="robochart:Plus">
+              <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+              <right xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </right>
+            </right>
+          </statements>
+          <statements xsi:type="robochart:Assignment">
+            <left xsi:type="robochart:VarSelection" member="//@types.3/@fields.0">
+              <receiver xsi:type="robochart:VarRef" name="//@interfaces.24/@variableList.1/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="Adaptation_Plan.rct#|124"/>
+              </function>
+              <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@interfaces.24/@variableList.1/@vars.0"/>
+              </args>
+            </right>
+          </statements>
+        </action>
+      </transitions>
+      <transitions name="finishNegCalc" source="//@machines.5/@nodes.3/@nodes.3" target="//@machines.5/@nodes.3/@nodes.4">
+        <condition xsi:type="robochart:GreaterOrEqual">
+          <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.4/@vars.0"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </condition>
+      </transitions>
+      <transitions name="emptyRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.5">
+        <condition xsi:type="robochart:Equals">
+          <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+          <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+        </condition>
+      </transitions>
+      <transitions name="positiveRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.6">
+        <condition xsi:type="robochart:And">
+          <left xsi:type="robochart:GreaterOrEqual">
+            <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            <right xsi:type="robochart:IntegerExp"/>
+          </left>
+          <right xsi:type="robochart:LessThan">
+            <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+          </right>
+        </condition>
+      </transitions>
+      <transitions name="negativeRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.7">
+        <condition xsi:type="robochart:And">
+          <left xsi:type="robochart:LessThan">
+            <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+          </left>
+          <right xsi:type="robochart:LessOrEqual">
+            <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+            <right xsi:type="robochart:IntegerExp"/>
+          </right>
+        </condition>
+      </transitions>
+      <transitions name="fullRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.8">
+        <condition xsi:type="robochart:And">
+          <left xsi:type="robochart:And">
+            <left xsi:type="robochart:LessThan">
+              <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+              <right xsi:type="robochart:IntegerExp"/>
+            </left>
+            <right xsi:type="robochart:GreaterThan">
+              <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+              <right xsi:type="robochart:IntegerExp"/>
+            </right>
+          </left>
+          <right xsi:type="robochart:GreaterThan">
+            <left xsi:type="robochart:Minus">
+              <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+              <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:IntegerExp" value="1"/>
+          </right>
+        </condition>
+      </transitions>
+      <transitions name="positiveFirstRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.9">
+        <condition xsi:type="robochart:And">
+          <left xsi:type="robochart:And">
+            <left xsi:type="robochart:And">
+              <left xsi:type="robochart:LessThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                <right xsi:type="robochart:IntegerExp"/>
+              </left>
+              <right xsi:type="robochart:GreaterThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                <right xsi:type="robochart:IntegerExp"/>
+              </right>
+            </left>
+            <right xsi:type="robochart:LessOrEqual">
+              <left xsi:type="robochart:Minus">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+              </left>
+              <right xsi:type="robochart:IntegerExp" value="1"/>
+            </right>
+          </left>
+          <right xsi:type="robochart:LessOrEqual">
+            <left xsi:type="robochart:Neg">
+              <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+          </right>
+        </condition>
+      </transitions>
+      <transitions name="negativeFirstRotation" source="//@machines.5/@nodes.3/@nodes.4" target="//@machines.5/@nodes.3/@nodes.10">
+        <condition xsi:type="robochart:And">
+          <left xsi:type="robochart:And">
+            <left xsi:type="robochart:And">
+              <left xsi:type="robochart:LessThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                <right xsi:type="robochart:IntegerExp"/>
+              </left>
+              <right xsi:type="robochart:GreaterThan">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+                <right xsi:type="robochart:IntegerExp"/>
+              </right>
+            </left>
+            <right xsi:type="robochart:LessOrEqual">
+              <left xsi:type="robochart:Minus">
+                <left xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+              </left>
+              <right xsi:type="robochart:IntegerExp" value="1"/>
+            </right>
+          </left>
+          <right xsi:type="robochart:GreaterThan">
+            <left xsi:type="robochart:Neg">
+              <exp xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.0"/>
+            </left>
+            <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.0/@vars.1"/>
+          </right>
+        </condition>
+      </transitions>
+      <transitions name="t7" source="//@machines.5/@nodes.3/@nodes.5" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="t8" source="//@machines.5/@nodes.3/@nodes.6" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="t9" source="//@machines.5/@nodes.3/@nodes.7" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="t10" source="//@machines.5/@nodes.3/@nodes.8" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="t11" source="//@machines.5/@nodes.3/@nodes.9" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="t12" source="//@machines.5/@nodes.3/@nodes.10" target="//@machines.5/@nodes.3/@nodes.11"/>
+      <transitions name="SetCompleted" source="//@machines.5/@nodes.3/@nodes.11" target="//@machines.5/@nodes.3/@nodes.12">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.3/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="true"/>
+        </action>
+      </transitions>
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.3/@vars.0"/>
+          <right xsi:type="robochart:BooleanExp" value="false"/>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:State" name="PlanMade">
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:CommunicationStmt">
+          <communication event="//@interfaces.27/@events.0" _type="OUTPUT">
+            <value xsi:type="robochart:ParExp">
+              <exp xsi:type="robochart:RecordExp" record="//@types.1">
+                <definitions field="//@types.1/@fields.0">
+                  <value xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.2/@vars.0"/>
+                </definitions>
+                <definitions field="//@types.1/@fields.1">
+                  <value xsi:type="robochart:IntegerExp" value="8"/>
+                </definitions>
+              </exp>
+            </value>
+          </communication>
+        </action>
+      </actions>
+    </nodes>
+    <nodes xsi:type="robochart:State" name="WaitForVerification"/>
+    <nodes xsi:type="robochart:State" name="Replan">
+      <actions xsi:type="robochart:EntryAction">
+        <action xsi:type="robochart:Assignment">
+          <left xsi:type="robochart:VarRef" name="//@machines.5/@variableList.2/@vars.0"/>
+          <right xsi:type="robochart:SeqExp">
+            <values xsi:type="robochart:RecordExp" record="//@types.0">
+              <definitions field="//@types.0/@fields.0">
+                <value xsi:type="robochart:IntegerExp" value="1"/>
+              </definitions>
+              <definitions field="//@types.0/@fields.1">
+                <value xsi:type="robochart:Mult">
+                  <left xsi:type="robochart:IntegerExp" value="2"/>
+                  <right xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.1/@vars.0"/>
+                </value>
+              </definitions>
+            </values>
+          </right>
+        </action>
+      </actions>
+    </nodes>
+    <transitions name="t0" source="//@machines.5/@nodes.0" target="//@machines.5/@nodes.1"/>
+    <transitions name="t1" source="//@machines.5/@nodes.1" target="//@machines.5/@nodes.2"/>
+    <transitions name="t2" source="//@machines.5/@nodes.2" target="//@machines.5/@nodes.3">
+      <trigger event="//@machines.5/@events.2"/>
+    </transitions>
+    <transitions name="t3" source="//@machines.5/@nodes.3" target="//@machines.5/@nodes.4">
+      <condition xsi:type="robochart:RefExp" ref="//@machines.5/@variableList.3/@vars.0"/>
+    </transitions>
+    <transitions name="t4" source="//@machines.5/@nodes.4" target="//@machines.5/@nodes.5">
+      <action xsi:type="robochart:CommunicationStmt">
+        <communication event="//@machines.5/@events.0"/>
+      </action>
+    </transitions>
+    <transitions name="t5" source="//@machines.5/@nodes.5" target="//@machines.5/@nodes.3">
+      <trigger event="//@machines.5/@events.2"/>
+    </transitions>
+    <transitions name="t6" source="//@machines.5/@nodes.5" target="//@machines.5/@nodes.6">
+      <trigger event="//@machines.5/@events.1"/>
+    </transitions>
+    <transitions name="t7" source="//@machines.5/@nodes.6" target="//@machines.5/@nodes.4"/>
+  </machines>
+  <controllers name="Adaptation">
+    <events name="laserScan">
+      <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+    </events>
+    <events name="spinConfig">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref2" ref="//@machines.5"/>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref5" ref="//@machines.2"/>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref1" ref="//@machines.0"/>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref4" ref="//@machines.1"/>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref0" ref="//@machines.4"/>
+    <machines xsi:type="robochart:StateMachineRef" name="stm_ref3" ref="//@machines.3"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.0" efrom="//@interfaces.5/@events.2" eto="//@interfaces.11/@events.2"/>
+    <connections from="//@controllers.0/@machines.4" to="//@controllers.0/@machines.1" efrom="//@interfaces.30/@events.1" eto="//@interfaces.30/@events.1"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.2" efrom="//@interfaces.11/@events.0" eto="//@interfaces.11/@events.0"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.0" efrom="//@interfaces.5/@events.0" eto="//@interfaces.11/@events.0"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.3" efrom="//@interfaces.3/@events.0" eto="//@interfaces.14/@events.0"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.5" efrom="//@interfaces.29/@events.2" eto="//@interfaces.11/@events.2"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.5" efrom="//@machines.5/@events.0" eto="//@machines.3/@events.0"/>
+    <connections from="//@controllers.0/@machines.3" to="//@controllers.0" efrom="//@interfaces.16/@events.0" eto="//@controllers.0/@events.1"/>
+    <connections from="//@controllers.0/@machines.3" to="//@controllers.0/@machines.2" efrom="//@machines.1/@events.1" eto="//@machines.0/@events.2"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.1" efrom="//@interfaces.14/@events.1" eto="//@interfaces.2/@events.1"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.1" eto="//@interfaces.11/@events.1"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.5" efrom="//@interfaces.29/@events.0" eto="//@interfaces.11/@events.0"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.3" efrom="//@machines.3/@events.1" eto="//@machines.1/@events.0"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.1" efrom="//@interfaces.30/@events.1" eto="//@interfaces.9/@events.1"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.1" eto="//@interfaces.29/@events.1"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.0" efrom="//@interfaces.12/@events.0" eto="//@interfaces.30/@events.0"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.0" efrom="//@machines.3/@events.2" eto="//@machines.5/@events.1"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.1" efrom="//@interfaces.27/@events.0" eto="//@interfaces.27/@events.0"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.1" efrom="//@interfaces.13/@events.1" eto="//@interfaces.13/@events.1"/>
+    <connections from="//@controllers.0/@machines.4" to="//@controllers.0/@machines.1" efrom="//@interfaces.28/@events.0" eto="//@interfaces.28/@events.0"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.3" eto="//@interfaces.5/@events.3"/>
+    <connections from="//@controllers.0/@machines.3" to="//@controllers.0/@machines.1" efrom="//@interfaces.14/@events.1" eto="//@interfaces.3/@events.1"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.3" eto="//@interfaces.11/@events.3"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.0" efrom="//@machines.0/@events.0" eto="//@machines.5/@events.2"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.1" efrom="//@interfaces.14/@events.1" eto="//@interfaces.14/@events.1"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.1" efrom="//@interfaces.30/@events.1" eto="//@interfaces.12/@events.1"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.4" efrom="//@interfaces.30/@events.0" eto="//@interfaces.30/@events.0"/>
+    <connections from="//@controllers.0" to="//@controllers.0/@machines.4" efrom="//@controllers.0/@events.0" eto="//@interfaces.8/@events.0"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.1" efrom="//@interfaces.30/@events.1" eto="//@interfaces.18/@events.1"/>
+    <connections from="//@controllers.0/@machines.4" to="//@controllers.0/@machines.2" efrom="//@machines.4/@events.0" eto="//@machines.0/@events.1"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.2" efrom="//@interfaces.11/@events.2" eto="//@interfaces.11/@events.2"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.2" efrom="//@interfaces.9/@events.0" eto="//@interfaces.30/@events.0"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.5" efrom="//@interfaces.18/@events.0" eto="//@interfaces.30/@events.0"/>
+    <connections from="//@controllers.0/@machines.0" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.1" eto="//@interfaces.5/@events.1"/>
+    <connections from="//@controllers.0/@machines.2" to="//@controllers.0/@machines.1" efrom="//@interfaces.13/@events.0" eto="//@interfaces.13/@events.0"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.0" efrom="//@interfaces.14/@events.0" eto="//@interfaces.14/@events.0"/>
+    <connections from="//@controllers.0/@machines.5" to="//@controllers.0/@machines.1" efrom="//@interfaces.11/@events.3" eto="//@interfaces.29/@events.3"/>
+    <connections from="//@controllers.0/@machines.1" to="//@controllers.0/@machines.5" efrom="//@interfaces.2/@events.0" eto="//@interfaces.14/@events.0"/>
+  </controllers>
+  <controllers rInterfaces="//@interfaces.1" interfaces="//@interfaces.0" name="Control">
+    <events name="spinConfig">
+      <type xsi:type="robochart:TypeRef" ref="//@types.1"/>
+    </events>
+    <events name="laserScan">
+      <type xsi:type="robochart:TypeRef" ref="//@types.2"/>
+    </events>
+    <machines xsi:type="robochart:StateMachineDef" name="stm0">
+      <nodes xsi:type="robochart:Initial" name="i0"/>
+      <nodes xsi:type="robochart:State" name="s0"/>
+      <transitions name="i0Tos0" source="//@controllers.1/@machines.0/@nodes.0" target="//@controllers.1/@machines.0/@nodes.1"/>
+    </machines>
+  </controllers>
+  <modules name="Turtlebot">
+    <connections from="//@modules.0/@nodes.2" to="//@modules.0/@nodes.1" efrom="//@interfaces.0/@events.0" eto="//@interfaces.0/@events.0" async="true"/>
+    <connections from="//@modules.0/@nodes.1" to="//@modules.0/@nodes.0" efrom="//@controllers.1/@events.1" eto="//@controllers.0/@events.0" async="true"/>
+    <connections from="//@modules.0/@nodes.0" to="//@modules.0/@nodes.1" efrom="//@controllers.0/@events.1" eto="//@controllers.1/@events.0" async="true"/>
+    <nodes xsi:type="robochart:ControllerRef" name="ctrl_ref0" ref="//@controllers.0"/>
+    <nodes xsi:type="robochart:ControllerRef" name="ctrl_ref1" ref="//@controllers.1"/>
+    <nodes xsi:type="robochart:RoboticPlatformDef" pInterfaces="//@interfaces.1" interfaces="//@interfaces.0" name="Turtlebot"/>
+  </modules>
+  <functions name="combineProbLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:ProductType">
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+        </domain>
+        <range xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </range>
+      </type>
+    </parameters>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:RecordExp" record="//@types.4">
+        <definitions field="//@types.4/@fields.0">
+          <value xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+            <args xsi:type="robochart:RefExp" ref="//@functions.0/@parameters.0"/>
+            <args xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp" ref="//@functions.15"/>
+              <args xsi:type="robochart:Selection" member="//@types.4/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@functions.0/@parameters.1"/>
+              </args>
+              <args xsi:type="robochart:Selection" member="//@types.4/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@functions.0/@parameters.2"/>
+              </args>
+            </args>
+          </value>
+        </definitions>
+        <definitions field="//@types.4/@fields.1">
+          <value xsi:type="robochart:Selection" member="//@types.4/@fields.1">
+            <receiver xsi:type="robochart:RefExp" ref="//@functions.0/@parameters.1"/>
+          </value>
+        </definitions>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="addProbLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.0"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="m">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <variables name="n">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:Plus">
+            <left xsi:type="robochart:RefExp" ref="//@functions.1/@postconditions.0/@right/@args.0/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.1/@postconditions.0/@right/@args.0/@variables.1"/>
+          </expression>
+        </args>
+        <args xsi:type="robochart:RefExp" ref="//@functions.1/@parameters.0"/>
+        <args xsi:type="robochart:RefExp" ref="//@functions.1/@parameters.1"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="subProbLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.0"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="m">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <variables name="n">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:Minus">
+            <left xsi:type="robochart:RefExp" ref="//@functions.2/@postconditions.0/@right/@args.0/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.2/@postconditions.0/@right/@args.0/@variables.1"/>
+          </expression>
+        </args>
+        <args xsi:type="robochart:RefExp" ref="//@functions.2/@parameters.0"/>
+        <args xsi:type="robochart:RefExp" ref="//@functions.2/@parameters.1"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="combineBoolLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:ProductType">
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+          </types>
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+          </types>
+        </domain>
+        <range xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </range>
+      </type>
+    </parameters>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:RecordExp" record="//@types.3">
+        <definitions field="//@types.3/@fields.0">
+          <value xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+            <args xsi:type="robochart:RefExp" ref="//@functions.3/@parameters.0"/>
+            <args xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp" ref="//@functions.15"/>
+              <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@functions.3/@parameters.1"/>
+              </args>
+              <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                <receiver xsi:type="robochart:RefExp" ref="//@functions.3/@parameters.2"/>
+              </args>
+            </args>
+          </value>
+        </definitions>
+        <definitions field="//@types.3/@fields.1">
+          <value xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+            <receiver xsi:type="robochart:RefExp" ref="//@functions.3/@parameters.1"/>
+          </value>
+        </definitions>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="orBoolLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.3"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="a">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+            </type>
+          </variables>
+          <variables name="b">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:Or">
+            <left xsi:type="robochart:RefExp" ref="//@functions.4/@postconditions.0/@right/@args.0/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.4/@postconditions.0/@right/@args.0/@variables.1"/>
+          </expression>
+        </args>
+        <args xsi:type="robochart:RefExp" ref="//@functions.4/@parameters.0"/>
+        <args xsi:type="robochart:RefExp" ref="//@functions.4/@parameters.1"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="andBoolLidarMasks">
+    <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.3"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="a">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+            </type>
+          </variables>
+          <variables name="b">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:And">
+            <left xsi:type="robochart:RefExp" ref="//@functions.5/@postconditions.0/@right/@args.0/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.5/@postconditions.0/@right/@args.0/@variables.1"/>
+          </expression>
+        </args>
+        <args xsi:type="robochart:RefExp" ref="//@functions.5/@parameters.0"/>
+        <args xsi:type="robochart:RefExp" ref="//@functions.5/@parameters.1"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="maskRotations">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </type>
+    <parameters name="n">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+      </type>
+    </parameters>
+    <parameters name="mask">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="m">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:RecordExp" record="//@types.3">
+            <definitions field="//@types.3/@fields.0">
+              <value xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.14"/>
+                <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+                  <receiver xsi:type="robochart:RefExp" ref="//@functions.6/@parameters.1"/>
+                </args>
+                <args xsi:type="robochart:RefExp" ref="//@functions.6/@postconditions.0/@right/@args.0/@variables.0"/>
+              </value>
+            </definitions>
+            <definitions field="//@types.3/@fields.1">
+              <value xsi:type="robochart:Selection" member="//@types.3/@fields.1">
+                <receiver xsi:type="robochart:RefExp" ref="//@functions.6/@parameters.1"/>
+              </value>
+            </definitions>
+          </expression>
+        </args>
+        <args xsi:type="robochart:IfExpression">
+          <condition xsi:type="robochart:GreaterOrEqual">
+            <left xsi:type="robochart:RefExp" ref="//@functions.6/@parameters.0"/>
+            <right xsi:type="robochart:IntegerExp"/>
+          </condition>
+          <ifexp xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="mask_functions.rct#|91"/>
+            </function>
+            <args xsi:type="robochart:IntegerExp" value="1"/>
+            <args xsi:type="robochart:RefExp" ref="//@functions.6/@parameters.0"/>
+          </ifexp>
+          <elseexp xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="mask_functions.rct#|93"/>
+            </function>
+            <args xsi:type="robochart:Neg">
+              <exp xsi:type="robochart:IntegerExp" value="1"/>
+            </args>
+            <args xsi:type="robochart:Neg">
+              <exp xsi:type="robochart:RefExp" ref="//@functions.6/@parameters.0"/>
+            </args>
+          </elseexp>
+        </args>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="mapMask">
+    <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+        <range xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+        </range>
+      </type>
+    </parameters>
+    <parameters name="mask">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:RecordExp" record="//@types.3">
+        <definitions field="//@types.3/@fields.0">
+          <value xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+            <args xsi:type="robochart:RefExp" ref="//@functions.7/@parameters.0"/>
+            <args xsi:type="robochart:Selection" member="//@types.4/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@functions.7/@parameters.1"/>
+            </args>
+          </value>
+        </definitions>
+        <definitions field="//@types.3/@fields.1">
+          <value xsi:type="robochart:Selection" member="//@types.4/@fields.1">
+            <receiver xsi:type="robochart:RefExp" ref="//@functions.7/@parameters.1"/>
+          </value>
+        </definitions>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="divProbLidarMask">
+    <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    <parameters name="x">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </parameters>
+    <parameters name="mask">
+      <type xsi:type="robochart:TypeRef" ref="//@types.4"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:RecordExp" record="//@types.4">
+        <definitions field="//@types.4/@fields.0">
+          <value xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+            <args xsi:type="robochart:LambdaExp">
+              <variables name="y">
+                <type xsi:type="robochart:TypeRef">
+                  <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                </type>
+              </variables>
+              <expression xsi:type="robochart:Div">
+                <left xsi:type="robochart:RefExp" ref="//@functions.8/@postconditions.0/@right/@definitions.0/@value/@args.0/@variables.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@functions.8/@parameters.0"/>
+              </expression>
+            </args>
+            <args xsi:type="robochart:Selection" member="//@types.4/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@functions.8/@parameters.1"/>
+            </args>
+          </value>
+        </definitions>
+        <definitions field="//@types.4/@fields.1">
+          <value xsi:type="robochart:Selection" member="//@types.4/@fields.1">
+            <receiver xsi:type="robochart:RefExp" ref="//@functions.8/@parameters.1"/>
+          </value>
+        </definitions>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="maskDist">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+    </type>
+    <parameters name="mask1">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <parameters name="mask2">
+      <type xsi:type="robochart:TypeRef" ref="//@types.3"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+        <args xsi:type="robochart:LambdaExp">
+          <variables name="x">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <variables name="y">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <expression xsi:type="robochart:Plus">
+            <left xsi:type="robochart:RefExp" ref="//@functions.9/@postconditions.0/@right/@args.0/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.9/@postconditions.0/@right/@args.0/@variables.1"/>
+          </expression>
+        </args>
+        <args xsi:type="robochart:CallExp">
+          <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+          <args xsi:type="robochart:LambdaExp">
+            <variables name="a">
+              <type xsi:type="robochart:TypeRef">
+                <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+              </type>
+            </variables>
+            <variables name="b">
+              <type xsi:type="robochart:TypeRef">
+                <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+              </type>
+            </variables>
+            <expression xsi:type="robochart:IfExpression">
+              <condition xsi:type="robochart:Different">
+                <left xsi:type="robochart:RefExp" ref="//@functions.9/@postconditions.0/@right/@args.1/@args.0/@variables.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@functions.9/@postconditions.0/@right/@args.1/@args.0/@variables.1"/>
+              </condition>
+              <ifexp xsi:type="robochart:IntegerExp" value="1"/>
+              <elseexp xsi:type="robochart:IntegerExp"/>
+            </expression>
+          </args>
+          <args xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.15"/>
+            <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@functions.9/@parameters.0"/>
+            </args>
+            <args xsi:type="robochart:Selection" member="//@types.3/@fields.0">
+              <receiver xsi:type="robochart:RefExp" ref="//@functions.9/@parameters.1"/>
+            </args>
+          </args>
+        </args>
+        <args xsi:type="robochart:IntegerExp"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="bconcat">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:AnyType" identifier="X"/>
+    </type>
+    <parameters name="seq1">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <parameters name="seq2">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:Cat">
+        <left xsi:type="robochart:RefExp" ref="//@functions.10/@parameters.0"/>
+        <right xsi:type="robochart:RefExp" ref="//@functions.10/@parameters.1"/>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="length">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.0"/>
+    </type>
+    <parameters name="seq">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+  </functions>
+  <functions name="mapSeq">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:AnyType" identifier="Y"/>
+    </type>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+        <range xsi:type="robochart:AnyType" identifier="Y"/>
+      </type>
+    </parameters>
+    <parameters name="seq">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Equals">
+        <left xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.1"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </left>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Equals">
+          <left xsi:type="robochart:ResultExp"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </exp>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Different">
+        <left xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.1"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </left>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Equals">
+          <left xsi:type="robochart:ResultExp"/>
+          <right xsi:type="robochart:ParExp">
+            <exp xsi:type="robochart:Cat">
+              <left xsi:type="robochart:SeqExp">
+                <values xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.0"/>
+                  <args xsi:type="robochart:CallExp">
+                    <function xsi:type="robochart:RefExp">
+                      <ref xsi:type="robochart:Field" href="sequence_functions.rct#|6"/>
+                    </function>
+                    <args xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.1"/>
+                  </args>
+                </values>
+              </left>
+              <right xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+                <args xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.0"/>
+                <args xsi:type="robochart:CallExp">
+                  <function xsi:type="robochart:RefExp">
+                    <ref xsi:type="robochart:Field" href="sequence_functions.rct#|10"/>
+                  </function>
+                  <args xsi:type="robochart:RefExp" ref="//@functions.12/@parameters.1"/>
+                </args>
+              </right>
+            </exp>
+          </right>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="foldSeq">
+    <type xsi:type="robochart:AnyType" identifier="X"/>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:ProductType">
+          <types xsi:type="robochart:AnyType" identifier="X"/>
+          <types xsi:type="robochart:AnyType" identifier="X"/>
+        </domain>
+        <range xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <parameters name="seq">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <parameters name="init">
+      <type xsi:type="robochart:AnyType" identifier="X"/>
+    </parameters>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Equals">
+        <left xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.1"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.2"/>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Different">
+        <left xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.1"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:CallExp">
+          <function xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.0"/>
+          <args xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp">
+              <ref xsi:type="robochart:Field" href="sequence_functions.rct#|16"/>
+            </function>
+            <args xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.1"/>
+          </args>
+          <args xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.13"/>
+            <args xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.0"/>
+            <args xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="sequence_functions.rct#|20"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.1"/>
+            </args>
+            <args xsi:type="robochart:RefExp" ref="//@functions.13/@parameters.2"/>
+          </args>
+        </right>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="rotateSeq">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:AnyType" identifier="X"/>
+    </type>
+    <parameters name="s">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <parameters name="n">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Equals">
+        <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:And">
+        <left xsi:type="robochart:Different">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </left>
+        <right xsi:type="robochart:Equals">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.1"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </right>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:And">
+        <left xsi:type="robochart:Different">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </left>
+        <right xsi:type="robochart:GreaterThan">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.1"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </right>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:CallExp">
+          <function xsi:type="robochart:RefExp" ref="//@functions.14"/>
+          <args xsi:type="robochart:Cat">
+            <left xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp">
+                  <ref xsi:type="robochart:Field" href="sequence_functions.rct#|31"/>
+                </function>
+                <args xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+              </values>
+            </left>
+            <right xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="sequence_functions.rct#|33"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+            </right>
+          </args>
+          <args xsi:type="robochart:Minus">
+            <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.1"/>
+            <right xsi:type="robochart:IntegerExp" value="1"/>
+          </args>
+        </right>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:And">
+        <left xsi:type="robochart:Different">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </left>
+        <right xsi:type="robochart:LessThan">
+          <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.1"/>
+          <right xsi:type="robochart:IntegerExp"/>
+        </right>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:CallExp">
+          <function xsi:type="robochart:RefExp" ref="//@functions.14"/>
+          <args xsi:type="robochart:Cat">
+            <left xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="sequence_functions.rct#|39"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+            </left>
+            <right xsi:type="robochart:SeqExp">
+              <values xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp">
+                  <ref xsi:type="robochart:Field" href="sequence_functions.rct#|41"/>
+                </function>
+                <args xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.0"/>
+              </values>
+            </right>
+          </args>
+          <args xsi:type="robochart:Plus">
+            <left xsi:type="robochart:RefExp" ref="//@functions.14/@parameters.1"/>
+            <right xsi:type="robochart:IntegerExp" value="1"/>
+          </args>
+        </right>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="zipSeqs">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:ProductType">
+        <types xsi:type="robochart:AnyType" identifier="X"/>
+        <types xsi:type="robochart:AnyType" identifier="Y"/>
+      </domain>
+    </type>
+    <parameters name="seq1">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="X"/>
+      </type>
+    </parameters>
+    <parameters name="seq2">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:AnyType" identifier="Y"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Or">
+        <left xsi:type="robochart:Equals">
+          <left xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.0"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </left>
+        <right xsi:type="robochart:Equals">
+          <left xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.1"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </right>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:SeqExp"/>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:And">
+        <left xsi:type="robochart:Different">
+          <left xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.0"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </left>
+        <right xsi:type="robochart:Different">
+          <left xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.1"/>
+          <right xsi:type="robochart:SeqExp"/>
+        </right>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:Cat">
+          <left xsi:type="robochart:SeqExp">
+            <values xsi:type="robochart:RangeExp" rinterval=")">
+              <lrange xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp">
+                  <ref xsi:type="robochart:Field" href="sequence_functions.rct#|48"/>
+                </function>
+                <args xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.0"/>
+              </lrange>
+              <rrange xsi:type="robochart:CallExp">
+                <function xsi:type="robochart:RefExp">
+                  <ref xsi:type="robochart:Field" href="sequence_functions.rct#|50"/>
+                </function>
+                <args xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.1"/>
+              </rrange>
+            </values>
+          </left>
+          <right xsi:type="robochart:CallExp">
+            <function xsi:type="robochart:RefExp" ref="//@functions.15"/>
+            <args xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="sequence_functions.rct#|53"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.0"/>
+            </args>
+            <args xsi:type="robochart:CallExp">
+              <function xsi:type="robochart:RefExp">
+                <ref xsi:type="robochart:Field" href="sequence_functions.rct#|55"/>
+              </function>
+              <args xsi:type="robochart:RefExp" ref="//@functions.15/@parameters.1"/>
+            </args>
+          </right>
+        </right>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="zipWithSeqsReal">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </domain>
+    </type>
+    <parameters name="f">
+      <type xsi:type="robochart:FunctionType">
+        <domain xsi:type="robochart:ProductType">
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+          <types xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </types>
+        </domain>
+        <range xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </range>
+      </type>
+    </parameters>
+    <parameters name="seq1">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <parameters name="seq2">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:CallExp">
+        <function xsi:type="robochart:RefExp" ref="//@functions.12"/>
+        <args xsi:type="robochart:RefExp" ref="//@functions.16/@parameters.0"/>
+        <args xsi:type="robochart:CallExp">
+          <function xsi:type="robochart:RefExp" ref="//@functions.15"/>
+          <args xsi:type="robochart:RefExp" ref="//@functions.16/@parameters.1"/>
+          <args xsi:type="robochart:RefExp" ref="//@functions.16/@parameters.2"/>
+        </args>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="round">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+    </type>
+    <parameters name="x">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Exists">
+          <variables name="k">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+            </type>
+          </variables>
+          <predicate xsi:type="robochart:Equals">
+            <left xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+            <right xsi:type="robochart:Div">
+              <left xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Plus">
+                  <left xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:IntegerExp" value="2"/>
+                    <right xsi:type="robochart:RefExp" ref="//@functions.17/@postconditions.0/@left/@exp/@variables.0"/>
+                  </left>
+                  <right xsi:type="robochart:IntegerExp" value="1"/>
+                </exp>
+              </left>
+              <right xsi:type="robochart:IntegerExp" value="2"/>
+            </right>
+          </predicate>
+        </exp>
+      </left>
+      <right xsi:type="robochart:Equals">
+        <left xsi:type="robochart:ResultExp"/>
+        <right xsi:type="robochart:Div">
+          <left xsi:type="robochart:ParExp">
+            <exp xsi:type="robochart:Plus">
+              <left xsi:type="robochart:Mult">
+                <left xsi:type="robochart:IntegerExp" value="2"/>
+                <right xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+              </left>
+              <right xsi:type="robochart:IntegerExp" value="1"/>
+            </exp>
+          </left>
+          <right xsi:type="robochart:IntegerExp" value="2"/>
+        </right>
+      </right>
+    </postconditions>
+    <postconditions xsi:type="robochart:Implies">
+      <left xsi:type="robochart:Not">
+        <exp xsi:type="robochart:ParExp">
+          <exp xsi:type="robochart:Exists">
+            <variables name="m">
+              <type xsi:type="robochart:TypeRef">
+                <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+              </type>
+            </variables>
+            <predicate xsi:type="robochart:Equals">
+              <left xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+              <right xsi:type="robochart:Div">
+                <left xsi:type="robochart:ParExp">
+                  <exp xsi:type="robochart:Plus">
+                    <left xsi:type="robochart:Mult">
+                      <left xsi:type="robochart:IntegerExp" value="2"/>
+                      <right xsi:type="robochart:RefExp" ref="//@functions.17/@postconditions.1/@left/@exp/@exp/@variables.0"/>
+                    </left>
+                    <right xsi:type="robochart:IntegerExp" value="1"/>
+                  </exp>
+                </left>
+                <right xsi:type="robochart:IntegerExp" value="2"/>
+              </right>
+            </predicate>
+          </exp>
+        </exp>
+      </left>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Forall">
+          <variables name="n">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.1"/>
+            </type>
+          </variables>
+          <predicate xsi:type="robochart:GreaterThan">
+            <left xsi:type="robochart:Mult">
+              <left xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Minus">
+                  <left xsi:type="robochart:RefExp" ref="//@functions.17/@postconditions.1/@right/@exp/@variables.0"/>
+                  <right xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+                </exp>
+              </left>
+              <right xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Minus">
+                  <left xsi:type="robochart:RefExp" ref="//@functions.17/@postconditions.1/@right/@exp/@variables.0"/>
+                  <right xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+                </exp>
+              </right>
+            </left>
+            <right xsi:type="robochart:Mult">
+              <left xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Minus">
+                  <left xsi:type="robochart:ResultExp"/>
+                  <right xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+                </exp>
+              </left>
+              <right xsi:type="robochart:ParExp">
+                <exp xsi:type="robochart:Minus">
+                  <left xsi:type="robochart:ResultExp"/>
+                  <right xsi:type="robochart:RefExp" ref="//@functions.17/@parameters.0"/>
+                </exp>
+              </right>
+            </right>
+          </predicate>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="rangeStep">
+    <type xsi:type="robochart:SeqType">
+      <domain xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </domain>
+    </type>
+    <parameters name="x">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </parameters>
+    <parameters name="y">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </parameters>
+    <parameters name="step">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:SetComp">
+        <variables name="i">
+          <type xsi:type="robochart:TypeRef">
+            <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+          </type>
+        </variables>
+        <predicate xsi:type="robochart:And">
+          <left xsi:type="robochart:And">
+            <left xsi:type="robochart:ParExp">
+              <exp xsi:type="robochart:Exists">
+                <variables name="k">
+                  <type xsi:type="robochart:TypeRef">
+                    <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.0"/>
+                  </type>
+                </variables>
+                <predicate xsi:type="robochart:Equals">
+                  <left xsi:type="robochart:Mult">
+                    <left xsi:type="robochart:RefExp" ref="//@functions.18/@postconditions.0/@right/@predicate/@left/@left/@exp/@variables.0"/>
+                    <right xsi:type="robochart:RefExp" ref="//@functions.18/@parameters.2"/>
+                  </left>
+                  <right xsi:type="robochart:RefExp" ref="//@functions.18/@postconditions.0/@right/@variables.0"/>
+                </predicate>
+              </exp>
+            </left>
+            <right xsi:type="robochart:LessOrEqual">
+              <left xsi:type="robochart:RefExp" ref="//@functions.18/@parameters.0"/>
+              <right xsi:type="robochart:RefExp" ref="//@functions.18/@postconditions.0/@right/@variables.0"/>
+            </right>
+          </left>
+          <right xsi:type="robochart:LessOrEqual">
+            <left xsi:type="robochart:RefExp" ref="//@functions.18/@postconditions.0/@right/@variables.0"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.18/@parameters.1"/>
+          </right>
+        </predicate>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="hasMinReal">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+    </type>
+    <parameters name="a">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Exists">
+          <variables name="m">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <suchthat xsi:type="robochart:InExp">
+            <member xsi:type="robochart:RefExp" ref="//@functions.19/@postconditions.0/@right/@exp/@variables.0"/>
+            <set xsi:type="robochart:RefExp" ref="//@functions.19/@parameters.0"/>
+          </suchthat>
+          <predicate xsi:type="robochart:ParExp">
+            <exp xsi:type="robochart:Forall">
+              <variables name="n">
+                <type xsi:type="robochart:TypeRef">
+                  <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                </type>
+              </variables>
+              <suchthat xsi:type="robochart:InExp">
+                <member xsi:type="robochart:RefExp" ref="//@functions.19/@postconditions.0/@right/@exp/@predicate/@exp/@variables.0"/>
+                <set xsi:type="robochart:RefExp" ref="//@functions.19/@parameters.0"/>
+              </suchthat>
+              <predicate xsi:type="robochart:LessOrEqual">
+                <left xsi:type="robochart:RefExp" ref="//@functions.19/@postconditions.0/@right/@exp/@variables.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@functions.19/@postconditions.0/@right/@exp/@predicate/@exp/@variables.0"/>
+              </predicate>
+            </exp>
+          </predicate>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="hasMaxReal">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.3"/>
+    </type>
+    <parameters name="a">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Exists">
+          <variables name="m">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <suchthat xsi:type="robochart:InExp">
+            <member xsi:type="robochart:RefExp" ref="//@functions.20/@postconditions.0/@right/@exp/@variables.0"/>
+            <set xsi:type="robochart:RefExp" ref="//@functions.20/@parameters.0"/>
+          </suchthat>
+          <predicate xsi:type="robochart:ParExp">
+            <exp xsi:type="robochart:Forall">
+              <variables name="n">
+                <type xsi:type="robochart:TypeRef">
+                  <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+                </type>
+              </variables>
+              <suchthat xsi:type="robochart:InExp">
+                <member xsi:type="robochart:RefExp" ref="//@functions.20/@postconditions.0/@right/@exp/@predicate/@exp/@variables.0"/>
+                <set xsi:type="robochart:RefExp" ref="//@functions.20/@parameters.0"/>
+              </suchthat>
+              <predicate xsi:type="robochart:GreaterOrEqual">
+                <left xsi:type="robochart:RefExp" ref="//@functions.20/@postconditions.0/@right/@exp/@variables.0"/>
+                <right xsi:type="robochart:RefExp" ref="//@functions.20/@postconditions.0/@right/@exp/@predicate/@exp/@variables.0"/>
+              </predicate>
+            </exp>
+          </predicate>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="minReal">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+    </type>
+    <parameters name="a">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <preconditions xsi:type="robochart:CallExp">
+      <function xsi:type="robochart:RefExp" ref="//@functions.19"/>
+      <args xsi:type="robochart:RefExp" ref="//@functions.21/@parameters.0"/>
+    </preconditions>
+    <postconditions xsi:type="robochart:And">
+      <left xsi:type="robochart:InExp">
+        <member xsi:type="robochart:ResultExp"/>
+        <set xsi:type="robochart:RefExp" ref="//@functions.21/@parameters.0"/>
+      </left>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Forall">
+          <variables name="n">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <suchthat xsi:type="robochart:InExp">
+            <member xsi:type="robochart:RefExp" ref="//@functions.21/@postconditions.0/@right/@exp/@variables.0"/>
+            <set xsi:type="robochart:RefExp" ref="//@functions.21/@parameters.0"/>
+          </suchthat>
+          <predicate xsi:type="robochart:LessOrEqual">
+            <left xsi:type="robochart:ResultExp"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.21/@postconditions.0/@right/@exp/@variables.0"/>
+          </predicate>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="maxReal">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+    </type>
+    <parameters name="a">
+      <type xsi:type="robochart:SeqType">
+        <domain xsi:type="robochart:TypeRef">
+          <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+        </domain>
+      </type>
+    </parameters>
+    <preconditions xsi:type="robochart:CallExp">
+      <function xsi:type="robochart:RefExp" ref="//@functions.20"/>
+      <args xsi:type="robochart:RefExp" ref="//@functions.22/@parameters.0"/>
+    </preconditions>
+    <postconditions xsi:type="robochart:And">
+      <left xsi:type="robochart:InExp">
+        <member xsi:type="robochart:ResultExp"/>
+        <set xsi:type="robochart:RefExp" ref="//@functions.22/@parameters.0"/>
+      </left>
+      <right xsi:type="robochart:ParExp">
+        <exp xsi:type="robochart:Forall">
+          <variables name="n">
+            <type xsi:type="robochart:TypeRef">
+              <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+            </type>
+          </variables>
+          <suchthat xsi:type="robochart:InExp">
+            <member xsi:type="robochart:RefExp" ref="//@functions.22/@postconditions.0/@right/@exp/@variables.0"/>
+            <set xsi:type="robochart:RefExp" ref="//@functions.22/@parameters.0"/>
+          </suchthat>
+          <predicate xsi:type="robochart:GreaterOrEqual">
+            <left xsi:type="robochart:ResultExp"/>
+            <right xsi:type="robochart:RefExp" ref="//@functions.22/@postconditions.0/@right/@exp/@variables.0"/>
+          </predicate>
+        </exp>
+      </right>
+    </postconditions>
+  </functions>
+  <functions name="real">
+    <type xsi:type="robochart:TypeRef">
+      <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.4"/>
+    </type>
+    <parameters name="x">
+      <type xsi:type="robochart:TypeRef">
+        <ref xsi:type="robochart:PrimitiveType" href="platform:/plugin/circus.robocalc.robochart.textual/lib/robochart/core.rct#//@types.0"/>
+      </type>
+    </parameters>
+    <postconditions xsi:type="robochart:Equals">
+      <left xsi:type="robochart:ResultExp"/>
+      <right xsi:type="robochart:RefExp" ref="//@functions.23/@parameters.0"/>
+    </postconditions>
+  </functions>
+</robochart:RCPackage>

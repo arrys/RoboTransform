@@ -1,0 +1,28 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "Adaptation_Legitimatecsp"
+
+-- generate Adaptation_Legitimate_Adaptation_Legitimate
+P_Adaptation_Legitimate_Adaptation_Legitimate = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Legitimate::Adaptation_Legitimate::O__(
+		id__
+	)
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[deadlock-free]	
+assert P_Adaptation_Legitimate_Adaptation_Legitimate;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[deterministic]
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[divergence-free]
+
+
+
