@@ -546,6 +546,16 @@ def test_generated_runtime_constructs_record_expressions():
     assert machine._evaluate("Point (| x = 1, y = 2 |)") == Point(1, 2)
 
 
+def test_generated_runtime_evaluates_tuple_expressions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    assert machine._evaluate("(||)") == ()
+    assert machine._evaluate("(|1|)") == (1,)
+    assert machine._evaluate("(|1, 2|)") == (1, 2)
+
+
 def test_generated_runtime_rejects_invalid_matrix_inverse():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

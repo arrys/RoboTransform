@@ -329,6 +329,7 @@ class ThreadStateMachine:
         expression = _normalize_ranges(expression)
         expression = _normalize_vectors(expression)
         expression = _normalize_records(expression)
+        expression = _normalize_tuples(expression)
         expression = _normalize_sequences(expression)
         expression = _normalize_set_ranges(expression)
         expression = _normalize_conditionals(expression)
@@ -380,6 +381,18 @@ def _normalize_records(text: str) -> str:
     name = match.group('name').replace('::', '__')
     replacement = f"{name}({', '.join(fields)})"
     return _normalize_records(text[:match.start()] + replacement + text[match.end():])
+
+
+def _normalize_tuples(text: str) -> str:
+    match = re.search(r'\(\|(?P<body>(?:(?!\(\||\|\)).)*)\|\)', text, re.DOTALL)
+    if match is None:
+        return text
+    values = _split_top_level(match.group('body'), ',') if match.group('body').strip() else []
+    content = ', '.join(values)
+    if len(values) == 1:
+        content += ','
+    replacement = f'({content})'
+    return _normalize_tuples(text[:match.start()] + replacement + text[match.end():])
 
 
 def _normalize_sequences(text: str) -> str:
