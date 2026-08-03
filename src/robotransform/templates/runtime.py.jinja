@@ -299,7 +299,7 @@ class ThreadStateMachine:
             return True
         if isinstance(guard, str):
             return bool(self._evaluate(guard))
-        parts = guard.parts or [guard.expression]
+        parts = guard.parts or _guard_parts(guard.expression)
         return all(self._guard_part_matches(part) for part in parts)
 
     def _guard_part_matches(self, part: str) -> bool:
@@ -317,7 +317,7 @@ class ThreadStateMachine:
         return guard == 'else'
 
     def _consume_dispatch_events(self, guard: GuardSpec | str | None) -> None:
-        parts = guard.parts or [guard.expression] if isinstance(guard, GuardSpec) else [guard]
+        parts = guard.parts or _guard_parts(guard.expression) if isinstance(guard, GuardSpec) else [guard]
         for part in parts:
             if part and part.startswith('on dispatch '):
                 port = getattr(self, part.removeprefix('on dispatch ').strip(), None)
@@ -346,6 +346,11 @@ def _normalize_expression(text: str) -> str:
     expression = _normalize_lambdas(expression)
     expression = _normalize_lets(expression)
     return _normalize_logic(expression)
+
+
+def _guard_parts(expression: str) -> list[str]:
+    parts = _split_top_level(expression, ' and ')
+    return parts if len(parts) > 1 else _split_top_level(expression, '/\\')
 
 
 def _normalize_ranges(text: str) -> str:
