@@ -253,7 +253,7 @@ class ThreadStateMachine:
             setattr(evaluator.visit(target.value), target.attr, value)
             return
         if isinstance(target, ast.Subscript):
-            evaluator.visit(target.value)[evaluator.visit(target.slice)] = value
+            _set_item(evaluator.visit(target.value), evaluator.visit(target.slice), value)
             return
         raise ValueError('The assignment target is not supported.')
 
@@ -757,7 +757,7 @@ class _ExpressionEvaluator:
         if isinstance(node, ast.Attribute):
             return getattr(self.visit(node.value), node.attr)
         if isinstance(node, ast.Subscript):
-            return self.visit(node.value)[self.visit(node.slice)]
+            return _get_item(self.visit(node.value), self.visit(node.slice))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             function = self.names.get(node.func.id)
             if callable(function) and all(keyword.arg is not None for keyword in node.keywords):
@@ -808,6 +808,31 @@ def _head(value: Any) -> Any:
     if not value:
         raise IndexError('The sequence is empty.')
     return value[0]
+
+
+def _sequence_index(index: Any) -> Any:
+    if isinstance(index, int) and not isinstance(index, bool):
+        if index < 1:
+            raise IndexError('The sequence index must be greater than zero.')
+        return index - 1
+    return index
+
+
+def _get_item(value: Any, index: Any) -> Any:
+    indices = index if isinstance(index, tuple) else (index,)
+    result = value
+    for item in indices:
+        result = result[_sequence_index(item) if isinstance(result, (list, tuple, str)) else item]
+    return result
+
+
+def _set_item(value: Any, index: Any, new_value: Any) -> None:
+    indices = index if isinstance(index, tuple) else (index,)
+    target = value
+    for item in indices[:-1]:
+        target = target[_sequence_index(item) if isinstance(target, (list, tuple, str)) else item]
+    last = indices[-1]
+    target[_sequence_index(last) if isinstance(target, (list, tuple, str)) else last] = new_value
 
 
 def _last(value: Any) -> Any:

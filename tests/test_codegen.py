@@ -200,7 +200,7 @@ def test_generated_runtime_assigns_attributes_and_list_items():
     machine.step(machine.enabled()[0])
 
     assert machine.sample.value == 3
-    assert machine.values == [0, 4]
+    assert machine.values == [4, 0]
 
 
 def test_generated_runtime_executes_conditional_actions():
@@ -475,7 +475,7 @@ def test_generated_runtime_evaluates_membership_and_data_access():
             namespace["Transition"](
                 source="Idle",
                 destination="Done",
-                guard=namespace["GuardSpec"]("sample.value in values and flags[0]"),
+                guard=namespace["GuardSpec"]("sample.value in values and flags[1]"),
             )
         ],
     )
@@ -484,6 +484,20 @@ def test_generated_runtime_evaluates_membership_and_data_access():
     machine.flags = [True]
 
     assert machine.enabled()[0].destination == "Done"
+
+
+def test_generated_runtime_uses_one_based_sequence_indices():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [10, 20, 30]
+    machine.matrix = [[1, 2], [3, 4]]
+
+    assert machine._evaluate("values[1]") == 10
+    assert machine._evaluate("values[3]") == 30
+    assert machine._evaluate("matrix[2, 1]") == 3
+    with pytest.raises(IndexError, match="greater than zero"):
+        machine._evaluate("values[0]")
 
 
 def test_generated_runtime_evaluates_robochart_logical_operators():
