@@ -5,8 +5,14 @@ from pathlib import Path
 
 import arklog
 
-from robotransform.convert import generate_aadl
-from robotransform.utils import Store
+from robotransform.convert import generate_aadl, generate_python
+from robotransform.utils import MissingImportError
+
+
+def _write_python(output: Path, files: dict[str, str]) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    for filename, source in files.items():
+        (output / filename).write_text(source, encoding="utf-8")
 
 
 def main() -> None:
@@ -14,18 +20,35 @@ def main() -> None:
     parser.add_argument(
         "path",
         type=Path,
-        help="Path to a rct file."
+        help="Path to an RCT file.",
+    )
+    parser.add_argument("--python", action="store_true", help="Generate Python files.")
+    parser.add_argument("--output", type=Path, help="Directory for generated Python files.")
+    parser.add_argument(
+        "--strict-imports",
+        action="store_true",
+        help="Stop if a RoboChart import does not exist.",
     )
     args = parser.parse_args()
 
-    if args.path.exists():
-        arklog.debug(f"Path exists: ({args.path}).")
-        store = Store((args.path,))
-        messages, logical = generate_aadl(store)
+    if not args.path.exists():
+        parser.error(f"The input path does not exist: {args.path.resolve()}.")
+    if args.output and not args.python:
+        parser.error("The --output option requires --python.")
+    try:
+        if args.python:
+            files = generate_python(args.path, strict_imports=args.strict_imports)
+            if args.output:
+                _write_python(args.output, files)
+            else:
+                for filename, source in files.items():
+                    print(f"# File: {filename}\n{source}")
+            return
+        messages, logical = generate_aadl(args.path, strict_imports=args.strict_imports)
         arklog.info(messages)
         arklog.info(logical)
-    else:
-        arklog.debug(f"Path does not exist: ({args.path.resolve()}).")
+    except MissingImportError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

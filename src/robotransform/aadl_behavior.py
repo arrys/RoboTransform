@@ -225,6 +225,17 @@ class BehaviorRenderer:
             return [self.action(f"-- wait({duration});", "wait")]
         if hasattr(statement, "clock"):
             return [self.action(f"-- reset {aadl_name(statement.clock)};", "clock_reset")]
+        if hasattr(statement, "expression") and hasattr(statement, "then"):
+            condition = self.expression_to_aadl(statement.expression)
+            return [BehaviorAction(
+                text=f"-- if {condition} then ... end;",
+                kind="if",
+                condition=condition,
+                then_actions=self.statement_to_actions(statement.then),
+                else_actions=self.statement_to_actions(getattr(statement, "else", None)),
+            )]
+        if cls_name in {"NoOp", "NullStatement"}:
+            return [self.action("null;", "null")]
         return [self.action(f"-- unsupported action: {cls_name};", "unsupported")]
 
     def communication_to_source(self, communication: object) -> str:

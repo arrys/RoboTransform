@@ -25,6 +25,14 @@ def test_behavior_renderer_maps_structural_statement_variants():
         SimpleNamespace(operation="update", args=["value"]),
         SimpleNamespace(duration="2"),
         SimpleNamespace(clock="timer"),
+        SimpleNamespace(
+            expression="ready",
+            then=SimpleNamespace(
+                left=SimpleNamespace(reference="value", member=None, parameters=None),
+                right="4",
+            ),
+            **{"else": type("NoOp", (), {})()},
+        ),
     ]
     actions = [renderer.statement_to_actions(statement)[0] for statement in statements]
 
@@ -33,7 +41,10 @@ def test_behavior_renderer_maps_structural_statement_variants():
         ("call", "update(value);"),
         ("wait", "-- wait(2);"),
         ("clock_reset", "-- reset timer;"),
+        ("if", "-- if ready then ... end;"),
     ]
+    assert actions[-1].then_actions[0].text == "value := 4;"
+    assert actions[-1].else_actions[0].kind == "null"
 
 
 def test_missing_imports_are_available_through_the_public_api():

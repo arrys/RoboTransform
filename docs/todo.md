@@ -1,6 +1,8 @@
 # Two-Stage Architecture Plan
 
-Revise RoboTransform around an explicit two-stage pipeline:
+## Status
+
+This plan is complete. RoboTransform uses this two-stage pipeline:
 
 1. Convert RoboChart to AADL.
 2. Generate Python code from AADL.
@@ -8,6 +10,9 @@ Revise RoboTransform around an explicit two-stage pipeline:
 AADL should be the canonical intermediate representation. RoboChart parsing,
 normalization, and semantic approximation belong in stage 1. Python generation
 must consume AADL model objects, not RoboChart objects.
+
+The remaining work extends validation and runtime fidelity. It does not change
+the two-stage architecture.
 
 ## 1. Define The AADL Boundary
 
@@ -107,9 +112,16 @@ Only add a convenience wrapper after both stages are stable:
 
 ## 9. Migration Order
 
-- Expose the in-memory AADL generation API.
-- Stabilize the AADL model for code generation.
-- Add Python runtime primitives.
-- Implement AADL-to-Python generation for data, ports, and simple Behavior
+- [x] Expose the in-memory AADL generation API.
+- [x] Stabilize the AADL model for code generation.
+- [x] Add Python runtime primitives.
+- [x] Implement AADL-to-Python generation for data, ports, and simple Behavior
   Annex state machines.
-- Extend action and expression generation incrementally.
+- [x] Extend action and expression generation incrementally.
+
+## 10. Remaining Extensions
+
+- Validate generated AADL with OSATE or Ocarina.
+- Improve dispatch and scheduling fidelity in the Python runtime.
+- Add structured code-generation diagnostics.
+- Add runtime support when a new RoboChart action or expression form appears.
