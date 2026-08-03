@@ -116,12 +116,17 @@ def _render_component(
                 f"exit_actions=[{exit_actions}], during_actions=[{during_actions}]),"
             )
         lines.append("        ])")
-        data_types = [
+        data_types = {
             _python_identifier(item.name)
             for item in package.public_types.values()
             if item.category == "data"
-        ]
-        bindings = ", ".join(f"{name!r}: {name}" for name in data_types)
+        }
+        data_types.update(
+            _python_identifier(name)
+            for name in _referenced_type_names(package)
+            if name in known_types and known_types[name][1].category == "data"
+        )
+        bindings = ", ".join(f"{name!r}: {name}" for name in sorted(data_types))
         lines.append(f"        self._expression_types = {{{bindings}}}")
         operations = ", ".join(
             f"{feature.name!r}: self.{_python_identifier(feature.name)}" for feature in subprograms
@@ -136,7 +141,7 @@ def _render_component(
 
     for feature in component_type.features.values():
         if isinstance(feature, Port):
-            initializer = _port_initializer(package, feature)
+            initializer = _port_initializer(package, feature, known_types)
             lines.append(f"        self.{_python_identifier(feature.name)} = {initializer}")
 
     if implementation:
@@ -207,6 +212,11 @@ def _referenced_type_names(package: AADLPackage) -> set[str]:
                 if feature.return_type:
                     names.add(_local_component_type_name(feature.return_type))
     for implementation in package.public_implementations.values():
+        if implementation.behavior:
+            names.update(
+                _local_component_type_name(variable.data_type)
+                for variable in implementation.behavior.variables
+            )
         names.update(
             _local_component_type_name(subcomponent.component_type)
             for subcomponent in implementation.subcomponents.values()
@@ -219,14 +229,22 @@ def _module_name(package_name: str) -> str:
     return "robo_types" if name == "types" else name
 
 
-def _port_initializer(package: AADLPackage, port: Port) -> str:
+def _port_initializer(
+    package: AADLPackage,
+    port: Port,
+    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+) -> str:
     if port.port_category != "event_data":
         return f"EventPort({port.name!r})"
-    expected_type = _runtime_type_expression(package, port.data_type)
+    expected_type = _runtime_type_expression(package, port.data_type, known_types)
     return f"EventDataPort({port.name!r}, expected_type={expected_type})"
 
 
-def _runtime_type_expression(package: AADLPackage, aadl_type: TypeReference | str | None) -> str:
+def _runtime_type_expression(
+    package: AADLPackage,
+    aadl_type: TypeReference | str | None,
+    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+) -> str:
     if aadl_type is None:
         return "None"
     python_type = _python_type(aadl_type)
@@ -234,6 +252,8 @@ def _runtime_type_expression(package: AADLPackage, aadl_type: TypeReference | st
         return python_type
     local_type = _local_component_type_name(str(aadl_type))
     component_type = package.public_types.get(local_type)
+    if component_type is None and local_type in known_types:
+        component_type = known_types[local_type][1]
     if component_type and component_type.category == "data":
         return _python_identifier(local_type)
     return "None"

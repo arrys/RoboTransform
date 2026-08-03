@@ -1118,6 +1118,38 @@ def test_generate_python_from_aadl_does_not_use_a_wrong_component_category():
     assert "self.start = self.controller.start" not in source
 
 
+def test_generate_python_from_aadl_uses_external_data_types_at_runtime():
+    types_package = AADLPackage(name="Types")
+    types_package.public_types["Point"] = ComponentType(name="Point", category="data")
+    worker_package = AADLPackage(name="Worker")
+    worker_package.public_types["Worker"] = ComponentType(
+        name="Worker",
+        category="thread",
+        features={
+            "target": Port(
+                name="target",
+                direction="in",
+                port_category="event_data",
+                data_type="Types::Point",
+            )
+        },
+    )
+    worker_package.public_implementations["Worker.impl"] = ThreadImplementation(
+        name="Worker.impl",
+        type_name="Worker",
+        behavior=BehaviorSpecification(
+            variables=[BehaviorVariable("point", "Types::Point")],
+            states=[BehaviorState("Ready", initial=True)],
+        ),
+    )
+
+    source = generate_python_from_aadl([types_package, worker_package])["worker.py"]
+
+    assert "from robo_types import Point" in source
+    assert "self.target = EventDataPort('target', expected_type=Point)" in source
+    assert "self._expression_types = {'Point': Point}" in source
+
+
 def test_generate_python_from_robochart_fixture():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
