@@ -223,6 +223,26 @@ def test_generated_runtime_executes_actions_nested_in_comments():
     assert machine.result.receive() == 4
 
 
+def test_generated_runtime_executes_plain_event_actions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"](
+        "Idle",
+        [
+            namespace["Transition"](
+                source="Idle",
+                destination="Done",
+                actions=[namespace["ActionSpec"](text="-- event ready;", kind="communication")],
+            )
+        ],
+    )
+    machine.ready = namespace["EventPort"]("ready")
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.ready.queue == [None]
+
+
 def test_generate_python_initializes_behavior_variables():
     package = AADLPackage(name="Example")
     package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
@@ -268,6 +288,37 @@ def test_generated_runtime_evaluates_membership_and_data_access():
     machine.flags = [True]
 
     assert machine.enabled()[0].destination == "Done"
+
+
+def test_generated_runtime_evaluates_robochart_logical_operators():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    expressions = [
+        "ready /\\ active",
+        "ready \\/ blocked",
+        "ready => active",
+        "ready iff active",
+        "ready /\\ (active \\/ blocked)",
+    ]
+    transitions = [
+        namespace["Transition"](
+            source="Idle",
+            destination=f"Done{index}",
+            guard=namespace["GuardSpec"](expression),
+        )
+        for index, expression in enumerate(expressions)
+    ]
+    machine = namespace["ThreadStateMachine"]("Idle", transitions)
+    machine.ready = True
+    machine.active = True
+    machine.blocked = False
+
+    assert machine.enabled() == transitions
+
+    machine.ready = False
+    machine.active = False
+
+    assert machine.enabled() == transitions[2:4]
 
 
 def test_generated_runtime_executes_communications_and_calls():

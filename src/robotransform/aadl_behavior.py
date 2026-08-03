@@ -44,6 +44,9 @@ class BehaviorRenderer:
                 if value is not None:
                     return self.expression_to_aadl(value)
         if cls_name in {"PlusMinus", "MultDivMod", "CatExp"}:
+            rendered_source = source_slice(expression)
+            if rendered_source:
+                return rendered_source
             rendered = self.expression_to_aadl(getattr(expression, "expression", None))
             right = getattr(expression, "right", []) or []
             if right:
@@ -52,6 +55,9 @@ class BehaviorRenderer:
         if cls_name == "RangeAndParExp":
             return self.range_or_parenthesized_expression_to_aadl(expression)
         if cls_name == "Neg":
+            rendered_source = source_slice(expression)
+            if rendered_source:
+                return rendered_source
             return self.expression_to_aadl(getattr(expression, "expression", None))
         if cls_name == "Selection":
             rendered = self.expression_to_aadl(getattr(expression, "expression", None))

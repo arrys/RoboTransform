@@ -357,11 +357,11 @@ EndStatement:
 BasicStatement:
   if_stmt=IfStmt
   | assignment=Assignment
+  | wait=Wait
   | communication=CommunicationStmt
   | skip=Skip
   | call=Call
   | '(' stmt=Statement ')'
-  | wait=Wait
   | clock_reset=ClockReset
 ;
 

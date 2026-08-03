@@ -225,6 +225,33 @@ def test_generate_aadl_model_preserves_structured_behavior_actions():
     assert transition.actions[0].to_aadl() == "speed := 10;"
 
 
+def test_generate_aadl_model_preserves_arithmetic_operators():
+    package = parse_robochart(
+        """
+        package ArithmeticActions
+
+        stm Controller {
+          var speed : int
+          var scale : int
+          initial i0
+          state Idle {}
+          state Active {}
+          transition t0 { from i0 to Idle }
+          transition t1 {
+            from Idle
+            to Active
+            action speed = speed + 2 * scale
+          }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    action = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+
+    assert action.text == "speed := speed + 2 * scale;"
+
+
 def test_generate_aadl_model_preserves_conditional_action_branches():
     package = parse_robochart(
         """
@@ -286,6 +313,29 @@ def test_state_actions_keep_structured_runtime_actions():
     assert wrapper.to_aadl() == "-- entry: result!value;"
     assert wrapper.nested_actions[0].kind == "communication"
     assert wrapper.nested_actions[0].text == "-- send result!value;"
+
+
+def test_state_wait_actions_keep_their_duration():
+    package = parse_robochart(
+        """
+        package WaitActions
+
+        stm Controller {
+          initial i0
+          state Idle {}
+          state Active { entry wait(5) }
+          transition t0 { from i0 to Idle }
+          transition t1 { from Idle to Active }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+
+    assert wrapper.to_aadl() == "-- entry: wait(5);"
+    assert wrapper.nested_actions[0].kind == "wait"
+    assert wrapper.nested_actions[0].text == "-- wait(5);"
 
 
 def test_generate_aadl_model_preserves_structured_behavior_guards():
