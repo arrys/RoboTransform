@@ -333,6 +333,37 @@ def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
     assert machine.count == 1
 
 
+def test_generated_runtime_runs_state_actions_from_direct_aadl():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action_type = namespace["ActionSpec"]
+    states = [
+        namespace["StateSpec"]("Idle", exit_actions=[action_type("count := count + 1;", "assignment")]),
+        namespace["StateSpec"]("Done", entry_actions=[action_type("count := count + 10;", "assignment")]),
+    ]
+    transition = namespace["Transition"]("Idle", "Done")
+    machine = namespace["ThreadStateMachine"]("Idle", [transition], states=states)
+    machine.count = 0
+
+    machine.step(transition)
+
+    assert machine.count == 11
+
+
+def test_generated_runtime_does_not_repeat_embedded_state_actions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action = namespace["ActionSpec"]("count := count + 1;", "assignment")
+    states = [namespace["StateSpec"]("Done", entry_actions=[action])]
+    transition = namespace["Transition"]("Idle", "Done", actions=[action])
+    machine = namespace["ThreadStateMachine"]("Idle", [transition], states=states)
+    machine.count = 0
+
+    machine.step(transition)
+
+    assert machine.count == 1
+
+
 def test_generate_python_preserves_during_actions():
     package = AADLPackage(name="Example")
     package.public_types["Controller"] = ComponentType(name="Controller", category="thread")

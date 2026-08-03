@@ -157,26 +157,29 @@ class ThreadStateMachine:
         if transition not in self.enabled():
             raise ValueError('The transition is not enabled.')
         self._consume_dispatch_events(transition.guard)
-        self._run_descendant_exit_actions(transition.source)
+        previous_states = self._active_state_specs()
+        next_states = self._state_specs_for(transition.destination)
+        next_names = {state.name for state in next_states}
+        for state in reversed(previous_states):
+            if state.name not in next_names:
+                self._apply_missing_actions(state.exit_actions, transition)
         for action in transition.actions:
             self._apply_action(action)
-        previous_states = self._active_state_names()
+        previous_names = {state.name for state in previous_states}
         self.state = transition.destination
         self._state_entered_at = self.clock.now()
-        for name in self._active_state_names() - previous_states:
-            self._state_entry_times[name] = self._state_entered_at
+        for state in next_states:
+            if state.name not in previous_names:
+                self._state_entry_times[state.name] = self._state_entered_at
+                self._apply_missing_actions(state.entry_actions, transition)
 
     def _source_matches(self, source: str) -> bool:
         return self.state == source or bool(self.state and self.state.startswith(f"{source}__"))
 
-    def _run_descendant_exit_actions(self, transition_source: str) -> None:
-        active_descendants = [
-            state for state in self._active_state_specs()
-            if state.name != transition_source and state.name.startswith(f"{transition_source}__")
-        ]
-        active_descendants.sort(key=lambda state: state.name.count("__"), reverse=True)
-        for state in active_descendants:
-            for action in state.exit_actions:
+    def _apply_missing_actions(self, actions: list[ActionSpec], transition: Transition) -> None:
+        transition_texts = set(transition.action_texts)
+        for action in actions:
+            if action.text not in transition_texts:
                 self._apply_action(action)
 
     def enter_initial_state(self) -> None:
@@ -195,9 +198,12 @@ class ThreadStateMachine:
                 self._apply_action(action)
 
     def _active_state_specs(self) -> list[StateSpec]:
+        return self._state_specs_for(self.state)
+
+    def _state_specs_for(self, state_name: str | None) -> list[StateSpec]:
         active_states = [
             state for state in self.states
-            if state.name == self.state or self.state.startswith(f'{state.name}__')
+            if state_name and (state.name == state_name or state_name.startswith(f'{state.name}__'))
         ]
         active_states.sort(key=lambda state: state.name.count('__'))
         return active_states
