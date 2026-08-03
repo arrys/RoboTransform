@@ -7,6 +7,7 @@ from robotransform.aadl import (
     BehaviorSpecification,
     BehaviorState,
     BehaviorTransition,
+    BehaviorVariable,
     ComponentType,
     Connection,
     ConnectionEndpoint,
@@ -52,7 +53,7 @@ def test_generate_python_from_aadl_thread_behavior():
     assert "class Controller(ThreadStateMachine):" in output["example.py"]
     assert "self.start = EventPort('start')" in output["example.py"]
     assert "guard=GuardSpec(expression='on dispatch start', kind='expression', parts=[])" in output["example.py"]
-    assert "ActionSpec(text='speed := 10;', kind='assignment', source=None)" in output["example.py"]
+    assert "ActionSpec(text='speed := 10;', kind='assignment', source=None" in output["example.py"]
 
 
 def test_generated_runtime_executes_simple_assignment_actions():
@@ -133,6 +134,87 @@ def test_generated_runtime_executes_expression_assignments():
     machine.step(machine.enabled()[0])
 
     assert machine.speed == 7
+
+
+def test_generated_runtime_assigns_attributes_and_list_items():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"](
+        "Idle",
+        [
+            namespace["Transition"](
+                source="Idle",
+                destination="Done",
+                actions=[
+                    namespace["ActionSpec"](text="sample.value := 3;", kind="assignment"),
+                    namespace["ActionSpec"](text="values[1] := 4;", kind="assignment"),
+                ],
+            )
+        ],
+    )
+    machine.sample = type("Sample", (), {"value": 0})()
+    machine.values = [0, 0]
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.sample.value == 3
+    assert machine.values == [0, 4]
+
+
+def test_generated_runtime_executes_conditional_actions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action_type = namespace["ActionSpec"]
+    machine = namespace["ThreadStateMachine"](
+        "Idle",
+        [
+            namespace["Transition"](
+                source="Idle",
+                destination="Done",
+                actions=[
+                    action_type(
+                        text="-- if ready then ... end;",
+                        kind="if",
+                        condition="ready",
+                        then_actions=[action_type(text="result := 1;", kind="assignment")],
+                        else_actions=[action_type(text="result := 2;", kind="assignment")],
+                    )
+                ],
+            )
+        ],
+    )
+    machine.ready = False
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.result == 2
+
+
+def test_generate_python_initializes_behavior_variables():
+    package = AADLPackage(name="Example")
+    package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
+    package.public_implementations["Controller.impl"] = ThreadImplementation(
+        name="Controller.impl",
+        type_name="Controller",
+        behavior=BehaviorSpecification(
+            variables=[
+                BehaviorVariable("active", "Base_Types::Boolean"),
+                BehaviorVariable("count", "Base_Types::Integer"),
+                BehaviorVariable("speed", "Base_Types::Float"),
+                BehaviorVariable("label", "Base_Types::String"),
+                BehaviorVariable("sample", "messages::Sample"),
+            ],
+            states=[BehaviorState("Idle", initial=True)],
+        ),
+    )
+
+    source = generate_python_from_aadl(package)["example.py"]
+
+    assert "self.active = False" in source
+    assert "self.count = 0" in source
+    assert "self.speed = 0.0" in source
+    assert "self.label = ''" in source
+    assert "self.sample = None" in source
 
 
 def test_generated_runtime_evaluates_membership_and_data_access():

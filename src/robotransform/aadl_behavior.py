@@ -191,7 +191,16 @@ class BehaviorRenderer:
         if cls_name == "ClockReset":
             return [self.action(f"-- reset {aadl_name(getattr(statement, 'clock', ''))};", "clock_reset")]
         if cls_name == "IfStmt":
-            return [self.action(f"-- if {self.expression_to_aadl(getattr(statement, 'expression', None))} then ... end;", "if")]
+            condition = self.expression_to_aadl(getattr(statement, "expression", None))
+            then_actions = self.statement_to_actions(getattr(statement, "then", None))
+            else_actions = self.statement_to_actions(getattr(statement, "else", None))
+            return [BehaviorAction(
+                text=f"-- if {condition} then ... end;",
+                kind="if",
+                condition=condition,
+                then_actions=then_actions,
+                else_actions=else_actions,
+            )]
         if hasattr(statement, "communication"):
             return [self.action(self.communication_to_action(getattr(statement, "communication")), "communication")]
         return [self.action(f"-- unsupported action: {cls_name};", "unsupported")]
@@ -265,7 +274,12 @@ class BehaviorRenderer:
                 continue
             if keyword == "during" and node_name != "DuringAction":
                 continue
-            rendered = self.statement_to_source(getattr(action_node, "action", None))
+            statement = getattr(action_node, "action", None)
+            actions = self.statement_to_actions(statement)
+            if any(action.kind == "if" for action in actions):
+                structured_actions.extend(actions)
+                continue
+            rendered = self.statement_to_source(statement)
             if rendered:
                 structured_actions.append(self.action(f"-- {keyword}: {rendered};", "comment", rendered))
         if structured_actions:

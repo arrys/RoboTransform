@@ -160,6 +160,9 @@ class BehaviorAction:
     text: str
     kind: BehaviorActionKind = "comment"
     source: Optional[str] = None
+    condition: Optional[str] = None
+    then_actions: List["BehaviorAction"] = field(default_factory=list)
+    else_actions: List["BehaviorAction"] = field(default_factory=list)
 
     def to_aadl(self) -> str:
         return self.text

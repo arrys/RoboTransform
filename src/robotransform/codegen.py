@@ -109,6 +109,9 @@ def _render_runtime() -> str:
             "    text: str",
             "    kind: str = 'comment'",
             "    source: str | None = None",
+            "    condition: str | None = None",
+            "    then_actions: list[ActionSpec] = field(default_factory=list)",
+            "    else_actions: list[ActionSpec] = field(default_factory=list)",
             "",
             "",
             "@dataclass",
@@ -174,15 +177,30 @@ def _render_runtime() -> str:
             "            self._apply_clock_reset(action.text)",
             "        elif action.kind == 'wait':",
             "            self._apply_wait(action.text)",
+            "        elif action.kind == 'if' and action.condition is not None:",
+            "            branch = action.then_actions if self._evaluate(action.condition) else action.else_actions",
+            "            for branch_action in branch:",
+            "                self._apply_action(branch_action)",
             "",
             "    def _apply_assignment(self, text: str) -> None:",
             "        if ':=' not in text:",
             "            return",
             "        left, right = text.rstrip(';').split(':=', 1)",
-            "        name = left.strip()",
             "        value = self._evaluate(right.strip())",
-            "        if name.isidentifier():",
-            "            setattr(self, name, value)",
+            "        self._assign(ast.parse(left.strip(), mode='eval').body, value)",
+            "",
+            "    def _assign(self, target: ast.AST, value: Any) -> None:",
+            "        if isinstance(target, ast.Name):",
+            "            setattr(self, target.id, value)",
+            "            return",
+            "        evaluator = _ExpressionEvaluator({**vars(self), 'since': self.since})",
+            "        if isinstance(target, ast.Attribute):",
+            "            setattr(evaluator.visit(target.value), target.attr, value)",
+            "            return",
+            "        if isinstance(target, ast.Subscript):",
+            "            evaluator.visit(target.value)[evaluator.visit(target.slice)] = value",
+            "            return",
+            "        raise ValueError('The assignment target is not supported.')",
             "",
             "    def _apply_communication(self, text: str) -> None:",
             "        match = re.fullmatch(r'-- (send|receive|sync) ([A-Za-z_]\\w*)[!?.](.*);', text.strip())",
@@ -383,6 +401,8 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
         for transition in transitions:
             lines.append(f"            {transition},")
         lines.append("        ])")
+        for variable in implementation.behavior.variables:
+            lines.append(f"        self.{_python_identifier(variable.name)} = {_default_value(variable.data_type)}")
     elif base_class in {"Process", "System"}:
         lines.append("        super().__init__()")
     else:
@@ -498,11 +518,16 @@ def _guard_literal(guard) -> str:
 
 def _action_literal(action: BehaviorAction | str) -> str:
     if isinstance(action, BehaviorAction):
+        then_actions = ", ".join(_action_literal(item) for item in action.then_actions)
+        else_actions = ", ".join(_action_literal(item) for item in action.else_actions)
         return (
             "ActionSpec("
             f"text={action.to_aadl()!r}, "
             f"kind={action.kind!r}, "
-            f"source={action.source!r}"
+            f"source={action.source!r}, "
+            f"condition={action.condition!r}, "
+            f"then_actions=[{then_actions}], "
+            f"else_actions=[{else_actions}]"
             ")"
         )
     return f"ActionSpec(text={action!r})"
@@ -546,3 +571,13 @@ def _python_type(aadl_type: TypeReference | str) -> str:
     if "::" in type_name:
         type_name = type_name.split("::")[-1]
     return _python_identifier(type_name)
+
+
+def _default_value(aadl_type: TypeReference | str) -> str:
+    python_type = _python_type(aadl_type)
+    return {
+        "bool": "False",
+        "float": "0.0",
+        "int": "0",
+        "str": "''",
+    }.get(python_type, "None")

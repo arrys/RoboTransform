@@ -225,6 +225,40 @@ def test_generate_aadl_model_preserves_structured_behavior_actions():
     assert transition.actions[0].to_aadl() == "speed := 10;"
 
 
+def test_generate_aadl_model_preserves_conditional_action_branches():
+    package = parse_robochart(
+        """
+        package ConditionalActions
+
+        stm Controller {
+          var ready : boolean
+          var result : int
+          initial i0
+          state Idle {}
+          state Active {
+            entry if ready then result = 1 else result = 2 end
+          }
+          transition t0 {
+            from i0
+            to Idle
+          }
+          transition t1 {
+            from Idle
+            to Active
+          }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    action = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+
+    assert action.kind == "if"
+    assert action.condition == "ready"
+    assert action.then_actions[0].text == "result := 1;"
+    assert action.else_actions[0].text == "result := 2;"
+
+
 def test_generate_aadl_model_preserves_structured_behavior_guards():
     package = parse_robochart(
         """
