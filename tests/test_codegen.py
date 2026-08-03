@@ -564,6 +564,28 @@ def test_generated_runtime_rejects_unbounded_quantifiers():
         machine._evaluate("forall x: int @ x > 0")
 
 
+def test_generated_runtime_evaluates_finite_set_comprehensions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+    machine.flags = [True, False]
+
+    assert machine._evaluate("{x: int | x in values @ x + 1}") == {2, 3, 4}
+    assert machine._evaluate("{x: int | x in values}") == {1, 2, 3}
+    expression = "{x: int, flag: boolean | x in values and flag in flags @ (|x, flag|)}"
+    assert machine._evaluate(expression) == {(1, False), (1, True), (2, False), (2, True), (3, False), (3, True)}
+
+
+def test_generated_runtime_rejects_unbounded_set_comprehensions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    with pytest.raises(ValueError, match="finite domain"):
+        machine._evaluate("{x: int @ x + 1}")
+
+
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

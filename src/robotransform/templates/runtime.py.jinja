@@ -364,6 +364,7 @@ def _normalize_expression(text: str) -> str:
     expression = _normalize_records(expression)
     expression = _normalize_tuples(expression)
     expression = _normalize_sequences(expression)
+    expression = _normalize_set_comprehensions(expression)
     expression = _normalize_set_ranges(expression)
     expression = _normalize_conditionals(expression)
     expression = _normalize_quantifiers(expression)
@@ -451,6 +452,37 @@ def _normalize_sequences(text: str) -> str:
 def _normalize_set_ranges(text: str) -> str:
     pattern = r'\{\s*([^{}]+?)\s+to\s+([^{}]+?)\s*\}'
     return re.sub(pattern, r'_set_range(\1, \2)', text)
+
+
+def _normalize_set_comprehensions(text: str) -> str:
+    match = re.search(r'\{\s*(?P<body>[A-Za-z_]\w*\s*:[^{}]+)\}', text)
+    if match is None:
+        return text
+    body_parts = _split_top_level(match.group('body'), '@')
+    header = body_parts[0]
+    header_parts = _split_top_level(header, '|')
+    if len(header_parts) != 2:
+        raise ValueError('The set comprehension must have a finite domain.')
+    declarations = _split_top_level(header_parts[0], ',')
+    names = [declaration.split(':', 1)[0].strip() for declaration in declarations]
+    conditions = _split_top_level(header_parts[1], ' and ')
+    if len(conditions) == 1:
+        conditions = _split_top_level(header_parts[1], '/\\')
+    domains: dict[str, str] = {}
+    for condition in conditions:
+        domain = re.fullmatch(r'\s*([A-Za-z_]\w*)\s+in\s+(.+?)\s*', condition)
+        if domain and domain.group(1) in names:
+            domains[domain.group(1)] = domain.group(2)
+    if any(name not in domains for name in names):
+        raise ValueError('Each set variable must have a finite domain.')
+    parameters = ', '.join(names)
+    domain_values = ', '.join(domains[name] for name in names)
+    result = body_parts[1] if len(body_parts) == 2 else names[0] if len(names) == 1 else f'({parameters})'
+    replacement = (
+        f"_set_comprehension([{domain_values}], lambda {parameters}: {header_parts[1]}, "
+        f"lambda {parameters}: {result})"
+    )
+    return _normalize_set_comprehensions(text[:match.start()] + replacement + text[match.end():])
 
 
 def _normalize_conditionals(text: str) -> str:
@@ -754,6 +786,14 @@ def _set_range(start: int, end: int) -> set[int]:
     return set(range(start, end + step, step))
 
 
+def _set_comprehension(
+    domains: list[Any],
+    condition: Callable[..., bool],
+    result: Callable[..., Any],
+) -> set[Any]:
+    return {result(*values) for values in itertools.product(*domains) if condition(*values)}
+
+
 def _if_expression(condition: Any, if_value: Callable[[], Any], else_value: Callable[[], Any]) -> Any:
     return if_value() if condition else else_value()
 
@@ -813,6 +853,7 @@ _EXPRESSION_FUNCTIONS = {
     '_interval': _interval,
     '_let_expression': _let_expression,
     '_quantifier': _quantifier,
+    '_set_comprehension': _set_comprehension,
     '_set_range': _set_range,
     'abs': abs,
     'size': len,
