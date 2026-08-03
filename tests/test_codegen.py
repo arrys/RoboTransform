@@ -278,6 +278,24 @@ def test_generated_runtime_enters_initial_states_once():
     assert machine.count == 2
 
 
+def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    exit_action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    states = [
+        namespace["StateSpec"]("Parent"),
+        namespace["StateSpec"]("Parent__Child", exit_actions=[exit_action]),
+    ]
+    transition = namespace["Transition"]("Parent", "Outside")
+    machine = namespace["ThreadStateMachine"]("Parent__Child", [transition], states=states)
+    machine.count = 0
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.state == "Outside"
+    assert machine.count == 1
+
+
 def test_generate_python_preserves_during_actions():
     package = AADLPackage(name="Example")
     package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
@@ -803,3 +821,32 @@ def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
 
     sys.modules.pop("runtime", None)
     sys.modules.pop("artificialstatemachine", None)
+
+
+def test_generated_nested_timing_fixture_executes() -> None:
+    fixture = Path(__file__).resolve().parent / "data" / "artificial" / "07_nested_states_timing.rct"
+    output = generate_python(parse_robochart(fixture))
+    runtime_namespace: dict[str, object] = {}
+    exec(output["runtime.py"], runtime_namespace)
+    module_namespace = dict(runtime_namespace)
+    module_source = "\n".join(
+        line for line in output["artificialnestedtiming.py"].splitlines() if not line.startswith("from runtime import ")
+    )
+    exec(module_source, module_namespace)
+    machine = module_namespace["RecoveryLoop"]()
+
+    machine.fault.send()
+    machine.step(machine.enabled()[0])
+
+    assert machine.state == "Recovering__Attempt"
+    assert machine.retries == 1
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.state == "Recovering__Backoff"
+    assert machine.clock.now() == 5
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.state == "Recovering__Attempt"
+    assert machine.retries == 2

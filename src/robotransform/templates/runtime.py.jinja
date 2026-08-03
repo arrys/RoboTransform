@@ -130,7 +130,7 @@ class ThreadStateMachine:
         self._initial_state_entered = False
 
     def enabled(self) -> list[Transition]:
-        candidates = [transition for transition in self.transitions if transition.source == self.state]
+        candidates = [transition for transition in self.transitions if self._source_matches(transition.source)]
         matched = [
             transition for transition in candidates
             if not self._is_else(transition) and self._guard_matches(transition.guard) and self._deadline_matches(transition)
@@ -143,10 +143,24 @@ class ThreadStateMachine:
         if transition not in self.enabled():
             raise ValueError('The transition is not enabled.')
         self._consume_dispatch_events(transition.guard)
+        self._run_descendant_exit_actions(transition.source)
         for action in transition.actions:
             self._apply_action(action)
         self.state = transition.destination
         self._state_entered_at = self.clock.now()
+
+    def _source_matches(self, source: str) -> bool:
+        return self.state == source or bool(self.state and self.state.startswith(f"{source}__"))
+
+    def _run_descendant_exit_actions(self, transition_source: str) -> None:
+        active_descendants = [
+            state for state in self._active_state_specs()
+            if state.name != transition_source and state.name.startswith(f"{transition_source}__")
+        ]
+        active_descendants.sort(key=lambda state: state.name.count("__"), reverse=True)
+        for state in active_descendants:
+            for action in state.exit_actions:
+                self._apply_action(action)
 
     def enter_initial_state(self) -> None:
         if self._initial_state_entered or self.state is None:

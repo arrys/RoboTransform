@@ -511,6 +511,7 @@ def test_nested_states_are_flattened_into_behavior_states():
     assert {"Parent", "Parent__ChildA", "Parent__ChildB"}.issubset(states)
     assert states["Parent"].initial
     assert states["Parent__ChildA"].initial
+    assert behavior.initial_state == "Parent__ChildA"
     assert ("Parent__ChildA", "Parent__ChildB") in transitions
 
 

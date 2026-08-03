@@ -193,6 +193,8 @@ def _find_implementation(package: AADLPackage, component_type: ComponentType) ->
 def _initial_state(implementation: ComponentImplementation) -> str | None:
     if not implementation.behavior:
         return None
+    if implementation.behavior.initial_state:
+        return implementation.behavior.initial_state
     for state in implementation.behavior.states:
         if state.initial:
             return state.name

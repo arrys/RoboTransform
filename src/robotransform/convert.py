@@ -311,13 +311,32 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         behavior_state_name_set = set(behavior_state_names)
         terminal_state_name_set = behavior_state_name_set | final_names
         initial_targets: set[str] = set()
+        root_initial_targets: list[str] = []
+        nested_initial_targets: dict[str, str] = {}
         transitions: list[BehaviorTransition] = []
+
+        for transition, context in all_transitions:
+            raw_source = local_name(getattr(transition, "source", ""))
+            if raw_source not in initial_names_by_context.get(context, set()):
+                continue
+            destination = resolve_transition_endpoint(getattr(transition, "target", ""), context)
+            initial_targets.add(destination)
+            if context:
+                nested_initial_targets[scoped_name(context)] = destination
+            else:
+                root_initial_targets.append(destination)
+
+        def initial_leaf(state_name: str) -> str:
+            seen: set[str] = set()
+            while state_name in nested_initial_targets and state_name not in seen:
+                seen.add(state_name)
+                state_name = nested_initial_targets[state_name]
+            return state_name
+
         for t, context in all_transitions:
-            raw_src = local_name(getattr(t, "source", ""))
             src = resolve_transition_endpoint(getattr(t, "source", ""), context)
             dst = resolve_transition_endpoint(getattr(t, "target", ""), context)
-            if raw_src in initial_names_by_context.get(context, set()) and dst in behavior_state_name_set:
-                initial_targets.add(dst)
+            dst = initial_leaf(dst)
             if src in behavior_state_name_set and dst in terminal_state_name_set:
                 guard = transition_guard(t)
                 actions = transition_actions(src, dst, t)
@@ -326,10 +345,15 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                     deadline = behavior_renderer.expression_to_aadl(t.deadline)
                     actions.append(BehaviorAction(f"-- transition deadline: {deadline};", "deadline"))
                 resets = []
+                entry_index = next(
+                    (index for index, action in enumerate(actions) if action.text.startswith("-- entry:")),
+                    len(actions),
+                )
                 for reset in getattr(t, "reset", []) or []:
                     clock_name = aadl_name(getattr(reset, "clock", ""))
                     resets.append(clock_name)
-                    actions.append(BehaviorAction(f"-- reset {clock_name};", "clock_reset"))
+                    actions.insert(entry_index, BehaviorAction(f"-- reset {clock_name};", "clock_reset"))
+                    entry_index += 1
                 transitions.append(
                     BehaviorTransition(
                         source=src,
@@ -342,6 +366,8 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                 )
 
         behavior = BehaviorSpecification()
+        if root_initial_targets:
+            behavior.initial_state = initial_leaf(root_initial_targets[0])
         for var in getattr(sm, "variables", []):
             behavior.variables.append(convert_behavior_variable(var))
         for state_name in behavior_state_names:

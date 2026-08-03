@@ -233,6 +233,7 @@ class BehaviorSpecification:
     variables: List[BehaviorVariable] = field(default_factory=list)
     states: List[BehaviorState] = field(default_factory=list)
     transitions: List[BehaviorTransition] = field(default_factory=list)
+    initial_state: Optional[str] = None
 
     def add_transition(
         self,
