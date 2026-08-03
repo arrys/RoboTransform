@@ -1,6 +1,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+from robotransform import MissingImportError, find_missing_imports
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
     _aadl_packages_from_input,
@@ -23,7 +26,6 @@ def test_behavior_renderer_maps_structural_statement_variants():
         SimpleNamespace(duration="2"),
         SimpleNamespace(clock="timer"),
     ]
-
     actions = [renderer.statement_to_actions(statement)[0] for statement in statements]
 
     assert [(action.kind, action.text) for action in actions] == [
@@ -33,6 +35,17 @@ def test_behavior_renderer_maps_structural_statement_variants():
         ("clock_reset", "-- reset timer;"),
     ]
 
+
+def test_missing_imports_are_available_through_the_public_api():
+    fixture = Path(__file__).resolve().parent / "data" / "parser" / "functions.rct"
+    missing = fixture.parent / "sequence_toolkit.rct"
+
+    assert find_missing_imports(fixture) == [missing]
+
+    with pytest.raises(MissingImportError, match="The following RoboChart imports do not exist") as error:
+        generate_aadl_model(fixture, strict_imports=True)
+
+    assert error.value.paths == (missing,)
 
 def test_turtlebot_conversion():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"

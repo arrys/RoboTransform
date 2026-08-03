@@ -16,15 +16,24 @@ from robotransform.expressions import (
     parse_action,
     parse_expression,
 )
-from robotransform.utils import MapleKStore, Store, parse_robochart, write_output
+from robotransform.utils import (
+    MapleKStore,
+    MissingImportError,
+    Store,
+    find_missing_imports,
+    parse_robochart,
+    write_output,
+)
 
 __all__: tuple[str, ...] = (
     "MapleKStore",
+    "MissingImportError",
     "Store",
     "action_to_python_ast",
     "action_to_python_source",
     "expression_to_python_ast",
     "expression_to_python_source",
+    "find_missing_imports",
     "generate_aadl",
     "generate_aadl_model",
     "generate_logical_aadl",

@@ -645,13 +645,16 @@ def robocart_package_to_aadl_full(
     return aadl_pkg
 
 
-def _aadl_packages_from_input(rc_input: RoboChartInput) -> tuple[list[Package], list[AADLPackage]]:
+def _aadl_packages_from_input(
+    rc_input: RoboChartInput,
+    strict_imports: bool = False,
+) -> tuple[list[Package], list[AADLPackage]]:
     if isinstance(rc_input, Path):
         rc_input = Store((rc_input,))
     elif isinstance(rc_input, str):
         rc_input = parse_robochart(rc_input)
     if isinstance(rc_input, Store):
-        robo_packages = list(rc_input.load().values())
+        robo_packages = list(rc_input.load(strict_imports=strict_imports).values())
         interfaces = {
             str(interface.name): interface
             for package in robo_packages
@@ -664,25 +667,25 @@ def _aadl_packages_from_input(rc_input: RoboChartInput) -> tuple[list[Package], 
     return robo_packages, packages
 
 
-def generate_aadl_model(rc_input: RoboChartInput) -> list[AADLPackage]:
-    _, packages = _aadl_packages_from_input(rc_input)
+def generate_aadl_model(rc_input: RoboChartInput, *, strict_imports: bool = False) -> list[AADLPackage]:
+    _, packages = _aadl_packages_from_input(rc_input, strict_imports)
     return packages
 
 
-def generate_logical_aadl(rc_input: RoboChartInput) -> str:
-    packages = generate_aadl_model(rc_input)
+def generate_logical_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
+    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
     return get_template("logical").render(packages=packages)
 
 
-def generate_messages_aadl(rc_input: RoboChartInput) -> str:
-    robo_packages, packages = _aadl_packages_from_input(rc_input)
+def generate_messages_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
+    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
     return render_messages(robo_packages, packages)
 
 
-def generate_aadl(rc_input: RoboChartInput) -> tuple[str, str]:
-    robo_packages, packages = _aadl_packages_from_input(rc_input)
+def generate_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> tuple[str, str]:
+    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
     return render_messages(robo_packages, packages), get_template("logical").render(packages=packages)
 
 
-def generate_python(rc_input: RoboChartInput) -> dict[str, str]:
-    return generate_python_from_aadl(generate_aadl_model(rc_input))
+def generate_python(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
+    return generate_python_from_aadl(generate_aadl_model(rc_input, strict_imports=strict_imports))

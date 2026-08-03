@@ -1,5 +1,5 @@
 import io
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Iterator, Optional, Union
@@ -13,36 +13,37 @@ from robotransform.filters import type_to_aadl_type
 from robotransform.processors import processors
 
 
+class MissingImportError(FileNotFoundError):
+    def __init__(self, paths: Iterable[Path]):
+        self.paths = tuple(paths)
+        imports = ", ".join(str(path) for path in self.paths)
+        super().__init__(f"The following RoboChart imports do not exist: {imports}.")
+
+
 @dataclass
 class Store:
     packages: Iterable[Path]
+    missing_imports: list[Path] = field(default_factory=list, init=False)
 
     def __iter__(self) -> Iterator[Path]:
-        for f in fields(self):
-            value = getattr(self, f.name)
-            if isinstance(value, Path):
-                yield value
-                continue
-            if isinstance(value, Iterable):
-                for item in value:
-                    if isinstance(item, Path):
-                        yield item
-                continue
+        if isinstance(self.packages, Path):
+            yield self.packages
+            return
+        yield from self.packages
 
     def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
         stack = [package]
-        unresolved = []
         while stack:
             current_package = stack.pop()
             for imp in current_package.imports:
                 name = imp.name.name.parts[-1]
                 path = parent_path / f"{name}.rct"
 
-                if path in visited or path in unresolved:  # check path, not name
+                if path in visited or path in self.missing_imports:
                     continue
                 if not path.exists():
-                    arklog.debug(f"Can't import ({path}).")
-                    unresolved.append(path)
+                    arklog.debug(f"The import does not exist: {path}.")
+                    self.missing_imports.append(path)
                     continue
 
                 sub_package = parse_robochart(path)
@@ -51,18 +52,26 @@ class Store:
 
         return visited
 
-    def load(self, imports: bool = True) -> dict[Path, Package]:
+    def load(self, imports: bool = True, strict_imports: bool = False) -> dict[Path, Package]:
         visited: dict[Path, Package] = {}
+        self.missing_imports.clear()
 
         for path in self:
             if path not in visited:
                 package = parse_robochart(path)
                 visited[path] = package  # mark visited immediately
                 if imports:
-                    # parse imports recursively
                     visited |= self.parse_imports(package, path.parent, visited)
 
+        if strict_imports and self.missing_imports:
+            raise MissingImportError(self.missing_imports)
         return visited
+
+
+def find_missing_imports(source: Store | Path) -> list[Path]:
+    store = source if isinstance(source, Store) else Store((source,))
+    store.load()
+    return list(store.missing_imports)
 
 
 @dataclass
@@ -83,6 +92,7 @@ class MapleKStore(Store):
         self.execute = execute
         self.knowledge = knowledge
         self.packages = [monitor, analysis, plan, legitimate, execute, knowledge]
+        self.missing_imports = []
         if additional is not None:
             self.packages += additional
 
