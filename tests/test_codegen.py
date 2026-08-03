@@ -1361,6 +1361,36 @@ def test_generated_screw_package_files_import(monkeypatch):
     _clear_generated_modules(output)
 
 
+@pytest.mark.parametrize(
+    ("fixture_group", "root_fixture"),
+    [("screw", "ScrewDetection.rct"), ("turtlebot", "Turtlebot.rct")],
+)
+def test_generated_real_fixture_state_machine_executes(
+    monkeypatch,
+    fixture_group: str,
+    root_fixture: str,
+):
+    fixture = Path(__file__).resolve().parent / "data" / fixture_group / root_fixture
+    output = generate_python(fixture)
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        _clear_generated_modules(output)
+        importlib.invalidate_caches()
+        generated = importlib.import_module("adaptation_execute")
+        machine = generated.Adaptation_Execute()
+
+        assert machine.state == "Initialise"
+        transition = machine.enabled()[0]
+        machine.step(transition)
+        assert machine.state == "WaitForSignal"
+
+    _clear_generated_modules(output)
+
+
 def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
     fixture = Path(__file__).resolve().parent / "data" / "artificial" / "04_state_machine_basics.rct"
     output = generate_python(parse_robochart(fixture))
