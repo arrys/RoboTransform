@@ -353,6 +353,27 @@ def test_generated_runtime_concatenates_collections():
     assert machine._evaluate("left ^ right") == [1, 2, 3, 4]
 
 
+def test_generated_runtime_evaluates_sequence_literals():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [2, 3]
+
+    assert machine._evaluate("<>") == []
+    assert machine._evaluate("<1>") == [1]
+    assert machine._evaluate("<1> ^ values") == [1, 2, 3]
+
+
+def test_generated_runtime_evaluates_robochart_lambdas():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+
+    assert machine._evaluate("mapSeq(lambda x : int @ x * 2, values)") == [2, 4, 6]
+    assert machine._evaluate("filter(lambda x : int @ x > 1, values)") == [2, 3]
+
+
 def test_generated_runtime_executes_communications_and_calls():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
