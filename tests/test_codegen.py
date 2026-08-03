@@ -745,6 +745,25 @@ def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
     assert clock.now() == 7
 
 
+def test_generated_runtime_tracks_nested_state_entry_time():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    clock = namespace["VirtualClock"]()
+    states = [
+        namespace["StateSpec"]("Parent"),
+        namespace["StateSpec"]("Parent__A"),
+        namespace["StateSpec"]("Parent__B"),
+    ]
+    transition = namespace["Transition"]("Parent__A", "Parent__B")
+    machine = namespace["ThreadStateMachine"]("Parent__A", [transition], clock, states)
+    clock.advance(2)
+
+    machine.step(transition)
+
+    assert machine._evaluate("sinceEntry(Parent)") == 2
+    assert machine._evaluate("sinceEntry(Parent__B)") == 0
+
+
 def test_generated_runtime_enforces_action_deadlines():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

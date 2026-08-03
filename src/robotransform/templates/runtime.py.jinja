@@ -140,6 +140,7 @@ class ThreadStateMachine:
         self._state_entered_at = self.clock.now()
         clock_names = {name for transition in transitions for name in transition.resets}
         self._clock_resets = {name: self.clock.now() for name in clock_names}
+        self._state_entry_times = {name: self.clock.now() for name in self._active_state_names()}
         self._initial_state_entered = False
 
     def enabled(self) -> list[Transition]:
@@ -159,8 +160,11 @@ class ThreadStateMachine:
         self._run_descendant_exit_actions(transition.source)
         for action in transition.actions:
             self._apply_action(action)
+        previous_states = self._active_state_names()
         self.state = transition.destination
         self._state_entered_at = self.clock.now()
+        for name in self._active_state_names() - previous_states:
+            self._state_entry_times[name] = self._state_entered_at
 
     def _source_matches(self, source: str) -> bool:
         return self.state == source or bool(self.state and self.state.startswith(f"{source}__"))
@@ -197,6 +201,9 @@ class ThreadStateMachine:
         ]
         active_states.sort(key=lambda state: state.name.count('__'))
         return active_states
+
+    def _active_state_names(self) -> set[str]:
+        return {state.name for state in self._active_state_specs()}
 
     def _apply_action(self, action: ActionSpec | str) -> None:
         if isinstance(action, str):
@@ -288,6 +295,11 @@ class ThreadStateMachine:
     def since(self, name: str) -> float:
         return self.clock.now() - self._clock_resets.get(name, 0.0)
 
+    def since_entry(self, name: str) -> float:
+        if name not in self._state_entry_times:
+            raise ValueError(f'The state {name!r} has no entry time.')
+        return self.clock.now() - self._state_entry_times[name]
+
     def _deadline_matches(self, transition: Transition) -> bool:
         if transition.deadline is None:
             return True
@@ -331,7 +343,11 @@ class ThreadStateMachine:
         clocks = {name: name for name in self._clock_resets}
         types = getattr(self, '_expression_types', {})
         operations = getattr(self, '_expression_operations', {})
-        return {**_EXPRESSION_FUNCTIONS, **types, **operations, **vars(self), **clocks, 'since': self.since}
+        states = {state.name: state.name for state in self.states}
+        return {
+            **_EXPRESSION_FUNCTIONS, **types, **operations, **vars(self), **clocks, **states,
+            'since': self.since, 'sinceEntry': self.since_entry,
+        }
 
 
 def _normalize_expression(text: str) -> str:
