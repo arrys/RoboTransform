@@ -29,7 +29,16 @@ from robotransform.aadl import (
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_messages import render_messages
 from robotransform.codegen import generate_python_from_aadl
-from robotransform.concepts import ControllerDef, Event, Module, Package, RoboticPlatformDef, StateMachineDef, Variable
+from robotransform.concepts import (
+    ControllerDef,
+    Event,
+    Interface,
+    Module,
+    Package,
+    RoboticPlatformDef,
+    StateMachineDef,
+    Variable,
+)
 from robotransform.filters import type_to_aadl_type
 from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
 from robotransform.utils import Store, get_template, parse_robochart
@@ -37,12 +46,16 @@ from robotransform.utils import Store, get_template, parse_robochart
 RoboChartInput: TypeAlias = Package | Store | Path | str
 
 
-def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
+def robocart_package_to_aadl_full(
+    rc_pkg: Package,
+    interfaces: dict[str, Interface] | None = None,
+) -> AADLPackage:
     aadl_pkg = AADLPackage(
         name=aadl_name(rc_pkg.name),
         with_packages=["Base_Types", "messages"],
     )
     behavior_renderer = BehaviorRenderer()
+    interfaces = interfaces or {str(interface.name): interface for interface in rc_pkg.interfaces}
 
     # ---- registries ----
     def register_type(comp_type: ComponentType) -> ComponentType:
@@ -178,6 +191,23 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         ]
         return SubprogramAccess(name=aadl_id(name), direction=direction, parameters=parameters)
 
+    def add_interface_features(component: ComponentType, owner: object) -> None:
+        references = [
+            *(getattr(owner, "uses", []) or []),
+            *(getattr(owner, "provides", []) or []),
+            *(getattr(owner, "requires", []) or []),
+        ]
+        for reference in references:
+            interface = interfaces.get(str(reference).split("::")[-1])
+            if interface is None:
+                continue
+            for event in interface.events:
+                port = convert_event(event)
+                component.features.setdefault(port.name, port)
+            for operation in interface.operations:
+                feature = convert_operation_feature(operation)
+                component.features.setdefault(feature.name, feature)
+
     def transition_guard(transition: object) -> BehaviorGuard | None:
         parts: list[str] = []
         trigger = getattr(transition, "trigger", None)
@@ -205,6 +235,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
             return aadl_pkg.public_implementations[impl_name]
 
         thread_type = ComponentType(name=type_name, category="thread")
+        add_interface_features(thread_type, sm)
         for ev in getattr(sm, "events", []):
             port = convert_event(ev)
             thread_type.features.setdefault(port.name, port)
@@ -416,6 +447,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
             return aadl_pkg.public_implementations[impl_name]
 
         proc_type = ComponentType(name=type_name, category="process")
+        add_interface_features(proc_type, controller)
         for ev in getattr(controller, "events", []):
             port = convert_event(ev)
             proc_type.features.setdefault(port.name, port)
@@ -464,13 +496,17 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         register_impl(proc_impl)
         return proc_impl
 
-    def ensure_robotic_platform(platform: RoboticPlatformDef) -> SystemImplementation:
-        type_name = aadl_name(platform.name)
+    def ensure_robotic_platform(
+        platform: RoboticPlatformDef,
+        type_name: str | None = None,
+    ) -> SystemImplementation:
+        type_name = type_name or aadl_name(platform.name)
         impl_name = f"{type_name}.impl"
         if impl_name in aadl_pkg.public_implementations:
             return aadl_pkg.public_implementations[impl_name]
 
         sys_type = ComponentType(name=type_name, category="system")
+        add_interface_features(sys_type, platform)
         for ev in getattr(platform, "events", []):
             port = convert_event(ev)
             sys_type.features.setdefault(port.name, port)
@@ -551,7 +587,9 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                     component_type=aadl_qualified_name(getattr(node, "ref", "")),
                 )
             elif node_type == "RoboticPlatformDef":
-                platform_impl = ensure_robotic_platform(node)
+                platform_name = aadl_name(getattr(node, "name", "platform"))
+                platform_type = f"{platform_name}_Platform" if platform_name == type_name else platform_name
+                platform_impl = ensure_robotic_platform(node, platform_type)
                 sub_name = aadl_name(getattr(node, "name", "platform"))
                 sub_name = unique_name(sub_name, subcomponent_names)
                 subcomponent_names.add(sub_name)
@@ -614,7 +652,12 @@ def _aadl_packages_from_input(rc_input: RoboChartInput) -> tuple[list[Package], 
         rc_input = parse_robochart(rc_input)
     if isinstance(rc_input, Store):
         robo_packages = list(rc_input.load().values())
-        packages = [robocart_package_to_aadl_full(pkg) for pkg in robo_packages]
+        interfaces = {
+            str(interface.name): interface
+            for package in robo_packages
+            for interface in package.interfaces
+        }
+        packages = [robocart_package_to_aadl_full(pkg, interfaces) for pkg in robo_packages]
     else:
         robo_packages = [rc_input]
         packages = [robocart_package_to_aadl_full(rc_input)]

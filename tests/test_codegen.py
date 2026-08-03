@@ -1113,8 +1113,32 @@ def test_generate_python_path_loads_imported_packages():
     output = generate_python(fixture)
 
     assert "turtlebot.py" in output
-    assert "types.py" in output
+    assert "robo_types.py" in output
     assert "class Turtlebot(System):" in output["turtlebot.py"]
+    assert "class Turtlebot_Platform(System):" in output["turtlebot.py"]
+    assert "self.Turtlebot = Turtlebot_Platform()" in output["turtlebot.py"]
+
+
+def test_generated_imported_package_files_import(monkeypatch):
+    fixture = Path(__file__).resolve().parent / "data" / "turtlebot" / "Turtlebot.rct"
+    output = generate_python(fixture)
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        sys.modules.pop("runtime", None)
+        sys.modules.pop("turtlebot", None)
+        importlib.invalidate_caches()
+        generated = importlib.import_module("turtlebot")
+
+        system = generated.Turtlebot()
+
+        assert isinstance(system.Turtlebot, generated.Turtlebot_Platform)
+
+    sys.modules.pop("runtime", None)
+    sys.modules.pop("turtlebot", None)
 
 
 def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:

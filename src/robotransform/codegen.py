@@ -30,21 +30,37 @@ def generate_python_from_aadl(
 ) -> dict[str, str]:
     packages = [aadl_input] if isinstance(aadl_input, AADLPackage) else list(aadl_input)
     options = options or PythonCodegenOptions()
+    known_types = {
+        name: (package, component_type)
+        for package in packages
+        for name, component_type in package.public_types.items()
+    }
     output = {f"{options.runtime_module}.py": render_runtime()}
     for package in packages:
-        output[f"{_python_identifier(package.name).lower()}.py"] = _render_package(package, options)
+        output[f"{_module_name(package.name)}.py"] = _render_package(package, options, known_types)
     return output
 
 
-def _render_package(package: AADLPackage, options: PythonCodegenOptions) -> str:
+def _render_package(
+    package: AADLPackage,
+    options: PythonCodegenOptions,
+    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+) -> str:
     lines = [
         "from __future__ import annotations",
         "",
         "from dataclasses import dataclass",
         f"from {options.runtime_module} import ActionSpec, EventDataPort, EventPort, GuardSpec, Process, StateSpec, System, ThreadStateMachine, Transition",
-        "",
-        "",
     ]
+    imports: dict[str, set[str]] = {}
+    for type_name in _referenced_type_names(package):
+        known = known_types.get(type_name)
+        if known is None or known[0] is package:
+            continue
+        imports.setdefault(_module_name(known[0].name), set()).add(_python_identifier(type_name))
+    for module_name, names in sorted(imports.items()):
+        lines.append(f"from {module_name} import {', '.join(sorted(names))}")
+    lines.extend(["", ""])
     for component_type in package.public_types.values():
         if component_type.category == "data":
             lines.extend(_render_data_type(component_type))
@@ -52,7 +68,7 @@ def _render_package(package: AADLPackage, options: PythonCodegenOptions) -> str:
     for component_type in package.public_types.values():
         if component_type.category != "data":
             implementation = _find_implementation(package, component_type)
-            lines.extend(_render_component(package, component_type, implementation))
+            lines.extend(_render_component(package, component_type, implementation, known_types))
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -70,7 +86,12 @@ def _render_data_type(component_type: ComponentType) -> list[str]:
     return lines
 
 
-def _render_component(package: AADLPackage, component_type: ComponentType, implementation: ComponentImplementation | None) -> list[str]:
+def _render_component(
+    package: AADLPackage,
+    component_type: ComponentType,
+    implementation: ComponentImplementation | None,
+    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+) -> list[str]:
     class_name = _python_identifier(component_type.name)
     base_class = {
         "system": "System",
@@ -120,7 +141,7 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
 
     if implementation:
         for subcomponent in implementation.subcomponents.values():
-            initializer = _subcomponent_initializer(package, subcomponent)
+            initializer = _subcomponent_initializer(package, subcomponent, known_types)
             lines.append(f"        self.{_python_identifier(subcomponent.name)} = {initializer}")
         for connection in implementation.connections:
             source = _endpoint_expression(connection.source)
@@ -149,13 +170,45 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
     return lines
 
 
-def _subcomponent_initializer(package: AADLPackage, subcomponent: Subcomponent) -> str:
+def _subcomponent_initializer(
+    package: AADLPackage,
+    subcomponent: Subcomponent,
+    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+) -> str:
     component_type = _local_component_type_name(subcomponent.component_type)
-    if component_type not in package.public_types:
+    resolved_type = package.public_types.get(component_type)
+    if resolved_type is None and component_type in known_types:
+        resolved_type = known_types[component_type][1]
+    if resolved_type is None:
         return "None"
-    if package.public_types[component_type].category == "data":
+    if resolved_type.category == "data":
         return "None"
     return f"{_python_identifier(component_type)}()"
+
+
+def _referenced_type_names(package: AADLPackage) -> set[str]:
+    names: set[str] = set()
+    for component_type in package.public_types.values():
+        for field in component_type.data_fields:
+            names.add(_local_component_type_name(field.data_type))
+        for feature in component_type.features.values():
+            if isinstance(feature, Port) and feature.data_type:
+                names.add(_local_component_type_name(feature.data_type))
+            elif isinstance(feature, SubprogramAccess):
+                names.update(_local_component_type_name(parameter.data_type) for parameter in feature.parameters)
+                if feature.return_type:
+                    names.add(_local_component_type_name(feature.return_type))
+    for implementation in package.public_implementations.values():
+        names.update(
+            _local_component_type_name(subcomponent.component_type)
+            for subcomponent in implementation.subcomponents.values()
+        )
+    return names
+
+
+def _module_name(package_name: str) -> str:
+    name = _python_identifier(package_name).lower()
+    return "robo_types" if name == "types" else name
 
 
 def _port_initializer(package: AADLPackage, port: Port) -> str:
