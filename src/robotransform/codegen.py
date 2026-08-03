@@ -113,6 +113,7 @@ def _render_runtime() -> str:
             "    then_actions: list[ActionSpec] = field(default_factory=list)",
             "    else_actions: list[ActionSpec] = field(default_factory=list)",
             "    nested_actions: list[ActionSpec] = field(default_factory=list)",
+            "    deadline: str | None = None",
             "",
             "",
             "@dataclass",
@@ -168,6 +169,8 @@ def _render_runtime() -> str:
             "    def _apply_action(self, action: ActionSpec | str) -> None:",
             "        if isinstance(action, str):",
             "            return",
+            "        deadline = float(self._evaluate(action.deadline)) if action.deadline is not None else None",
+            "        started_at = self.clock.now()",
             "        if action.kind == 'assignment':",
             "            self._apply_assignment(action.text)",
             "        elif action.kind == 'communication':",
@@ -185,6 +188,8 @@ def _render_runtime() -> str:
             "        elif action.kind == 'comment':",
             "            for nested_action in action.nested_actions:",
             "                self._apply_action(nested_action)",
+            "        if deadline is not None and self.clock.now() - started_at > deadline:",
+            "            raise TimeoutError('The action exceeded its deadline.')",
             "",
             "    def _apply_assignment(self, text: str) -> None:",
             "        if ':=' not in text:",
@@ -710,7 +715,8 @@ def _action_literal(action: BehaviorAction | str) -> str:
             f"condition={action.condition!r}, "
             f"then_actions=[{then_actions}], "
             f"else_actions=[{else_actions}], "
-            f"nested_actions=[{nested_actions}]"
+            f"nested_actions=[{nested_actions}], "
+            f"deadline={action.deadline!r}"
             ")"
         )
     return f"ActionSpec(text={action!r})"

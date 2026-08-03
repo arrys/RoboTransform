@@ -426,6 +426,27 @@ def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
     assert clock.now() == 7
 
 
+def test_generated_runtime_enforces_action_deadlines():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    clock = namespace["VirtualClock"]()
+    transition = namespace["Transition"](
+        source="Idle",
+        destination="Done",
+        actions=[namespace["ActionSpec"](text="-- wait(5);", kind="wait", deadline="3")],
+    )
+    machine = namespace["ThreadStateMachine"]("Idle", [transition], clock)
+
+    try:
+        machine.step(transition)
+    except TimeoutError as error:
+        assert str(error) == "The action exceeded its deadline."
+    else:
+        raise AssertionError("The action deadline did not expire.")
+
+    assert clock.now() == 5
+
+
 def test_generated_runtime_disables_expired_transitions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

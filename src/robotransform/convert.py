@@ -5,30 +5,32 @@ from typing import TypeAlias
 from robotransform.aadl import (
     AADLPackage,
     BehaviorAction,
+    BehaviorGuard,
+    BehaviorSpecification,
+    BehaviorState,
+    BehaviorTransition,
+    BehaviorVariable,
     ComponentType,
-    Connection as AADLConnection,
     ConnectionEndpoint,
     DataField,
     Port,
-    BehaviorState,
-    BehaviorSpecification,
-    BehaviorTransition,
-    BehaviorGuard,
-    BehaviorVariable,
-    SubprogramAccess,
-    Subcomponent,
     ProcessImplementation,
-    ThreadImplementation,
+    Subcomponent,
+    SubprogramAccess,
     SystemImplementation,
+    ThreadImplementation,
     TypeReference,
+)
+from robotransform.aadl import (
+    Connection as AADLConnection,
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_messages import render_messages
 from robotransform.codegen import generate_python_from_aadl
+from robotransform.concepts import ControllerDef, Event, Module, Package, RoboticPlatformDef, StateMachineDef, Variable
 from robotransform.filters import type_to_aadl_type
-from robotransform.utils import get_template, Store
-from robotransform.concepts import Package, StateMachineDef, ControllerDef, RoboticPlatformDef, Variable, Event, Module
 from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
+from robotransform.utils import Store, get_template
 
 RoboChartInput: TypeAlias = Package | Store
 
@@ -232,7 +234,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                     flat_name = scoped_name((*context, raw_name))
                     state_names.append(flat_name)
                     register_local(context, raw_name, flat_name)
-                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+                    state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
                     entry = behavior_renderer.body_action_texts(node, "entry")
                     if entry:
                         entry_actions[flat_name] = entry
@@ -250,13 +252,13 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                     flat_name = scoped_name((*context, str(raw_name)))
                     final_names.add(flat_name)
                     register_local(context, raw_name, flat_name)
-                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+                    state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
                 elif node_type in {"Junction", "ProbabilisticJunction"}:
                     raw_name = getattr(node, "name", "")
                     flat_name = scoped_name((*context, str(raw_name)))
                     junction_names.add(flat_name)
                     register_local(context, raw_name, flat_name)
-                    state_lineage[flat_name] = tuple(scoped_name(context[:i]) for i in range(1, len(context) + 1)) + (flat_name,)
+                    state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
 
         def resolve_transition_endpoint(value: object, context: tuple[str, ...]) -> str:
             name = local_name(value)
@@ -271,7 +273,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
             source_lineage = state_lineage.get(source, (source,))
             destination_lineage = state_lineage.get(destination, (destination,))
             common = 0
-            for left, right in zip(source_lineage, destination_lineage):
+            for left, right in zip(source_lineage, destination_lineage, strict=False):
                 if left != right:
                     break
                 common += 1
@@ -284,9 +286,9 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
 
         def unique_actions(actions: list[BehaviorAction]) -> list[BehaviorAction]:
             unique: list[BehaviorAction] = []
-            seen: set[tuple[str, str]] = set()
+            seen: set[tuple[str, str, str | None]] = set()
             for action in actions:
-                key = (action.kind, action.to_aadl())
+                key = (action.kind, action.to_aadl(), action.deadline)
                 if key in seen:
                     continue
                 seen.add(key)
@@ -312,7 +314,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                 actions = transition_actions(src, dst, t)
                 deadline = None
                 if getattr(t, "deadline", None):
-                    deadline = behavior_renderer.expression_to_aadl(getattr(t, "deadline"))
+                    deadline = behavior_renderer.expression_to_aadl(t.deadline)
                     actions.append(BehaviorAction(f"-- transition deadline: {deadline};", "deadline"))
                 resets = []
                 for reset in getattr(t, "reset", []) or []:

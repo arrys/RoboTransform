@@ -338,6 +338,33 @@ def test_state_wait_actions_keep_their_duration():
     assert wrapper.nested_actions[0].text == "-- wait(5);"
 
 
+def test_action_deadlines_are_attached_to_structured_actions():
+    package = parse_robochart(
+        """
+        package ActionDeadlines
+
+        stm Controller {
+          initial i0
+          state Idle {}
+          state Active {}
+          transition t0 { from i0 to Idle }
+          transition t1 {
+            from Idle
+            to Active
+            action wait(5) <{ 3 }
+          }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    actions = next(transition.actions for transition in behavior.transitions if transition.actions)
+
+    assert actions[0].kind == "wait"
+    assert actions[0].deadline == "3"
+    assert actions[1].text == "-- action deadline: 3;"
+
+
 def test_generate_aadl_model_preserves_structured_behavior_guards():
     package = parse_robochart(
         """

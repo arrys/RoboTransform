@@ -164,6 +164,7 @@ class BehaviorAction:
     then_actions: List["BehaviorAction"] = field(default_factory=list)
     else_actions: List["BehaviorAction"] = field(default_factory=list)
     nested_actions: List["BehaviorAction"] = field(default_factory=list)
+    deadline: Optional[str] = None
 
     def to_aadl(self) -> str:
         return self.text

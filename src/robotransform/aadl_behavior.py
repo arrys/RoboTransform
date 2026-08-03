@@ -165,8 +165,11 @@ class BehaviorRenderer:
                 if value is not None:
                     actions = self.statement_to_actions(value)
                     if getattr(statement, "deadline", None):
+                        deadline = self.expression_to_aadl(statement.deadline)
+                        for action in actions:
+                            action.deadline = deadline
                         actions.append(self.action(
-                            f"-- action deadline: {self.expression_to_aadl(getattr(statement, 'deadline'))};",
+                            f"-- action deadline: {deadline};",
                             "deadline",
                         ))
                     return actions
