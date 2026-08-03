@@ -507,6 +507,15 @@ def test_generated_runtime_evaluates_safe_numeric_functions():
     assert machine._evaluate("round(2.65, 1)") == 2.6
 
 
+def test_generated_runtime_evaluates_registered_operations():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine._expression_operations = {"double": lambda value: value * 2}
+
+    assert machine._evaluate("double(3)") == 6
+
+
 def test_generated_runtime_evaluates_set_expressions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

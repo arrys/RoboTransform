@@ -330,7 +330,8 @@ class ThreadStateMachine:
     def _expression_names(self) -> dict[str, Any]:
         clocks = {name: name for name in self._clock_resets}
         types = getattr(self, '_expression_types', {})
-        return {**_EXPRESSION_FUNCTIONS, **types, **vars(self), **clocks, 'since': self.since}
+        operations = getattr(self, '_expression_operations', {})
+        return {**_EXPRESSION_FUNCTIONS, **types, **operations, **vars(self), **clocks, 'since': self.since}
 
 
 def _normalize_expression(text: str) -> str:

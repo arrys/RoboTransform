@@ -77,6 +77,7 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
         "process": "Process",
         "thread": "ThreadStateMachine",
     }.get(component_type.category, "object")
+    subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
     lines = [f"class {class_name}({base_class}):", "    def __init__(self):"]
     if component_type.category == "thread" and implementation and implementation.behavior:
         initial_state = _initial_state(implementation)
@@ -101,6 +102,10 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
         ]
         bindings = ", ".join(f"{name!r}: {name}" for name in data_types)
         lines.append(f"        self._expression_types = {{{bindings}}}")
+        operations = ", ".join(
+            f"{feature.name!r}: self.{_python_identifier(feature.name)}" for feature in subprograms
+        )
+        lines.append(f"        self._expression_operations = {{{operations}}}")
         for variable in implementation.behavior.variables:
             lines.append(f"        self.{_python_identifier(variable.name)} = {_default_value(variable.data_type)}")
     elif base_class in {"Process", "System"}:
@@ -128,7 +133,6 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
     if component_type.category == "thread" and implementation and implementation.behavior:
         lines.append("        self.enter_initial_state()")
 
-    subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
     for feature in subprograms:
         parameters = [
             f"{_python_identifier(parameter.name)}: {_python_type(parameter.data_type)}" for parameter in feature.parameters
