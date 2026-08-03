@@ -462,6 +462,17 @@ def test_generated_runtime_evaluates_conditional_expressions():
     assert machine._evaluate(expression) == [0, 2, 3]
 
 
+def test_generated_runtime_evaluates_let_expressions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+
+    assert machine._evaluate("let x == 1, y == 2 @ x + y") == 3
+    expression = "let mapped == mapSeq(lambda x : int @ x * 2, values) @ head(mapped)"
+    assert machine._evaluate(expression) == 2
+
+
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

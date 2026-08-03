@@ -317,6 +317,7 @@ class ThreadStateMachine:
         expression = _normalize_set_ranges(expression)
         expression = _normalize_conditionals(expression)
         expression = _normalize_lambdas(expression)
+        expression = _normalize_lets(expression)
         expression = _normalize_logic(expression)
         clocks = {name: name for name in self._clock_resets}
         names = {**_COLLECTION_FUNCTIONS, **vars(self), **clocks, 'since': self.since}
@@ -397,6 +398,41 @@ def _normalize_lambdas(text: str) -> str:
     body = _normalize_lambdas(text[match.end():body_end])
     normalized = f"lambda {', '.join(names)}: {body}"
     return text[:match.start()] + normalized + _normalize_lambdas(text[body_end:])
+
+
+def _normalize_lets(text: str) -> str:
+    match = re.search(r'\blet\s+', text)
+    if match is None:
+        return text
+    separator = _top_level_character(text, match.end(), '@')
+    if separator is None:
+        return text
+    declarations = _split_top_level(text[match.end():separator], ',')
+    names: list[str] = []
+    values: list[str] = []
+    for declaration in declarations:
+        parts = declaration.split('==', 1)
+        if len(parts) != 2:
+            return text
+        names.append(parts[0].strip())
+        values.append(parts[1].strip())
+    body_end = _top_level_comma(text, separator + 1)
+    body = text[separator + 1:body_end]
+    pairs = ', '.join(f'{name!r}: {value}' for name, value in zip(names, values, strict=True))
+    replacement = f"_let_expression({{{pairs}}}, lambda {', '.join(names)}: {body})"
+    return _normalize_lets(text[:match.start()] + replacement + text[body_end:])
+
+
+def _top_level_character(text: str, start: int, target: str) -> int | None:
+    depth = 0
+    for index in range(start, len(text)):
+        if text[index] in '([{':
+            depth += 1
+        elif text[index] in ')]}':
+            depth -= 1
+        elif text[index] == target and depth == 0:
+            return index
+    return None
 
 
 def _top_level_comma(text: str, start: int) -> int:
@@ -517,6 +553,8 @@ class _ExpressionEvaluator:
             if isinstance(node, ast.List):
                 return values
             return set(values) if isinstance(node, ast.Set) else tuple(values)
+        if isinstance(node, ast.Dict):
+            return {self.visit(key): self.visit(value) for key, value in zip(node.keys, node.values, strict=True)}
         if isinstance(node, ast.UnaryOp):
             value = self.visit(node.operand)
             if isinstance(node.op, ast.Not):
@@ -578,8 +616,13 @@ def _if_expression(condition: Any, if_value: Callable[[], Any], else_value: Call
     return if_value() if condition else else_value()
 
 
+def _let_expression(values: dict[str, Any], body: Callable[..., Any]) -> Any:
+    return body(*values.values())
+
+
 _COLLECTION_FUNCTIONS = {
     '_if_expression': _if_expression,
+    '_let_expression': _let_expression,
     '_set_range': _set_range,
     'size': len,
     'head': _head,
