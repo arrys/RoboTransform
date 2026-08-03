@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import itertools
 import operator
 import re
 import time
@@ -365,6 +366,7 @@ def _normalize_expression(text: str) -> str:
     expression = _normalize_sequences(expression)
     expression = _normalize_set_ranges(expression)
     expression = _normalize_conditionals(expression)
+    expression = _normalize_quantifiers(expression)
     expression = _normalize_lambdas(expression)
     expression = _normalize_lets(expression)
     return _normalize_logic(expression)
@@ -473,6 +475,40 @@ def _normalize_conditionals(text: str) -> str:
             replacement = f'_if_expression({condition}, lambda: {if_value}, lambda: {else_value})'
             return _normalize_conditionals(text[:start] + replacement + text[match.end():])
     return text
+
+
+def _normalize_quantifiers(text: str) -> str:
+    match = re.search(r'\b(forall|exists1|exists)\s+', text)
+    if match is None:
+        return text
+    separator = _top_level_character(text, match.end(), '@')
+    if separator is None:
+        return text
+    header = text[match.end():separator]
+    header_parts = _split_top_level(header, '|')
+    if len(header_parts) != 2:
+        raise ValueError('The quantifier must have a finite domain.')
+    declarations = _split_top_level(header_parts[0], ',')
+    names = [declaration.split(':', 1)[0].strip() for declaration in declarations]
+    conditions = _split_top_level(header_parts[1], ' and ')
+    if len(conditions) == 1:
+        conditions = _split_top_level(header_parts[1], '/\\')
+    domains: dict[str, str] = {}
+    for condition in conditions:
+        domain = re.fullmatch(r'\s*([A-Za-z_]\w*)\s+in\s+(.+?)\s*', condition)
+        if domain and domain.group(1) in names:
+            domains[domain.group(1)] = domain.group(2)
+    if any(name not in domains for name in names):
+        raise ValueError('Each quantified variable must have a finite domain.')
+    body_end = _top_level_comma(text, separator + 1)
+    body = text[separator + 1:body_end]
+    parameters = ', '.join(names)
+    domain_values = ', '.join(domains[name] for name in names)
+    replacement = (
+        f"_quantifier({match.group(1)!r}, [{domain_values}], "
+        f"lambda {parameters}: {header_parts[1]}, lambda {parameters}: {body})"
+    )
+    return _normalize_quantifiers(text[:match.start()] + replacement + text[body_end:])
 
 
 def _is_sequence_start(text: str, index: int) -> bool:
@@ -726,6 +762,20 @@ def _let_expression(values: dict[str, Any], body: Callable[..., Any]) -> Any:
     return body(*values.values())
 
 
+def _quantifier(
+    kind: str,
+    domains: list[Any],
+    condition: Callable[..., bool],
+    predicate: Callable[..., bool],
+) -> bool:
+    results = [bool(predicate(*values)) for values in itertools.product(*domains) if condition(*values)]
+    if kind == 'forall':
+        return all(results)
+    if kind == 'exists':
+        return any(results)
+    return sum(results) == 1
+
+
 def _interval(start: Any, end: Any, left_closed: bool, right_closed: bool) -> _Interval:
     return _Interval(start, end, left_closed, right_closed)
 
@@ -762,6 +812,7 @@ _EXPRESSION_FUNCTIONS = {
     '_if_expression': _if_expression,
     '_interval': _interval,
     '_let_expression': _let_expression,
+    '_quantifier': _quantifier,
     '_set_range': _set_range,
     'abs': abs,
     'size': len,

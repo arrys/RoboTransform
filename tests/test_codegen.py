@@ -541,6 +541,29 @@ def test_generated_runtime_evaluates_let_expressions():
     assert machine._evaluate(expression) == 2
 
 
+def test_generated_runtime_evaluates_finite_quantifiers():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+    machine.flags = [True, False]
+
+    assert machine._evaluate("forall x: int | x in values @ x > 0") is True
+    assert machine._evaluate("exists x: int | x in values @ x == 2") is True
+    assert machine._evaluate("exists1 x: int | x in values @ x > 2") is True
+    expression = "exists x: int, flag: boolean | x in values and flag in flags @ x == 3 and flag"
+    assert machine._evaluate(expression) is True
+
+
+def test_generated_runtime_rejects_unbounded_quantifiers():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    with pytest.raises(ValueError, match="finite domain"):
+        machine._evaluate("forall x: int @ x > 0")
+
+
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
