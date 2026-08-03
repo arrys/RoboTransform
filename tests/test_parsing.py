@@ -1,5 +1,6 @@
 from collections import Counter
 from pathlib import Path
+
 from robotransform.utils import parse_robochart
 
 
@@ -103,7 +104,6 @@ def test_uses_parsing():
     machine = controller.machines[0]
     assert len(machine.nodes) == 2
     assert len(machine.transitions) == 1
-    transition = machine.transitions[0]
 
 
 def test_controller_parsing():
@@ -112,7 +112,6 @@ def test_controller_parsing():
     assert str(package.name) == "Adaptation"
     assert len(package.imports) == 7
     assert str(package.imports[6]) == "Types::*"
-    controller = package.controllers[0]
 
 
 def test_state_parsing():
@@ -136,12 +135,12 @@ def test_state_parsing():
 
 def test_record_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("record.rct"))
+    parse_robochart(datapath / Path("record.rct"))
 
 
 def test_types_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("types.rct"))
+    parse_robochart(datapath / Path("types.rct"))
 
 
 def test_module_parsing():
@@ -152,32 +151,32 @@ def test_module_parsing():
 
 def test_problem_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("problem.rct"))
+    parse_robochart(datapath / Path("problem.rct"))
 
 
 def test_monitor_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("monitor.rct"))
+    parse_robochart(datapath / Path("monitor.rct"))
 
 
 def test_analyse_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("analyse.rct"))
+    parse_robochart(datapath / Path("analyse.rct"))
 
 
 def test_plan_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("plan.rct"))
+    parse_robochart(datapath / Path("plan.rct"))
 
 
 def test_execute_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("execute.rct"))
+    parse_robochart(datapath / Path("execute.rct"))
 
 
 def test_knowledge_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
-    package = parse_robochart(datapath / Path("knowledge.rct"))
+    parse_robochart(datapath / Path("knowledge.rct"))
 
 
 def test_variable_parsing():
@@ -197,7 +196,7 @@ def test_variable_parsing():
 def test_case_parsing():
     datapath = Path(__file__).resolve().parent / "data" / "screw"
     for file_path in datapath.iterdir():
-        package = parse_robochart(file_path)
+        parse_robochart(file_path)
 
 
 def test_artificial_progression_parsing():

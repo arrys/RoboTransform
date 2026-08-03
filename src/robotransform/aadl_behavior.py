@@ -85,8 +85,8 @@ class BehaviorRenderer:
         if cls_name == "RefExp":
             ref = getattr(expression, "ref", None) or getattr(expression, "unknown", "")
             return aadl_name(ref)
-        if hasattr(expression, "name") and not isinstance(getattr(expression, "name"), list):
-            return aadl_name(getattr(expression, "name"))
+        if hasattr(expression, "name") and not isinstance(expression.name, list):
+            return aadl_name(expression.name)
         if hasattr(expression, "parts"):
             return aadl_qualified_name(expression)
         return str(expression)
@@ -104,9 +104,9 @@ class BehaviorRenderer:
         return f"{start}{range_start}, {self.expression_to_aadl(range_end)}{end}"
 
     def atomic_to_aadl(self, expression: object) -> str:
-        value = getattr(expression, "value")
+        value = expression.value
         if value is None and hasattr(expression, "expression"):
-            nested_expression = getattr(expression, "expression")
+            nested_expression = expression.expression
             if nested_expression is not None:
                 return self.expression_to_aadl(nested_expression)
             rendered = source_slice(expression)
@@ -211,7 +211,7 @@ class BehaviorRenderer:
                 else_actions=else_actions,
             )]
         if hasattr(statement, "communication"):
-            return [self.action(self.communication_to_action(getattr(statement, "communication")), "communication")]
+            return [self.action(self.communication_to_action(statement.communication), "communication")]
         return [self.action(f"-- unsupported action: {cls_name};", "unsupported")]
 
     def communication_to_source(self, communication: object) -> str:
@@ -247,7 +247,7 @@ class BehaviorRenderer:
             value = getattr(statement, "statement", None)
             rendered = self.statement_to_source(value)
             if getattr(statement, "deadline", None):
-                return f"{rendered} <{{{self.expression_to_aadl(getattr(statement, 'deadline'))}}}"
+                return f"{rendered} <{{{self.expression_to_aadl(statement.deadline)}}}"
             return rendered
         if cls_name == "BasicStatement":
             for attr in ("if_stmt", "assignment", "communication", "skip", "call", "stmt", "wait", "clock_reset"):
@@ -302,10 +302,7 @@ class BehaviorRenderer:
             return structured_actions
 
         body = getattr(state, "body", None)
-        if isinstance(body, list):
-            elements = body
-        else:
-            elements = getattr(body, "elements", []) if body else []
+        elements = body if isinstance(body, list) else getattr(body, "elements", []) if body else []
         texts = [element for element in elements if isinstance(element, str)]
         actions: list[BehaviorAction] = []
         for text in texts:

@@ -1,15 +1,14 @@
-import logging
+import io
 from dataclasses import dataclass, fields
 from functools import lru_cache
 from pathlib import Path
+from typing import Iterable, Iterator, Optional, Union
 
 import arklog
-from textx import metamodel_from_str
 from jinja2 import Environment, FileSystemLoader, Template
-import io
-from typing import Union, Optional, Iterable, Iterator, Callable
+from textx import metamodel_from_str
 
-from robotransform.concepts import all_concepts, Package
+from robotransform.concepts import Package, all_concepts
 from robotransform.filters import type_to_aadl_type
 from robotransform.processors import processors
 

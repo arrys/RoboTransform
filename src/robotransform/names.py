@@ -19,7 +19,7 @@ def local_name(value: object) -> str:
     if value is None:
         return "unnamed"
     if hasattr(value, "parts"):
-        parts = getattr(value, "parts")
+        parts = value.parts
         if parts:
             return str(parts[-1])
     return str(value).split("::")[-1]
@@ -31,7 +31,7 @@ def aadl_name(value: object) -> str:
 
 def aadl_qualified_name(value: object) -> str:
     if hasattr(value, "parts"):
-        parts = getattr(value, "parts")
+        parts = value.parts
         return "::".join(aadl_id(part) for part in parts)
     return str(value)
 

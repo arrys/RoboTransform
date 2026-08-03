@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Type as ClassType, Any, List, Optional, Union
+from typing import Any, List, Optional, Union
+from typing import Type as ClassType
 
 
 @dataclass

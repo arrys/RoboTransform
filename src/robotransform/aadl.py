@@ -1,6 +1,7 @@
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Literal, Union
+from typing import Dict, List, Literal, Optional, Union
 
 ComponentCategory = Literal[
     "system", "process", "thread", "data", "processor", "bus", "device",

@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+
 def type_to_aadl_type(_type) -> str:
     typename = str(_type)
     # Boolean,

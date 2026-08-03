@@ -1,4 +1,4 @@
-from robotransform.concepts import Variable, VectorDef, MatrixDef, TypeRef
+from robotransform.concepts import MatrixDef, TypeRef, Variable, VectorDef
 
 
 def flatten_function_type(function_type):
@@ -32,9 +32,7 @@ def flatten_variable_list(var_list_obj):
 
 
 def flatten_vector_type(obj):
-    if isinstance(obj.source, VectorDef):
-        obj.flattened = [obj.source.base]
-    elif isinstance(obj.source, MatrixDef):
+    if isinstance(obj.source, (VectorDef, MatrixDef)):
         obj.flattened = [obj.source.base]
     elif isinstance(obj.source, TypeRef):
         obj.flattened = [obj.source.type]
