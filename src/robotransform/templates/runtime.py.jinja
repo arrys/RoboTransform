@@ -314,6 +314,7 @@ class ThreadStateMachine:
     def _evaluate(self, text: str) -> Any:
         expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
         expression = _normalize_sequences(expression)
+        expression = _normalize_set_ranges(expression)
         expression = _normalize_lambdas(expression)
         expression = _normalize_logic(expression)
         clocks = {name: name for name in self._clock_resets}
@@ -337,6 +338,11 @@ def _normalize_sequences(text: str) -> str:
         result.extend(('[', _normalize_sequences(text[index + 1:end]), ']'))
         index = end + 1
     return ''.join(result)
+
+
+def _normalize_set_ranges(text: str) -> str:
+    pattern = r'\{\s*([^{}]+?)\s+to\s+([^{}]+?)\s*\}'
+    return re.sub(pattern, r'_set_range(\1, \2)', text)
 
 
 def _is_sequence_start(text: str, index: int) -> bool:
@@ -481,9 +487,11 @@ class _ExpressionEvaluator:
                 names = {**self.names, **dict(zip(parameter_names, values, strict=True))}
                 return _ExpressionEvaluator(names).visit(node.body)
             return function
-        if isinstance(node, (ast.List, ast.Tuple)):
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
             values = [self.visit(item) for item in node.elts]
-            return values if isinstance(node, ast.List) else tuple(values)
+            if isinstance(node, ast.List):
+                return values
+            return set(values) if isinstance(node, ast.Set) else tuple(values)
         if isinstance(node, ast.UnaryOp):
             value = self.visit(node.operand)
             if isinstance(node.op, ast.Not):
@@ -533,7 +541,13 @@ def _fold_sequence(function: Callable[[Any, Any], Any], value: Any, initial: Any
     return result
 
 
+def _set_range(start: int, end: int) -> set[int]:
+    step = 1 if start <= end else -1
+    return set(range(start, end + step, step))
+
+
 _COLLECTION_FUNCTIONS = {
+    '_set_range': _set_range,
     'size': len,
     'head': _head,
     'tail': lambda value: value[1:],
