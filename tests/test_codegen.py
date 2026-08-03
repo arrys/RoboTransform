@@ -545,6 +545,13 @@ def test_generated_runtime_constructs_record_expressions():
 
     assert machine._evaluate("Point (| x = 1, y = 2 |)") == Point(1, 2)
 
+    received: list[tuple[Point, list[int]]] = []
+    machine.record = lambda point, values: received.append((point, values))
+    action = namespace["ActionSpec"]("record(Point (| x = 3, y = 4 |), [|1, 2|]);", kind="call")
+    machine._apply_action(action)
+
+    assert received == [(Point(3, 4), [1, 2])]
+
 
 def test_generated_runtime_evaluates_tuple_expressions():
     namespace: dict[str, object] = {}

@@ -267,12 +267,12 @@ class ThreadStateMachine:
             port.send(value)
 
     def _apply_call(self, text: str) -> None:
-        node = ast.parse(text.rstrip(';'), mode='eval').body
+        node = ast.parse(_normalize_expression(text.rstrip(';')), mode='eval').body
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
             return
         operation = getattr(self, node.func.id, None)
         if callable(operation):
-            evaluator = _ExpressionEvaluator(vars(self))
+            evaluator = _ExpressionEvaluator(self._expression_names())
             operation(*(evaluator.visit(argument) for argument in node.args))
 
     def _apply_clock_reset(self, text: str) -> None:
@@ -325,21 +325,26 @@ class ThreadStateMachine:
                     port.receive()
 
     def _evaluate(self, text: str) -> Any:
-        expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
-        expression = _normalize_ranges(expression)
-        expression = _normalize_vectors(expression)
-        expression = _normalize_records(expression)
-        expression = _normalize_tuples(expression)
-        expression = _normalize_sequences(expression)
-        expression = _normalize_set_ranges(expression)
-        expression = _normalize_conditionals(expression)
-        expression = _normalize_lambdas(expression)
-        expression = _normalize_lets(expression)
-        expression = _normalize_logic(expression)
+        return _ExpressionEvaluator(self._expression_names()).evaluate(_normalize_expression(text))
+
+    def _expression_names(self) -> dict[str, Any]:
         clocks = {name: name for name in self._clock_resets}
         types = getattr(self, '_expression_types', {})
-        names = {**_COLLECTION_FUNCTIONS, **types, **vars(self), **clocks, 'since': self.since}
-        return _ExpressionEvaluator(names).evaluate(expression)
+        return {**_COLLECTION_FUNCTIONS, **types, **vars(self), **clocks, 'since': self.since}
+
+
+def _normalize_expression(text: str) -> str:
+    expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
+    expression = _normalize_ranges(expression)
+    expression = _normalize_vectors(expression)
+    expression = _normalize_records(expression)
+    expression = _normalize_tuples(expression)
+    expression = _normalize_sequences(expression)
+    expression = _normalize_set_ranges(expression)
+    expression = _normalize_conditionals(expression)
+    expression = _normalize_lambdas(expression)
+    expression = _normalize_lets(expression)
+    return _normalize_logic(expression)
 
 
 def _normalize_ranges(text: str) -> str:
