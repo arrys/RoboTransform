@@ -142,6 +142,21 @@ def test_generated_runtime_splits_dispatch_guard_without_parts():
     assert machine.start.queue == []
 
 
+def test_generated_runtime_splits_string_dispatch_guard():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    transition = namespace["Transition"]("Idle", "Done", guard="on dispatch start /\\ ready")
+    machine = namespace["ThreadStateMachine"]("Idle", [transition])
+    machine.start = namespace["EventPort"]("start")
+    machine.ready = True
+    machine.start.send()
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.state == "Done"
+    assert machine.start.queue == []
+
+
 def test_generated_runtime_executes_expression_assignments():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

@@ -298,7 +298,7 @@ class ThreadStateMachine:
         if guard is None:
             return True
         if isinstance(guard, str):
-            return bool(self._evaluate(guard))
+            return all(self._guard_part_matches(part) for part in _guard_parts(guard))
         parts = guard.parts or _guard_parts(guard.expression)
         return all(self._guard_part_matches(part) for part in parts)
 
@@ -317,7 +317,7 @@ class ThreadStateMachine:
         return guard == 'else'
 
     def _consume_dispatch_events(self, guard: GuardSpec | str | None) -> None:
-        parts = guard.parts or _guard_parts(guard.expression) if isinstance(guard, GuardSpec) else [guard]
+        parts = guard.parts or _guard_parts(guard.expression) if isinstance(guard, GuardSpec) else _guard_parts(guard or '')
         for part in parts:
             if part and part.startswith('on dispatch '):
                 port = getattr(self, part.removeprefix('on dispatch ').strip(), None)
