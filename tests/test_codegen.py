@@ -449,6 +449,16 @@ def test_generated_runtime_evaluates_robochart_logical_operators():
     assert machine.enabled() == transitions[2:4]
 
 
+def test_generated_runtime_evaluates_conditional_expressions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.ready = True
+
+    assert machine._evaluate("if ready then 1 else 2 end") == 1
+    assert machine._evaluate("if ready then if false then 1 else 2 end else 3 end") == 2
+
+
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

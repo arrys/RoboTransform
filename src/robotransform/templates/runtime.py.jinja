@@ -388,6 +388,10 @@ def _top_level_comma(text: str, start: int) -> int:
 
 def _normalize_logic(text: str) -> str:
     text = _normalize_groups(text)
+    conditional = _conditional_parts(text)
+    if conditional is not None:
+        condition, if_value, else_value = conditional
+        return f'({_normalize_logic(if_value)} if {_normalize_logic(condition)} else {_normalize_logic(else_value)})'
     equivalence = _split_top_level(text, ' iff ')
     if len(equivalence) > 1:
         return ' == '.join(f'({_normalize_logic(part)})' for part in equivalence)
@@ -399,6 +403,41 @@ def _normalize_logic(text: str) -> str:
         return result
     text = text.replace(r'\/', ' or ').replace('/\\', ' and ')
     return re.sub(r'\bcat\b', '+', text)
+
+
+def _conditional_parts(text: str) -> tuple[str, str, str] | None:
+    stripped = text.strip()
+    if not stripped.startswith('if '):
+        return None
+    depth = 0
+    then_end = else_start = else_end = None
+    for match in re.finditer(r'\b(if|then|else|end)\b', stripped):
+        keyword = match.group()
+        if keyword == 'if':
+            depth += 1
+        elif keyword == 'end':
+            depth -= 1
+            if depth == 0:
+                else_end = match.start()
+                if stripped[match.end():].strip():
+                    return None
+                break
+        elif keyword == 'then' and depth == 1 and then_end is None:
+            then_end = match.start()
+            else_start = match.end()
+        elif keyword == 'else' and depth == 1:
+            else_end = match.start()
+            break
+    if then_end is None or else_start is None or else_end is None:
+        return None
+    tail = stripped[else_end:]
+    end_match = re.search(r'\bend\s*$', tail)
+    if end_match is None:
+        return None
+    condition = stripped[3:then_end]
+    if_value = stripped[else_start:else_end]
+    else_value = tail[:end_match.start()].removeprefix('else')
+    return condition, if_value, else_value
 
 
 def _normalize_groups(text: str) -> str:
@@ -503,6 +542,9 @@ class _ExpressionEvaluator:
         if isinstance(node, ast.BoolOp):
             values = [bool(self.visit(value)) for value in node.values]
             return all(values) if isinstance(node.op, ast.And) else any(values)
+        if isinstance(node, ast.IfExp):
+            branch = node.body if self.visit(node.test) else node.orelse
+            return self.visit(branch)
         if isinstance(node, ast.Compare):
             left = self.visit(node.left)
             for operation, comparator in zip(node.ops, node.comparators, strict=True):
