@@ -24,6 +24,7 @@ from robotransform.aadl import (
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_messages import render_messages
+from robotransform.codegen import generate_python_from_aadl
 from robotransform.filters import type_to_aadl_type
 from robotransform.utils import get_template, Store
 from robotransform.concepts import Package, StateMachineDef, ControllerDef, RoboticPlatformDef, Variable, Event, Module
@@ -587,3 +588,7 @@ def generate_messages_aadl(rc_input: RoboChartInput) -> str:
 def generate_aadl(rc_input: RoboChartInput) -> tuple[str, str]:
     robo_packages, packages = _aadl_packages_from_input(rc_input)
     return render_messages(robo_packages, packages), get_template("logical").render(packages=packages)
+
+
+def generate_python(rc_input: RoboChartInput) -> dict[str, str]:
+    return generate_python_from_aadl(generate_aadl_model(rc_input))

@@ -1,7 +1,13 @@
 from __future__ import annotations
 
 from robotransform.codegen import generate_python_from_aadl
-from robotransform.convert import generate_aadl, generate_aadl_model, generate_logical_aadl, generate_messages_aadl
+from robotransform.convert import (
+    generate_aadl,
+    generate_aadl_model,
+    generate_logical_aadl,
+    generate_messages_aadl,
+    generate_python,
+)
 from robotransform.expressions import (
     action_to_python_ast,
     action_to_python_source,
@@ -23,6 +29,7 @@ __all__: tuple[str, ...] = (
     "generate_aadl_model",
     "generate_logical_aadl",
     "generate_messages_aadl",
+    "generate_python",
     "generate_python_from_aadl",
     "parse_action",
     "parse_expression",
