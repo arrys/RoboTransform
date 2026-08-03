@@ -463,6 +463,40 @@ def test_generated_runtime_executes_communications_and_calls():
     assert calls == [4]
 
 
+def test_generated_event_data_ports_check_value_types():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    port = namespace["EventDataPort"]("speed", expected_type=float)
+
+    port.send(2.5)
+    assert port.receive() == 2.5
+
+    try:
+        port.send("fast")
+    except TypeError as error:
+        assert str(error) == "The value for port 'speed' must have type float."
+    else:
+        raise AssertionError("The event-data port accepted an incorrect type.")
+
+
+def test_generate_python_adds_event_data_port_types():
+    package = AADLPackage(name="Example")
+    package.public_types["Goal"] = ComponentType(name="Goal", category="data")
+    package.public_types["Controller"] = ComponentType(
+        name="Controller",
+        category="thread",
+        features={
+            "speed": Port("speed", "in", "event_data", "Base_Types::Float"),
+            "goal": Port("goal", "in", "event_data", "messages::Goal"),
+        },
+    )
+
+    source = generate_python_from_aadl(package)["example.py"]
+
+    assert "self.speed = EventDataPort('speed', expected_type=float)" in source
+    assert "self.goal = EventDataPort('goal', expected_type=Goal)" in source
+
+
 def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

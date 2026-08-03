@@ -63,8 +63,15 @@ def _render_runtime() -> str:
             "        return self.queue.pop(0)",
             "",
             "",
+            "@dataclass",
             "class EventDataPort(EventPort):",
-            "    pass",
+            "    expected_type: type[Any] | None = None",
+            "",
+            "    def send(self, value: Any = None) -> None:",
+            "        if self.expected_type is not None and not isinstance(value, self.expected_type):",
+            "            type_name = self.expected_type.__name__",
+            "            raise TypeError(f'The value for port {self.name!r} must have type {type_name}.')",
+            "        super().send(value)",
             "",
             "",
             "class Clock(Protocol):",
@@ -625,8 +632,8 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
 
     for feature in component_type.features.values():
         if isinstance(feature, Port):
-            port_class = "EventDataPort" if feature.port_category == "event_data" else "EventPort"
-            lines.append(f"        self.{_python_identifier(feature.name)} = {port_class}({feature.name!r})")
+            initializer = _port_initializer(package, feature)
+            lines.append(f"        self.{_python_identifier(feature.name)} = {initializer}")
 
     if implementation:
         for subcomponent in implementation.subcomponents.values():
@@ -664,6 +671,26 @@ def _subcomponent_initializer(package: AADLPackage, subcomponent: Subcomponent) 
     if package.public_types[component_type].category == "data":
         return "None"
     return f"{_python_identifier(component_type)}()"
+
+
+def _port_initializer(package: AADLPackage, port: Port) -> str:
+    if port.port_category != "event_data":
+        return f"EventPort({port.name!r})"
+    expected_type = _runtime_type_expression(package, port.data_type)
+    return f"EventDataPort({port.name!r}, expected_type={expected_type})"
+
+
+def _runtime_type_expression(package: AADLPackage, aadl_type: TypeReference | str | None) -> str:
+    if aadl_type is None:
+        return "None"
+    python_type = _python_type(aadl_type)
+    if python_type in {"bool", "float", "int", "str"}:
+        return python_type
+    local_type = _local_component_type_name(str(aadl_type))
+    component_type = package.public_types.get(local_type)
+    if component_type and component_type.category == "data":
+        return _python_identifier(local_type)
+    return "None"
 
 
 def _local_component_type_name(component_type: str) -> str:
