@@ -25,6 +25,7 @@ class PythonCodegenOptions:
 
 
 TypeRegistry = dict[tuple[str, str], list[tuple[AADLPackage, ComponentType]]]
+TypeBindings = dict[tuple[str, str, str], str]
 
 
 def generate_python_from_aadl(
@@ -48,6 +49,7 @@ def _render_package(
     options: PythonCodegenOptions,
     known_types: TypeRegistry,
 ) -> str:
+    type_bindings = _type_bindings(package, known_types)
     lines = [
         "from __future__ import annotations",
         "",
@@ -59,7 +61,10 @@ def _render_package(
         known = _resolve_external_type(known_types, type_name, category)
         if known is None or known[0] is package:
             continue
-        imports.setdefault(_module_name(known[0].name), set()).add(_python_identifier(known[1].name))
+        imported_name = _python_identifier(known[1].name)
+        binding = type_bindings[_type_key(known)]
+        import_spec = imported_name if binding == imported_name else f"{imported_name} as {binding}"
+        imports.setdefault(_module_name(known[0].name), set()).add(import_spec)
     for module_name, names in sorted(imports.items()):
         lines.append(f"from {module_name} import {', '.join(sorted(names))}")
     lines.extend(["", ""])
@@ -70,7 +75,7 @@ def _render_package(
     for component_type in package.public_types.values():
         if component_type.category != "data":
             implementation = _find_implementation(package, component_type)
-            lines.extend(_render_component(package, component_type, implementation, known_types))
+            lines.extend(_render_component(package, component_type, implementation, known_types, type_bindings))
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -93,6 +98,7 @@ def _render_component(
     component_type: ComponentType,
     implementation: ComponentImplementation | None,
     known_types: TypeRegistry,
+    type_bindings: TypeBindings,
 ) -> list[str]:
     class_name = _python_identifier(component_type.name)
     base_class = {
@@ -119,16 +125,15 @@ def _render_component(
             )
         lines.append("        ])")
         data_types = {
-            _python_identifier(item.name)
+            _python_identifier(item.name): _python_identifier(item.name)
             for item in package.public_types.values()
             if item.category == "data"
         }
-        data_types.update(
-            _python_identifier(known[1].name)
-            for name, category in _referenced_types(package)
-            if category == "data" and (known := _resolve_external_type(known_types, name, category))
-        )
-        bindings = ", ".join(f"{name!r}: {name}" for name in sorted(data_types))
+        for name, category in _referenced_types(package):
+            known = _resolve_external_type(known_types, name, category)
+            if category == "data" and known:
+                data_types[_python_identifier(known[1].name)] = type_bindings[_type_key(known)]
+        bindings = ", ".join(f"{name!r}: {binding}" for name, binding in sorted(data_types.items()))
         lines.append(f"        self._expression_types = {{{bindings}}}")
         operations = ", ".join(
             f"{feature.name!r}: self.{_python_identifier(feature.name)}" for feature in subprograms
@@ -143,13 +148,13 @@ def _render_component(
 
     for feature in component_type.features.values():
         if isinstance(feature, Port):
-            initializer = _port_initializer(package, feature, known_types)
+            initializer = _port_initializer(package, feature, known_types, type_bindings)
             lines.append(f"        self.{_python_identifier(feature.name)} = {initializer}")
 
     if implementation:
         unresolved_subcomponents: set[str] = set()
         for subcomponent in implementation.subcomponents.values():
-            initializer = _subcomponent_initializer(package, subcomponent, known_types)
+            initializer = _subcomponent_initializer(package, subcomponent, known_types, type_bindings)
             if initializer == "None":
                 lines.append(
                     f"        # The subcomponent {subcomponent.name!r} is unresolved. "
@@ -201,6 +206,7 @@ def _subcomponent_initializer(
     package: AADLPackage,
     subcomponent: Subcomponent,
     known_types: TypeRegistry,
+    type_bindings: TypeBindings,
 ) -> str:
     component_type = _local_component_type_name(subcomponent.component_type)
     resolved_type = package.public_types.get(component_type)
@@ -209,7 +215,12 @@ def _subcomponent_initializer(
         resolved_type = known[1]
     if resolved_type is None or resolved_type.category != subcomponent.category:
         return "None"
-    return f"{_python_identifier(component_type)}()"
+    binding = (
+        _python_identifier(component_type)
+        if known is None or known[0] is package
+        else type_bindings[_type_key(known)]
+    )
+    return f"{binding}()"
 
 
 def _referenced_types(package: AADLPackage) -> set[tuple[str, str]]:
@@ -240,6 +251,30 @@ def _referenced_types(package: AADLPackage) -> set[tuple[str, str]]:
     return names
 
 
+def _type_key(known: tuple[AADLPackage, ComponentType]) -> tuple[str, str, str]:
+    return known[0].name, known[1].name, known[1].category
+
+
+def _type_bindings(package: AADLPackage, known_types: TypeRegistry) -> TypeBindings:
+    resolved = {
+        _type_key(known): known
+        for reference, category in _referenced_types(package)
+        if (known := _resolve_external_type(known_types, reference, category)) and known[0] is not package
+    }
+    name_counts: dict[str, int] = {}
+    for _, component_type in resolved.values():
+        name = _python_identifier(component_type.name)
+        name_counts[name] = name_counts.get(name, 0) + 1
+    return {
+        key: (
+            _python_identifier(component_type.name)
+            if name_counts[_python_identifier(component_type.name)] == 1
+            else _python_identifier(f"{source_package.name}_{component_type.name}")
+        )
+        for key, (source_package, component_type) in resolved.items()
+    }
+
+
 def _module_name(package_name: str) -> str:
     name = _python_identifier(package_name).lower()
     return "robo_types" if name == "types" else name
@@ -249,10 +284,11 @@ def _port_initializer(
     package: AADLPackage,
     port: Port,
     known_types: TypeRegistry,
+    type_bindings: TypeBindings,
 ) -> str:
     if port.port_category != "event_data":
         return f"EventPort({port.name!r})"
-    expected_type = _runtime_type_expression(package, port.data_type, known_types)
+    expected_type = _runtime_type_expression(package, port.data_type, known_types, type_bindings)
     return f"EventDataPort({port.name!r}, expected_type={expected_type})"
 
 
@@ -260,6 +296,7 @@ def _runtime_type_expression(
     package: AADLPackage,
     aadl_type: TypeReference | str | None,
     known_types: TypeRegistry,
+    type_bindings: TypeBindings,
 ) -> str:
     if aadl_type is None:
         return "None"
@@ -272,7 +309,11 @@ def _runtime_type_expression(
     if component_type is None and known:
         component_type = known[1]
     if component_type and component_type.category == "data":
-        return _python_identifier(local_type)
+        return (
+            _python_identifier(local_type)
+            if known is None or known[0] is package
+            else type_bindings[_type_key(known)]
+        )
     return "None"
 
 

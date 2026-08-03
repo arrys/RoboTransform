@@ -1223,6 +1223,38 @@ def test_generate_python_from_aadl_honors_qualified_type_names():
     assert "self.ambiguous = None" in source
 
 
+def test_generate_python_from_aadl_aliases_equal_imported_class_names():
+    alpha = AADLPackage(name="Alpha")
+    alpha.public_types["Worker"] = ComponentType(name="Worker", category="process")
+    beta = AADLPackage(name="Beta")
+    beta.public_types["Worker"] = ComponentType(name="Worker", category="process")
+    host = AADLPackage(name="Host")
+    host.public_types["Host"] = ComponentType(name="Host", category="system")
+    host.public_implementations["Host.impl"] = SystemImplementation(
+        name="Host.impl",
+        type_name="Host",
+        subcomponents={
+            "alpha": Subcomponent(
+                name="alpha",
+                category="process",
+                component_type="Alpha::Worker",
+            ),
+            "beta": Subcomponent(
+                name="beta",
+                category="process",
+                component_type="Beta::Worker",
+            ),
+        },
+    )
+
+    source = generate_python_from_aadl([alpha, beta, host])["host.py"]
+
+    assert "from alpha import Worker as Alpha_Worker" in source
+    assert "from beta import Worker as Beta_Worker" in source
+    assert "self.alpha = Alpha_Worker()" in source
+    assert "self.beta = Beta_Worker()" in source
+
+
 def test_generate_python_from_robochart_fixture():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
