@@ -288,6 +288,19 @@ def test_generated_runtime_executes_plain_event_actions():
     assert machine.ready.queue == [None]
 
 
+def test_generated_runtime_reports_unsupported_actions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action = namespace["ActionSpec"](text="-- unsupported action: Unknown;", kind="unsupported")
+    machine = namespace["ThreadStateMachine"](
+        "Idle",
+        [namespace["Transition"](source="Idle", destination="Done", actions=[action])],
+    )
+
+    with pytest.raises(NotImplementedError, match="The runtime does not support this action"):
+        machine.step(machine.enabled()[0])
+
+
 def test_generated_runtime_executes_during_actions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
@@ -1115,6 +1128,8 @@ def test_generate_python_from_aadl_does_not_use_a_wrong_component_category():
     source = generate_python_from_aadl(package)["example.py"]
 
     assert "self.controller = None" in source
+    assert "The subcomponent 'controller' is unresolved." in source
+    assert "The connection 'invalid_connection' is omitted" in source
     assert "self.start = self.controller.start" not in source
 
 
@@ -1174,6 +1189,38 @@ def test_generate_python_from_aadl_resolves_equal_names_by_category():
     assert "from processes import Worker" in source
     assert "from systems import Worker" not in source
     assert "self.worker = Worker()" in source
+
+
+def test_generate_python_from_aadl_honors_qualified_type_names():
+    alpha = AADLPackage(name="Alpha")
+    alpha.public_types["Worker"] = ComponentType(name="Worker", category="process")
+    beta = AADLPackage(name="Beta")
+    beta.public_types["Worker"] = ComponentType(name="Worker", category="process")
+    host = AADLPackage(name="Host")
+    host.public_types["Host"] = ComponentType(name="Host", category="system")
+    host.public_implementations["Host.impl"] = SystemImplementation(
+        name="Host.impl",
+        type_name="Host",
+        subcomponents={
+            "qualified": Subcomponent(
+                name="qualified",
+                category="process",
+                component_type="Alpha::Worker",
+            ),
+            "ambiguous": Subcomponent(
+                name="ambiguous",
+                category="process",
+                component_type="Worker",
+            ),
+        },
+    )
+
+    source = generate_python_from_aadl([alpha, beta, host])["host.py"]
+
+    assert "from alpha import Worker" in source
+    assert "from beta import Worker" not in source
+    assert "self.qualified = Worker()" in source
+    assert "self.ambiguous = None" in source
 
 
 def test_generate_python_from_robochart_fixture():

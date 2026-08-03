@@ -24,7 +24,7 @@ class PythonCodegenOptions:
     runtime_module: str = "runtime"
 
 
-TypeRegistry = dict[tuple[str, str], tuple[AADLPackage, ComponentType]]
+TypeRegistry = dict[tuple[str, str], list[tuple[AADLPackage, ComponentType]]]
 
 
 def generate_python_from_aadl(
@@ -33,11 +33,10 @@ def generate_python_from_aadl(
 ) -> dict[str, str]:
     packages = [aadl_input] if isinstance(aadl_input, AADLPackage) else list(aadl_input)
     options = options or PythonCodegenOptions()
-    known_types = {
-        (name, component_type.category): (package, component_type)
-        for package in packages
-        for name, component_type in package.public_types.items()
-    }
+    known_types: TypeRegistry = {}
+    for package in packages:
+        for name, component_type in package.public_types.items():
+            known_types.setdefault((name, component_type.category), []).append((package, component_type))
     output = {f"{options.runtime_module}.py": render_runtime()}
     for package in packages:
         output[f"{_module_name(package.name)}.py"] = _render_package(package, options, known_types)
@@ -57,10 +56,10 @@ def _render_package(
     ]
     imports: dict[str, set[str]] = {}
     for type_name, category in _referenced_types(package):
-        known = known_types.get((type_name, category))
+        known = _resolve_external_type(known_types, type_name, category)
         if known is None or known[0] is package:
             continue
-        imports.setdefault(_module_name(known[0].name), set()).add(_python_identifier(type_name))
+        imports.setdefault(_module_name(known[0].name), set()).add(_python_identifier(known[1].name))
     for module_name, names in sorted(imports.items()):
         lines.append(f"from {module_name} import {', '.join(sorted(names))}")
     lines.extend(["", ""])
@@ -125,9 +124,9 @@ def _render_component(
             if item.category == "data"
         }
         data_types.update(
-            _python_identifier(name)
+            _python_identifier(known[1].name)
             for name, category in _referenced_types(package)
-            if category == "data" and (name, category) in known_types
+            if category == "data" and (known := _resolve_external_type(known_types, name, category))
         )
         bindings = ", ".join(f"{name!r}: {name}" for name in sorted(data_types))
         lines.append(f"        self._expression_types = {{{bindings}}}")
@@ -151,6 +150,11 @@ def _render_component(
         unresolved_subcomponents: set[str] = set()
         for subcomponent in implementation.subcomponents.values():
             initializer = _subcomponent_initializer(package, subcomponent, known_types)
+            if initializer == "None":
+                lines.append(
+                    f"        # The subcomponent {subcomponent.name!r} is unresolved. "
+                    f"The expected type is {subcomponent.category} {subcomponent.component_type!r}."
+                )
             lines.append(f"        self.{_python_identifier(subcomponent.name)} = {initializer}")
             if initializer == "None":
                 unresolved_subcomponents.add(subcomponent.name)
@@ -161,6 +165,11 @@ def _render_component(
                 if endpoint.component
             }
             if endpoint_components & unresolved_subcomponents:
+                unresolved = ", ".join(sorted(endpoint_components & unresolved_subcomponents))
+                lines.append(
+                    f"        # The connection {connection.name!r} is omitted because "
+                    f"these subcomponents are unresolved: {unresolved}."
+                )
                 continue
             source = _endpoint_expression(connection.source)
             destination = _endpoint_expression(connection.destination)
@@ -195,7 +204,7 @@ def _subcomponent_initializer(
 ) -> str:
     component_type = _local_component_type_name(subcomponent.component_type)
     resolved_type = package.public_types.get(component_type)
-    known = known_types.get((component_type, subcomponent.category))
+    known = _resolve_external_type(known_types, subcomponent.component_type, subcomponent.category)
     if resolved_type is None and known:
         resolved_type = known[1]
     if resolved_type is None or resolved_type.category != subcomponent.category:
@@ -207,25 +216,25 @@ def _referenced_types(package: AADLPackage) -> set[tuple[str, str]]:
     names: set[tuple[str, str]] = set()
     for component_type in package.public_types.values():
         for field in component_type.data_fields:
-            names.add((_local_component_type_name(field.data_type), "data"))
+            names.add((str(field.data_type), "data"))
         for feature in component_type.features.values():
             if isinstance(feature, Port) and feature.data_type:
-                names.add((_local_component_type_name(feature.data_type), "data"))
+                names.add((str(feature.data_type), "data"))
             elif isinstance(feature, SubprogramAccess):
                 names.update(
-                    (_local_component_type_name(parameter.data_type), "data")
+                    (str(parameter.data_type), "data")
                     for parameter in feature.parameters
                 )
                 if feature.return_type:
-                    names.add((_local_component_type_name(feature.return_type), "data"))
+                    names.add((str(feature.return_type), "data"))
     for implementation in package.public_implementations.values():
         if implementation.behavior:
             names.update(
-                (_local_component_type_name(variable.data_type), "data")
+                (str(variable.data_type), "data")
                 for variable in implementation.behavior.variables
             )
         names.update(
-            (_local_component_type_name(subcomponent.component_type), subcomponent.category)
+            (subcomponent.component_type, subcomponent.category)
             for subcomponent in implementation.subcomponents.values()
         )
     return names
@@ -259,7 +268,7 @@ def _runtime_type_expression(
         return python_type
     local_type = _local_component_type_name(str(aadl_type))
     component_type = package.public_types.get(local_type)
-    known = known_types.get((local_type, "data"))
+    known = _resolve_external_type(known_types, str(aadl_type), "data")
     if component_type is None and known:
         component_type = known[1]
     if component_type and component_type.category == "data":
@@ -269,6 +278,18 @@ def _runtime_type_expression(
 
 def _local_component_type_name(component_type: str) -> str:
     return str(component_type).split("::")[-1]
+
+
+def _resolve_external_type(
+    known_types: TypeRegistry,
+    reference: str,
+    category: str,
+) -> tuple[AADLPackage, ComponentType] | None:
+    parts = str(reference).split("::")
+    candidates = known_types.get((parts[-1], category), [])
+    if len(parts) > 1:
+        candidates = [item for item in candidates if item[0].name == parts[-2]]
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def _endpoint_expression(endpoint: ConnectionEndpoint | str) -> str:

@@ -212,6 +212,19 @@ class BehaviorRenderer:
             )]
         if hasattr(statement, "communication"):
             return [self.action(self.communication_to_action(statement.communication), "communication")]
+        if hasattr(statement, "left") and hasattr(statement, "right"):
+            left = self.variable_selection_to_aadl(statement.left)
+            right = self.expression_to_aadl(statement.right)
+            return [self.action(f"{left} := {right};", "assignment")]
+        if hasattr(statement, "operation"):
+            operation = aadl_name(statement.operation)
+            args = ", ".join(self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
+            return [self.action(f"{operation}({args});", "call")]
+        if hasattr(statement, "duration"):
+            duration = self.expression_to_aadl(statement.duration)
+            return [self.action(f"-- wait({duration});", "wait")]
+        if hasattr(statement, "clock"):
+            return [self.action(f"-- reset {aadl_name(statement.clock)};", "clock_reset")]
         return [self.action(f"-- unsupported action: {cls_name};", "unsupported")]
 
     def communication_to_source(self, communication: object) -> str:

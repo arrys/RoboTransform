@@ -1,5 +1,7 @@
 from pathlib import Path
+from types import SimpleNamespace
 
+from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
     _aadl_packages_from_input,
     generate_aadl,
@@ -8,6 +10,28 @@ from robotransform.convert import (
     generate_messages_aadl,
 )
 from robotransform.utils import MapleKStore, Store, parse_robochart, write_output
+
+
+def test_behavior_renderer_maps_structural_statement_variants():
+    renderer = BehaviorRenderer()
+    statements = [
+        SimpleNamespace(
+            left=SimpleNamespace(reference="value", member=None, parameters=None),
+            right="3",
+        ),
+        SimpleNamespace(operation="update", args=["value"]),
+        SimpleNamespace(duration="2"),
+        SimpleNamespace(clock="timer"),
+    ]
+
+    actions = [renderer.statement_to_actions(statement)[0] for statement in statements]
+
+    assert [(action.kind, action.text) for action in actions] == [
+        ("assignment", "value := 3;"),
+        ("call", "update(value);"),
+        ("wait", "-- wait(2);"),
+        ("clock_reset", "-- reset timer;"),
+    ]
 
 
 def test_turtlebot_conversion():

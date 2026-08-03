@@ -234,6 +234,8 @@ class ThreadStateMachine:
         elif action.kind == 'comment':
             for nested_action in action.nested_actions:
                 self._apply_action(nested_action)
+        elif action.kind == 'unsupported':
+            raise NotImplementedError(f'The runtime does not support this action: {action.text}')
         if deadline is not None and self.clock.now() - started_at > deadline:
             raise TimeoutError('The action exceeded its deadline.')
 
