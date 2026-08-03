@@ -94,6 +94,13 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
                 f"exit_actions=[{exit_actions}], during_actions=[{during_actions}]),"
             )
         lines.append("        ])")
+        data_types = [
+            _python_identifier(item.name)
+            for item in package.public_types.values()
+            if item.category == "data"
+        ]
+        bindings = ", ".join(f"{name!r}: {name}" for name in data_types)
+        lines.append(f"        self._expression_types = {{{bindings}}}")
         for variable in implementation.behavior.variables:
             lines.append(f"        self.{_python_identifier(variable.name)} = {_default_value(variable.data_type)}")
     elif base_class in {"Process", "System"}:

@@ -328,6 +328,7 @@ class ThreadStateMachine:
         expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
         expression = _normalize_ranges(expression)
         expression = _normalize_vectors(expression)
+        expression = _normalize_records(expression)
         expression = _normalize_sequences(expression)
         expression = _normalize_set_ranges(expression)
         expression = _normalize_conditionals(expression)
@@ -335,7 +336,8 @@ class ThreadStateMachine:
         expression = _normalize_lets(expression)
         expression = _normalize_logic(expression)
         clocks = {name: name for name in self._clock_resets}
-        names = {**_COLLECTION_FUNCTIONS, **vars(self), **clocks, 'since': self.since}
+        types = getattr(self, '_expression_types', {})
+        names = {**_COLLECTION_FUNCTIONS, **types, **vars(self), **clocks, 'since': self.since}
         return _ExpressionEvaluator(names).evaluate(expression)
 
 
@@ -362,6 +364,22 @@ def _normalize_vectors(text: str) -> str:
     if len(rows) == 1:
         values = f'[{rows[0]}]'
     return _normalize_vectors(text[:match.start()] + values + text[match.end():])
+
+
+def _normalize_records(text: str) -> str:
+    pattern = r'(?P<name>[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*\(\|(?P<body>(?:(?!\(\||\|\)).)*)\|\)'
+    match = re.search(pattern, text, re.DOTALL)
+    if match is None:
+        return text
+    fields: list[str] = []
+    for field in _split_top_level(match.group('body'), ','):
+        definition = re.fullmatch(r'\s*([A-Za-z_]\w*)\s*=\s*(.+)', field, re.DOTALL)
+        if definition is None:
+            return text
+        fields.append(f'{definition.group(1)}={definition.group(2)}')
+    name = match.group('name').replace('::', '__')
+    replacement = f"{name}({', '.join(fields)})"
+    return _normalize_records(text[:match.start()] + replacement + text[match.end():])
 
 
 def _normalize_sequences(text: str) -> str:
@@ -578,8 +596,10 @@ class _ExpressionEvaluator:
             return self.visit(node.value)[self.visit(node.slice)]
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             function = self.names.get(node.func.id)
-            if callable(function) and not node.keywords:
-                return function(*(self.visit(argument) for argument in node.args))
+            if callable(function) and all(keyword.arg is not None for keyword in node.keywords):
+                args = [self.visit(argument) for argument in node.args]
+                kwargs = {keyword.arg: self.visit(keyword.value) for keyword in node.keywords}
+                return function(*args, **kwargs)
         if isinstance(node, ast.Lambda):
             parameter_names = [argument.arg for argument in node.args.args]
             def function(*values: Any) -> Any:

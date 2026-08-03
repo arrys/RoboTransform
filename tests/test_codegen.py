@@ -1,5 +1,6 @@
 import importlib
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -529,6 +530,20 @@ def test_generated_runtime_evaluates_vector_and_matrix_expressions():
     inverse = machine._evaluate("inverse([|4, 7; 2, 6|])")
     assert inverse[0] == pytest.approx([0.6, -0.7])
     assert inverse[1] == pytest.approx([-0.2, 0.4])
+
+
+def test_generated_runtime_constructs_record_expressions():
+    @dataclass
+    class Point:
+        x: int
+        y: int
+
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine._expression_types = {"Point": Point}
+
+    assert machine._evaluate("Point (| x = 1, y = 2 |)") == Point(1, 2)
 
 
 def test_generated_runtime_rejects_invalid_matrix_inverse():
