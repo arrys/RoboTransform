@@ -1097,6 +1097,16 @@ def test_generate_python_from_robochart_fixture():
         compile(source, filename, "exec")
 
 
+@pytest.mark.parametrize("fixture_group", ["screw", "turtlebot"])
+def test_generate_python_compiles_full_fixture_groups(fixture_group: str):
+    datapath = Path(__file__).resolve().parent / "data" / fixture_group
+
+    for fixture in datapath.glob("*.rct"):
+        output = generate_python(fixture)
+        for filename, source in output.items():
+            compile(source, filename, "exec")
+
+
 def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
     fixture = Path(__file__).resolve().parent / "data" / "artificial" / "04_state_machine_basics.rct"
     output = generate_python(parse_robochart(fixture))
