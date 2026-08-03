@@ -24,6 +24,9 @@ class PythonCodegenOptions:
     runtime_module: str = "runtime"
 
 
+TypeRegistry = dict[tuple[str, str], tuple[AADLPackage, ComponentType]]
+
+
 def generate_python_from_aadl(
     aadl_input: AADLPackage | Iterable[AADLPackage],
     options: PythonCodegenOptions | None = None,
@@ -31,7 +34,7 @@ def generate_python_from_aadl(
     packages = [aadl_input] if isinstance(aadl_input, AADLPackage) else list(aadl_input)
     options = options or PythonCodegenOptions()
     known_types = {
-        name: (package, component_type)
+        (name, component_type.category): (package, component_type)
         for package in packages
         for name, component_type in package.public_types.items()
     }
@@ -44,7 +47,7 @@ def generate_python_from_aadl(
 def _render_package(
     package: AADLPackage,
     options: PythonCodegenOptions,
-    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+    known_types: TypeRegistry,
 ) -> str:
     lines = [
         "from __future__ import annotations",
@@ -53,8 +56,8 @@ def _render_package(
         f"from {options.runtime_module} import ActionSpec, EventDataPort, EventPort, GuardSpec, Process, StateSpec, System, ThreadStateMachine, Transition",
     ]
     imports: dict[str, set[str]] = {}
-    for type_name in _referenced_type_names(package):
-        known = known_types.get(type_name)
+    for type_name, category in _referenced_types(package):
+        known = known_types.get((type_name, category))
         if known is None or known[0] is package:
             continue
         imports.setdefault(_module_name(known[0].name), set()).add(_python_identifier(type_name))
@@ -90,7 +93,7 @@ def _render_component(
     package: AADLPackage,
     component_type: ComponentType,
     implementation: ComponentImplementation | None,
-    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+    known_types: TypeRegistry,
 ) -> list[str]:
     class_name = _python_identifier(component_type.name)
     base_class = {
@@ -123,8 +126,8 @@ def _render_component(
         }
         data_types.update(
             _python_identifier(name)
-            for name in _referenced_type_names(package)
-            if name in known_types and known_types[name][1].category == "data"
+            for name, category in _referenced_types(package)
+            if category == "data" and (name, category) in known_types
         )
         bindings = ", ".join(f"{name!r}: {name}" for name in sorted(data_types))
         lines.append(f"        self._expression_types = {{{bindings}}}")
@@ -188,37 +191,41 @@ def _render_component(
 def _subcomponent_initializer(
     package: AADLPackage,
     subcomponent: Subcomponent,
-    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+    known_types: TypeRegistry,
 ) -> str:
     component_type = _local_component_type_name(subcomponent.component_type)
     resolved_type = package.public_types.get(component_type)
-    if resolved_type is None and component_type in known_types:
-        resolved_type = known_types[component_type][1]
+    known = known_types.get((component_type, subcomponent.category))
+    if resolved_type is None and known:
+        resolved_type = known[1]
     if resolved_type is None or resolved_type.category != subcomponent.category:
         return "None"
     return f"{_python_identifier(component_type)}()"
 
 
-def _referenced_type_names(package: AADLPackage) -> set[str]:
-    names: set[str] = set()
+def _referenced_types(package: AADLPackage) -> set[tuple[str, str]]:
+    names: set[tuple[str, str]] = set()
     for component_type in package.public_types.values():
         for field in component_type.data_fields:
-            names.add(_local_component_type_name(field.data_type))
+            names.add((_local_component_type_name(field.data_type), "data"))
         for feature in component_type.features.values():
             if isinstance(feature, Port) and feature.data_type:
-                names.add(_local_component_type_name(feature.data_type))
+                names.add((_local_component_type_name(feature.data_type), "data"))
             elif isinstance(feature, SubprogramAccess):
-                names.update(_local_component_type_name(parameter.data_type) for parameter in feature.parameters)
+                names.update(
+                    (_local_component_type_name(parameter.data_type), "data")
+                    for parameter in feature.parameters
+                )
                 if feature.return_type:
-                    names.add(_local_component_type_name(feature.return_type))
+                    names.add((_local_component_type_name(feature.return_type), "data"))
     for implementation in package.public_implementations.values():
         if implementation.behavior:
             names.update(
-                _local_component_type_name(variable.data_type)
+                (_local_component_type_name(variable.data_type), "data")
                 for variable in implementation.behavior.variables
             )
         names.update(
-            _local_component_type_name(subcomponent.component_type)
+            (_local_component_type_name(subcomponent.component_type), subcomponent.category)
             for subcomponent in implementation.subcomponents.values()
         )
     return names
@@ -232,7 +239,7 @@ def _module_name(package_name: str) -> str:
 def _port_initializer(
     package: AADLPackage,
     port: Port,
-    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+    known_types: TypeRegistry,
 ) -> str:
     if port.port_category != "event_data":
         return f"EventPort({port.name!r})"
@@ -243,7 +250,7 @@ def _port_initializer(
 def _runtime_type_expression(
     package: AADLPackage,
     aadl_type: TypeReference | str | None,
-    known_types: dict[str, tuple[AADLPackage, ComponentType]],
+    known_types: TypeRegistry,
 ) -> str:
     if aadl_type is None:
         return "None"
@@ -252,8 +259,9 @@ def _runtime_type_expression(
         return python_type
     local_type = _local_component_type_name(str(aadl_type))
     component_type = package.public_types.get(local_type)
-    if component_type is None and local_type in known_types:
-        component_type = known_types[local_type][1]
+    known = known_types.get((local_type, "data"))
+    if component_type is None and known:
+        component_type = known[1]
     if component_type and component_type.category == "data":
         return _python_identifier(local_type)
     return "None"

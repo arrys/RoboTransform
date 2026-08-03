@@ -1150,6 +1150,32 @@ def test_generate_python_from_aadl_uses_external_data_types_at_runtime():
     assert "self._expression_types = {'Point': Point}" in source
 
 
+def test_generate_python_from_aadl_resolves_equal_names_by_category():
+    processes = AADLPackage(name="Processes")
+    processes.public_types["Worker"] = ComponentType(name="Worker", category="process")
+    systems = AADLPackage(name="Systems")
+    systems.public_types["Worker"] = ComponentType(name="Worker", category="system")
+    host = AADLPackage(name="Host")
+    host.public_types["Host"] = ComponentType(name="Host", category="system")
+    host.public_implementations["Host.impl"] = SystemImplementation(
+        name="Host.impl",
+        type_name="Host",
+        subcomponents={
+            "worker": Subcomponent(
+                name="worker",
+                category="process",
+                component_type="Worker",
+            )
+        },
+    )
+
+    source = generate_python_from_aadl([processes, systems, host])["host.py"]
+
+    assert "from processes import Worker" in source
+    assert "from systems import Worker" not in source
+    assert "self.worker = Worker()" in source
+
+
 def test_generate_python_from_robochart_fixture():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
