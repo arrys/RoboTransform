@@ -192,6 +192,8 @@ class BehaviorState:
     name: str
     initial: bool = False
     final: bool = False
+    entry_actions: List[BehaviorAction] = field(default_factory=list)
+    exit_actions: List[BehaviorAction] = field(default_factory=list)
     during_actions: List[BehaviorAction] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:

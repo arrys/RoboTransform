@@ -348,6 +348,8 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
             behavior.states.append(BehaviorState(
                 name=state_name,
                 initial=state_name in initial_targets,
+                entry_actions=entry_actions.get(state_name, []),
+                exit_actions=exit_actions.get(state_name, []),
                 during_actions=during_actions.get(state_name, []),
             ))
         if behavior.states and not any(s.initial for s in behavior.states):

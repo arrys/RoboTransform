@@ -250,13 +250,30 @@ def test_generated_runtime_executes_during_actions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
     states = [
-        namespace["StateSpec"]("Parent", [action]),
-        namespace["StateSpec"]("Parent__Child", [action]),
+        namespace["StateSpec"]("Parent", during_actions=[action]),
+        namespace["StateSpec"]("Parent__Child", during_actions=[action]),
     ]
     machine = namespace["ThreadStateMachine"]("Parent__Child", [], states=states)
     machine.count = 0
 
     machine.run_during()
+
+    assert machine.count == 2
+
+
+def test_generated_runtime_enters_initial_states_once():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    states = [
+        namespace["StateSpec"]("Parent", entry_actions=[action]),
+        namespace["StateSpec"]("Parent__Child", entry_actions=[action]),
+    ]
+    machine = namespace["ThreadStateMachine"]("Parent__Child", [], states=states)
+    machine.count = 0
+
+    machine.enter_initial_state()
+    machine.enter_initial_state()
 
     assert machine.count == 2
 
@@ -280,7 +297,38 @@ def test_generate_python_preserves_during_actions():
 
     source = generate_python_from_aadl(package)["example.py"]
 
-    assert "StateSpec(name='Idle', during_actions=[ActionSpec(" in source
+    assert "during_actions=[ActionSpec(" in source
+
+
+def test_generated_thread_runs_initial_entry_actions_after_field_setup():
+    package = AADLPackage(name="Example")
+    package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
+    package.public_implementations["Controller.impl"] = ThreadImplementation(
+        name="Controller.impl",
+        type_name="Controller",
+        behavior=BehaviorSpecification(
+            variables=[BehaviorVariable("count", "Base_Types::Integer")],
+            states=[
+                BehaviorState(
+                    "Idle",
+                    initial=True,
+                    entry_actions=[BehaviorAction("count := count + 1;", "assignment")],
+                )
+            ],
+        ),
+    )
+    output = generate_python_from_aadl(package)
+    runtime_namespace: dict[str, object] = {}
+    exec(output["runtime.py"], runtime_namespace)
+    module_namespace = dict(runtime_namespace)
+    module_source = "\n".join(
+        line for line in output["example.py"].splitlines() if not line.startswith("from runtime import ")
+    )
+    exec(module_source, module_namespace)
+
+    machine = module_namespace["Controller"]()
+
+    assert machine.count == 1
 
 
 def test_generate_python_initializes_behavior_variables():

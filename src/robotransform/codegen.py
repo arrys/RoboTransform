@@ -126,6 +126,8 @@ def _render_runtime() -> str:
             "@dataclass",
             "class StateSpec:",
             "    name: str",
+            "    entry_actions: list[ActionSpec] = field(default_factory=list)",
+            "    exit_actions: list[ActionSpec] = field(default_factory=list)",
             "    during_actions: list[ActionSpec] = field(default_factory=list)",
             "",
             "",
@@ -166,6 +168,7 @@ def _render_runtime() -> str:
             "        self._state_entered_at = self.clock.now()",
             "        clock_names = {name for transition in transitions for name in transition.resets}",
             "        self._clock_resets = {name: self.clock.now() for name in clock_names}",
+            "        self._initial_state_entered = False",
             "",
             "    def enabled(self) -> list[Transition]:",
             "        candidates = [transition for transition in self.transitions if transition.source == self.state]",
@@ -186,17 +189,28 @@ def _render_runtime() -> str:
             "        self.state = transition.destination",
             "        self._state_entered_at = self.clock.now()",
             "",
+            "    def enter_initial_state(self) -> None:",
+            "        if self._initial_state_entered or self.state is None:",
+            "            return",
+            "        for state in self._active_state_specs():",
+            "            for action in state.entry_actions:",
+            "                self._apply_action(action)",
+            "        self._initial_state_entered = True",
+            "",
             "    def run_during(self) -> None:",
             "        if self.state is None:",
             "            return",
+            "        for state in self._active_state_specs():",
+            "            for action in state.during_actions:",
+            "                self._apply_action(action)",
+            "",
+            "    def _active_state_specs(self) -> list[StateSpec]:",
             "        active_states = [",
             "            state for state in self.states",
             "            if state.name == self.state or self.state.startswith(f'{state.name}__')",
             "        ]",
             "        active_states.sort(key=lambda state: state.name.count('__'))",
-            "        for state in active_states:",
-            "            for action in state.during_actions:",
-            "                self._apply_action(action)",
+            "        return active_states",
             "",
             "    def _apply_action(self, action: ActionSpec | str) -> None:",
             "        if isinstance(action, str):",
@@ -620,8 +634,13 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
             lines.append(f"            {transition},")
         lines.append("        ], states=[")
         for state in implementation.behavior.states:
-            actions = ", ".join(_action_literal(action) for action in state.during_actions)
-            lines.append(f"            StateSpec(name={state.name!r}, during_actions=[{actions}]),")
+            entry_actions = ", ".join(_action_literal(action) for action in state.entry_actions)
+            exit_actions = ", ".join(_action_literal(action) for action in state.exit_actions)
+            during_actions = ", ".join(_action_literal(action) for action in state.during_actions)
+            lines.append(
+                f"            StateSpec(name={state.name!r}, entry_actions=[{entry_actions}], "
+                f"exit_actions=[{exit_actions}], during_actions=[{during_actions}]),"
+            )
         lines.append("        ])")
         for variable in implementation.behavior.variables:
             lines.append(f"        self.{_python_identifier(variable.name)} = {_default_value(variable.data_type)}")
@@ -646,6 +665,9 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
                 lines.append(f"        {destination} = {source}")
                 if connection.bidirectional:
                     lines.append(f"        {source} = {destination}")
+
+    if component_type.category == "thread" and implementation and implementation.behavior:
+        lines.append("        self.enter_initial_state()")
 
     subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
     for feature in subprograms:
