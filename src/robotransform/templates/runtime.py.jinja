@@ -369,6 +369,7 @@ def _normalize_expression(text: str) -> str:
     expression = _normalize_set_ranges(expression)
     expression = _normalize_conditionals(expression)
     expression = _normalize_quantifiers(expression)
+    expression = _normalize_definite_descriptions(expression)
     expression = _normalize_lambdas(expression)
     expression = _normalize_lets(expression)
     expression = _normalize_type_operations(expression)
@@ -557,6 +558,39 @@ def _normalize_quantifiers(text: str) -> str:
         f"lambda {parameters}: {header_parts[1]}, lambda {parameters}: {body})"
     )
     return _normalize_quantifiers(text[:match.start()] + replacement + text[body_end:])
+
+
+def _normalize_definite_descriptions(text: str) -> str:
+    match = re.search(r'\bthe\s+', text)
+    if match is None:
+        return text
+    separator = _top_level_character(text, match.end(), '@')
+    if separator is None:
+        return text
+    header_parts = _split_top_level(text[match.end():separator], '|')
+    if len(header_parts) != 2:
+        raise ValueError('The definite description must have a finite domain.')
+    declarations = _split_top_level(header_parts[0], ',')
+    names = [declaration.split(':', 1)[0].strip() for declaration in declarations]
+    conditions = _split_top_level(header_parts[1], ' and ')
+    if len(conditions) == 1:
+        conditions = _split_top_level(header_parts[1], '/\\')
+    domains: dict[str, str] = {}
+    for condition in conditions:
+        domain = re.fullmatch(r'\s*([A-Za-z_]\w*)\s+in\s+(.+?)\s*', condition)
+        if domain and domain.group(1) in names:
+            domains[domain.group(1)] = domain.group(2)
+    if any(name not in domains for name in names):
+        raise ValueError('Each described variable must have a finite domain.')
+    body_end = _top_level_comma(text, separator + 1)
+    body = text[separator + 1:body_end]
+    parameters = ', '.join(names)
+    domain_values = ', '.join(domains[name] for name in names)
+    replacement = (
+        f"_definite_description([{domain_values}], lambda {parameters}: {header_parts[1]}, "
+        f"lambda {parameters}: {body})"
+    )
+    return _normalize_definite_descriptions(text[:match.start()] + replacement + text[body_end:])
 
 
 def _is_sequence_start(text: str, index: int) -> bool:
@@ -840,6 +874,17 @@ def _quantifier(
     return sum(results) == 1
 
 
+def _definite_description(
+    domains: list[Any],
+    condition: Callable[..., bool],
+    result: Callable[..., Any],
+) -> Any:
+    matches = [values for values in itertools.product(*domains) if condition(*values)]
+    if len(matches) != 1:
+        raise ValueError(f'The definite description has {len(matches)} matches instead of one.')
+    return result(*matches[0])
+
+
 def _interval(start: Any, end: Any, left_closed: bool, right_closed: bool) -> _Interval:
     return _Interval(start, end, left_closed, right_closed)
 
@@ -874,6 +919,7 @@ def _inverse(matrix: list[list[float]]) -> list[list[float]]:
 
 _EXPRESSION_FUNCTIONS = {
     '_cast': _cast,
+    '_definite_description': _definite_description,
     '_if_expression': _if_expression,
     '_interval': _interval,
     '_is_type': _is_type,

@@ -586,6 +586,21 @@ def test_generated_runtime_rejects_unbounded_set_comprehensions():
         machine._evaluate("{x: int @ x + 1}")
 
 
+def test_generated_runtime_evaluates_finite_definite_descriptions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+
+    expression = "the x: int | x in values and x == 2 @ x * 10"
+    assert machine._evaluate(expression) == 20
+
+    with pytest.raises(ValueError, match="0 matches"):
+        machine._evaluate("the x: int | x in values and x > 3 @ x")
+    with pytest.raises(ValueError, match="3 matches"):
+        machine._evaluate("the x: int | x in values @ x")
+
+
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
