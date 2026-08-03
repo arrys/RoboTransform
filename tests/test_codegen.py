@@ -321,6 +321,38 @@ def test_generated_runtime_evaluates_robochart_logical_operators():
     assert machine.enabled() == transitions[2:4]
 
 
+def test_generated_runtime_evaluates_collection_functions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.values = [1, 2, 3]
+    machine.other = [4, 5, 6]
+    machine.double = lambda value: value * 2
+    machine.even = lambda value: value % 2 == 0
+    machine.add = lambda left, right: left + right
+
+    assert machine._evaluate("size(values)") == 3
+    assert machine._evaluate("head(values)") == 1
+    assert machine._evaluate("tail(values)") == [2, 3]
+    assert machine._evaluate("front(values)") == [1, 2]
+    assert machine._evaluate("last(values)") == 3
+    assert machine._evaluate("mapSeq(double, values)") == [2, 4, 6]
+    assert machine._evaluate("filter(even, values)") == [2]
+    assert machine._evaluate("foldSeq(add, values, 0)") == 6
+    assert machine._evaluate("zipSeqs(values, other)") == [(1, 4), (2, 5), (3, 6)]
+
+
+def test_generated_runtime_concatenates_collections():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine.left = [1, 2]
+    machine.right = [3, 4]
+
+    assert machine._evaluate("left cat right") == [1, 2, 3, 4]
+    assert machine._evaluate("left ^ right") == [1, 2, 3, 4]
+
+
 def test_generated_runtime_executes_communications_and_calls():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
