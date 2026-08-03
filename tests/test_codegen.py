@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
+
 from robotransform.aadl import (
     AADLPackage,
     BehaviorAction,
@@ -513,6 +515,20 @@ def test_generated_runtime_evaluates_vector_and_matrix_expressions():
     assert machine._evaluate("[|1, 2, 3|]") == [1, 2, 3]
     assert machine._evaluate("[|1, 2; 3, 4|]") == [[1, 2], [3, 4]]
     assert machine._evaluate("transpose([|1, 2; 3, 4|])") == [[1, 3], [2, 4]]
+    inverse = machine._evaluate("inverse([|4, 7; 2, 6|])")
+    assert inverse[0] == pytest.approx([0.6, -0.7])
+    assert inverse[1] == pytest.approx([-0.2, 0.4])
+
+
+def test_generated_runtime_rejects_invalid_matrix_inverse():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    with pytest.raises(ValueError, match="nonempty and square"):
+        machine._evaluate("inverse([|1, 2, 3; 4, 5, 6|])")
+    with pytest.raises(ValueError, match="must not be singular"):
+        machine._evaluate("inverse([|1, 2; 2, 4|])")
 
 
 def test_generated_runtime_concatenates_collections():
