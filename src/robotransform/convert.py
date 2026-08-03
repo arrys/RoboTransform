@@ -17,6 +17,7 @@ from robotransform.aadl import (
     ProcessImplementation,
     Subcomponent,
     SubprogramAccess,
+    SubprogramParameter,
     SystemImplementation,
     ThreadImplementation,
     TypeReference,
@@ -170,7 +171,11 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
     def convert_operation_feature(operation, direction: str = "provides") -> SubprogramAccess:
         wrapped = getattr(operation, "operation", operation)
         name = getattr(wrapped, "name", "operation")
-        return SubprogramAccess(name=aadl_id(name), direction=direction)
+        parameters = [
+            SubprogramParameter(name=aadl_id(parameter.name), data_type=resolve_type(parameter.type))
+            for parameter in getattr(wrapped, "parameters", []) or []
+        ]
+        return SubprogramAccess(name=aadl_id(name), direction=direction, parameters=parameters)
 
     def transition_guard(transition: object) -> BehaviorGuard | None:
         parts: list[str] = []
@@ -440,6 +445,9 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         for ev in getattr(platform, "events", []):
             port = convert_event(ev)
             sys_type.features.setdefault(port.name, port)
+        for operation in getattr(platform, "operations", []):
+            feature = convert_operation_feature(operation)
+            sys_type.features.setdefault(feature.name, feature)
         register_type(sys_type)
 
         sys_impl = SystemImplementation(name=impl_name, type_name=type_name)

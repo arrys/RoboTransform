@@ -18,6 +18,8 @@ from robotransform.aadl import (
     Port,
     ProcessImplementation,
     Subcomponent,
+    SubprogramAccess,
+    SubprogramParameter,
     ThreadImplementation,
     TypeReference,
 )
@@ -306,6 +308,28 @@ def test_generate_python_initializes_behavior_variables():
     assert "self.speed = 0.0" in source
     assert "self.label = ''" in source
     assert "self.sample = None" in source
+
+
+def test_generate_python_emits_typed_operation_stubs():
+    package = AADLPackage(name="Example")
+    package.public_types["Controller"] = ComponentType(
+        name="Controller",
+        category="process",
+        features={
+            "moveTo": SubprogramAccess(
+                name="moveTo",
+                parameters=[
+                    SubprogramParameter("target", "messages::Goal"),
+                    SubprogramParameter("speed", "Base_Types::Float"),
+                ],
+            )
+        },
+    )
+
+    source = generate_python_from_aadl(package)["example.py"]
+
+    assert "def moveTo(self, target: Goal, speed: float) -> None:" in source
+    assert "raise NotImplementedError(\"The operation 'moveTo' is not implemented.\")" in source
 
 
 def test_generated_runtime_evaluates_membership_and_data_access():

@@ -627,8 +627,6 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
         if isinstance(feature, Port):
             port_class = "EventDataPort" if feature.port_category == "event_data" else "EventPort"
             lines.append(f"        self.{_python_identifier(feature.name)} = {port_class}({feature.name!r})")
-        elif isinstance(feature, SubprogramAccess):
-            lines.append(f"        self.{_python_identifier(feature.name)} = self.{_python_identifier(feature.name)}")
 
     if implementation:
         for subcomponent in implementation.subcomponents.values():
@@ -644,7 +642,17 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
 
     subprograms = [feature for feature in component_type.features.values() if isinstance(feature, SubprogramAccess)]
     for feature in subprograms:
-        lines.extend(["", f"    def {_python_identifier(feature.name)}(self, *args, **kwargs):", "        raise NotImplementedError"])
+        parameters = [
+            f"{_python_identifier(parameter.name)}: {_python_type(parameter.data_type)}" for parameter in feature.parameters
+        ]
+        signature = ", ".join(["self", *parameters])
+        return_type = _python_type(feature.return_type) if feature.return_type else "None"
+        message = f"The operation {feature.name!r} is not implemented."
+        lines.extend([
+            "",
+            f"    def {_python_identifier(feature.name)}({signature}) -> {return_type}:",
+            f"        raise NotImplementedError({message!r})",
+        ])
 
     return lines
 

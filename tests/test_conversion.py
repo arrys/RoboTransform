@@ -388,6 +388,27 @@ def test_during_actions_are_preserved_on_behavior_states():
     assert wrapper.nested_actions[0].kind == "assignment"
 
 
+def test_operation_parameter_types_are_preserved_for_codegen():
+    package = parse_robochart(
+        """
+        package TypedOperations
+
+        robotic platform Robot {
+          moveTo(target : real, attempts : int) [terminates]
+        }
+        """
+    )
+
+    aadl_package = generate_aadl_model(package)[0]
+    operation = aadl_package.public_types["Robot"].features["moveTo"]
+
+    assert [parameter.name for parameter in operation.parameters] == ["target", "attempts"]
+    assert [parameter.data_type for parameter in operation.parameters] == [
+        "Base_Types::Float",
+        "Base_Types::Integer",
+    ]
+
+
 def test_generate_aadl_model_preserves_structured_behavior_guards():
     package = parse_robochart(
         """

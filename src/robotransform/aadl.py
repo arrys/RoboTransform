@@ -51,10 +51,18 @@ class SubprogramAccess:
     name: str
     direction: SubprogramAccessDirection = "provides"
     subprogram_type: Optional[str] = None
+    parameters: List["SubprogramParameter"] = field(default_factory=list)
+    return_type: Optional[Union["TypeReference", str]] = None
 
     def to_aadl(self, indent: str = "") -> str:
         subprogram_type = f" {self.subprogram_type}" if self.subprogram_type else ""
         return f"{indent}{self.name}: {self.direction} subprogram access{subprogram_type};"
+
+
+@dataclass
+class SubprogramParameter:
+    name: str
+    data_type: Union["TypeReference", str]
 
 
 Feature = Union[Port, SubprogramAccess]
