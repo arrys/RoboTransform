@@ -88,8 +88,8 @@ Atomic:
   | value=FLOAT
   | value=STRING
   | value=BOOL
-  | expression=RefExp
   | RecordExp
+  | expression=RefExp
   | TypeLit
   | expression=RangeAndParExp
   | ClockExp

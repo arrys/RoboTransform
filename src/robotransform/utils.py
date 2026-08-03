@@ -36,9 +36,11 @@ class Store:
         while stack:
             current_package = stack.pop()
             for imp in current_package.imports:
-                name = imp.name.name.parts[-1]
+                name = imp.name.name.parts[0]
                 path = parent_path / f"{name}.rct"
 
+                if any(str(loaded.name) == name for loaded in visited.values()):
+                    continue
                 if path in visited or path in self.missing_imports:
                     continue
                 if not path.exists():

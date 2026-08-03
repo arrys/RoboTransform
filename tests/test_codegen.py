@@ -28,8 +28,8 @@ from robotransform.aadl import (
     TypeReference,
 )
 from robotransform.codegen import generate_python_from_aadl
-from robotransform.convert import generate_python
-from robotransform.utils import parse_robochart
+from robotransform.convert import generate_aadl_model, generate_python
+from robotransform.utils import find_missing_imports, parse_robochart
 
 
 def _clear_generated_modules(output: dict[str, str]) -> None:
@@ -1387,6 +1387,45 @@ def test_generated_real_fixture_state_machine_executes(
         transition = machine.enabled()[0]
         machine.step(transition)
         assert machine.state == "WaitForSignal"
+
+    _clear_generated_modules(output)
+
+
+def test_navigation_fixture_runs_full_conversion_and_execution(monkeypatch):
+    fixture = Path(__file__).resolve().parent / "data" / "navigation" / "Navigation.rct"
+    missing_import = fixture.parent / "sequence_toolkit.rct"
+
+    assert find_missing_imports(fixture) == [missing_import]
+    packages = generate_aadl_model(fixture)
+    package_names = {package.name for package in packages}
+    assert {"Turtlebot", "Adaptation", "Control", "Types", "mask_functions"} <= package_names
+    plan_package = next(package for package in packages if package.name == "Adaptation_Plan")
+    plan_behavior = plan_package.public_implementations["Adaptation_Plan.impl"].behavior
+    assert plan_behavior is not None
+    assert {variable.name for variable in plan_behavior.variables} >= {"minRotation", "maxRotation"}
+
+    output = generate_python(fixture)
+    assert {"runtime.py", "turtlebot.py", "adaptation.py", "adaptation_execute.py"} <= output.keys()
+    for filename, source in output.items():
+        compile(source, filename, "exec")
+
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        _clear_generated_modules(output)
+        importlib.invalidate_caches()
+        turtlebot = importlib.import_module("turtlebot")
+        system = turtlebot.Turtlebot()
+        assert isinstance(system.ctrl_ref0, turtlebot.Adaptation)
+        assert isinstance(system.ctrl_ref1, turtlebot.Control)
+
+        execute = importlib.import_module("adaptation_execute").Adaptation_Execute()
+        assert execute.state == "Initialise"
+        execute.step(execute.enabled()[0])
+        assert execute.state == "WaitForSignal"
 
     _clear_generated_modules(output)
 

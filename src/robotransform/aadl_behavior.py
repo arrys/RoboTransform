@@ -39,6 +39,9 @@ class BehaviorRenderer:
                 return f"in {self.expression_to_aadl(getattr(expression, 'set', None))}"
             return f"{operator} {self.expression_to_aadl(getattr(expression, 'right', None))}"
         if cls_name in {"DefiniteDescription", "LetExpression", "IfExpression", "TypedExpression"}:
+            rendered_source = source_slice(expression)
+            if rendered_source:
+                return rendered_source
             for attr in ("expression", "left"):
                 value = getattr(expression, attr, None)
                 if value is not None:
@@ -76,6 +79,20 @@ class BehaviorRenderer:
             if args:
                 rendered = f"{rendered}({', '.join(self.expression_to_aadl(arg) for arg in args)})"
             return rendered
+        if cls_name == "RecordExp":
+            rendered_source = source_slice(expression)
+            if rendered_source:
+                return rendered_source
+            record = aadl_qualified_name(getattr(expression, "record", ""))
+            definitions = ", ".join(
+                self.expression_to_aadl(definition)
+                for definition in getattr(expression, "definitions", []) or []
+            )
+            return f"{record} (| {definitions} |)"
+        if cls_name == "FieldDefinition":
+            field = aadl_qualified_name(getattr(expression, "field", ""))
+            value = self.expression_to_aadl(getattr(expression, "value", None))
+            return f"{field} = {value}"
         if cls_name == "QualifiedName":
             return aadl_qualified_name(expression)
         if cls_name == "VariableReference":

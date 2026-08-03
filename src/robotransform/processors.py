@@ -23,12 +23,18 @@ def flatten_product_type(obj):
 
 
 def flatten_variable_list(var_list_obj):
-    flat_vars = []
     for variable in var_list_obj.variables:
         variable.modifier = var_list_obj.modifier
-        flat_vars.append(variable)
-    assert (len(flat_vars) == 1)  # TODO Is this always the case?
-    return flat_vars[0]
+    return var_list_obj.variables
+
+
+def flatten_variables(owner):
+    owner.variables = [
+        variable
+        for declaration in owner.variables
+        for variable in (declaration if isinstance(declaration, list) else [declaration])
+    ]
+    return owner
 
 
 def flatten_vector_type(obj):
@@ -49,6 +55,11 @@ def convert_variable_no_init(variable_no_init):
 
 
 processors = {
+    "ControllerDef": flatten_variables,
+    "Interface": flatten_variables,
+    "OperationDef": flatten_variables,
+    "RoboticPlatformDef": flatten_variables,
+    "StateMachineDef": flatten_variables,
     "ProductType": flatten_product_type,
     "FunctionType": flatten_function_type,
     "VariableList": flatten_variable_list,
