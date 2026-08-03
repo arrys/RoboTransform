@@ -117,6 +117,12 @@ def _render_runtime() -> str:
             "",
             "",
             "@dataclass",
+            "class StateSpec:",
+            "    name: str",
+            "    during_actions: list[ActionSpec] = field(default_factory=list)",
+            "",
+            "",
+            "@dataclass",
             "class Transition:",
             "    source: str",
             "    destination: str",
@@ -139,9 +145,16 @@ def _render_runtime() -> str:
             "",
             "",
             "class ThreadStateMachine:",
-            "    def __init__(self, initial_state: str | None, transitions: list[Transition], clock: Clock | None = None):",
+            "    def __init__(",
+            "        self,",
+            "        initial_state: str | None,",
+            "        transitions: list[Transition],",
+            "        clock: Clock | None = None,",
+            "        states: list[StateSpec] | None = None,",
+            "    ):",
             "        self.state = initial_state",
             "        self.transitions = transitions",
+            "        self.states = states or []",
             "        self.clock = clock or VirtualClock()",
             "        self._state_entered_at = self.clock.now()",
             "        clock_names = {name for transition in transitions for name in transition.resets}",
@@ -165,6 +178,18 @@ def _render_runtime() -> str:
             "            self._apply_action(action)",
             "        self.state = transition.destination",
             "        self._state_entered_at = self.clock.now()",
+            "",
+            "    def run_during(self) -> None:",
+            "        if self.state is None:",
+            "            return",
+            "        active_states = [",
+            "            state for state in self.states",
+            "            if state.name == self.state or self.state.startswith(f'{state.name}__')",
+            "        ]",
+            "        active_states.sort(key=lambda state: state.name.count('__'))",
+            "        for state in active_states:",
+            "            for action in state.during_actions:",
+            "                self._apply_action(action)",
             "",
             "    def _apply_action(self, action: ActionSpec | str) -> None:",
             "        if isinstance(action, str):",
@@ -543,7 +568,7 @@ def _render_package(package: AADLPackage, options: PythonCodegenOptions) -> str:
         "from __future__ import annotations",
         "",
         "from dataclasses import dataclass",
-        f"from {options.runtime_module} import ActionSpec, EventDataPort, EventPort, GuardSpec, Process, System, ThreadStateMachine, Transition",
+        f"from {options.runtime_module} import ActionSpec, EventDataPort, EventPort, GuardSpec, Process, StateSpec, System, ThreadStateMachine, Transition",
         "",
         "",
     ]
@@ -586,6 +611,10 @@ def _render_component(package: AADLPackage, component_type: ComponentType, imple
         lines.append(f"        super().__init__({initial_state!r}, [")
         for transition in transitions:
             lines.append(f"            {transition},")
+        lines.append("        ], states=[")
+        for state in implementation.behavior.states:
+            actions = ", ".join(_action_literal(action) for action in state.during_actions)
+            lines.append(f"            StateSpec(name={state.name!r}, during_actions=[{actions}]),")
         lines.append("        ])")
         for variable in implementation.behavior.variables:
             lines.append(f"        self.{_python_identifier(variable.name)} = {_default_value(variable.data_type)}")

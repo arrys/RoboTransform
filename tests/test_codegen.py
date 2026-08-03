@@ -243,6 +243,44 @@ def test_generated_runtime_executes_plain_event_actions():
     assert machine.ready.queue == [None]
 
 
+def test_generated_runtime_executes_during_actions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    states = [
+        namespace["StateSpec"]("Parent", [action]),
+        namespace["StateSpec"]("Parent__Child", [action]),
+    ]
+    machine = namespace["ThreadStateMachine"]("Parent__Child", [], states=states)
+    machine.count = 0
+
+    machine.run_during()
+
+    assert machine.count == 2
+
+
+def test_generate_python_preserves_during_actions():
+    package = AADLPackage(name="Example")
+    package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
+    package.public_implementations["Controller.impl"] = ThreadImplementation(
+        name="Controller.impl",
+        type_name="Controller",
+        behavior=BehaviorSpecification(
+            states=[
+                BehaviorState(
+                    "Idle",
+                    initial=True,
+                    during_actions=[BehaviorAction("count := count + 1;", "assignment")],
+                )
+            ],
+        ),
+    )
+
+    source = generate_python_from_aadl(package)["example.py"]
+
+    assert "StateSpec(name='Idle', during_actions=[ActionSpec(" in source
+
+
 def test_generate_python_initializes_behavior_variables():
     package = AADLPackage(name="Example")
     package.public_types["Controller"] = ComponentType(name="Controller", category="thread")

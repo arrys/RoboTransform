@@ -221,6 +221,7 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         state_lineage: dict[str, tuple[str, ...]] = {}
         entry_actions: dict[str, list[BehaviorAction]] = {}
         exit_actions: dict[str, list[BehaviorAction]] = {}
+        during_actions: dict[str, list[BehaviorAction]] = {}
         all_transitions: list[tuple[object, tuple[str, ...]]] = []
 
         def register_local(context: tuple[str, ...], raw_name: object, flattened_name: str) -> None:
@@ -241,6 +242,9 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
                     exit = behavior_renderer.body_action_texts(node, "exit")
                     if exit:
                         exit_actions[flat_name] = exit
+                    during = behavior_renderer.body_action_texts(node, "during")
+                    if during:
+                        during_actions[flat_name] = during
                     nested_context = (*context, raw_name)
                     collect_nodes(list(getattr(node, "nodes", []) or []), nested_context)
                     for transition in getattr(node, "transitions", []) or []:
@@ -336,7 +340,11 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
         for var in getattr(sm, "variables", []):
             behavior.variables.append(convert_behavior_variable(var))
         for state_name in behavior_state_names:
-            behavior.states.append(BehaviorState(name=state_name, initial=state_name in initial_targets))
+            behavior.states.append(BehaviorState(
+                name=state_name,
+                initial=state_name in initial_targets,
+                during_actions=during_actions.get(state_name, []),
+            ))
         if behavior.states and not any(s.initial for s in behavior.states):
             behavior.states[0].initial = True
         for final_name in final_names:

@@ -184,6 +184,7 @@ class BehaviorState:
     name: str
     initial: bool = False
     final: bool = False
+    during_actions: List[BehaviorAction] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
         qualifiers = []

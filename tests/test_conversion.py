@@ -365,6 +365,29 @@ def test_action_deadlines_are_attached_to_structured_actions():
     assert actions[1].text == "-- action deadline: 3;"
 
 
+def test_during_actions_are_preserved_on_behavior_states():
+    package = parse_robochart(
+        """
+        package DuringActions
+
+        stm Controller {
+          var count : int
+          initial i0
+          state Idle {
+            during count = count + 1
+          }
+          transition t0 { from i0 to Idle }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    wrapper = behavior.states[0].during_actions[0]
+
+    assert wrapper.text == "-- during: count := count + 1;"
+    assert wrapper.nested_actions[0].kind == "assignment"
+
+
 def test_generate_aadl_model_preserves_structured_behavior_guards():
     package = parse_robochart(
         """
