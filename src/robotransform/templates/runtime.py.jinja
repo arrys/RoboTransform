@@ -351,8 +351,9 @@ class ThreadStateMachine:
         types = getattr(self, '_expression_types', {})
         operations = getattr(self, '_expression_operations', {})
         states = {state.name: state.name for state in self.states}
+        primitives = {'boolean': bool, 'int': int, 'real': float, 'string': str}
         return {
-            **_EXPRESSION_FUNCTIONS, **types, **operations, **vars(self), **clocks, **states,
+            **_EXPRESSION_FUNCTIONS, **primitives, **types, **operations, **vars(self), **clocks, **states,
             'since': self.since, 'sinceEntry': self.since_entry,
         }
 
@@ -370,12 +371,27 @@ def _normalize_expression(text: str) -> str:
     expression = _normalize_quantifiers(expression)
     expression = _normalize_lambdas(expression)
     expression = _normalize_lets(expression)
+    expression = _normalize_type_operations(expression)
     return _normalize_logic(expression)
 
 
 def _guard_parts(expression: str) -> list[str]:
     parts = _split_top_level(expression, ' and ')
     return parts if len(parts) > 1 else _split_top_level(expression, '/\\')
+
+
+def _normalize_type_operations(text: str) -> str:
+    pattern = re.compile(
+        r'(?P<value>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|-?\d+(?:\.\d+)?)\s+'
+        r'(?P<operation>as|is)\s+(?P<type>[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)'
+    )
+
+    def replace(match: re.Match[str]) -> str:
+        helper = '_cast' if match.group('operation') == 'as' else '_is_type'
+        type_name = match.group('type').replace('::', '__')
+        return f"{helper}({match.group('value')}, {type_name})"
+
+    return pattern.sub(replace, text)
 
 
 def _normalize_ranges(text: str) -> str:
@@ -798,6 +814,14 @@ def _if_expression(condition: Any, if_value: Callable[[], Any], else_value: Call
     return if_value() if condition else else_value()
 
 
+def _cast(value: Any, target_type: type[Any]) -> Any:
+    return target_type(value)
+
+
+def _is_type(value: Any, target_type: type[Any]) -> bool:
+    return isinstance(value, target_type)
+
+
 def _let_expression(values: dict[str, Any], body: Callable[..., Any]) -> Any:
     return body(*values.values())
 
@@ -849,8 +873,10 @@ def _inverse(matrix: list[list[float]]) -> list[list[float]]:
 
 
 _EXPRESSION_FUNCTIONS = {
+    '_cast': _cast,
     '_if_expression': _if_expression,
     '_interval': _interval,
+    '_is_type': _is_type,
     '_let_expression': _let_expression,
     '_quantifier': _quantifier,
     '_set_comprehension': _set_comprehension,

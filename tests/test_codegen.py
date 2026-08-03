@@ -682,6 +682,24 @@ def test_generated_runtime_constructs_record_expressions():
     assert received == [(Point(3, 4), [1, 2])]
 
 
+def test_generated_runtime_evaluates_type_operations():
+    @dataclass
+    class Point:
+        x: int
+        y: int
+
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+    machine._expression_types = {"Point": Point}
+    machine.point = Point(1, 2)
+
+    assert machine._evaluate("1 as real") == 1.0
+    assert machine._evaluate("1.9 as int") == 1
+    assert machine._evaluate("point is Point") is True
+    assert machine._evaluate("point.x is real") is False
+
+
 def test_generated_runtime_evaluates_tuple_expressions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
