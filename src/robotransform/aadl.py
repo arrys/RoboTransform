@@ -163,6 +163,7 @@ class BehaviorAction:
     condition: Optional[str] = None
     then_actions: List["BehaviorAction"] = field(default_factory=list)
     else_actions: List["BehaviorAction"] = field(default_factory=list)
+    nested_actions: List["BehaviorAction"] = field(default_factory=list)
 
     def to_aadl(self) -> str:
         return self.text

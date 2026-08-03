@@ -251,12 +251,41 @@ def test_generate_aadl_model_preserves_conditional_action_branches():
     )
 
     behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
-    action = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+    wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+    action = wrapper.nested_actions[0]
 
+    assert wrapper.kind == "comment"
     assert action.kind == "if"
     assert action.condition == "ready"
     assert action.then_actions[0].text == "result := 1;"
     assert action.else_actions[0].text == "result := 2;"
+
+
+def test_state_actions_keep_structured_runtime_actions():
+    package = parse_robochart(
+        """
+        package StateActions
+
+        stm Controller {
+          event result : int
+          var value : int
+          initial i0
+          state Idle {}
+          state Active {
+            entry result!value
+          }
+          transition t0 { from i0 to Idle }
+          transition t1 { from Idle to Active }
+        }
+        """
+    )
+
+    behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
+    wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
+
+    assert wrapper.to_aadl() == "-- entry: result!value;"
+    assert wrapper.nested_actions[0].kind == "communication"
+    assert wrapper.nested_actions[0].text == "-- send result!value;"
 
 
 def test_generate_aadl_model_preserves_structured_behavior_guards():

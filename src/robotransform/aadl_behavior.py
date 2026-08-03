@@ -261,6 +261,12 @@ class BehaviorRenderer:
             return f"wait({self.expression_to_aadl(getattr(statement, 'duration', None))})"
         if cls_name == "ClockReset":
             return f"#{aadl_name(getattr(statement, 'clock', ''))}"
+        if cls_name == "IfStmt":
+            condition = self.expression_to_aadl(getattr(statement, "expression", None))
+            then_source = self.statement_to_source(getattr(statement, "then", None))
+            else_statement = getattr(statement, "else", None)
+            else_source = f" else {self.statement_to_source(else_statement)}" if else_statement else ""
+            return f"if {condition} then {then_source}{else_source} end"
         return ""
 
     def body_action_texts(self, state: object, keyword: str) -> list[BehaviorAction]:
@@ -275,13 +281,14 @@ class BehaviorRenderer:
             if keyword == "during" and node_name != "DuringAction":
                 continue
             statement = getattr(action_node, "action", None)
-            actions = self.statement_to_actions(statement)
-            if any(action.kind == "if" for action in actions):
-                structured_actions.extend(actions)
-                continue
             rendered = self.statement_to_source(statement)
             if rendered:
-                structured_actions.append(self.action(f"-- {keyword}: {rendered};", "comment", rendered))
+                structured_actions.append(BehaviorAction(
+                    text=f"-- {keyword}: {rendered};",
+                    kind="comment",
+                    source=rendered,
+                    nested_actions=self.statement_to_actions(statement),
+                ))
         if structured_actions:
             return structured_actions
 

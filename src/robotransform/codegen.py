@@ -112,6 +112,7 @@ def _render_runtime() -> str:
             "    condition: str | None = None",
             "    then_actions: list[ActionSpec] = field(default_factory=list)",
             "    else_actions: list[ActionSpec] = field(default_factory=list)",
+            "    nested_actions: list[ActionSpec] = field(default_factory=list)",
             "",
             "",
             "@dataclass",
@@ -181,6 +182,9 @@ def _render_runtime() -> str:
             "            branch = action.then_actions if self._evaluate(action.condition) else action.else_actions",
             "            for branch_action in branch:",
             "                self._apply_action(branch_action)",
+            "        elif action.kind == 'comment':",
+            "            for nested_action in action.nested_actions:",
+            "                self._apply_action(nested_action)",
             "",
             "    def _apply_assignment(self, text: str) -> None:",
             "        if ':=' not in text:",
@@ -520,6 +524,7 @@ def _action_literal(action: BehaviorAction | str) -> str:
     if isinstance(action, BehaviorAction):
         then_actions = ", ".join(_action_literal(item) for item in action.then_actions)
         else_actions = ", ".join(_action_literal(item) for item in action.else_actions)
+        nested_actions = ", ".join(_action_literal(item) for item in action.nested_actions)
         return (
             "ActionSpec("
             f"text={action.to_aadl()!r}, "
@@ -527,7 +532,8 @@ def _action_literal(action: BehaviorAction | str) -> str:
             f"source={action.source!r}, "
             f"condition={action.condition!r}, "
             f"then_actions=[{then_actions}], "
-            f"else_actions=[{else_actions}]"
+            f"else_actions=[{else_actions}], "
+            f"nested_actions=[{nested_actions}]"
             ")"
         )
     return f"ActionSpec(text={action!r})"

@@ -193,6 +193,36 @@ def test_generated_runtime_executes_conditional_actions():
     assert machine.result == 2
 
 
+def test_generated_runtime_executes_actions_nested_in_comments():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    action_type = namespace["ActionSpec"]
+    machine = namespace["ThreadStateMachine"](
+        "Idle",
+        [
+            namespace["Transition"](
+                source="Idle",
+                destination="Done",
+                actions=[
+                    action_type(
+                        text="-- entry: result!value;",
+                        kind="comment",
+                        nested_actions=[
+                            action_type(text="-- send result!value;", kind="communication"),
+                        ],
+                    )
+                ],
+            )
+        ],
+    )
+    machine.result = namespace["EventDataPort"]("result")
+    machine.value = 4
+
+    machine.step(machine.enabled()[0])
+
+    assert machine.result.receive() == 4
+
+
 def test_generate_python_initializes_behavior_variables():
     package = AADLPackage(name="Example")
     package.public_types["Controller"] = ComponentType(name="Controller", category="thread")
