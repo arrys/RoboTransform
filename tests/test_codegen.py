@@ -1107,6 +1107,16 @@ def test_generate_python_compiles_full_fixture_groups(fixture_group: str):
             compile(source, filename, "exec")
 
 
+def test_generate_python_path_loads_imported_packages():
+    fixture = Path(__file__).resolve().parent / "data" / "turtlebot" / "Turtlebot.rct"
+
+    output = generate_python(fixture)
+
+    assert "turtlebot.py" in output
+    assert "types.py" in output
+    assert "class Turtlebot(System):" in output["turtlebot.py"]
+
+
 def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
     fixture = Path(__file__).resolve().parent / "data" / "artificial" / "04_state_machine_basics.rct"
     output = generate_python(parse_robochart(fixture))

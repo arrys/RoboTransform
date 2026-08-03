@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TypeAlias
 
 from robotransform.aadl import (
@@ -31,9 +32,9 @@ from robotransform.codegen import generate_python_from_aadl
 from robotransform.concepts import ControllerDef, Event, Module, Package, RoboticPlatformDef, StateMachineDef, Variable
 from robotransform.filters import type_to_aadl_type
 from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
-from robotransform.utils import Store, get_template
+from robotransform.utils import Store, get_template, parse_robochart
 
-RoboChartInput: TypeAlias = Package | Store
+RoboChartInput: TypeAlias = Package | Store | Path | str
 
 
 def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
@@ -607,6 +608,10 @@ def robocart_package_to_aadl_full(rc_pkg: Package) -> AADLPackage:
 
 
 def _aadl_packages_from_input(rc_input: RoboChartInput) -> tuple[list[Package], list[AADLPackage]]:
+    if isinstance(rc_input, Path):
+        rc_input = Store((rc_input,))
+    elif isinstance(rc_input, str):
+        rc_input = parse_robochart(rc_input)
     if isinstance(rc_input, Store):
         robo_packages = list(rc_input.load().values())
         packages = [robocart_package_to_aadl_full(pkg) for pkg in robo_packages]
