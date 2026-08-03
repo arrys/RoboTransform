@@ -507,6 +507,17 @@ def test_generated_runtime_evaluates_set_expressions():
     assert machine._evaluate("2 in {1 to 3}") is True
 
 
+def test_generated_runtime_evaluates_interval_membership():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    assert machine._evaluate("1 in [1, 3]") is True
+    assert machine._evaluate("1 in (1, 3]") is False
+    assert machine._evaluate("3 in [1, 3)") is False
+    assert machine._evaluate("2 in (1, 3)") is True
+
+
 def test_generated_runtime_evaluates_vector_and_matrix_expressions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)

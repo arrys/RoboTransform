@@ -33,6 +33,19 @@ class EventDataPort(EventPort):
         super().send(value)
 
 
+@dataclass(frozen=True)
+class _Interval:
+    start: Any
+    end: Any
+    left_closed: bool
+    right_closed: bool
+
+    def __contains__(self, value: Any) -> bool:
+        left = value >= self.start if self.left_closed else value > self.start
+        right = value <= self.end if self.right_closed else value < self.end
+        return left and right
+
+
 class Clock(Protocol):
     def now(self) -> float: ...
 
@@ -313,6 +326,7 @@ class ThreadStateMachine:
 
     def _evaluate(self, text: str) -> Any:
         expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
+        expression = _normalize_ranges(expression)
         expression = _normalize_vectors(expression)
         expression = _normalize_sequences(expression)
         expression = _normalize_set_ranges(expression)
@@ -323,6 +337,20 @@ class ThreadStateMachine:
         clocks = {name: name for name in self._clock_resets}
         names = {**_COLLECTION_FUNCTIONS, **vars(self), **clocks, 'since': self.since}
         return _ExpressionEvaluator(names).evaluate(expression)
+
+
+def _normalize_ranges(text: str) -> str:
+    pattern = re.compile(
+        r'(?<![\w\]\)])(?P<left>[\[(])(?!\|)\s*(?P<start>[^,\[\]]+?)\s*,\s*'
+        r'(?P<end>[^,\[\]]+?)\s*(?<!\|)(?P<right>[\])])'
+    )
+
+    def replace(match: re.Match[str]) -> str:
+        left_closed = match.group('left') == '['
+        right_closed = match.group('right') == ']'
+        return f"_interval({match.group('start')}, {match.group('end')}, {left_closed}, {right_closed})"
+
+    return pattern.sub(replace, text)
 
 
 def _normalize_vectors(text: str) -> str:
@@ -632,6 +660,10 @@ def _let_expression(values: dict[str, Any], body: Callable[..., Any]) -> Any:
     return body(*values.values())
 
 
+def _interval(start: Any, end: Any, left_closed: bool, right_closed: bool) -> _Interval:
+    return _Interval(start, end, left_closed, right_closed)
+
+
 def _transpose(matrix: list[list[Any]]) -> list[list[Any]]:
     if not matrix:
         return []
@@ -662,6 +694,7 @@ def _inverse(matrix: list[list[float]]) -> list[list[float]]:
 
 _COLLECTION_FUNCTIONS = {
     '_if_expression': _if_expression,
+    '_interval': _interval,
     '_let_expression': _let_expression,
     '_set_range': _set_range,
     'size': len,
