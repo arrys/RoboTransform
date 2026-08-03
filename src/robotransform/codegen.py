@@ -140,10 +140,20 @@ def _render_component(
             lines.append(f"        self.{_python_identifier(feature.name)} = {initializer}")
 
     if implementation:
+        unresolved_subcomponents: set[str] = set()
         for subcomponent in implementation.subcomponents.values():
             initializer = _subcomponent_initializer(package, subcomponent, known_types)
             lines.append(f"        self.{_python_identifier(subcomponent.name)} = {initializer}")
+            if initializer == "None":
+                unresolved_subcomponents.add(subcomponent.name)
         for connection in implementation.connections:
+            endpoint_components = {
+                endpoint.component
+                for endpoint in (connection.source, connection.destination)
+                if endpoint.component
+            }
+            if endpoint_components & unresolved_subcomponents:
+                continue
             source = _endpoint_expression(connection.source)
             destination = _endpoint_expression(connection.destination)
             if source and destination:
@@ -179,9 +189,7 @@ def _subcomponent_initializer(
     resolved_type = package.public_types.get(component_type)
     if resolved_type is None and component_type in known_types:
         resolved_type = known_types[component_type][1]
-    if resolved_type is None:
-        return "None"
-    if resolved_type.category == "data":
+    if resolved_type is None or resolved_type.category != subcomponent.category:
         return "None"
     return f"{_python_identifier(component_type)}()"
 

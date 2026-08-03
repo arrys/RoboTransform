@@ -23,12 +23,18 @@ from robotransform.aadl import (
     Subcomponent,
     SubprogramAccess,
     SubprogramParameter,
+    SystemImplementation,
     ThreadImplementation,
     TypeReference,
 )
 from robotransform.codegen import generate_python_from_aadl
 from robotransform.convert import generate_python
 from robotransform.utils import parse_robochart
+
+
+def _clear_generated_modules(output: dict[str, str]) -> None:
+    for filename in output:
+        sys.modules.pop(Path(filename).stem, None)
 
 
 def test_generate_python_from_aadl_thread_behavior():
@@ -1084,6 +1090,34 @@ def test_generate_python_from_aadl_wires_connection_endpoints():
     assert "self.worker.start = self.start" in output["example.py"]
 
 
+def test_generate_python_from_aadl_does_not_use_a_wrong_component_category():
+    package = AADLPackage(name="Example")
+    package.public_types["Example"] = ComponentType(name="Example", category="system")
+    package.public_implementations["Example.impl"] = SystemImplementation(
+        name="Example.impl",
+        type_name="Example",
+        subcomponents={
+            "controller": Subcomponent(
+                name="controller",
+                category="process",
+                component_type="Example",
+            )
+        },
+        connections=[
+            Connection(
+                name="invalid_connection",
+                source=ConnectionEndpoint(component="controller", feature="start"),
+                destination=ConnectionEndpoint(feature="start"),
+            )
+        ],
+    )
+
+    source = generate_python_from_aadl(package)["example.py"]
+
+    assert "self.controller = None" in source
+    assert "self.start = self.controller.start" not in source
+
+
 def test_generate_python_from_robochart_fixture():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
@@ -1128,8 +1162,7 @@ def test_generated_imported_package_files_import(monkeypatch):
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
-        sys.modules.pop("runtime", None)
-        sys.modules.pop("turtlebot", None)
+        _clear_generated_modules(output)
         importlib.invalidate_caches()
         generated = importlib.import_module("turtlebot")
 
@@ -1137,8 +1170,26 @@ def test_generated_imported_package_files_import(monkeypatch):
 
         assert isinstance(system.Turtlebot, generated.Turtlebot_Platform)
 
-    sys.modules.pop("runtime", None)
-    sys.modules.pop("turtlebot", None)
+    _clear_generated_modules(output)
+
+
+def test_generated_screw_package_files_import(monkeypatch):
+    fixture = Path(__file__).resolve().parent / "data" / "screw" / "ScrewDetection.rct"
+    output = generate_python(fixture)
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        _clear_generated_modules(output)
+        importlib.invalidate_caches()
+        generated = importlib.import_module("screwdetection")
+        system = generated.ScrewDetection()
+
+        assert isinstance(system.UR5WithCamera, generated.UR5WithCamera)
+
+    _clear_generated_modules(output)
 
 
 def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
