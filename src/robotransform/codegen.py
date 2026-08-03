@@ -46,7 +46,7 @@ def _render_runtime() -> str:
             "import time",
             "",
             "from dataclasses import dataclass, field",
-            "from typing import Any, Callable, Protocol",
+            "from typing import Any, Protocol",
             "",
             "",
             "@dataclass",

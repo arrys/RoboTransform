@@ -1,4 +1,7 @@
+import importlib
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from robotransform.aadl import (
     AADLPackage,
@@ -476,3 +479,28 @@ def test_generate_python_from_robochart_fixture():
     assert "class Adaptation_Execute(ThreadStateMachine):" in output["adaptation_execute.py"]
     for filename, source in output.items():
         compile(source, filename, "exec")
+
+
+def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
+    fixture = Path(__file__).resolve().parent / "data" / "artificial" / "04_state_machine_basics.rct"
+    output = generate_python(parse_robochart(fixture))
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, source in output.items():
+            (generated_path / filename).write_text(source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        sys.modules.pop("runtime", None)
+        sys.modules.pop("artificialstatemachine", None)
+        importlib.invalidate_caches()
+        generated = importlib.import_module("artificialstatemachine")
+        machine = generated.DriveLoop()
+
+        machine.start.send()
+        machine.step(machine.enabled()[0])
+
+        assert machine.state == "Moving"
+        assert machine.speed == 10
+
+    sys.modules.pop("runtime", None)
+    sys.modules.pop("artificialstatemachine", None)
