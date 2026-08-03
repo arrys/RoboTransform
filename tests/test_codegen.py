@@ -454,9 +454,12 @@ def test_generated_runtime_evaluates_conditional_expressions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.ready = True
+    machine.values = [1, 2, 3]
 
     assert machine._evaluate("if ready then 1 else 2 end") == 1
     assert machine._evaluate("if ready then if false then 1 else 2 end else 3 end") == 2
+    expression = "mapSeq(lambda x : int @ if x > 1 then x else 0 end, values)"
+    assert machine._evaluate(expression) == [0, 2, 3]
 
 
 def test_generated_runtime_evaluates_collection_functions():

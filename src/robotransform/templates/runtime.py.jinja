@@ -315,6 +315,7 @@ class ThreadStateMachine:
         expression = re.sub(r'\b(true|false)\b', lambda match: match.group(1).title(), text)
         expression = _normalize_sequences(expression)
         expression = _normalize_set_ranges(expression)
+        expression = _normalize_conditionals(expression)
         expression = _normalize_lambdas(expression)
         expression = _normalize_logic(expression)
         clocks = {name: name for name in self._clock_resets}
@@ -343,6 +344,30 @@ def _normalize_sequences(text: str) -> str:
 def _normalize_set_ranges(text: str) -> str:
     pattern = r'\{\s*([^{}]+?)\s+to\s+([^{}]+?)\s*\}'
     return re.sub(pattern, r'_set_range(\1, \2)', text)
+
+
+def _normalize_conditionals(text: str) -> str:
+    stack: list[list[int | None]] = []
+    for match in re.finditer(r'\b(if|then|else|end)\b', text):
+        keyword = match.group()
+        if keyword == 'if':
+            stack.append([match.start(), None, None, None, None])
+        elif not stack:
+            continue
+        elif keyword == 'then':
+            stack[-1][1:3] = [match.start(), match.end()]
+        elif keyword == 'else':
+            stack[-1][3:5] = [match.start(), match.end()]
+        else:
+            start, then_start, then_end, else_start, else_end = stack.pop()
+            if None in (start, then_start, then_end, else_start, else_end):
+                continue
+            condition = text[start + 2:then_start]
+            if_value = text[then_end:else_start]
+            else_value = text[else_end:match.start()]
+            replacement = f'_if_expression({condition}, lambda: {if_value}, lambda: {else_value})'
+            return _normalize_conditionals(text[:start] + replacement + text[match.end():])
+    return text
 
 
 def _is_sequence_start(text: str, index: int) -> bool:
@@ -388,10 +413,6 @@ def _top_level_comma(text: str, start: int) -> int:
 
 def _normalize_logic(text: str) -> str:
     text = _normalize_groups(text)
-    conditional = _conditional_parts(text)
-    if conditional is not None:
-        condition, if_value, else_value = conditional
-        return f'({_normalize_logic(if_value)} if {_normalize_logic(condition)} else {_normalize_logic(else_value)})'
     equivalence = _split_top_level(text, ' iff ')
     if len(equivalence) > 1:
         return ' == '.join(f'({_normalize_logic(part)})' for part in equivalence)
@@ -403,41 +424,6 @@ def _normalize_logic(text: str) -> str:
         return result
     text = text.replace(r'\/', ' or ').replace('/\\', ' and ')
     return re.sub(r'\bcat\b', '+', text)
-
-
-def _conditional_parts(text: str) -> tuple[str, str, str] | None:
-    stripped = text.strip()
-    if not stripped.startswith('if '):
-        return None
-    depth = 0
-    then_end = else_start = else_end = None
-    for match in re.finditer(r'\b(if|then|else|end)\b', stripped):
-        keyword = match.group()
-        if keyword == 'if':
-            depth += 1
-        elif keyword == 'end':
-            depth -= 1
-            if depth == 0:
-                else_end = match.start()
-                if stripped[match.end():].strip():
-                    return None
-                break
-        elif keyword == 'then' and depth == 1 and then_end is None:
-            then_end = match.start()
-            else_start = match.end()
-        elif keyword == 'else' and depth == 1:
-            else_end = match.start()
-            break
-    if then_end is None or else_start is None or else_end is None:
-        return None
-    tail = stripped[else_end:]
-    end_match = re.search(r'\bend\s*$', tail)
-    if end_match is None:
-        return None
-    condition = stripped[3:then_end]
-    if_value = stripped[else_start:else_end]
-    else_value = tail[:end_match.start()].removeprefix('else')
-    return condition, if_value, else_value
 
 
 def _normalize_groups(text: str) -> str:
@@ -588,7 +574,12 @@ def _set_range(start: int, end: int) -> set[int]:
     return set(range(start, end + step, step))
 
 
+def _if_expression(condition: Any, if_value: Callable[[], Any], else_value: Callable[[], Any]) -> Any:
+    return if_value() if condition else else_value()
+
+
 _COLLECTION_FUNCTIONS = {
+    '_if_expression': _if_expression,
     '_set_range': _set_range,
     'size': len,
     'head': _head,
