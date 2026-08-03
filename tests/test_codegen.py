@@ -505,6 +505,16 @@ def test_generated_runtime_evaluates_set_expressions():
     assert machine._evaluate("2 in {1 to 3}") is True
 
 
+def test_generated_runtime_evaluates_vector_and_matrix_expressions():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    assert machine._evaluate("[|1, 2, 3|]") == [1, 2, 3]
+    assert machine._evaluate("[|1, 2; 3, 4|]") == [[1, 2], [3, 4]]
+    assert machine._evaluate("transpose([|1, 2; 3, 4|])") == [[1, 3], [2, 4]]
+
+
 def test_generated_runtime_concatenates_collections():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
