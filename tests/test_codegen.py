@@ -1,3 +1,4 @@
+import builtins
 import importlib
 import sys
 from dataclasses import dataclass
@@ -30,6 +31,15 @@ from robotransform.aadl import (
 from robotransform.codegen import generate_python_from_aadl
 from robotransform.convert import generate_aadl_model, generate_python
 from robotransform.utils import find_missing_imports, parse_robochart
+
+_RUNTIME_TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "templates" / "runtime.py.jinja"
+
+
+def exec(source: object, namespace: dict[str, object]) -> None:
+    """Execute generated runtimes with their template filename for coverage attribution."""
+    if isinstance(source, str) and "class ThreadStateMachine:" in source and "class EventPort:" in source:
+        source = compile(source, _RUNTIME_TEMPLATE, "exec")
+    builtins.exec(source, namespace)
 
 
 def _clear_generated_modules(output: dict[str, str]) -> None:
@@ -604,6 +614,16 @@ def test_generated_runtime_evaluates_let_expressions():
     assert machine._evaluate("let x == 1, y == 2 @ x + y") == 3
     expression = "let mapped == mapSeq(lambda x : int @ x * 2, values) @ head(mapped)"
     assert machine._evaluate(expression) == 2
+
+
+def test_generated_runtime_evaluates_let_with_multi_argument_lambda():
+    namespace: dict[str, object] = {}
+    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    machine = namespace["ThreadStateMachine"]("Idle", [])
+
+    expression = "let add == lambda x : int, y : int @ x + y, value == 3 @ add(value, 4)"
+
+    assert machine._evaluate(expression) == 7
 
 
 def test_generated_runtime_evaluates_finite_quantifiers():
@@ -1423,7 +1443,24 @@ def test_navigation_fixture_runs_full_conversion_and_execution(monkeypatch):
         assert isinstance(system.ctrl_ref1, turtlebot.Control)
 
         execute = importlib.import_module("adaptation_execute").Adaptation_Execute()
+        types = importlib.import_module("robo_types")
         assert execute.state == "Initialise"
+        execute.step(execute.enabled()[0])
+        assert execute.state == "WaitForSignal"
+
+        directions = types.SpinConfig([], 8.0)
+        execute.directions.send(directions)
+        execute.executePlan.send()
+        execute.step(execute.enabled()[0])
+        assert execute.state == "SendOutputs"
+        assert execute.directions_var is directions
+        assert execute.get_directions.receive() is None
+        assert execute.spinConfig.receive() is directions
+        assert not execute.executePlan.queue
+
+        execute.step(execute.enabled()[0])
+        assert execute.state == "FinishAdaptation"
+        assert execute.adaptationCompleted.receive() is None
         execute.step(execute.enabled()[0])
         assert execute.state == "WaitForSignal"
 

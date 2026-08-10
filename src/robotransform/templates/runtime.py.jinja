@@ -631,7 +631,7 @@ def _normalize_lets(text: str) -> str:
     separator = _top_level_character(text, match.end(), '@')
     if separator is None:
         return text
-    declarations = _split_top_level(text[match.end():separator], ',')
+    declarations = _split_let_declarations(text[match.end():separator])
     names: list[str] = []
     values: list[str] = []
     for declaration in declarations:
@@ -645,6 +645,18 @@ def _normalize_lets(text: str) -> str:
     pairs = ', '.join(f'{name!r}: {value}' for name, value in zip(names, values, strict=True))
     replacement = f"_let_expression({{{pairs}}}, lambda {', '.join(names)}: {body})"
     return _normalize_lets(text[:match.start()] + replacement + text[body_end:])
+
+
+def _split_let_declarations(text: str) -> list[str]:
+    declarations: list[str] = []
+    for part in _split_top_level(text, ','):
+        if re.match(r'^[A-Za-z_]\w*\s*==', part):
+            declarations.append(part)
+        elif declarations:
+            declarations[-1] += f', {part}'
+        else:
+            declarations.append(part)
+    return declarations
 
 
 def _top_level_character(text: str, start: int, target: str) -> int | None:
