@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from robotransform.codegen import generate_python_from_aadl
+from robotransform.codegen import PythonCodegenOptions, generate_python_from_aadl
 from robotransform.convert import (
     generate_aadl,
     generate_aadl_bundle,
     generate_aadl_files,
     generate_aadl_model,
     generate_aadl_trace_files,
+    generate_dot,
     generate_logical_aadl,
     generate_messages_aadl,
     generate_python,
@@ -40,6 +41,7 @@ __all__: tuple[str, ...] = (
     "ExtractedFunction",
     "MapleKStore",
     "MissingImportError",
+    "PythonCodegenOptions",
     "RoboChartExtraction",
     "SourceReference",
     "Store",
@@ -54,6 +56,7 @@ __all__: tuple[str, ...] = (
     "generate_aadl_files",
     "generate_aadl_model",
     "generate_aadl_trace_files",
+    "generate_dot",
     "generate_logical_aadl",
     "generate_messages_aadl",
     "generate_python",

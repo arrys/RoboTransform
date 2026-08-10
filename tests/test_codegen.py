@@ -28,7 +28,7 @@ from robotransform.aadl import (
     ThreadImplementation,
     TypeReference,
 )
-from robotransform.codegen import generate_python_from_aadl
+from robotransform.codegen import PythonCodegenOptions, generate_python_from_aadl
 from robotransform.convert import generate_aadl_model, generate_python
 from robotransform.utils import find_missing_imports, parse_robochart
 
@@ -495,6 +495,27 @@ def test_generate_python_emits_typed_operation_stubs():
     assert "def moveTo(self, target: Goal, speed: float) -> None:" in source
     assert "operation = self._operations.get('moveTo')" in source
     assert "raise NotImplementedError(\"The operation 'moveTo' is not implemented.\")" in source
+
+
+def test_generate_python_can_emit_operation_placeholders():
+    package = AADLPackage(name="Example")
+    component = ComponentType(name="Controller", category="thread")
+    component.features["moveTo"] = SubprogramAccess(
+        name="moveTo",
+        parameters=[SubprogramParameter("target", "messages::Goal")],
+    )
+    package.public_types[component.name] = component
+
+    source = generate_python_from_aadl(
+        package,
+        PythonCodegenOptions(operation_placeholders=True),
+    )["example.py"]
+
+    assert "# <robotransform:operation name='moveTo'>" in source
+    assert "# Replace this statement with the operation implementation." in source
+    assert "# </robotransform:operation>" in source
+    assert "operation = self._operations.get('moveTo')" not in source
+    compile(source, "example.py", "exec")
 
 
 def test_generated_operation_callbacks_execute(monkeypatch):

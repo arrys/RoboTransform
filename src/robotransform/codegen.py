@@ -22,6 +22,7 @@ from robotransform.runtime_codegen import render_runtime
 @dataclass(frozen=True)
 class PythonCodegenOptions:
     runtime_module: str = "runtime"
+    operation_placeholders: bool = False
 
 
 TypeRegistry = dict[tuple[str, str], list[tuple[AADLPackage, ComponentType]]]
@@ -75,7 +76,7 @@ def _render_package(
     for component_type in package.public_types.values():
         if component_type.category != "data":
             implementation = _find_implementation(package, component_type)
-            lines.extend(_render_component(package, component_type, implementation, known_types, type_bindings))
+            lines.extend(_render_component(package, component_type, implementation, known_types, type_bindings, options))
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -99,6 +100,7 @@ def _render_component(
     implementation: ComponentImplementation | None,
     known_types: TypeRegistry,
     type_bindings: TypeBindings,
+    options: PythonCodegenOptions,
 ) -> list[str]:
     class_name = _python_identifier(component_type.name)
     base_class = {
@@ -198,14 +200,21 @@ def _render_component(
         return_type = _python_type(feature.return_type) if feature.return_type else "None"
         message = f"The operation {feature.name!r} is not implemented."
         arguments = ", ".join(_python_identifier(parameter.name) for parameter in feature.parameters)
-        lines.extend([
-            "",
-            f"    def {_python_identifier(feature.name)}({signature}) -> {return_type}:",
-            f"        operation = self._operations.get({feature.name!r})",
-            "        if not callable(operation):",
-            f"            raise NotImplementedError({message!r})",
-            f"        return operation({arguments})",
-        ])
+        lines.extend(["", f"    def {_python_identifier(feature.name)}({signature}) -> {return_type}:"])
+        if options.operation_placeholders:
+            lines.extend([
+                f"        # <robotransform:operation name={feature.name!r}>",
+                "        # Replace this statement with the operation implementation.",
+                f"        raise NotImplementedError({message!r})",
+                "        # </robotransform:operation>",
+            ])
+        else:
+            lines.extend([
+                f"        operation = self._operations.get({feature.name!r})",
+                "        if not callable(operation):",
+                f"            raise NotImplementedError({message!r})",
+                f"        return operation({arguments})",
+            ])
 
     return lines
 

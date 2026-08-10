@@ -5,6 +5,7 @@ from pathlib import Path
 
 import arklog
 
+from robotransform.codegen import PythonCodegenOptions
 from robotransform.convert import generate_aadl, generate_python
 from robotransform.utils import MissingImportError
 
@@ -23,6 +24,11 @@ def main() -> None:
         help="Path to an RCT file.",
     )
     parser.add_argument("--python", action="store_true", help="Generate Python files.")
+    parser.add_argument(
+        "--operation-placeholders",
+        action="store_true",
+        help="Generate editable placeholder regions for operation implementations.",
+    )
     parser.add_argument("--output", type=Path, help="Directory for generated Python files.")
     parser.add_argument(
         "--strict-imports",
@@ -35,9 +41,15 @@ def main() -> None:
         parser.error(f"The input path does not exist: {args.path.resolve()}.")
     if args.output and not args.python:
         parser.error("The --output option requires --python.")
+    if args.operation_placeholders and not args.python:
+        parser.error("The --operation-placeholders option requires --python.")
     try:
         if args.python:
-            files = generate_python(args.path, strict_imports=args.strict_imports)
+            files = generate_python(
+                args.path,
+                strict_imports=args.strict_imports,
+                options=PythonCodegenOptions(operation_placeholders=args.operation_placeholders),
+            )
             if args.output:
                 _write_python(args.output, files)
             else:

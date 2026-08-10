@@ -9,6 +9,7 @@ from robotransform import (
     find_missing_imports,
     generate_aadl_bundle,
     generate_aadl_files,
+    generate_dot,
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
@@ -630,14 +631,42 @@ def test_aadl_bundle_includes_nested_state_trace_sidecar():
         and value["target_state"] == ["Recovering", "Backoff"]
     )
 
-    assert trace["schema_version"] == 1
+    assert trace["schema_version"] == 2
     assert trace["aadl_file"] == "ArtificialNestedTiming.aadl"
+    summary = trace["state_machines"]["ArtificialNestedTiming::RecoveryLoop.impl"]
+    assert summary["max_nesting_depth"] == 1
+    assert summary["states_by_depth"] == {"0": 2, "1": 2}
     assert state["source_file"] == fixture.name
+    assert state["aadl_name"] == "Recovering__Attempt"
     assert state["robochart_path"] == ["Recovering", "Attempt"]
     assert state["parent"] == "Recovering"
+    assert state["parent_path"] == ["Recovering"]
+    assert state["ancestors"] == ["Recovering"]
     assert state["nesting_depth"] == 1
     assert transition["scope"] == ["Recovering"]
+    assert transition["source_depth"] == 1
+    assert transition["target_depth"] == 1
+    assert transition["depth_change"] == 0
+    assert transition["common_ancestor"] == ["Recovering"]
+    assert transition["exited_states"] == [["Recovering", "Attempt"]]
+    assert transition["entered_states"] == [["Recovering", "Backoff"]]
     assert transition["source_line"] > 0
+
+
+def test_generate_dot_renders_state_machine_and_nested_depth_tooltip():
+    fixture = Path(__file__).parent / "data" / "artificial" / "07_nested_states_timing.rct"
+
+    files = generate_dot(fixture)
+    source = files["ArtificialNestedTiming_RecoveryLoop_impl.dot"]
+
+    assert 'digraph "ArtificialNestedTiming::RecoveryLoop.impl"' in source
+    assert '"__start" -> "Nominal";' in source
+    assert '"Recovering__Attempt" -> "Recovering__Backoff"' in source
+    assert 'tooltip="RoboChart path: Recovering/Attempt; depth: 1;' in source
+    assert 'subgraph "cluster_Recovering"' in source
+    assert 'label="Nested in Recovering"' in source
+    assert 'label="t' in source
+    assert "depth 1 -> 1" in source
 
 
 def test_nested_state_transitions_preserve_crossed_entry_and_exit_actions():

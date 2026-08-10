@@ -73,10 +73,12 @@ state machines. The AADL remains standard and OSATE-compatible; the JSON maps
 flattened states and generated transition identifiers back to their RoboChart
 source.
 
-Each state entry records its source file, line, column and byte offsets, its
-original hierarchical path, parent, and nesting depth. Each transition entry
-records the same source location together with its local scope and original
-source and target state paths. For example::
+Each state entry records its source file, line, column and source offsets, its
+AADL name, original hierarchical path, complete ancestor chain, parent path,
+and zero-based nesting depth. Each transition entry records the same source
+location together with its local scope, original source and target state paths,
+source and target depths, depth change, common ancestor, and the exact state
+paths exited and entered. For example::
 
    {
      "ArtificialNestedTiming::RecoveryLoop.impl.Recovering__Attempt": {
@@ -84,11 +86,19 @@ source and target state paths. For example::
        "source_file": "07_nested_states_timing.rct",
        "source_line": 12,
        "source_column": 5,
+       "aadl_name": "Recovering__Attempt",
        "robochart_path": ["Recovering", "Attempt"],
        "parent": "Recovering",
+       "parent_path": ["Recovering"],
+       "ancestors": ["Recovering"],
        "nesting_depth": 1
      }
    }
+
+The sidecar also contains a ``state_machines`` summary for every Behavior
+Annex implementation. It reports state and transition counts, maximum nesting
+depth, and the number of states at each depth. This makes unexpectedly deep or
+heavily flattened state machines visible without walking every element.
 
 Use ``generate_aadl_files`` when only AADL model units are wanted, or
 ``generate_aadl_trace_files`` when only the JSON sidecars are needed.

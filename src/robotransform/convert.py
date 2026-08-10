@@ -30,7 +30,7 @@ from robotransform.aadl import (
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_messages import render_messages
-from robotransform.codegen import generate_python_from_aadl
+from robotransform.codegen import PythonCodegenOptions, generate_python_from_aadl
 from robotransform.concepts import (
     ControllerDef,
     Event,
@@ -411,6 +411,13 @@ def robocart_package_to_aadl_full(
             dst = resolve_transition_endpoint(getattr(t, "target", ""), context)
             dst = initial_leaf(dst)
             if src in behavior_state_name_set and dst in terminal_state_name_set:
+                source_path = state_paths.get(src, (src,))
+                target_path = state_paths.get(dst, (dst,))
+                common_depth = 0
+                for source_part, target_part in zip(source_path, target_path, strict=False):
+                    if source_part != target_part:
+                        break
+                    common_depth += 1
                 guard = transition_guard(t)
                 actions = transition_actions(src, dst, t)
                 deadline = None
@@ -439,8 +446,20 @@ def robocart_package_to_aadl_full(
                             **_source_trace(t),
                             "kind": "transition",
                             "scope": list(context),
-                            "source_state": list(state_paths.get(src, (src,))),
-                            "target_state": list(state_paths.get(dst, (dst,))),
+                            "source_state": list(source_path),
+                            "target_state": list(target_path),
+                            "source_depth": len(source_path) - 1,
+                            "target_depth": len(target_path) - 1,
+                            "depth_change": len(target_path) - len(source_path),
+                            "common_ancestor": list(source_path[:common_depth]),
+                            "exited_states": [
+                                list(source_path[:depth])
+                                for depth in range(len(source_path), common_depth, -1)
+                            ],
+                            "entered_states": [
+                                list(target_path[:depth])
+                                for depth in range(common_depth + 1, len(target_path) + 1)
+                            ],
                         },
                     )
                 )
@@ -471,8 +490,11 @@ def robocart_package_to_aadl_full(
                 trace={
                     **_source_trace(state_nodes[state_name]),
                     "kind": "state",
+                    "aadl_name": state_name,
                     "robochart_path": list(state_paths[state_name]),
                     "parent": state_paths[state_name][-2] if len(state_paths[state_name]) > 1 else None,
+                    "parent_path": list(state_paths[state_name][:-1]),
+                    "ancestors": list(state_paths[state_name][:-1]),
                     "nesting_depth": len(state_paths[state_name]) - 1,
                 },
             ))
@@ -485,8 +507,11 @@ def robocart_package_to_aadl_full(
                 trace={
                     **_source_trace(state_nodes[final_name]),
                     "kind": "state",
+                    "aadl_name": final_name,
                     "robochart_path": list(state_paths[final_name]),
                     "parent": state_paths[final_name][-2] if len(state_paths[final_name]) > 1 else None,
+                    "parent_path": list(state_paths[final_name][:-1]),
+                    "ancestors": list(state_paths[final_name][:-1]),
                     "nesting_depth": len(state_paths[final_name]) - 1,
                 },
             ))
@@ -798,11 +823,20 @@ def generate_aadl_files(rc_input: RoboChartInput, *, strict_imports: bool = Fals
 
 def _package_trace(package: AADLPackage) -> dict[str, object]:
     elements: dict[str, object] = {}
+    state_machines: dict[str, object] = {}
     for implementation in package.public_implementations.values():
         behavior = implementation.behavior
         if behavior is None:
             continue
         prefix = f"{package.name}::{implementation.name}"
+        depths = [int(state.trace.get("nesting_depth", 0)) for state in behavior.states if state.trace]
+        depth_counts = {str(depth): depths.count(depth) for depth in sorted(set(depths))}
+        state_machines[prefix] = {
+            "state_count": len(depths),
+            "transition_count": sum(bool(transition.trace) for transition in behavior.transitions),
+            "max_nesting_depth": max(depths, default=0),
+            "states_by_depth": depth_counts,
+        }
         for state in behavior.states:
             if state.trace:
                 elements[f"{prefix}.{state.name}"] = state.trace
@@ -810,9 +844,10 @@ def _package_trace(package: AADLPackage) -> dict[str, object]:
             if transition.trace:
                 elements[f"{prefix}.t{index}"] = transition.trace
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "aadl_file": f"{package.name}.aadl",
         "package": package.name,
+        "state_machines": state_machines,
         "elements": elements,
     }
 
@@ -843,5 +878,20 @@ def generate_aadl_bundle(rc_input: RoboChartInput, *, strict_imports: bool = Fal
     return output
 
 
-def generate_python(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
-    return generate_python_from_aadl(generate_aadl_model(rc_input, strict_imports=strict_imports))
+def generate_python(
+    rc_input: RoboChartInput,
+    *,
+    strict_imports: bool = False,
+    options: PythonCodegenOptions | None = None,
+) -> dict[str, str]:
+    return generate_python_from_aadl(
+        generate_aadl_model(rc_input, strict_imports=strict_imports),
+        options=options,
+    )
+
+
+def generate_dot(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
+    """Generate Graphviz DOT diagrams for RoboChart state machines."""
+    from robotransform.dot import generate_dot_from_aadl
+
+    return generate_dot_from_aadl(generate_aadl_model(rc_input, strict_imports=strict_imports))
