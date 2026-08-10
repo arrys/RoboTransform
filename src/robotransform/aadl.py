@@ -203,6 +203,7 @@ class BehaviorState:
     entry_actions: List[BehaviorAction] = field(default_factory=list)
     exit_actions: List[BehaviorAction] = field(default_factory=list)
     during_actions: List[BehaviorAction] = field(default_factory=list)
+    trace: dict[str, object] = field(default_factory=dict)
 
     def to_aadl(self, indent: str = "", complete: bool = False) -> str:
         qualifiers = []
@@ -224,6 +225,7 @@ class BehaviorTransition:
     actions: List[Union[BehaviorAction, str]] = field(default_factory=list)
     deadline: Optional[str] = None
     resets: List[str] = field(default_factory=list)
+    trace: dict[str, object] = field(default_factory=dict)
 
     def to_aadl(
         self,

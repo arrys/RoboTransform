@@ -1,9 +1,15 @@
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from robotransform import MissingImportError, find_missing_imports, generate_aadl_files
+from robotransform import (
+    MissingImportError,
+    find_missing_imports,
+    generate_aadl_bundle,
+    generate_aadl_files,
+)
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
     _aadl_packages_from_input,
@@ -607,6 +613,31 @@ def test_nested_states_are_flattened_into_behavior_states():
     assert states["Parent__ChildA"].initial
     assert behavior.initial_state == "Parent__ChildA"
     assert ("Parent__ChildA", "Parent__ChildB") in transitions
+
+
+def test_aadl_bundle_includes_nested_state_trace_sidecar():
+    fixture = Path(__file__).parent / "data" / "artificial" / "07_nested_states_timing.rct"
+
+    bundle = generate_aadl_bundle(fixture)
+    trace = json.loads(bundle["ArtificialNestedTiming.trace.json"])
+    elements = trace["elements"]
+    state = elements["ArtificialNestedTiming::RecoveryLoop.impl.Recovering__Attempt"]
+    transition = next(
+        value
+        for key, value in elements.items()
+        if key.startswith("ArtificialNestedTiming::RecoveryLoop.impl.t")
+        and value["source_state"] == ["Recovering", "Attempt"]
+        and value["target_state"] == ["Recovering", "Backoff"]
+    )
+
+    assert trace["schema_version"] == 1
+    assert trace["aadl_file"] == "ArtificialNestedTiming.aadl"
+    assert state["source_file"] == fixture.name
+    assert state["robochart_path"] == ["Recovering", "Attempt"]
+    assert state["parent"] == "Recovering"
+    assert state["nesting_depth"] == 1
+    assert transition["scope"] == ["Recovering"]
+    assert transition["source_line"] > 0
 
 
 def test_nested_state_transitions_preserve_crossed_entry_and_exit_actions():

@@ -64,6 +64,35 @@ transition crosses: child-to-child transitions use child actions, while
 transitions entering or leaving a parent include the parent entry or exit action
 where applicable.
 
+Traceability Sidecars
+=====================
+
+``generate_aadl_bundle`` produces the split AADL files together with one
+``<Package>.trace.json`` sidecar for every package containing Behavior Annex
+state machines. The AADL remains standard and OSATE-compatible; the JSON maps
+flattened states and generated transition identifiers back to their RoboChart
+source.
+
+Each state entry records its source file, line, column and byte offsets, its
+original hierarchical path, parent, and nesting depth. Each transition entry
+records the same source location together with its local scope and original
+source and target state paths. For example::
+
+   {
+     "ArtificialNestedTiming::RecoveryLoop.impl.Recovering__Attempt": {
+       "kind": "state",
+       "source_file": "07_nested_states_timing.rct",
+       "source_line": 12,
+       "source_column": 5,
+       "robochart_path": ["Recovering", "Attempt"],
+       "parent": "Recovering",
+       "nesting_depth": 1
+     }
+   }
+
+Use ``generate_aadl_files`` when only AADL model units are wanted, or
+``generate_aadl_trace_files`` when only the JSON sidecars are needed.
+
 Rendering
 =========
 

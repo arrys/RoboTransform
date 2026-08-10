@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import TypeAlias
@@ -45,6 +46,25 @@ from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_
 from robotransform.utils import Store, get_template, parse_robochart
 
 RoboChartInput: TypeAlias = Package | Store | Path | str
+
+
+def _source_trace(node: object) -> dict[str, object]:
+    root = node
+    while getattr(root, "parent", None) is not None:
+        root = root.parent
+    text = str(getattr(root, "_source_text", ""))
+    start = int(getattr(node, "_tx_position", 0))
+    end = int(getattr(node, "_tx_position_end", start))
+    line = text.count("\n", 0, start) + 1
+    line_start = text.rfind("\n", 0, start) + 1
+    path = getattr(root, "_source_path", None)
+    return {
+        "source_file": Path(path).name if path else None,
+        "source_line": line,
+        "source_column": start - line_start + 1,
+        "source_start": start,
+        "source_end": end,
+    }
 
 
 def robocart_package_to_aadl_full(
@@ -269,6 +289,8 @@ def robocart_package_to_aadl_full(
         initial_names_by_context: dict[tuple[str, ...], set[str]] = {}
         local_targets_by_context: dict[tuple[str, ...], dict[str, str]] = {}
         state_lineage: dict[str, tuple[str, ...]] = {}
+        state_paths: dict[str, tuple[str, ...]] = {}
+        state_nodes: dict[str, object] = {}
         entry_actions: dict[str, list[BehaviorAction]] = {}
         exit_actions: dict[str, list[BehaviorAction]] = {}
         during_actions: dict[str, list[BehaviorAction]] = {}
@@ -286,6 +308,8 @@ def robocart_package_to_aadl_full(
                     state_names.append(flat_name)
                     register_local(context, raw_name, flat_name)
                     state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
+                    state_paths[flat_name] = (*context, raw_name)
+                    state_nodes[flat_name] = node
                     entry = behavior_renderer.body_action_texts(node, "entry")
                     if entry:
                         entry_actions[flat_name] = entry
@@ -307,12 +331,16 @@ def robocart_package_to_aadl_full(
                     final_names.add(flat_name)
                     register_local(context, raw_name, flat_name)
                     state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
+                    state_paths[flat_name] = (*context, str(raw_name))
+                    state_nodes[flat_name] = node
                 elif node_type in {"Junction", "ProbabilisticJunction"}:
                     raw_name = getattr(node, "name", "")
                     flat_name = scoped_name((*context, str(raw_name)))
                     junction_names.add(flat_name)
                     register_local(context, raw_name, flat_name)
                     state_lineage[flat_name] = (*[scoped_name(context[:i]) for i in range(1, len(context) + 1)], flat_name)
+                    state_paths[flat_name] = (*context, str(raw_name))
+                    state_nodes[flat_name] = node
 
         def resolve_transition_endpoint(value: object, context: tuple[str, ...]) -> str:
             name = local_name(value)
@@ -407,6 +435,13 @@ def robocart_package_to_aadl_full(
                         actions=actions,
                         deadline=deadline,
                         resets=resets,
+                        trace={
+                            **_source_trace(t),
+                            "kind": "transition",
+                            "scope": list(context),
+                            "source_state": list(state_paths.get(src, (src,))),
+                            "target_state": list(state_paths.get(dst, (dst,))),
+                        },
                     )
                 )
 
@@ -433,11 +468,28 @@ def robocart_package_to_aadl_full(
                 entry_actions=entry_actions.get(state_name, []),
                 exit_actions=exit_actions.get(state_name, []),
                 during_actions=during_actions.get(state_name, []),
+                trace={
+                    **_source_trace(state_nodes[state_name]),
+                    "kind": "state",
+                    "robochart_path": list(state_paths[state_name]),
+                    "parent": state_paths[state_name][-2] if len(state_paths[state_name]) > 1 else None,
+                    "nesting_depth": len(state_paths[state_name]) - 1,
+                },
             ))
         if behavior.states and not any(s.initial for s in behavior.states):
             behavior.states[0].initial = True
         for final_name in final_names:
-            behavior.states.append(BehaviorState(name=final_name, final=True))
+            behavior.states.append(BehaviorState(
+                name=final_name,
+                final=True,
+                trace={
+                    **_source_trace(state_nodes[final_name]),
+                    "kind": "state",
+                    "robochart_path": list(state_paths[final_name]),
+                    "parent": state_paths[final_name][-2] if len(state_paths[final_name]) > 1 else None,
+                    "nesting_depth": len(state_paths[final_name]) - 1,
+                },
+            ))
         behavior.transitions.extend(transitions)
         thread_impl.behavior = behavior
 
@@ -741,6 +793,53 @@ def generate_aadl_files(rc_input: RoboChartInput, *, strict_imports: bool = Fals
             for package in packages
         }
     )
+    return output
+
+
+def _package_trace(package: AADLPackage) -> dict[str, object]:
+    elements: dict[str, object] = {}
+    for implementation in package.public_implementations.values():
+        behavior = implementation.behavior
+        if behavior is None:
+            continue
+        prefix = f"{package.name}::{implementation.name}"
+        for state in behavior.states:
+            if state.trace:
+                elements[f"{prefix}.{state.name}"] = state.trace
+        for index, transition in enumerate(behavior.transitions):
+            if transition.trace:
+                elements[f"{prefix}.t{index}"] = transition.trace
+    return {
+        "schema_version": 1,
+        "aadl_file": f"{package.name}.aadl",
+        "package": package.name,
+        "elements": elements,
+    }
+
+
+def generate_aadl_trace_files(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
+    """Generate JSON sidecars mapping AADL behavior elements to RoboChart source."""
+    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
+    return {
+        f"{package.name}.trace.json": json.dumps(_package_trace(package), indent=2) + "\n"
+        for package in packages
+        if any(implementation.behavior for implementation in package.public_implementations.values())
+    }
+
+
+def generate_aadl_bundle(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
+    """Generate split AADL model units together with RoboChart trace sidecars."""
+    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
+    output = {"messages.aadl": render_messages(robo_packages, packages)}
+    output.update({
+        f"{package.name}.aadl": get_template("logical").render(packages=[package])
+        for package in packages
+    })
+    output.update({
+        f"{package.name}.trace.json": json.dumps(_package_trace(package), indent=2) + "\n"
+        for package in packages
+        if any(implementation.behavior for implementation in package.public_implementations.values())
+    })
     return output
 
 
