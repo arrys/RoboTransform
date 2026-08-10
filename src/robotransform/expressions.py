@@ -136,7 +136,7 @@ class Name(Expr):
 
     def to_python_ast(self) -> ast.expr:
         if self.name == "<>":
-            return ast.Constant(None)
+            return ast.List(elts=[], ctx=ast.Load())
         return _qualified_name_ast(self.name)
 
 
@@ -182,7 +182,7 @@ class BinaryOp(Expr):
             "/": ast.Div(),
             "%": ast.Mod(),
             "cat": ast.Add(),
-            "^": ast.Pow(),
+            "^": ast.Add(),
         }
         return ast.BinOp(left=self.left.to_python_ast(), op=binary_operators[self.op], right=self.right.to_python_ast())
 
@@ -378,7 +378,11 @@ class RecordExpr(Expr):
     fields: tuple[tuple[str, Expr], ...]
 
     def to_python_ast(self) -> ast.expr:
-        return _helper_call(_python_name(self.record), [ast.Dict(keys=[ast.Constant(name) for name, _ in self.fields], values=[value.to_python_ast() for _, value in self.fields])])
+        return ast.Call(
+            func=ast.Name(id=_python_name(self.record), ctx=ast.Load()),
+            args=[],
+            keywords=[ast.keyword(arg=name, value=value.to_python_ast()) for name, value in self.fields],
+        )
 
 
 @dataclass(frozen=True)
@@ -414,7 +418,7 @@ class EqualDelim(Expr):
     values: tuple[Expr, ...]
 
     def to_python_ast(self) -> ast.expr:
-        return _helper_call("robo_equal_delim", [ast.List(elts=[value.to_python_ast() for value in self.values], ctx=ast.Load())])
+        return ast.List(elts=[value.to_python_ast() for value in self.values], ctx=ast.Load())
 
 
 class ExpressionParser:
@@ -567,7 +571,11 @@ class ExpressionParser:
         if self.match("<"):
             values: tuple[Expr, ...] = ()
             if not self.match(">"):
-                values = self.parse_expression_list(">")
+                sequence_values = [self.parse_typed()]
+                while self.match(","):
+                    sequence_values.append(self.parse_typed())
+                self.expect(">")
+                values = tuple(sequence_values)
             return EqualDelim(values)
         if self.current.kind == "ID":
             return self.parse_ref_or_record_or_type_literal()

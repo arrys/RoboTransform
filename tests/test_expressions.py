@@ -32,7 +32,9 @@ def test_parse_expression_builds_project_ast():
         ("left => right", "not left or right"),
         ("left iff right", "left == right"),
         ("items cat more", "items + more"),
-        ("2 ^ 3", "2 ** 3"),
+        ("2 ^ 3", "2 + 3"),
+        ("<>", "[]"),
+        ("<laserScanToMask(data)>", "[laserScanToMask(data)]"),
         ("f(1, x).value[2]", "f(1, x).value[2]"),
         ("if ready then value else fallback end", "value if ready else fallback"),
         ("{1, 2, 3}", "{1, 2, 3}"),
@@ -41,7 +43,7 @@ def test_parse_expression_builds_project_ast():
         ("[|1, 2; 3, 4|]", "[[1, 2], [3, 4]]"),
         ("inverse(matrix)", "robo_inverse(matrix)"),
         ("since(timer)", "robo_since('timer')"),
-        ("R(| field = value |)", "R({'field': value})"),
+        ("R(| field = value |)", "R(field=value)"),
     ],
 )
 def test_expression_to_python_source(source, python_source):

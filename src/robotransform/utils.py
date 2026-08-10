@@ -118,6 +118,7 @@ def parse_robochart(source: Path | str) -> Package:
     data = source.read_text() if isinstance(source, Path) else source
     model = metamodel.model_from_str(data)
     model._source_text = data
+    model._source_path = source.resolve() if isinstance(source, Path) else None
     return model
 
 
