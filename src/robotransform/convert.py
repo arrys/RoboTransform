@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import TypeAlias
 
@@ -664,6 +665,22 @@ def robocart_package_to_aadl_full(
 
     for mod in getattr(rc_pkg, "modules", []):
         ensure_module(mod)
+
+    rendered_elements = "\n".join(
+        element.to_aadl()
+        for collection in (
+            aadl_pkg.public_types,
+            aadl_pkg.public_implementations,
+            aadl_pkg.private_types,
+            aadl_pkg.private_implementations,
+        )
+        for element in collection.values()
+    )
+    aadl_pkg.with_packages = [
+        package
+        for package in aadl_pkg.with_packages
+        if re.search(rf"(?<![A-Za-z0-9_]){re.escape(package)}::", rendered_elements)
+    ]
 
     return aadl_pkg
 

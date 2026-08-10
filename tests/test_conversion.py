@@ -112,7 +112,7 @@ def test_navigation_conversion_matches_checked_in_aadl():
     assert "package Adaptation_Analyse" in logical
     assert "package Adaptation_Execute" in logical
     assert "package mask_functions" in logical
-    assert "with Base_Types, messages, Adaptation, Control, Types;" in logical
+    assert "with Base_Types, Adaptation, Control;" in files["Turtlebot.aadl"]
     assert "ctrl_ref0: process Adaptation::Adaptation;" in logical
     assert "ctrl_ref1: process Control::Control;" in logical
     assert "Turtlebot_lidar_to_ctrl_ref1_lidar: port Turtlebot.lidar -> ctrl_ref1.lidar;" in logical
@@ -122,6 +122,18 @@ def test_navigation_conversion_matches_checked_in_aadl():
     assert "Initialise: initial complete state;" not in files["Adaptation_Execute.aadl"]
     assert "var_analysisComplete: Base_Types::Boolean;" in files["Adaptation_Analyse.aadl"]
     assert "data Adaptation_Monitor_LaserScan extends messages::LaserScan" in files["Adaptation_Monitor.aadl"]
+    assert "Data_Model" not in files["messages.aadl"]
+
+    for source in files.values():
+        with_line = next(
+            (line.strip() for line in source.splitlines() if line.strip().startswith("with ")),
+            None,
+        )
+        if with_line is None:
+            continue
+        body = source.replace(with_line, "", 1)
+        imported_packages = with_line.removeprefix("with ").removesuffix(";").split(", ")
+        assert all(f"{package}::" in body for package in imported_packages)
 
 
 def test_state_machine_to_thread_behavior_annex():
