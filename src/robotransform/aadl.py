@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Literal, Optional, Union
 
@@ -124,10 +125,14 @@ class Connection:
     source: Union[ConnectionEndpoint, str]
     destination: Union[ConnectionEndpoint, str]
     bidirectional: bool = False
+    kind: str = "port"
 
     def to_aadl(self, indent: str = "") -> str:
         arrow = "<->" if self.bidirectional else "->"
-        return f"{indent}{self.name}: {_endpoint_to_aadl(self.source)} {arrow} {_endpoint_to_aadl(self.destination)};"
+        return (
+            f"{indent}{self.name}: {self.kind} {_endpoint_to_aadl(self.source)} "
+            f"{arrow} {_endpoint_to_aadl(self.destination)};"
+        )
 
 
 @dataclass
@@ -137,9 +142,11 @@ class ComponentType:
     features: Dict[str, Feature] = field(default_factory=dict)
     data_fields: List[DataField] = field(default_factory=list)
     modes: List[Mode] = field(default_factory=list)
+    extends: Optional[str] = None
 
     def to_aadl(self, indent: str = "") -> str:
-        lines = [f"{indent}{self.category} {self.name}"]
+        extension = f" extends {self.extends}" if self.extends else ""
+        lines = [f"{indent}{self.category} {self.name}{extension}"]
         if self.features or self.data_fields:
             lines.append(f"{indent}  features")
             for f in self.features.values():
@@ -197,12 +204,14 @@ class BehaviorState:
     exit_actions: List[BehaviorAction] = field(default_factory=list)
     during_actions: List[BehaviorAction] = field(default_factory=list)
 
-    def to_aadl(self, indent: str = "") -> str:
+    def to_aadl(self, indent: str = "", complete: bool = False) -> str:
         qualifiers = []
         if self.initial:
             qualifiers.append("initial")
         if self.final:
             qualifiers.append("final")
+        elif complete:
+            qualifiers.append("complete")
         qualifier = f"{' '.join(qualifiers)} " if qualifiers else ""
         return f"{indent}{self.name}: {qualifier}state;"
 
@@ -216,17 +225,23 @@ class BehaviorTransition:
     deadline: Optional[str] = None
     resets: List[str] = field(default_factory=list)
 
-    def to_aadl(self, indent: str = "") -> str:
-        guard = f" -[{self.guard.expression}]-> " if self.guard and self.guard.expression else " -> "
-        head = f"{self.source}{guard}{self.destination}"
-        if self.actions:
-            lines = [f"{indent}{head} {{"]
-            lines.extend(f"{indent}  {_action_to_aadl(action)}" for action in self.actions)
-            lines.append(f"{indent}}};")
-            return "\n".join(lines)
-        if self.guard and self.guard.expression:
-            return f"{indent}{head};"
-        return f"{indent}{head};"
+    def to_aadl(
+        self,
+        indent: str = "",
+        name: str = "transition",
+        variable_names: dict[str, str] | None = None,
+    ) -> str:
+        expression = self.guard.expression if self.guard else ""
+        expression = expression.replace("/\\", " and ").replace("\\/", " or ")
+        for original, replacement in (variable_names or {}).items():
+            expression = re.sub(rf"\b{re.escape(original)}\b", replacement, expression, flags=re.IGNORECASE)
+        guard = f" -[{expression}]-> "
+        lines = []
+        for action in self.actions:
+            action_text = _action_to_aadl(action).removeprefix("-- ")
+            lines.extend(f"{indent}-- RoboChart action: {part}" for part in action_text.splitlines())
+        lines.append(f"{indent}{name}: {self.source}{guard}{self.destination};")
+        return "\n".join(lines)
 
 
 @dataclass
@@ -254,20 +269,32 @@ class BehaviorSpecification:
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
+        state_names = {state.name.lower() for state in self.states}
+        variable_names = {
+            variable.name: f"var_{variable.name}" if variable.name.lower() in state_names else variable.name
+            for variable in self.variables
+        }
         if self.variables:
             lines.append(f"{indent}  variables")
             for variable in self.variables:
-                lines.append(variable.to_aadl(indent + "    "))
+                lines.append(f"{indent}    {variable_names[variable.name]}: {variable.data_type};")
             lines.append("")
         if self.states:
+            complete_states = {
+                transition.source
+                for transition in self.transitions
+                if transition.guard and transition.guard.expression.startswith("on dispatch")
+            }
+            if not self.transitions:
+                complete_states.update(state.name for state in self.states if state.initial)
             lines.append(f"{indent}  states")
             for state in self.states:
-                lines.append(state.to_aadl(indent + "    "))
+                lines.append(state.to_aadl(indent + "    ", state.name in complete_states))
             lines.append("")
         if self.transitions:
             lines.append(f"{indent}  transitions")
-        for t in self.transitions:
-            lines.append(t.to_aadl(indent + "    "))
+        for index, transition in enumerate(self.transitions):
+            lines.append(transition.to_aadl(indent + "    ", f"t{index}", variable_names))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
 
@@ -295,7 +322,7 @@ class ComponentImplementation:
     behavior: Optional['BehaviorSpecification'] = None
 
     def to_aadl_header(self, indent: str = "") -> str:
-        return f"{indent}{self.category} implementation {self.name} for {self.type_name}"
+        return f"{indent}{self.category} implementation {self.name}"
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [self.to_aadl_header(indent)]

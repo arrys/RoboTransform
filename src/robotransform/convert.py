@@ -49,10 +49,16 @@ RoboChartInput: TypeAlias = Package | Store | Path | str
 def robocart_package_to_aadl_full(
     rc_pkg: Package,
     interfaces: dict[str, Interface] | None = None,
+    available_packages: set[str] | None = None,
 ) -> AADLPackage:
+    imported_packages = [
+        aadl_id(str(import_.name).split("::", 1)[0])
+        for import_ in getattr(rc_pkg, "imports", [])
+        if available_packages is None or str(import_.name).split("::", 1)[0] in available_packages
+    ]
     aadl_pkg = AADLPackage(
         name=aadl_name(rc_pkg.name),
-        with_packages=["Base_Types", "messages"],
+        with_packages=list(dict.fromkeys(["Base_Types", "messages", *imported_packages])),
     )
     behavior_renderer = BehaviorRenderer()
     interfaces = interfaces or {str(interface.name): interface for interface in rc_pkg.interfaces}
@@ -73,6 +79,12 @@ def robocart_package_to_aadl_full(
         if short_name in local_type_names:
             return aadl_id(short_name)
         return type_to_aadl_type(robo_type)
+
+    def reference_classifier(reference: object) -> str:
+        parts = list(getattr(reference, "parts", []) or [])
+        if len(parts) == 1 and parts[0] in imported_packages:
+            return f"{aadl_id(parts[0])}::{aadl_id(parts[0])}"
+        return aadl_qualified_name(reference)
 
     def resolve_type_reference(robo_type: object) -> TypeReference | str:
         shape = type_shape(robo_type)
@@ -401,7 +413,18 @@ def robocart_package_to_aadl_full(
         if root_initial_targets:
             behavior.initial_state = initial_leaf(root_initial_targets[0])
         for var in getattr(sm, "variables", []):
-            behavior.variables.append(convert_behavior_variable(var))
+            behavior_variable = convert_behavior_variable(var)
+            classifier = behavior_variable.data_type.split("::")[-1]
+            feature_names = {name.lower() for name in thread_type.features}
+            if classifier.lower() in feature_names:
+                alias = aadl_id(f"{type_name}_{classifier}")
+                register_type(ComponentType(
+                    name=alias,
+                    category="data",
+                    extends=behavior_variable.data_type,
+                ))
+                behavior_variable.data_type = alias
+            behavior.variables.append(behavior_variable)
         for state_name in behavior_state_names:
             behavior.states.append(BehaviorState(
                 name=state_name,
@@ -481,7 +504,7 @@ def robocart_package_to_aadl_full(
                 proc_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
                     category="thread",
-                    component_type=aadl_qualified_name(getattr(sm, "ref", "")),
+                    component_type=reference_classifier(getattr(sm, "ref", "")),
                 )
 
         for var in getattr(controller, "variables", []):
@@ -562,7 +585,7 @@ def robocart_package_to_aadl_full(
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
                     category="process",
-                    component_type=aadl_qualified_name(getattr(node, "ref", "")),
+                    component_type=reference_classifier(getattr(node, "ref", "")),
                 )
             elif node_type == "StateMachineDef":
                 thread_impl = ensure_thread(node)
@@ -584,7 +607,7 @@ def robocart_package_to_aadl_full(
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
                     category="thread",
-                    component_type=aadl_qualified_name(getattr(node, "ref", "")),
+                    component_type=reference_classifier(getattr(node, "ref", "")),
                 )
             elif node_type == "RoboticPlatformDef":
                 platform_name = aadl_name(getattr(node, "name", "platform"))
@@ -608,7 +631,7 @@ def robocart_package_to_aadl_full(
                 module_impl.subcomponents[sub_name] = Subcomponent(
                     name=sub_name,
                     category="system",
-                    component_type=aadl_qualified_name(getattr(node, "ref", "")),
+                    component_type=reference_classifier(getattr(node, "ref", "")),
                 )
 
         for conn in getattr(module, "connections", []):
@@ -655,12 +678,16 @@ def _aadl_packages_from_input(
         rc_input = parse_robochart(rc_input)
     if isinstance(rc_input, Store):
         robo_packages = list(rc_input.load(strict_imports=strict_imports).values())
+        available_packages = {str(package.name) for package in robo_packages}
         interfaces = {
             str(interface.name): interface
             for package in robo_packages
             for interface in package.interfaces
         }
-        packages = [robocart_package_to_aadl_full(pkg, interfaces) for pkg in robo_packages]
+        packages = [
+            robocart_package_to_aadl_full(pkg, interfaces, available_packages)
+            for pkg in robo_packages
+        ]
     else:
         robo_packages = [rc_input]
         packages = [robocart_package_to_aadl_full(rc_input)]
@@ -685,6 +712,19 @@ def generate_messages_aadl(rc_input: RoboChartInput, *, strict_imports: bool = F
 def generate_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> tuple[str, str]:
     robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
     return render_messages(robo_packages, packages), get_template("logical").render(packages=packages)
+
+
+def generate_aadl_files(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
+    """Generate independently loadable AADL model units for tools such as OSATE."""
+    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
+    output = {"messages.aadl": render_messages(robo_packages, packages)}
+    output.update(
+        {
+            f"{package.name}.aadl": get_template("logical").render(packages=[package])
+            for package in packages
+        }
+    )
+    return output
 
 
 def generate_python(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:

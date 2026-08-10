@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from robotransform import MissingImportError, find_missing_imports
+from robotransform import MissingImportError, find_missing_imports, generate_aadl_files
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
     _aadl_packages_from_input,
@@ -76,7 +76,10 @@ def test_turtlebot_conversion():
     write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
     write_output(logical, Path(__file__).resolve().parent / Path("turtlebot.aadl"))
     assert "<textx:" not in logical
-    assert "-- entry: get_laserScans; laserScans?laserScans_var; set_laserScans!(laserScans_var ^ <laserScan_data>);" in logical
+    assert (
+        "-- RoboChart action: entry: get_laserScans; laserScans?laserScans_var; "
+        "set_laserScans!(laserScans_var ^ <laserScan_data>);"
+    ) in logical
 
 
 def test_screw_conversion():
@@ -93,17 +96,46 @@ def test_screw_conversion():
     write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
     write_output(logical, Path(__file__).resolve().parent / Path("screw.aadl"))
 
+
+def test_navigation_conversion_matches_checked_in_aadl():
+    navigation = Path(__file__).parent / "data" / "navigation"
+
+    files = generate_aadl_files(navigation / "Navigation.rct")
+    generated = navigation / "aadl-gen"
+    assert set(files) == {path.name for path in generated.glob("*.aadl")}
+    for filename, source in files.items():
+        assert source == (generated / filename).read_text()
+
+    logical = "\n".join(files.values())
+    assert logical.count("annex behavior_specification {**") == 7
+    assert "package Turtlebot" in logical
+    assert "package Adaptation_Analyse" in logical
+    assert "package Adaptation_Execute" in logical
+    assert "package mask_functions" in logical
+    assert "with Base_Types, messages, Adaptation, Control, Types;" in logical
+    assert "ctrl_ref0: process Adaptation::Adaptation;" in logical
+    assert "ctrl_ref1: process Control::Control;" in logical
+    assert "Turtlebot_lidar_to_ctrl_ref1_lidar: port Turtlebot.lidar -> ctrl_ref1.lidar;" in logical
+    assert "sequence_toolkit" not in files["Types.aadl"]
+    assert "s0: initial complete state;" in files["Control.aadl"]
+    assert "WaitForSignal: complete state;" in files["Adaptation_Execute.aadl"]
+    assert "Initialise: initial complete state;" not in files["Adaptation_Execute.aadl"]
+    assert "var_analysisComplete: Base_Types::Boolean;" in files["Adaptation_Analyse.aadl"]
+    assert "data Adaptation_Monitor_LaserScan extends messages::LaserScan" in files["Adaptation_Monitor.aadl"]
+
+
 def test_state_machine_to_thread_behavior_annex():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
     _, output = generate_aadl(package)
 
     assert "thread Adaptation_Execute" in output
-    assert "thread implementation Adaptation_Execute.impl for Adaptation_Execute" in output
+    assert "thread implementation Adaptation_Execute.impl" in output
     assert "Initialise: initial state;" in output
-    assert "WaitForSignal -[on dispatch executePlan]-> SendOutputs" in output
-    assert "-- entry: get_directions; directions?directions_var; spinConfig!directions_var;" in output
-    assert "-- event adaptationCompleted;" in output
+    assert "t0: Initialise -[]-> WaitForSignal;" in output
+    assert "t1: WaitForSignal -[on dispatch executePlan]-> SendOutputs" in output
+    assert "-- RoboChart action: entry: get_directions; directions?directions_var; spinConfig!directions_var;" in output
+    assert "-- RoboChart action: event adaptationCompleted;" in output
 
 
 def test_typed_event_to_event_data_port():
@@ -120,9 +152,9 @@ def test_connection_to_aadl_connection_with_component_ports():
     package = parse_robochart(datapath / Path("controller.rct"))
     _, output = generate_aadl(package)
 
-    assert "process implementation Adaptation.impl for Adaptation" in output
+    assert "process implementation Adaptation.impl" in output
     assert "connections" in output
-    assert "Adaptation_laserScan_to_stm_ref0_laserScan: laserScan -> stm_ref0.laserScan;" in output
+    assert "Adaptation_laserScan_to_stm_ref0_laserScan: port laserScan -> stm_ref0.laserScan;" in output
 
 
 def test_generate_aadl_model_preserves_structured_connection_endpoints():
@@ -140,7 +172,9 @@ def test_generate_aadl_model_preserves_structured_connection_endpoints():
     assert connection.source.feature == "laserScan"
     assert connection.destination.component == "stm_ref0"
     assert connection.destination.feature == "laserScan"
-    assert connection.to_aadl("    ") == "    Adaptation_laserScan_to_stm_ref0_laserScan: laserScan -> stm_ref0.laserScan;"
+    assert connection.to_aadl("    ") == (
+        "    Adaptation_laserScan_to_stm_ref0_laserScan: port laserScan -> stm_ref0.laserScan;"
+    )
 
 
 def test_record_types_to_data_components():

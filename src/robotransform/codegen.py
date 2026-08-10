@@ -133,7 +133,8 @@ def _render_component(
         for name, category in _referenced_types(package):
             known = _resolve_external_type(known_types, name, category)
             if category == "data" and known:
-                data_types[_python_identifier(known[1].name)] = type_bindings[_type_key(known)]
+                binding = type_bindings.get(_type_key(known), _python_identifier(known[1].name))
+                data_types[_python_identifier(known[1].name)] = binding
         bindings = ", ".join(f"{name!r}: {binding}" for name, binding in sorted(data_types.items()))
         lines.append(f"        self._expression_types = {{{bindings}}}")
         operations = ", ".join(
