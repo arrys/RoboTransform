@@ -1,6 +1,7 @@
+import sys
 from datetime import datetime
 from pathlib import Path
-import sys
+
 sys.path.append(str(Path("..").resolve()))
 
 html_favicon = "static/images/docs-logo.svg"
@@ -12,7 +13,6 @@ author = "Arkadiusz Ryś"
 release = "0.1.1"
 
 extensions = [
-    "myst_parser",
     "notfound.extension",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
@@ -28,11 +28,7 @@ extensions = [
 # autosectionlabel_prefix_document = True
 sphinx_tabs_nowarn = True
 templates_path = ["templates"]
-source_suffix = {
-    ".rst": "restructuredtext",
-    ".txt": "markdown",
-    ".md": "markdown",
-}
+source_suffix = {".rst": "restructuredtext"}
 source_encoding = "utf-8-sig"
 master_doc = "index"
 

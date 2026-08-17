@@ -10,3 +10,10 @@ output
 *.bkp
 
 tests/*.aadl
+
+# Generated documentation
+docs/_build/
+
+# Generated model artifacts
+tests/data/**/aadl-gen/
+tests/data/**/dot-gen/
