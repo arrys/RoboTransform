@@ -16,4 +16,6 @@ docs/_build/
 
 # Generated model artifacts
 tests/data/**/aadl-gen/
+# Legacy output from the removed DOT generator.
 tests/data/**/dot-gen/
+.coverage

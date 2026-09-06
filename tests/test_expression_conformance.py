@@ -82,6 +82,11 @@ def test_action_defensive_paths():
         ex.VariableTarget("x", (("invalid", None),)).to_python_ast()
 
 
+@pytest.mark.parametrize("source, expected", [("a and b", "a and b"), ("a or b", "a or b")])
+def test_aadl_boolean_operator_spellings(source, expected):
+    assert ex.expression_to_python_source(source) == expected
+
+
 def test_type_literal_branch_in_isolation():
     # The normal qualified-name parser consumes all '::' tokens, making this
     # branch unreachable from source. Isolate its AST contract without claiming

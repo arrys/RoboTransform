@@ -1,106 +1,41 @@
 Examples
 ########
 
-The examples below are intentionally small enough to inspect by hand while still
-covering the main translation paths. Each example shows the RoboChart input, the
-generated AADL, and the Python emitted from that AADL model.
+Generate these examples from the maintained test models rather than keeping
+copies of generated Python and runtime code in the documentation.
 
 Simple Controller
 =================
 
-This example is a single timed-state-machine style controller. It has two event
-ports, one local variable, an initial state, and two triggered transitions with
-assignments.
-
-.. literalinclude:: static/examples/simple_controller.rct
+.. literalinclude:: ../tests/data/artificial/04_state_machine_basics.rct
    :language: text
-   :caption: simple_controller.rct
+   :caption: A controller with ports, a variable, and guarded transitions
 
-The first translation step produces the supporting message package and the
-logical AADL package:
+Run each transformation independently:
 
-.. literalinclude:: static/examples/simple_controller_messages.aadl
-   :language: text
-   :caption: simple_controller_messages.aadl
+.. code-block:: console
 
-.. literalinclude:: static/examples/simple_controller_logical.aadl
-   :language: text
-   :caption: simple_controller_logical.aadl
+   rt to-aadl tests/data/artificial/04_state_machine_basics.rct --output generated/aadl
+   rt to-python generated/aadl/model.aadl.json --output generated/python
 
-The second translation step emits Python classes from the AADL model:
+The generated ``artificialstatemachine.py`` and ``runtime.py`` can be imported
+from the generated directory. Stage two can run after the original model files
+have been removed; this is checked by ``tests/test_pipeline.py``.
 
-.. literalinclude:: static/examples/simple_controller.py
-   :language: python
-   :caption: simple_controller.py
+Navigation
+==========
 
-Turtlebot-Inspired Adaptation
-=============================
+The multi-file example at ``tests/data/navigation/Navigation.rct`` exercises
+controllers, imported interfaces, messages, nested states, and operation calls:
 
-This example compresses the Turtlebot adaptation pattern into one package. It
-models a monitor, analyser, planner, executor, and knowledge component connected
-through a top-level controller.
+.. code-block:: console
 
-.. literalinclude:: static/examples/turtlebot_adaptation.rct
-   :language: text
-   :caption: turtlebot_adaptation.rct
+   rt to-aadl tests/data/navigation/Navigation.rct --output generated/navigation-aadl
+   rt to-python generated/navigation-aadl/model.aadl.json --operation-placeholders --output generated/navigation-python
 
-The first translation step preserves the architecture as AADL component types,
-implementations, ports, subcomponents, connections, and Behavior Annex state
-machines:
+Provide implementations inside the generated operation regions and use the same
+command to regenerate. Region bodies are preserved by component and operation
+name. The readable ``.aadl`` projection and trace sidecars can be inspected beside
+the executable ``model.aadl.json`` intermediate model.
 
-.. literalinclude:: static/examples/turtlebot_adaptation_messages.aadl
-   :language: text
-   :caption: turtlebot_adaptation_messages.aadl
-
-.. literalinclude:: static/examples/turtlebot_adaptation_logical.aadl
-   :language: text
-   :caption: turtlebot_adaptation_logical.aadl
-
-The second translation step emits Python classes for the AADL data types,
-threads, and process shell:
-
-.. literalinclude:: static/examples/turtlebot_adaptation.py
-   :language: python
-   :caption: turtlebot_adaptation.py
-
-Generated Runtime
-=================
-
-The generated Python modules share a small runtime support module:
-
-.. literalinclude:: static/examples/runtime.py
-   :language: python
-   :caption: runtime.py
-
-Regenerating Outputs
-====================
-
-Use the same APIs for both examples:
-
-.. code-block:: python
-
-   from pathlib import Path
-
-   from robotransform.codegen import generate_python_from_aadl
-   from robotransform.convert import generate_aadl, generate_aadl_model
-   from robotransform.utils import parse_robochart
-
-   package = parse_robochart(Path("docs/static/examples/simple_controller.rct"))
-   messages_aadl, logical_aadl = generate_aadl(package)
-   aadl_model = generate_aadl_model(package)
-   python_files = generate_python_from_aadl(aadl_model)
-
-For multi-file examples, use ``Store``:
-
-.. code-block:: python
-
-   from pathlib import Path
-
-   from robotransform.codegen import generate_python_from_aadl
-   from robotransform.convert import generate_aadl, generate_aadl_model
-   from robotransform.utils import Store
-
-   store = Store([Path("docs/static/examples/turtlebot_adaptation.rct")])
-   messages_aadl, logical_aadl = generate_aadl(store)
-   aadl_model = generate_aadl_model(store)
-   python_files = generate_python_from_aadl(aadl_model)
+The library equivalents are described in :doc:`conversion`.

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import ast
-import re
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Iterator
@@ -64,13 +63,6 @@ def extract_robochart(source: Package | Path | str) -> RoboChartExtraction:
     for node in _walk(model):
         if isinstance(node, Expression) and source_slice(node) not in {"precondition", "postcondition"}:
             extracted_expressions[id(node)] = _extract_expression(node, source_text, source_path)
-    for expression in _extract_raw_action_expressions(model, source_text, source_path):
-        if not any(
-            existing.location.start == expression.location.start and existing.location.end == expression.location.end
-            for existing in extracted_expressions.values()
-        ):
-            extracted_expressions[-expression.location.start] = expression
-
     ordered_expressions = tuple(sorted(extracted_expressions.values(), key=lambda item: item.location.start))
     extracted_functions = tuple(
         _extract_function(node, source_text, source_path, extracted_expressions)
@@ -95,85 +87,19 @@ def _extract_expression(node: Expression, text: str, path: Path | None) -> Extra
         owner=_owner(node),
         translation_error=error,
         node=node,
+        context=_action_context(node),
     )
 
 
-def _extract_raw_action_expressions(
-    model: Package,
-    text: str,
-    path: Path | None,
-) -> Iterator[ExtractedExpression]:
-    pattern = re.compile(r"(?m)^(?P<indent>[^\S\r\n]*)(?P<kind>entry|during|exit|action)\b(?P<action>[^\r\n]*)")
-    assignment = re.compile(r"(?P<target>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^]]+\])*)\s*=\s*(?P<value>.+?)\s*;?$")
-    for match in pattern.finditer(text):
-        block_end = _action_block_end(text, match)
-        context = text[match.start("kind"):block_end].rstrip()
-        action_start = match.start("action")
-        for statement_match in re.finditer(r"[^;\r\n]+", text[action_start:block_end]):
-            raw_statement = statement_match.group()
-            statement = raw_statement.strip()
-            if not statement or statement.startswith("//"):
-                continue
-            statement_start = action_start + statement_match.start() + len(raw_statement) - len(raw_statement.lstrip())
-            assignment_match = assignment.fullmatch(statement)
-            value = assignment_match.group("value") if assignment_match else _communication_value(statement)
-            if value is None:
-                continue
-            source = value.strip()
-            value_in_statement = statement.find(value) + len(value) - len(value.lstrip())
-            start = statement_start + value_in_statement
-            end = start + len(source)
-            yield _raw_expression(model, text, path, source, start, end, context)
-
-
-def _action_block_end(text: str, match: re.Match[str]) -> int:
-    if match.group("action").strip():
-        return match.end()
-    base_indent = len(match.group("indent").expandtabs(4))
-    position = match.end()
-    for line in text[position:].splitlines(keepends=True):
-        stripped = line.strip()
-        leading = line[: len(line) - len(line.lstrip(" \t"))]
-        indent = len(leading.expandtabs(4))
-        if stripped and not stripped.startswith("//") and indent <= base_indent:
-            break
-        position += len(line)
-    return position
-
-
-def _communication_value(statement: str) -> str | None:
-    match = re.fullmatch(r"[A-Za-z_]\w*\s*!\s*(.+)", statement)
-    if match is None:
-        return None
-    value = match.group(1).strip()
-    if value.startswith("(") and value.endswith(")"):
-        return value[1:-1].strip()
-    return value
-
-
-def _raw_expression(
-    model: Package,
-    text: str,
-    path: Path | None,
-    source: str,
-    start: int,
-    end: int,
-    context: str,
-) -> ExtractedExpression:
-    try:
-        python_source = expression_to_python_source(source)
-        error = None
-    except (SyntaxError, ValueError) as exception:
-        python_source = None
-        error = str(exception)
-    return ExtractedExpression(
-        source=source,
-        python_source=python_source,
-        location=_reference(text, path, start, end),
-        owner=_owner_at_offset(model, start),
-        translation_error=error,
-        context=context,
-    )
+def _action_context(node: Expression) -> str | None:
+    current = getattr(node, "parent", None)
+    while current is not None:
+        if isinstance(current, Expression):
+            return None
+        if current.__class__.__name__ in {"EntryAction", "ExitAction", "DuringAction"}:
+            return source_slice(current).rstrip()
+        current = getattr(current, "parent", None)
+    return None
 
 
 def _extract_function(
@@ -309,19 +235,6 @@ def _owner(node: object) -> tuple[str, ...]:
             parts.append(str(name))
         current = getattr(current, "parent", None)
     return tuple(reversed(parts))
-
-
-def _owner_at_offset(model: Package, offset: int) -> tuple[str, ...]:
-    candidates = [
-        node
-        for node in _walk(model)
-        if getattr(node, "_tx_position", -1) <= offset <= getattr(node, "_tx_position_end", -1)
-        and getattr(node, "name", None) is not None
-    ]
-    if not candidates:
-        return (str(model.name),)
-    node = min(candidates, key=lambda candidate: candidate._tx_position_end - candidate._tx_position)
-    return (*_owner(node), str(node.name))
 
 
 def _source_text(model: Package) -> str:

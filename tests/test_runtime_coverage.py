@@ -6,7 +6,7 @@ import pytest
 
 from robotransform.runtime_codegen import render_runtime
 
-TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "templates" / "runtime.py.jinja"
+TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "runtime.py"
 
 
 @pytest.fixture(scope="module")
@@ -68,47 +68,30 @@ def test_state_machine_defensive_paths(runtime):
     machine._apply_action(action_type("ignored", kind="unknown"))
 
 
-@pytest.mark.parametrize(
-    "text, message",
-    [
-        ("R(| invalid |)", None),
-        ("{x:int | true}", "finite domain"),
-        ("{x:int | true @ x}", "finite domain"),
-        ("forall x:int | true", None),
-        ("forall x:int @ x", "finite domain"),
-        ("forall x:int | true @ x", "finite domain"),
-        ("the x:int | true", None),
-        ("the x:int @ x", "finite domain"),
-        ("the x:int | true @ x", "finite domain"),
-        ("let x == 1", None),
-        ("let x @ x", None),
-    ],
-)
-def test_malformed_normalization_paths(runtime, text, message):
-    normalize = runtime["_normalize_expression"]
-    if message:
-        with pytest.raises(ValueError, match=message):
-            normalize(text)
-    else:
-        assert isinstance(normalize(text), str)
+@pytest.mark.parametrize("text", [
+    "R(| invalid |)", "forall x:int | true", "the x:int | true",
+    "let x == 1", "let x @ x", "if true end", "else then end",
+])
+def test_shared_parser_rejects_malformed_expressions(runtime, text):
+    with pytest.raises(ValueError):
+        runtime["_normalize_expression"](text)
 
 
-def test_normalizer_helpers_and_errors(runtime):
-    normalize = runtime["_normalize_expression"]
-    assert normalize("else then end") == "else then end"
-    assert normalize("if true end") == "if True end"
-    assert normalize("<1 + (2)>") == "[1 + (2)]"
-    assert runtime["_normalize_sequences"]("<1 + (2)") == "<1 + (2)"
-    assert runtime["_sequence_end"]("(x)>", 0) == 3
-    assert runtime["_sequence_end"]("(x)", 0) is None
-    assert runtime["_top_level_character"]("(x)", 0, "@") is None
-    assert runtime["_split_let_declarations"]("add == lambda x, y: x + y, value == 3") == [
-        "add == lambda x, y: x + y",
-        "value == 3",
-    ]
-    assert runtime["_split_let_declarations"]("invalid, value == 3") == ["invalid", "value == 3"]
-    with pytest.raises(ValueError, match="unmatched bracket"):
-        runtime["_normalize_logic"]("(true")
+@pytest.mark.parametrize("text", [
+    "{x:int | true}", "{x:int | true @ x}", "forall x:int @ x",
+    "forall x:int | true @ x", "the x:int @ x", "the x:int | true @ x",
+])
+def test_shared_parser_requires_finite_domains(runtime, text):
+    with pytest.raises(ValueError, match="finite domain"):
+        runtime["_normalize_expression"](text)
+
+
+def test_shared_evaluator_short_circuits_and_preserves_strings(runtime):
+    machine = runtime["ThreadStateMachine"](None, [])
+    assert machine._evaluate('false and (1 / 0 > 0)') is False
+    assert machine._evaluate('true or (1 / 0 > 0)') is True
+    assert machine._evaluate('"true and false"') == 'true and false'
+    assert machine._evaluate('{}') == set()
 
 
 def test_expression_evaluator_errors_and_edges(runtime):

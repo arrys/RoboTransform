@@ -106,16 +106,17 @@ class MapleKStore(Store):
 def get_robochart_metamodel(name: str = "robochart.tx"):
     arklog.debug(f"Loading ({name}) metamodel.")
     metamodel_path = Path(__file__).resolve().parent / name
-    metamodel = metamodel_from_str(metamodel_path.read_text(), classes=all_concepts(), memoization=True)
+    metamodel = metamodel_from_str(
+        metamodel_path.read_text(encoding="utf-8"), classes=all_concepts(), memoization=True, autokwd=True,
+    )
     metamodel.register_obj_processors(processors)
     return metamodel
 
 
-@lru_cache(maxsize=1)
 def parse_robochart(source: Path | str) -> Package:
     arklog.debug(f"Parsing ({source}).")
     metamodel = get_robochart_metamodel()
-    data = source.read_text() if isinstance(source, Path) else source
+    data = source.read_text(encoding="utf-8") if isinstance(source, Path) else source
     model = metamodel.model_from_str(data)
     model._source_text = data
     model._source_path = source.resolve() if isinstance(source, Path) else None

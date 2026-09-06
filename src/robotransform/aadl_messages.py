@@ -1,8 +1,32 @@
 from __future__ import annotations
 
-from robotransform.aadl import AADLPackage, Port
+from robotransform.aadl import AADLPackage, ComponentType, Port
 from robotransform.concepts import Package
 from robotransform.utils import get_template
+
+
+def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
+    """Make message classifiers part of the same portable AADL model.
+
+    RPIO generates messages from AADL data classifiers, separately from process
+    behavior. Retain that separation without consulting RoboChart at stage two.
+    """
+    messages = AADLPackage("messages", with_packages=["Base_Types"])
+    definitions = {}
+    for package in packages:
+        if package.name == "messages":
+            raise ValueError("The package name 'messages' is reserved for generated message classifiers.")
+        for name, data_type in package.public_types.items():
+            if data_type.category != "data":
+                continue
+            previous = definitions.get(name)
+            if previous is not None and previous != data_type:
+                raise ValueError(f"Conflicting message classifier {name!r} in AADL packages.")
+            definitions[name] = data_type
+            messages.public_types[name] = ComponentType(name, "data", extends=f"{package.name}::{name}")
+    for name in sorted(collect_message_types(packages) - messages.public_types.keys()):
+        messages.public_types[name] = ComponentType(name, "data")
+    return messages
 
 
 def render_messages(robo_packages: list[Package], aadl_packages: list[AADLPackage]) -> str:

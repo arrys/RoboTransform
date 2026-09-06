@@ -70,6 +70,7 @@ select = ["E", "F", "W", "I", "N", "B", "C4", "SIM", "TID", "ARG", "RUF"]
 ignore = ["E501"] # Ignore line length
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 markers = [
     "long: marks tests as long-running (deselect with '-m \"not long\"')"
 ]

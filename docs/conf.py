@@ -32,7 +32,7 @@ source_suffix = {".rst": "restructuredtext"}
 source_encoding = "utf-8-sig"
 master_doc = "index"
 
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "rpio/**", "Thumbs.db", ".DS_Store"]
 html_theme = "sphinx_rtd_theme"
 html_theme_options = {
     "logo_only": True,

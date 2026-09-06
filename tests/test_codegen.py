@@ -32,7 +32,7 @@ from robotransform.codegen import PythonCodegenOptions, generate_python_from_aad
 from robotransform.convert import generate_aadl_model, generate_python
 from robotransform.utils import find_missing_imports, parse_robochart
 
-_RUNTIME_TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "templates" / "runtime.py.jinja"
+_RUNTIME_TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "runtime.py"
 
 
 def exec(source: object, namespace: dict[str, object]) -> None:

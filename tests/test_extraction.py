@@ -77,7 +77,7 @@ def test_extracts_expression_from_nested_state_entry_action():
     assert expression.context == (
         "entry slidingProbLidarMasks = slidingProbLidarMasks ^ < laserScanToMask(data) >"
     )
-    assert expression.owner == ("Adaptation_Analyse", "Adaptation_Analyse", "AnalyseAnomaly")
+    assert expression.owner == ("Adaptation_Analyse", "Adaptation_Analyse", "AnalyseAnomaly", "AddToSlidingWindow")
     source = fixture.read_text()
     assert source[expression.location.start:expression.location.end] == expression.source
 

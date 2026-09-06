@@ -258,8 +258,9 @@ Primitive and referenced RoboChart types are mapped conservatively.
 AADL To Python Coverage
 =======================
 
-The AADL-to-Python stage is implemented in ``src/robotransform/codegen.py``. It
-generates source strings from ``AADLPackage`` objects.
+The AADL-to-Python stage is implemented in ``src/robotransform/aadl_to_python.py``.
+It generates source strings from ``AADLPackage`` objects or their versioned
+``model.aadl.json`` interchange file. See :doc:`conversion` for the stage boundary.
 
 .. list-table::
    :header-rows: 1

@@ -1,9 +1,21 @@
 Conversion Pipeline
 ###################
 
-This project converts RoboChart packages into AADL packages through a small, explicit
-pipeline. The implementation is intentionally simple and keeps the conversion rules
-in code rather than in configuration.
+The supported pipeline has two independently runnable transformations:
+RoboChart -> AADL intermediate model -> Python. ``pipeline.py`` composes them;
+the frontend and backend do not import each other.
+
+.. code-block:: console
+
+   rt to-aadl model.rct --output generated/aadl
+   rt to-python generated/aadl/model.aadl.json --output generated/python
+
+``model.aadl.json`` is the executable boundary: a versioned, validated serialization
+of the AADL dataclasses in ``aadl.py``. It retains nested actions, timing, type shapes,
+message classifiers, and traceability. Stage two can run in a separate process after
+the RoboChart source is removed. The readable ``.aadl`` files are architecture
+projections; they omit some executable behavior extensions. The backend does not
+parse arbitrary AADL text or reconstruct behavior from comments.
 
 See :doc:`design` for the design rationale and the current coverage of each
 RoboChart-to-AADL and AADL-to-Python transformation.
@@ -12,6 +24,11 @@ Parsing
 =======
 
 - The grammar in ``src/robotransform/robochart.tx`` is loaded with textX.
+- The authoritative grammar and metamodel are
+  ``docs/static/models/robochart.xtext`` and ``robochart.ecore``.
+- Keyword boundaries and decimal literals follow the original grammar. State
+  bodies must parse as nodes, transitions, and actions; there is no opaque-text
+  fallback. Files are reread on each conversion.
 - Model classes come from ``src/robotransform/concepts.py``.
 - Each ``.rct`` file is parsed into a ``Package`` object by
   ``robotransform.utils.parse_robochart``.
@@ -25,7 +42,7 @@ Pre-processing
 Conversion
 ==========
 
-- ``src/robotransform/convert.py`` walks each ``Package`` and produces an
+- ``src/robotransform/robochart_to_aadl.py`` walks each ``Package`` and produces an
   ``AADLPackage`` (see ``src/robotransform/aadl.py``).
 - Each RoboChart concept is mapped to a corresponding AADL concept
   (see ``docs/mapping.rst`` for the rules).
@@ -41,15 +58,32 @@ Conversion
 Python Generation
 =================
 
-- ``src/robotransform/codegen.py`` consumes ``AADLPackage`` objects and emits
+- ``src/robotransform/aadl_to_python.py`` consumes ``AADLPackage`` objects or a
+  path to ``model.aadl.json`` and emits
   Python source strings.
-- ``generate_python_from_aadl`` writes one module per AADL package plus a small
+- ``generate_python_from_aadl`` returns one module per AADL package plus a
   runtime module.
 - The Python target currently represents AADL systems, processes, threads,
   data types, ports, subprogram access features, and Behavior Annex transition
   tables.
-- Python generation does not parse AADL text. Use ``generate_aadl_model`` when
-  composing the full RoboChart-to-Python path.
+- ``aadl_io.py`` owns the schema and rejects unknown versions, types, and fields.
+- ``expressions/syntax.py`` owns the standalone expression/action parser and
+  Python AST translation; ``expressions/runtime.py`` owns evaluation. Both use
+  only the standard library. ``runtime.py`` contains component behavior only.
+  ``runtime_codegen.py`` bundles these maintained sources for standalone deployment;
+  there is no separate regex expression parser or runtime template to synchronize.
+- ``convert.py`` and ``codegen.py`` retain compatibility imports. New integrations
+  should use the named stages or the public package API.
+
+RPIO Reference
+==============
+
+The reference under ``docs/rpio`` separates AADL model parsing, message generation,
+and process/component generation, and preserves custom-code regions during
+regeneration. RoboTransform uses that workflow: typed AADL is the boundary, message
+classifiers are carried with the architecture, and ``output.write_generated_files``
+preserves named operation bodies per component. It does not copy or import RPIO's
+runtime, transport clients, deployment dependencies, or reference implementation.
 
 Nested States
 =============
@@ -67,7 +101,7 @@ where applicable.
 Traceability Sidecars
 =====================
 
-``generate_aadl_bundle`` produces the split AADL files together with one
+``generate_aadl_bundle`` produces ``model.aadl.json``, the split AADL files, and one
 ``<Package>.trace.json`` sidecar for every package containing Behavior Annex
 state machines. The AADL remains standard and OSATE-compatible; the JSON maps
 flattened states and generated transition identifiers back to their RoboChart

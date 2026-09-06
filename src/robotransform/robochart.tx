@@ -1,3 +1,6 @@
+// Python/textX adaptation of docs/static/models/robochart.xtext.
+// The Xtext grammar and its Ecore model are the language reference; Python
+// object assignments here adapt that syntax, not a separate source language.
 Package:
   'package' name=QualifiedName? (
     'diagram' ID
@@ -14,6 +17,9 @@ Package:
 ;
 
 QualifiedName: parts+=ID['::'];
+
+// Xtext FLOAT requires a decimal point; textX's built-in FLOAT also accepts integers.
+FLOAT: /[0-9]+\.[0-9]+/;
 
 Import: 'import' name=QualifiedNameWithWildcard;
 
@@ -84,8 +90,8 @@ Atomic:
   | 'from'
   | 'real'
   | "<>"
-  | value=INT
   | value=FLOAT
+  | value=INT
   | value=STRING
   | value=BOOL
   | RecordExp
@@ -282,7 +288,6 @@ State:
       nodes+=Node
       | transitions+=Transition
       | actions+=Action
-      | body+=BodyContent
     )*
   '}'
 ;

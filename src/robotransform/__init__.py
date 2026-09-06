@@ -1,68 +1,48 @@
-from __future__ import annotations
+"""Public API; stages are loaded independently on demand."""
 
-from robotransform.codegen import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.convert import (
-    generate_aadl,
-    generate_aadl_bundle,
-    generate_aadl_files,
-    generate_aadl_model,
-    generate_aadl_trace_files,
-    generate_dot,
-    generate_logical_aadl,
-    generate_messages_aadl,
-    generate_python,
-)
-from robotransform.expressions import (
-    action_to_python_ast,
-    action_to_python_source,
-    expression_to_python_ast,
-    expression_to_python_source,
-    parse_action,
-    parse_expression,
-)
-from robotransform.extraction import (
-    ExtractedExpression,
-    ExtractedFunction,
-    RoboChartExtraction,
-    SourceReference,
-    extract_robochart,
-)
-from robotransform.utils import (
-    MapleKStore,
-    MissingImportError,
-    Store,
-    find_missing_imports,
-    parse_robochart,
-    write_output,
-)
+from importlib import import_module
 
-__all__: tuple[str, ...] = (
-    "ExtractedExpression",
-    "ExtractedFunction",
-    "MapleKStore",
-    "MissingImportError",
-    "PythonCodegenOptions",
-    "RoboChartExtraction",
-    "SourceReference",
-    "Store",
-    "action_to_python_ast",
-    "action_to_python_source",
-    "expression_to_python_ast",
-    "expression_to_python_source",
-    "extract_robochart",
-    "find_missing_imports",
-    "generate_aadl",
-    "generate_aadl_bundle",
-    "generate_aadl_files",
-    "generate_aadl_model",
-    "generate_aadl_trace_files",
-    "generate_dot",
-    "generate_logical_aadl",
-    "generate_messages_aadl",
-    "generate_python",
-    "generate_python_from_aadl",
-    "parse_action",
-    "parse_expression",
-    "parse_robochart",
-    "write_output",
-)
+_EXPORTS = {
+    'write_generated_files': 'robotransform.output',
+    'AADLModelError': 'robotransform.aadl_io',
+    'dumps_aadl': 'robotransform.aadl_io',
+    'loads_aadl': 'robotransform.aadl_io',
+    'load_aadl': 'robotransform.aadl_io',
+    'ExtractedExpression': 'robotransform.extraction',
+    'ExtractedFunction': 'robotransform.extraction',
+    'MapleKStore': 'robotransform.utils',
+    'MissingImportError': 'robotransform.utils',
+    'PythonCodegenOptions': 'robotransform.aadl_to_python',
+    'RoboChartExtraction': 'robotransform.extraction',
+    'SourceReference': 'robotransform.extraction',
+    'Store': 'robotransform.utils',
+    'action_to_python_ast': 'robotransform.expressions',
+    'action_to_python_source': 'robotransform.expressions',
+    'expression_to_python_ast': 'robotransform.expressions',
+    'expression_to_python_source': 'robotransform.expressions',
+    'extract_robochart': 'robotransform.extraction',
+    'find_missing_imports': 'robotransform.utils',
+    'generate_aadl': 'robotransform.robochart_to_aadl',
+    'generate_aadl_bundle': 'robotransform.robochart_to_aadl',
+    'generate_aadl_files': 'robotransform.robochart_to_aadl',
+    'generate_aadl_model': 'robotransform.robochart_to_aadl',
+    'generate_aadl_trace_files': 'robotransform.robochart_to_aadl',
+    'generate_logical_aadl': 'robotransform.robochart_to_aadl',
+    'generate_messages_aadl': 'robotransform.robochart_to_aadl',
+    'generate_python': 'robotransform.pipeline',
+    'generate_python_from_aadl': 'robotransform.aadl_to_python',
+    'parse_action': 'robotransform.expressions',
+    'parse_expression': 'robotransform.expressions',
+    'parse_robochart': 'robotransform.utils',
+    'write_output': 'robotransform.utils',
+}
+
+__all__ = tuple(_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(_EXPORTS[name]), name)
+    globals()[name] = value
+    return value

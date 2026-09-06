@@ -1,4 +1,0 @@
-package messages
-public
-  with Base_Types, Data_Model;
-end messages;

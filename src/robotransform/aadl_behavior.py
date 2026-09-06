@@ -339,20 +339,7 @@ class BehaviorRenderer:
                     source=rendered,
                     nested_actions=self.statement_to_actions(statement),
                 ))
-        if structured_actions:
-            return structured_actions
-
-        body = getattr(state, "body", None)
-        elements = body if isinstance(body, list) else getattr(body, "elements", []) if body else []
-        texts = [element for element in elements if isinstance(element, str)]
-        actions: list[BehaviorAction] = []
-        for text in texts:
-            for line in text.splitlines():
-                stripped = line.strip()
-                prefix = f"{keyword} "
-                if stripped.startswith(prefix):
-                    actions.append(self.action(f"-- {keyword}: {stripped[len(prefix):]};", "comment", stripped))
-        return actions
+        return structured_actions
 
     def state_action_map(self, state_machine: object, keyword: str) -> dict[str, list[BehaviorAction]]:
         actions: dict[str, list[BehaviorAction]] = {}

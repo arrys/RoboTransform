@@ -49,18 +49,21 @@ With `coverage` installed in the project environment:
 .venv\Scripts\python.exe -m coverage report --rcfile=tests/expression.coveragerc
 ```
 
-Measured with Python 3.14: **746/746 statements and 210/210 branches covered**, with
+The coverage command requires **100% statement and branch coverage**, with
 no coverage exclusions. The report command fails below 100%. Scope is the whole
-`src/robotransform/expressions.py` module, including its shared action parser.
+`src/robotransform/expressions/syntax.py` module, including its shared action parser.
 The exported cases are expressions; action and malformed-input tests are separate.
 Every concrete expression AST class is exercised. TypeLiteral's parser branch
 requires an isolated mock (explained below), and abstract/defensive paths have
 direct unit tests. Thus 100% does not mean every branch is reachable from RoboChart
 source. It also does not mean exhaustive coverage of all values or compositions.
 
-The separate evaluator in `templates/runtime.py.jinja`, full model parsing,
-code-generation integration, and all of RoboChart's type semantics are outside
-this suite's coverage claim. The suite does not modify production translation.
+The evaluator in `expressions/runtime.py`, full model parsing, code-generation
+integration, and all of RoboChart's type semantics are outside this suite's coverage
+claim. The component runtime now uses this standalone expression package rather
+than a second regex parser. Its existing execution profile uses one-based sequence
+indexing and descending set ranges; this source-translation catalogue retains the
+explicit Python fixture profile below for independent comparison.
 
 ## Reviewer workflow
 

@@ -9,7 +9,6 @@ from robotransform import (
     find_missing_imports,
     generate_aadl_bundle,
     generate_aadl_files,
-    generate_dot,
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.convert import (
@@ -104,14 +103,14 @@ def test_screw_conversion():
     write_output(logical, Path(__file__).resolve().parent / Path("screw.aadl"))
 
 
-def test_navigation_conversion_matches_checked_in_aadl():
+def test_navigation_conversion_preserves_architecture_and_behavior():
     navigation = Path(__file__).parent / "data" / "navigation"
 
     files = generate_aadl_files(navigation / "Navigation.rct")
-    generated = navigation / "aadl-gen"
-    assert set(files) == {path.name for path in generated.glob("*.aadl")}
-    for filename, source in files.items():
-        assert source == (generated / filename).read_text()
+    # Generated/ignored aadl-gen files are not fixtures and need not exist in a
+    # clean checkout. Assert architecture and nested behavior from the source.
+    assert all(filename.endswith(".aadl") for filename in files)
+    assert "PerformVerification__ApplyRotation: initial state;" in files["Adaptation_Legitimate.aadl"]
 
     logical = "\n".join(files.values())
     assert logical.count("annex behavior_specification {**") == 7
@@ -653,22 +652,6 @@ def test_aadl_bundle_includes_nested_state_trace_sidecar():
     assert transition["source_line"] > 0
 
 
-def test_generate_dot_renders_state_machine_and_nested_depth_tooltip():
-    fixture = Path(__file__).parent / "data" / "artificial" / "07_nested_states_timing.rct"
-
-    files = generate_dot(fixture)
-    source = files["ArtificialNestedTiming_RecoveryLoop_impl.dot"]
-
-    assert 'digraph "ArtificialNestedTiming::RecoveryLoop.impl"' in source
-    assert '"__start" -> "Nominal";' in source
-    assert '"Recovering__Attempt" -> "Recovering__Backoff"' in source
-    assert 'tooltip="RoboChart path: Recovering/Attempt; depth: 1;' in source
-    assert 'subgraph "cluster_Recovering"' in source
-    assert 'label="Nested in Recovering"' in source
-    assert 'label="t' in source
-    assert "depth 1 -> 1" in source
-
-
 def test_nested_state_transitions_preserve_crossed_entry_and_exit_actions():
     package = parse_robochart(
         """
@@ -770,7 +753,8 @@ def test_generate_aadl_model_returns_in_memory_packages():
 
     packages = generate_aadl_model(package)
 
-    assert len(packages) == 1
+    assert len(packages) == 2
+    assert packages[-1].name == "messages"
     assert packages[0].name == "Adaptation_Execute"
     assert "Adaptation_Execute.impl" in packages[0].public_implementations
 

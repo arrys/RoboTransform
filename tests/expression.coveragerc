@@ -1,6 +1,6 @@
 [run]
 branch = True
-source = robotransform.expressions
+source = robotransform.expressions.syntax
 
 [report]
 fail_under = 100
