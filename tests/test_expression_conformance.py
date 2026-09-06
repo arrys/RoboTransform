@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from robotransform import expressions as ex
+from robotransform.expressions import syntax as ex
 
 from .expression_cases import CASES
 from .expression_support import evaluate

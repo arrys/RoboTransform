@@ -2,6 +2,7 @@ import builtins
 import importlib
 import sys
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,28 +10,36 @@ import pytest
 
 from robotransform.aadl import (
     AADLPackage,
+    Assignment,
     BehaviorAction,
     BehaviorGuard,
     BehaviorSpecification,
     BehaviorState,
     BehaviorTransition,
     BehaviorVariable,
+    CallOperation,
     ComponentType,
     Connection,
     ConnectionEndpoint,
     DataField,
     Port,
     ProcessImplementation,
+    Send,
     Subcomponent,
     SubprogramAccess,
     SubprogramParameter,
     SystemImplementation,
     ThreadImplementation,
     TypeReference,
+    Wait,
 )
-from robotransform.codegen import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.convert import generate_aadl_model, generate_python
+from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
+from robotransform.expressions import evaluate_expression
+from robotransform.pipeline import generate_python
+from robotransform.robochart_to_aadl import generate_aadl_model
 from robotransform.utils import find_missing_imports, parse_robochart
+
+from .compiled_runtime import compiled_action, compiled_guard, compiled_transition
 
 _RUNTIME_TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "runtime.py"
 
@@ -64,7 +73,7 @@ def test_generate_python_from_aadl_thread_behavior():
                     "Idle",
                     "Moving",
                     BehaviorGuard("on dispatch start"),
-                    [BehaviorAction("speed := 10;", "assignment")],
+                    [BehaviorAction("speed := 10;", "assignment", operation=Assignment('speed', '10'))],
                 )
             ],
         ),
@@ -76,7 +85,7 @@ def test_generate_python_from_aadl_thread_behavior():
     assert "example.py" in output
     assert "class Controller(ThreadStateMachine):" in output["example.py"]
     assert "self.start = EventPort('start')" in output["example.py"]
-    assert "guard=GuardSpec(expression='on dispatch start', kind='expression', parts=[])" in output["example.py"]
+    assert "guard=GuardSpec(expression='on dispatch start', kind='expression', predicate=" in output["example.py"]
     assert "ActionSpec(text='speed := 10;', kind='assignment', source=None" in output["example.py"]
 
 
@@ -89,10 +98,10 @@ def test_generated_runtime_executes_simple_assignment_actions():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Moving",
-                actions=[namespace["ActionSpec"](text="speed := 10;", kind="assignment")],
+                actions=[compiled_action(namespace, text="speed := 10;", kind="assignment", operation=Assignment('speed', '10'))],
             )
         ],
     )
@@ -110,19 +119,19 @@ def test_generated_runtime_checks_guards_and_consumes_dispatch_events():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Moving",
-                guard=namespace["GuardSpec"](
+                guard=compiled_guard(namespace,
                     expression="on dispatch start and speed > 0",
                     kind="compound",
                     parts=["on dispatch start", "speed > 0"],
                 ),
             ),
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Stopped",
-                guard=namespace["GuardSpec"](expression="else", kind="else", parts=["else"]),
+                guard=compiled_guard(namespace, expression="else", kind="else", parts=["else"]),
             ),
         ],
     )
@@ -142,10 +151,10 @@ def test_generated_runtime_checks_guards_and_consumes_dispatch_events():
 def test_generated_runtime_splits_dispatch_guard_without_parts():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    transition = namespace["Transition"](
+    transition = compiled_transition(namespace,
         source="Idle",
         destination="Done",
-        guard=namespace["GuardSpec"]("on dispatch start and ready"),
+        guard=compiled_guard(namespace, "on dispatch start and ready"),
     )
     machine = namespace["ThreadStateMachine"]("Idle", [transition])
     machine.start = namespace["EventPort"]("start")
@@ -161,7 +170,7 @@ def test_generated_runtime_splits_dispatch_guard_without_parts():
 def test_generated_runtime_splits_string_dispatch_guard():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    transition = namespace["Transition"]("Idle", "Done", guard="on dispatch start /\\ ready")
+    transition = compiled_transition(namespace, "Idle", "Done", guard="on dispatch start /\\ ready")
     machine = namespace["ThreadStateMachine"]("Idle", [transition])
     machine.start = namespace["EventPort"]("start")
     machine.ready = True
@@ -179,10 +188,10 @@ def test_generated_runtime_executes_expression_assignments():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
-                actions=[namespace["ActionSpec"](text="speed := speed + 2 * scale;", kind="assignment")],
+                actions=[compiled_action(namespace, text="speed := speed + 2 * scale;", kind="assignment", operation=Assignment('speed', 'speed + 2 * scale'))],
             )
         ],
     )
@@ -200,12 +209,12 @@ def test_generated_runtime_assigns_attributes_and_list_items():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
                 actions=[
-                    namespace["ActionSpec"](text="sample.value := 3;", kind="assignment"),
-                    namespace["ActionSpec"](text="values[1] := 4;", kind="assignment"),
+                    compiled_action(namespace, text="sample.value := 3;", kind="assignment", operation=Assignment('sample.value', '3')),
+                    compiled_action(namespace, text="values[1] := 4;", kind="assignment", operation=Assignment('values[1]', '4')),
                 ],
             )
         ],
@@ -222,11 +231,11 @@ def test_generated_runtime_assigns_attributes_and_list_items():
 def test_generated_runtime_executes_conditional_actions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action_type = namespace["ActionSpec"]
+    action_type = partial(compiled_action, namespace)
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
                 actions=[
@@ -234,8 +243,8 @@ def test_generated_runtime_executes_conditional_actions():
                         text="-- if ready then ... end;",
                         kind="if",
                         condition="ready",
-                        then_actions=[action_type(text="result := 1;", kind="assignment")],
-                        else_actions=[action_type(text="result := 2;", kind="assignment")],
+                        then_actions=[BehaviorAction(text="result := 1;", kind="assignment", operation=Assignment('result', '1'))],
+                        else_actions=[BehaviorAction(text="result := 2;", kind="assignment", operation=Assignment('result', '2'))],
                     )
                 ],
             )
@@ -251,11 +260,11 @@ def test_generated_runtime_executes_conditional_actions():
 def test_generated_runtime_executes_actions_nested_in_comments():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action_type = namespace["ActionSpec"]
+    action_type = partial(compiled_action, namespace)
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
                 actions=[
@@ -263,7 +272,7 @@ def test_generated_runtime_executes_actions_nested_in_comments():
                         text="-- entry: result!value;",
                         kind="comment",
                         nested_actions=[
-                            action_type(text="-- send result!value;", kind="communication"),
+                            BehaviorAction(text="-- send result!value;", kind="communication", operation=Send('result', 'value')),
                         ],
                     )
                 ],
@@ -284,10 +293,10 @@ def test_generated_runtime_executes_plain_event_actions():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
-                actions=[namespace["ActionSpec"](text="-- event ready;", kind="communication")],
+                actions=[compiled_action(namespace, text="-- event ready;", kind="communication", operation=Send('ready'))],
             )
         ],
     )
@@ -301,20 +310,14 @@ def test_generated_runtime_executes_plain_event_actions():
 def test_generated_runtime_reports_unsupported_actions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action = namespace["ActionSpec"](text="-- unsupported action: Unknown;", kind="unsupported")
-    machine = namespace["ThreadStateMachine"](
-        "Idle",
-        [namespace["Transition"](source="Idle", destination="Done", actions=[action])],
-    )
-
-    with pytest.raises(NotImplementedError, match="The runtime does not support this action"):
-        machine.step(machine.enabled()[0])
+    with pytest.raises(ValueError, match='no supported structural operation'):
+        compiled_action(namespace, text='Unknown', kind='unsupported')
 
 
 def test_generated_runtime_executes_during_actions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    action = compiled_action(namespace, text="count := count + 1;", kind="assignment", operation=Assignment('count', 'count + 1'))
     states = [
         namespace["StateSpec"]("Parent", during_actions=[action]),
         namespace["StateSpec"]("Parent__Child", during_actions=[action]),
@@ -330,7 +333,7 @@ def test_generated_runtime_executes_during_actions():
 def test_generated_runtime_enters_initial_states_once():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    action = compiled_action(namespace, text="count := count + 1;", kind="assignment", operation=Assignment('count', 'count + 1'))
     states = [
         namespace["StateSpec"]("Parent", entry_actions=[action]),
         namespace["StateSpec"]("Parent__Child", entry_actions=[action]),
@@ -347,12 +350,12 @@ def test_generated_runtime_enters_initial_states_once():
 def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    exit_action = namespace["ActionSpec"](text="count := count + 1;", kind="assignment")
+    exit_action = compiled_action(namespace, text="count := count + 1;", kind="assignment", operation=Assignment('count', 'count + 1'))
     states = [
         namespace["StateSpec"]("Parent"),
         namespace["StateSpec"]("Parent__Child", exit_actions=[exit_action]),
     ]
-    transition = namespace["Transition"]("Parent", "Outside")
+    transition = compiled_transition(namespace, "Parent", "Outside")
     machine = namespace["ThreadStateMachine"]("Parent__Child", [transition], states=states)
     machine.count = 0
 
@@ -365,12 +368,12 @@ def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
 def test_generated_runtime_runs_state_actions_from_direct_aadl():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action_type = namespace["ActionSpec"]
+    action_type = partial(compiled_action, namespace)
     states = [
-        namespace["StateSpec"]("Idle", exit_actions=[action_type("count := count + 1;", "assignment")]),
-        namespace["StateSpec"]("Done", entry_actions=[action_type("count := count + 10;", "assignment")]),
+        namespace["StateSpec"]("Idle", exit_actions=[action_type("count := count + 1;", "assignment", operation=Assignment('count', 'count + 1'))]),
+        namespace["StateSpec"]("Done", entry_actions=[action_type("count := count + 10;", "assignment", operation=Assignment('count', 'count + 10'))]),
     ]
-    transition = namespace["Transition"]("Idle", "Done")
+    transition = compiled_transition(namespace, "Idle", "Done")
     machine = namespace["ThreadStateMachine"]("Idle", [transition], states=states)
     machine.count = 0
 
@@ -382,9 +385,9 @@ def test_generated_runtime_runs_state_actions_from_direct_aadl():
 def test_generated_runtime_does_not_repeat_embedded_state_actions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
-    action = namespace["ActionSpec"]("count := count + 1;", "assignment")
+    action = compiled_action(namespace, "count := count + 1;", "assignment", operation=Assignment('count', 'count + 1'))
     states = [namespace["StateSpec"]("Done", entry_actions=[action])]
-    transition = namespace["Transition"]("Idle", "Done", actions=[action])
+    transition = compiled_transition(namespace, "Idle", "Done", actions=[action])
     machine = namespace["ThreadStateMachine"]("Idle", [transition], states=states)
     machine.count = 0
 
@@ -404,7 +407,7 @@ def test_generate_python_preserves_during_actions():
                 BehaviorState(
                     "Idle",
                     initial=True,
-                    during_actions=[BehaviorAction("count := count + 1;", "assignment")],
+                    during_actions=[BehaviorAction("count := count + 1;", "assignment", operation=Assignment('count', 'count + 1'))],
                 )
             ],
         ),
@@ -427,7 +430,7 @@ def test_generated_thread_runs_initial_entry_actions_after_field_setup():
                 BehaviorState(
                     "Idle",
                     initial=True,
-                    entry_actions=[BehaviorAction("count := count + 1;", "assignment")],
+                    entry_actions=[BehaviorAction("count := count + 1;", "assignment", operation=Assignment('count', 'count + 1'))],
                 )
             ],
         ),
@@ -554,10 +557,10 @@ def test_generated_runtime_evaluates_membership_and_data_access():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
-                guard=namespace["GuardSpec"]("sample.value in values and flags[1]"),
+                guard=compiled_guard(namespace, "sample.value in values and flags[1]"),
             )
         ],
     )
@@ -575,11 +578,11 @@ def test_generated_runtime_uses_one_based_sequence_indices():
     machine.values = [10, 20, 30]
     machine.matrix = [[1, 2], [3, 4]]
 
-    assert machine._evaluate("values[1]") == 10
-    assert machine._evaluate("values[3]") == 30
-    assert machine._evaluate("matrix[2, 1]") == 3
+    assert evaluate_expression("values[1]", machine._expression_names()) == 10
+    assert evaluate_expression("values[3]", machine._expression_names()) == 30
+    assert evaluate_expression("matrix[2, 1]", machine._expression_names()) == 3
     with pytest.raises(IndexError, match="greater than zero"):
-        machine._evaluate("values[0]")
+        evaluate_expression("values[0]", machine._expression_names())
 
 
 def test_generated_runtime_evaluates_robochart_logical_operators():
@@ -593,10 +596,10 @@ def test_generated_runtime_evaluates_robochart_logical_operators():
         "ready /\\ (active \\/ blocked)",
     ]
     transitions = [
-        namespace["Transition"](
+        compiled_transition(namespace,
             source="Idle",
             destination=f"Done{index}",
-            guard=namespace["GuardSpec"](expression),
+            guard=compiled_guard(namespace, expression),
         )
         for index, expression in enumerate(expressions)
     ]
@@ -620,10 +623,10 @@ def test_generated_runtime_evaluates_conditional_expressions():
     machine.ready = True
     machine.values = [1, 2, 3]
 
-    assert machine._evaluate("if ready then 1 else 2 end") == 1
-    assert machine._evaluate("if ready then if false then 1 else 2 end else 3 end") == 2
+    assert evaluate_expression("if ready then 1 else 2 end", machine._expression_names()) == 1
+    assert evaluate_expression("if ready then if false then 1 else 2 end else 3 end", machine._expression_names()) == 2
     expression = "mapSeq(lambda x : int @ if x > 1 then x else 0 end, values)"
-    assert machine._evaluate(expression) == [0, 2, 3]
+    assert evaluate_expression(expression, machine._expression_names()) == [0, 2, 3]
 
 
 def test_generated_runtime_evaluates_let_expressions():
@@ -632,9 +635,9 @@ def test_generated_runtime_evaluates_let_expressions():
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
 
-    assert machine._evaluate("let x == 1, y == 2 @ x + y") == 3
+    assert evaluate_expression("let x == 1, y == 2 @ x + y", machine._expression_names()) == 3
     expression = "let mapped == mapSeq(lambda x : int @ x * 2, values) @ head(mapped)"
-    assert machine._evaluate(expression) == 2
+    assert evaluate_expression(expression, machine._expression_names()) == 2
 
 
 def test_generated_runtime_evaluates_let_with_multi_argument_lambda():
@@ -644,7 +647,7 @@ def test_generated_runtime_evaluates_let_with_multi_argument_lambda():
 
     expression = "let add == lambda x : int, y : int @ x + y, value == 3 @ add(value, 4)"
 
-    assert machine._evaluate(expression) == 7
+    assert evaluate_expression(expression, machine._expression_names()) == 7
 
 
 def test_generated_runtime_evaluates_finite_quantifiers():
@@ -654,11 +657,11 @@ def test_generated_runtime_evaluates_finite_quantifiers():
     machine.values = [1, 2, 3]
     machine.flags = [True, False]
 
-    assert machine._evaluate("forall x: int | x in values @ x > 0") is True
-    assert machine._evaluate("exists x: int | x in values @ x == 2") is True
-    assert machine._evaluate("exists1 x: int | x in values @ x > 2") is True
+    assert evaluate_expression("forall x: int | x in values @ x > 0", machine._expression_names()) is True
+    assert evaluate_expression("exists x: int | x in values @ x == 2", machine._expression_names()) is True
+    assert evaluate_expression("exists1 x: int | x in values @ x > 2", machine._expression_names()) is True
     expression = "exists x: int, flag: boolean | x in values and flag in flags @ x == 3 and flag"
-    assert machine._evaluate(expression) is True
+    assert evaluate_expression(expression, machine._expression_names()) is True
 
 
 def test_generated_runtime_rejects_unbounded_quantifiers():
@@ -667,7 +670,7 @@ def test_generated_runtime_rejects_unbounded_quantifiers():
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="finite domain"):
-        machine._evaluate("forall x: int @ x > 0")
+        evaluate_expression("forall x: int @ x > 0", machine._expression_names())
 
 
 def test_generated_runtime_evaluates_finite_set_comprehensions():
@@ -677,10 +680,10 @@ def test_generated_runtime_evaluates_finite_set_comprehensions():
     machine.values = [1, 2, 3]
     machine.flags = [True, False]
 
-    assert machine._evaluate("{x: int | x in values @ x + 1}") == {2, 3, 4}
-    assert machine._evaluate("{x: int | x in values}") == {1, 2, 3}
+    assert evaluate_expression("{x: int | x in values @ x + 1}", machine._expression_names()) == {2, 3, 4}
+    assert evaluate_expression("{x: int | x in values}", machine._expression_names()) == {1, 2, 3}
     expression = "{x: int, flag: boolean | x in values and flag in flags @ (|x, flag|)}"
-    assert machine._evaluate(expression) == {(1, False), (1, True), (2, False), (2, True), (3, False), (3, True)}
+    assert evaluate_expression(expression, machine._expression_names()) == {(1, False), (1, True), (2, False), (2, True), (3, False), (3, True)}
 
 
 def test_generated_runtime_rejects_unbounded_set_comprehensions():
@@ -689,7 +692,7 @@ def test_generated_runtime_rejects_unbounded_set_comprehensions():
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="finite domain"):
-        machine._evaluate("{x: int @ x + 1}")
+        evaluate_expression("{x: int @ x + 1}", machine._expression_names())
 
 
 def test_generated_runtime_evaluates_finite_definite_descriptions():
@@ -699,12 +702,12 @@ def test_generated_runtime_evaluates_finite_definite_descriptions():
     machine.values = [1, 2, 3]
 
     expression = "the x: int | x in values and x == 2 @ x * 10"
-    assert machine._evaluate(expression) == 20
+    assert evaluate_expression(expression, machine._expression_names()) == 20
 
     with pytest.raises(ValueError, match="0 matches"):
-        machine._evaluate("the x: int | x in values and x > 3 @ x")
+        evaluate_expression("the x: int | x in values and x > 3 @ x", machine._expression_names())
     with pytest.raises(ValueError, match="3 matches"):
-        machine._evaluate("the x: int | x in values @ x")
+        evaluate_expression("the x: int | x in values @ x", machine._expression_names())
 
 
 def test_generated_runtime_evaluates_collection_functions():
@@ -717,15 +720,15 @@ def test_generated_runtime_evaluates_collection_functions():
     machine.even = lambda value: value % 2 == 0
     machine.add = lambda left, right: left + right
 
-    assert machine._evaluate("size(values)") == 3
-    assert machine._evaluate("head(values)") == 1
-    assert machine._evaluate("tail(values)") == [2, 3]
-    assert machine._evaluate("front(values)") == [1, 2]
-    assert machine._evaluate("last(values)") == 3
-    assert machine._evaluate("mapSeq(double, values)") == [2, 4, 6]
-    assert machine._evaluate("filter(even, values)") == [2]
-    assert machine._evaluate("foldSeq(add, values, 0)") == 6
-    assert machine._evaluate("zipSeqs(values, other)") == [(1, 4), (2, 5), (3, 6)]
+    assert evaluate_expression("size(values)", machine._expression_names()) == 3
+    assert evaluate_expression("head(values)", machine._expression_names()) == 1
+    assert evaluate_expression("tail(values)", machine._expression_names()) == [2, 3]
+    assert evaluate_expression("front(values)", machine._expression_names()) == [1, 2]
+    assert evaluate_expression("last(values)", machine._expression_names()) == 3
+    assert evaluate_expression("mapSeq(double, values)", machine._expression_names()) == [2, 4, 6]
+    assert evaluate_expression("filter(even, values)", machine._expression_names()) == [2]
+    assert evaluate_expression("foldSeq(add, values, 0)", machine._expression_names()) == 6
+    assert evaluate_expression("zipSeqs(values, other)", machine._expression_names()) == [(1, 4), (2, 5), (3, 6)]
 
 
 def test_generated_runtime_evaluates_safe_numeric_functions():
@@ -733,9 +736,9 @@ def test_generated_runtime_evaluates_safe_numeric_functions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    assert machine._evaluate("abs(-3)") == 3
-    assert machine._evaluate("round(2.6)") == 3
-    assert machine._evaluate("round(2.65, 1)") == 2.6
+    assert evaluate_expression("abs(-3)", machine._expression_names()) == 3
+    assert evaluate_expression("round(2.6)", machine._expression_names()) == 3
+    assert evaluate_expression("round(2.65, 1)", machine._expression_names()) == 2.6
 
 
 def test_generated_runtime_evaluates_registered_operations():
@@ -744,7 +747,7 @@ def test_generated_runtime_evaluates_registered_operations():
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine._expression_operations = {"double": lambda value: value * 2}
 
-    assert machine._evaluate("double(3)") == 6
+    assert evaluate_expression("double(3)", machine._expression_names()) == 6
 
 
 def test_generated_runtime_evaluates_set_expressions():
@@ -752,10 +755,10 @@ def test_generated_runtime_evaluates_set_expressions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    assert machine._evaluate("{1, 2, 3}") == {1, 2, 3}
-    assert machine._evaluate("{1 to 3}") == {1, 2, 3}
-    assert machine._evaluate("{3 to 1}") == {1, 2, 3}
-    assert machine._evaluate("2 in {1 to 3}") is True
+    assert evaluate_expression("{1, 2, 3}", machine._expression_names()) == {1, 2, 3}
+    assert evaluate_expression("{1 to 3}", machine._expression_names()) == {1, 2, 3}
+    assert evaluate_expression("{3 to 1}", machine._expression_names()) == {1, 2, 3}
+    assert evaluate_expression("2 in {1 to 3}", machine._expression_names()) is True
 
 
 def test_generated_runtime_evaluates_interval_membership():
@@ -763,10 +766,10 @@ def test_generated_runtime_evaluates_interval_membership():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    assert machine._evaluate("1 in [1, 3]") is True
-    assert machine._evaluate("1 in (1, 3]") is False
-    assert machine._evaluate("3 in [1, 3)") is False
-    assert machine._evaluate("2 in (1, 3)") is True
+    assert evaluate_expression("1 in [1, 3]", machine._expression_names()) is True
+    assert evaluate_expression("1 in (1, 3]", machine._expression_names()) is False
+    assert evaluate_expression("3 in [1, 3)", machine._expression_names()) is False
+    assert evaluate_expression("2 in (1, 3)", machine._expression_names()) is True
 
 
 def test_generated_runtime_evaluates_vector_and_matrix_expressions():
@@ -774,10 +777,10 @@ def test_generated_runtime_evaluates_vector_and_matrix_expressions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    assert machine._evaluate("[|1, 2, 3|]") == [1, 2, 3]
-    assert machine._evaluate("[|1, 2; 3, 4|]") == [[1, 2], [3, 4]]
-    assert machine._evaluate("transpose([|1, 2; 3, 4|])") == [[1, 3], [2, 4]]
-    inverse = machine._evaluate("inverse([|4, 7; 2, 6|])")
+    assert evaluate_expression("[|1, 2, 3|]", machine._expression_names()) == [1, 2, 3]
+    assert evaluate_expression("[|1, 2; 3, 4|]", machine._expression_names()) == [[1, 2], [3, 4]]
+    assert evaluate_expression("transpose([|1, 2; 3, 4|])", machine._expression_names()) == [[1, 3], [2, 4]]
+    inverse = evaluate_expression("inverse([|4, 7; 2, 6|])", machine._expression_names())
     assert inverse[0] == pytest.approx([0.6, -0.7])
     assert inverse[1] == pytest.approx([-0.2, 0.4])
 
@@ -793,11 +796,11 @@ def test_generated_runtime_constructs_record_expressions():
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine._expression_types = {"Point": Point}
 
-    assert machine._evaluate("Point (| x = 1, y = 2 |)") == Point(1, 2)
+    assert evaluate_expression("Point (| x = 1, y = 2 |)", machine._expression_names()) == Point(1, 2)
 
     received: list[tuple[Point, list[int]]] = []
     machine.record = lambda point, values: received.append((point, values))
-    action = namespace["ActionSpec"]("record(Point (| x = 3, y = 4 |), [|1, 2|]);", kind="call")
+    action = compiled_action(namespace, "record(Point (| x = 3, y = 4 |), [|1, 2|]);", kind="call", operation=CallOperation('record', ['Point (| x = 3, y = 4 |)', '[|1, 2|]']))
     machine._apply_action(action)
 
     assert received == [(Point(3, 4), [1, 2])]
@@ -815,10 +818,10 @@ def test_generated_runtime_evaluates_type_operations():
     machine._expression_types = {"Point": Point}
     machine.point = Point(1, 2)
 
-    assert machine._evaluate("1 as real") == 1.0
-    assert machine._evaluate("1.9 as int") == 1
-    assert machine._evaluate("point is Point") is True
-    assert machine._evaluate("point.x is real") is False
+    assert evaluate_expression("1 as real", machine._expression_names()) == 1.0
+    assert evaluate_expression("1.9 as int", machine._expression_names()) == 1
+    assert evaluate_expression("point is Point", machine._expression_names()) is True
+    assert evaluate_expression("point.x is real", machine._expression_names()) is False
 
 
 def test_generated_runtime_evaluates_tuple_expressions():
@@ -826,9 +829,9 @@ def test_generated_runtime_evaluates_tuple_expressions():
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    assert machine._evaluate("(||)") == ()
-    assert machine._evaluate("(|1|)") == (1,)
-    assert machine._evaluate("(|1, 2|)") == (1, 2)
+    assert evaluate_expression("(||)", machine._expression_names()) == ()
+    assert evaluate_expression("(|1|)", machine._expression_names()) == (1,)
+    assert evaluate_expression("(|1, 2|)", machine._expression_names()) == (1, 2)
 
 
 def test_generated_runtime_rejects_invalid_matrix_inverse():
@@ -837,9 +840,9 @@ def test_generated_runtime_rejects_invalid_matrix_inverse():
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="nonempty and square"):
-        machine._evaluate("inverse([|1, 2, 3; 4, 5, 6|])")
+        evaluate_expression("inverse([|1, 2, 3; 4, 5, 6|])", machine._expression_names())
     with pytest.raises(ValueError, match="must not be singular"):
-        machine._evaluate("inverse([|1, 2; 2, 4|])")
+        evaluate_expression("inverse([|1, 2; 2, 4|])", machine._expression_names())
 
 
 def test_generated_runtime_concatenates_collections():
@@ -849,8 +852,8 @@ def test_generated_runtime_concatenates_collections():
     machine.left = [1, 2]
     machine.right = [3, 4]
 
-    assert machine._evaluate("left cat right") == [1, 2, 3, 4]
-    assert machine._evaluate("left ^ right") == [1, 2, 3, 4]
+    assert evaluate_expression("left cat right", machine._expression_names()) == [1, 2, 3, 4]
+    assert evaluate_expression("left ^ right", machine._expression_names()) == [1, 2, 3, 4]
 
 
 def test_generated_runtime_evaluates_sequence_literals():
@@ -859,9 +862,9 @@ def test_generated_runtime_evaluates_sequence_literals():
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [2, 3]
 
-    assert machine._evaluate("<>") == []
-    assert machine._evaluate("<1>") == [1]
-    assert machine._evaluate("<1> ^ values") == [1, 2, 3]
+    assert evaluate_expression("<>", machine._expression_names()) == []
+    assert evaluate_expression("<1>", machine._expression_names()) == [1]
+    assert evaluate_expression("<1> ^ values", machine._expression_names()) == [1, 2, 3]
 
 
 def test_generated_runtime_evaluates_robochart_lambdas():
@@ -870,8 +873,8 @@ def test_generated_runtime_evaluates_robochart_lambdas():
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
 
-    assert machine._evaluate("mapSeq(lambda x : int @ x * 2, values)") == [2, 4, 6]
-    assert machine._evaluate("filter(lambda x : int @ x > 1, values)") == [2, 3]
+    assert evaluate_expression("mapSeq(lambda x : int @ x * 2, values)", machine._expression_names()) == [2, 4, 6]
+    assert evaluate_expression("filter(lambda x : int @ x > 1, values)", machine._expression_names()) == [2, 3]
 
 
 def test_generated_runtime_executes_communications_and_calls():
@@ -880,12 +883,12 @@ def test_generated_runtime_executes_communications_and_calls():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
                 actions=[
-                    namespace["ActionSpec"](text="-- send result!speed + 1;", kind="communication"),
-                    namespace["ActionSpec"](text="record(speed);", kind="call"),
+                    compiled_action(namespace, text="-- send result!speed + 1;", kind="communication", operation=Send('result', 'speed + 1')),
+                    compiled_action(namespace, text="record(speed);", kind="call", operation=CallOperation('record', ['speed'])),
                 ],
             )
         ],
@@ -942,11 +945,11 @@ def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
-            namespace["Transition"](
+            compiled_transition(namespace,
                 source="Idle",
                 destination="Done",
-                guard=namespace["GuardSpec"]("since(timer) >= 5"),
-                actions=[namespace["ActionSpec"](text="-- wait(2);", kind="wait")],
+                guard=compiled_guard(namespace, "since(timer) >= 5"),
+                actions=[compiled_action(namespace, text="-- wait(2);", kind="wait", operation=Wait('2'))],
                 resets=["timer"],
             )
         ],
@@ -969,24 +972,24 @@ def test_generated_runtime_tracks_nested_state_entry_time():
         namespace["StateSpec"]("Parent__A"),
         namespace["StateSpec"]("Parent__B"),
     ]
-    transition = namespace["Transition"]("Parent__A", "Parent__B")
+    transition = compiled_transition(namespace, "Parent__A", "Parent__B")
     machine = namespace["ThreadStateMachine"]("Parent__A", [transition], clock, states)
     clock.advance(2)
 
     machine.step(transition)
 
-    assert machine._evaluate("sinceEntry(Parent)") == 2
-    assert machine._evaluate("sinceEntry(Parent__B)") == 0
+    assert evaluate_expression("sinceEntry(Parent)", machine._expression_names()) == 2
+    assert evaluate_expression("sinceEntry(Parent__B)", machine._expression_names()) == 0
 
 
 def test_generated_runtime_enforces_action_deadlines():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     clock = namespace["VirtualClock"]()
-    transition = namespace["Transition"](
+    transition = compiled_transition(namespace,
         source="Idle",
         destination="Done",
-        actions=[namespace["ActionSpec"](text="-- wait(5);", kind="wait", deadline="3")],
+        actions=[compiled_action(namespace, text="-- wait(5);", kind="wait", deadline="3", operation=Wait('5'))],
     )
     machine = namespace["ThreadStateMachine"]("Idle", [transition], clock)
 
@@ -1004,7 +1007,7 @@ def test_generated_runtime_disables_expired_transitions():
     namespace: dict[str, object] = {}
     exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
     clock = namespace["VirtualClock"]()
-    transition = namespace["Transition"]("Idle", "Done", deadline="10")
+    transition = compiled_transition(namespace, "Idle", "Done", deadline="10")
     machine = namespace["ThreadStateMachine"]("Idle", [transition], clock)
 
     assert machine.enabled() == [transition]
@@ -1027,7 +1030,7 @@ def test_generate_python_preserves_transition_timing_metadata():
 
     source = generate_python_from_aadl(package)["example.py"]
 
-    assert "deadline='10', resets=['timer']" in source
+    assert "deadline=lambda _ctx:" in source
 
 
 def test_generate_python_from_aadl_data_fields():

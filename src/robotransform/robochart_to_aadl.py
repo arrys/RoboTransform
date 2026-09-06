@@ -18,6 +18,7 @@ from robotransform.aadl import (
     DataField,
     Port,
     ProcessImplementation,
+    ResetClock,
     Subcomponent,
     SubprogramAccess,
     SubprogramParameter,
@@ -30,7 +31,7 @@ from robotransform.aadl import (
 )
 from robotransform.aadl_behavior import BehaviorRenderer
 from robotransform.aadl_io import dumps_aadl
-from robotransform.aadl_messages import build_messages_package, render_messages
+from robotransform.aadl_messages import build_messages_package
 from robotransform.concepts import (
     ControllerDef,
     Event,
@@ -43,7 +44,7 @@ from robotransform.concepts import (
 )
 from robotransform.filters import type_to_aadl_type
 from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
-from robotransform.utils import Store, get_template, parse_robochart
+from robotransform.utils import Store, parse_robochart
 
 RoboChartInput: TypeAlias = Package | Store | Path | str
 
@@ -67,7 +68,7 @@ def _source_trace(node: object) -> dict[str, object]:
     }
 
 
-def robocart_package_to_aadl_full(
+def _package_to_aadl(
     rc_pkg: Package,
     interfaces: dict[str, Interface] | None = None,
     available_packages: set[str] | None = None,
@@ -432,7 +433,7 @@ def robocart_package_to_aadl_full(
                 for reset in getattr(t, "reset", []) or []:
                     clock_name = aadl_name(getattr(reset, "clock", ""))
                     resets.append(clock_name)
-                    actions.insert(entry_index, BehaviorAction(f"-- reset {clock_name};", "clock_reset"))
+                    actions.insert(entry_index, BehaviorAction(f"-- reset {clock_name};", "clock_reset", operation=ResetClock(clock_name)))
                     entry_index += 1
                 transitions.append(
                     BehaviorTransition(
@@ -779,46 +780,18 @@ def _aadl_packages_from_input(
             for interface in package.interfaces
         }
         packages = [
-            robocart_package_to_aadl_full(pkg, interfaces, available_packages)
+            _package_to_aadl(pkg, interfaces, available_packages)
             for pkg in robo_packages
         ]
     else:
         robo_packages = [rc_input]
-        packages = [robocart_package_to_aadl_full(rc_input)]
+        packages = [_package_to_aadl(rc_input)]
     return robo_packages, packages
 
 
 def generate_aadl_model(rc_input: RoboChartInput, *, strict_imports: bool = False) -> list[AADLPackage]:
     _, packages = _aadl_packages_from_input(rc_input, strict_imports)
     return [*packages, build_messages_package(packages)]
-
-
-def generate_logical_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
-    _, packages = _aadl_packages_from_input(rc_input, strict_imports)
-    return get_template("logical").render(packages=packages)
-
-
-def generate_messages_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
-    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
-    return render_messages(robo_packages, packages)
-
-
-def generate_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> tuple[str, str]:
-    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
-    return render_messages(robo_packages, packages), get_template("logical").render(packages=packages)
-
-
-def generate_aadl_files(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
-    """Generate independently loadable AADL model units for tools such as OSATE."""
-    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
-    output = {"messages.aadl": render_messages(robo_packages, packages)}
-    output.update(
-        {
-            f"{package.name}.aadl": get_template("logical").render(packages=[package])
-            for package in packages
-        }
-    )
-    return output
 
 
 def _package_trace(package: AADLPackage) -> dict[str, object]:
@@ -852,28 +825,14 @@ def _package_trace(package: AADLPackage) -> dict[str, object]:
     }
 
 
-def generate_aadl_trace_files(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
-    """Generate JSON sidecars mapping AADL behavior elements to RoboChart source."""
-    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
-    return {
-        f"{package.name}.trace.json": json.dumps(_package_trace(package), indent=2) + "\n"
-        for package in packages
-        if any(implementation.behavior for implementation in package.public_implementations.values())
-    }
-
-
 def generate_aadl_bundle(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
     """Generate split AADL model units together with RoboChart trace sidecars."""
-    robo_packages, packages = _aadl_packages_from_input(rc_input, strict_imports)
-    output = {"messages.aadl": render_messages(robo_packages, packages)}
-    output.update({
-        f"{package.name}.aadl": get_template("logical").render(packages=[package])
-        for package in packages
-    })
+    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
+    output = {f"{package.name}.aadl": package.to_aadl() + "\n" for package in packages}
     output.update({
         f"{package.name}.trace.json": json.dumps(_package_trace(package), indent=2) + "\n"
         for package in packages
         if any(implementation.behavior for implementation in package.public_implementations.values())
     })
-    output["model.aadl.json"] = dumps_aadl([*packages, build_messages_package(packages)])
+    output["model.aadl.json"] = dumps_aadl(packages)
     return output

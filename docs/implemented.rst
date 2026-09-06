@@ -41,7 +41,7 @@ Implementation Summary
 - Added generated type bindings for primitive and local event data.
 - Added entry and exit action metadata to Behavior Annex states.
 - Added one-time execution for initial-state entry actions.
-- Moved generated runtime source into a separate runtime template.
+- Separated component runtime source from generation code.
 - Added a small runtime renderer based on package resources.
 - Added nested initial-state resolution for composite destinations.
 - Added ancestor transition matching for active nested states.

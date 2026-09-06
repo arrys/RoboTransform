@@ -1,8 +1,6 @@
-"""Standalone RoboChart expression syntax, translation and evaluation.
+"""Standalone RoboChart syntax, compilation and evaluation; standard library only."""
 
-This package depends only on the Python standard library.
-"""
-
+from .compiler import compile_expression as compile_expression
 from .runtime import evaluate_expression as evaluate_expression
 from .syntax import (
     ActionBlock as ActionBlock,
@@ -135,30 +133,6 @@ from .syntax import (
 )
 from .syntax import (
     WaitStmt as WaitStmt,
-)
-from .syntax import (
-    _helper_call as _helper_call,
-)
-from .syntax import (
-    _join_type_tokens as _join_type_tokens,
-)
-from .syntax import (
-    _lambda_for as _lambda_for,
-)
-from .syntax import (
-    _python_identifier as _python_identifier,
-)
-from .syntax import (
-    _python_name as _python_name,
-)
-from .syntax import (
-    _qualified_name_ast as _qualified_name_ast,
-)
-from .syntax import (
-    _token_text as _token_text,
-)
-from .syntax import (
-    _variables_ast as _variables_ast,
 )
 from .syntax import (
     action_to_python_ast as action_to_python_ast,

@@ -31,8 +31,8 @@ The main structural mappings are:
   and connections.
 
 ``generate_aadl_model(model)`` returns the in-memory representation used by later
-generators. ``generate_aadl_files(model)`` renders independently loadable ``.aadl``
-files, while ``generate_aadl_bundle(model)`` also includes traceability sidecars.
+generators. ``generate_aadl_bundle(model)`` renders ``.aadl`` files and includes
+the serialized model and traceability sidecars.
 
 See the :doc:`conversion pipeline <conversion>`, the complete
 :doc:`RoboChart-to-AADL mapping rules <mapping>`, and the explanation of
@@ -59,7 +59,7 @@ function placeholders:
 .. code-block:: python
 
    from robotransform import PythonCodegenOptions, generate_python_from_aadl
-   
+
    files = generate_python_from_aadl(
        aadl_packages,
        PythonCodegenOptions(operation_placeholders=True),
@@ -84,9 +84,9 @@ AADL text:
 .. code-block:: python
 
    from pathlib import Path
-   
+
    from robotransform import PythonCodegenOptions, generate_python
-   
+
    files = generate_python(
        Path("model.rct"),
        options=PythonCodegenOptions(operation_placeholders=True),

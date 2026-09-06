@@ -172,6 +172,43 @@ class BehaviorGuard:
 
 
 @dataclass
+class Assignment:
+    target: str
+    value: str
+
+
+@dataclass
+class Send:
+    port: str
+    value: Optional[str] = None
+
+
+@dataclass
+class Receive:
+    port: str
+    target: str
+
+
+@dataclass
+class CallOperation:
+    name: str
+    arguments: List[str] = field(default_factory=list)
+
+
+@dataclass
+class Wait:
+    duration: str
+
+
+@dataclass
+class ResetClock:
+    name: str
+
+
+ActionOperation = Union[Assignment, Send, Receive, CallOperation, Wait, ResetClock]
+
+
+@dataclass
 class BehaviorAction:
     text: str
     kind: BehaviorActionKind = "comment"
@@ -181,6 +218,8 @@ class BehaviorAction:
     else_actions: List["BehaviorAction"] = field(default_factory=list)
     nested_actions: List["BehaviorAction"] = field(default_factory=list)
     deadline: Optional[str] = None
+    operation: Optional[ActionOperation] = None
+    role: Optional[str] = None
 
     def to_aadl(self) -> str:
         return self.text
@@ -222,7 +261,7 @@ class BehaviorTransition:
     source: str
     destination: str
     guard: Optional[BehaviorGuard] = None
-    actions: List[Union[BehaviorAction, str]] = field(default_factory=list)
+    actions: List[BehaviorAction] = field(default_factory=list)
     deadline: Optional[str] = None
     resets: List[str] = field(default_factory=list)
     trace: dict[str, object] = field(default_factory=dict)
@@ -240,7 +279,7 @@ class BehaviorTransition:
         guard = f" -[{expression}]-> "
         lines = []
         for action in self.actions:
-            action_text = _action_to_aadl(action).removeprefix("-- ")
+            action_text = action.to_aadl().removeprefix("-- ")
             lines.extend(f"{indent}-- RoboChart action: {part}" for part in action_text.splitlines())
         lines.append(f"{indent}{name}: {self.source}{guard}{self.destination};")
         return "\n".join(lines)
@@ -252,22 +291,6 @@ class BehaviorSpecification:
     states: List[BehaviorState] = field(default_factory=list)
     transitions: List[BehaviorTransition] = field(default_factory=list)
     initial_state: Optional[str] = None
-
-    def add_transition(
-        self,
-        source: str,
-        destination: str,
-        guard_expression: Optional[str] = None,
-        actions: Optional[List[Union[BehaviorAction, str]]] = None,
-    ) -> None:
-        self.transitions.append(
-            BehaviorTransition(
-                source=source,
-                destination=destination,
-                guard=BehaviorGuard(guard_expression) if guard_expression else None,
-                actions=actions or [],
-            )
-        )
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
@@ -299,12 +322,6 @@ class BehaviorSpecification:
             lines.append(transition.to_aadl(indent + "    ", f"t{index}", variable_names))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
-
-
-def _action_to_aadl(action: BehaviorAction | str) -> str:
-    if isinstance(action, BehaviorAction):
-        return action.to_aadl()
-    return action
 
 
 def _endpoint_to_aadl(endpoint: ConnectionEndpoint | str) -> str:

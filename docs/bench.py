@@ -1,17 +1,14 @@
 import argparse
-import io
 import json
 import logging
-import os
-import time
 import statistics
+import time
 from datetime import datetime
-from functools import partial
 from pathlib import Path
 from typing import Callable
 
-from robotransform.utils import MapleKStore
-from robotransform.convert import generate_aadl
+from robotransform.robochart_to_aadl import generate_aadl_bundle
+from robotransform.utils import Store
 
 
 def convert(path: Path, out_file: Path | None = None) -> str:
@@ -19,17 +16,16 @@ def convert(path: Path, out_file: Path | None = None) -> str:
 
     If `out_file` is provided the text is also written to that file.
     """
-    text_stream = io.StringIO()
-    store = MapleKStore(
+    store = Store([
         path / Path("Adaptation_Monitor.rct"),
         path / Path("Adaptation_Analyse.rct"),
         path / Path("Adaptation_Plan.rct"),
         path / Path("Adaptation_Legitimate.rct"),
         path / Path("Adaptation_Execute.rct"),
         path / Path("Adaptation_Knowledge.rct"),
-    )
-    generate_aadl(store, text_stream)
-    text = text_stream.getvalue()
+    ])
+    bundle = generate_aadl_bundle(store)
+    text = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl"))
     if out_file is not None:
         out_file.parent.mkdir(parents=True, exist_ok=True)
         out_file.write_text(text, encoding="utf-8")
@@ -122,7 +118,7 @@ def main() -> None:
 
         dataset_out_dir = out_dir / dataset
 
-        def run_convert() -> None:
+        def run_convert(ds_path=ds_path, dataset_out_dir=dataset_out_dir) -> None:
             # If save-last, write to file, otherwise discard
             if args.save_last:
                 last_file = dataset_out_dir / "last_output.aadl"
@@ -148,18 +144,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-if __name__ == "__main__":
-    logging.getLogger().handlers.clear()
-    logging.getLogger("arklog").handlers.clear()
-    logging.getLogger().addHandler(logging.NullHandler())
-    datapath = Path(__file__).resolve().parent.parent / "tests" / "data"
-    convert_turtle = partial(convert, path=datapath / "turtlebot")
-    convert_screws = partial(convert, path=datapath / "screw")
-
-    for f in (convert_screws, convert_turtle,):
-        benchmark_function(
-            function_to_benchmark=f,
-            number_of_runs=250,
-        )

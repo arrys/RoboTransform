@@ -67,13 +67,17 @@ Python Generation
   data types, ports, subprogram access features, and Behavior Annex transition
   tables.
 - ``aadl_io.py`` owns the schema and rejects unknown versions, types, and fields.
-- ``expressions/syntax.py`` owns the standalone expression/action parser and
-  Python AST translation; ``expressions/runtime.py`` owns evaluation. Both use
-  only the standard library. ``runtime.py`` contains component behavior only.
-  ``runtime_codegen.py`` bundles these maintained sources for standalone deployment;
-  there is no separate regex expression parser or runtime template to synchronize.
-- ``convert.py`` and ``codegen.py`` retain compatibility imports. New integrations
-  should use the named stages or the public package API.
+- ``expressions/syntax.py`` owns expression/action parsing and Python AST translation.
+  ``expressions/compiler.py`` lowers expressions to Python callables, shared by
+  standalone evaluation and generation. These modules use only the standard library.
+  ``runtime_codegen.py`` bundles only component behavior and collection helpers;
+  deployed code contains no expression parser or AST interpreter.
+- Schema version 2 stores structural action payloads: assignments, sends, receives,
+  operation calls, waits, and clock resets. Text is display metadata. Regenerate
+  version 1 models using ``rt to-aadl``. Unsupported actions and expressions fail
+  during Python generation.
+- Use the named stage modules. Compatibility facades and the positional CLI have
+  been removed; the CLI exposes only ``to-aadl`` and ``to-python``.
 
 RPIO Reference
 ==============
@@ -134,34 +138,25 @@ Annex implementation. It reports state and transition counts, maximum nesting
 depth, and the number of states at each depth. This makes unexpectedly deep or
 heavily flattened state machines visible without walking every element.
 
-Use ``generate_aadl_files`` when only AADL model units are wanted, or
-``generate_aadl_trace_files`` when only the JSON sidecars are needed.
+Filter the named files returned by ``generate_aadl_bundle`` when only AADL
+text or trace sidecars are needed.
 
 Rendering
 =========
 
-- ``generate_logical_aadl`` renders the in-memory ``AADLPackage`` objects using
-  the Jinja template ``src/robotransform/templates/logical.aadl.jinja``.
-- ``generate_messages_aadl`` renders the supporting message package using
-  ``src/robotransform/templates/messages.aadl.jinja``.
-- ``generate_aadl`` returns both outputs as ``(messages, logical)``.
-- The template calls ``to_aadl()`` on the AADL model classes, which emit
-  concrete AADL syntax.
-- The resulting output is a standard AADL package with a ``public`` section
-  and optional ``with`` clauses for common packages (e.g., ``Base_Types`` and
-  ``messages``).
+``generate_aadl_bundle`` builds the model once, renders each package through
+``AADLPackage.to_aadl()``, and serializes that same model to ``model.aadl.json``.
+Message classifiers are aliases to the model's data definitions. There are no
+separate message templates or RoboChart-based text generators.
 
 Entry Points
 ============
 
-- ``robotransform.convert.generate_aadl`` accepts either a single ``Package`` or
-  a ``Store`` and returns ``(messages, logical)`` AADL text.
-- ``robotransform.convert.generate_logical_aadl`` returns only the logical AADL
-  packages.
-- ``robotransform.convert.generate_messages_aadl`` returns only the supporting
-  ``messages`` package.
-- ``robotransform.utils.Store`` loads one or more ``.rct`` files and resolves
-  imports before conversion.
-- ``robotransform.codegen.generate_python_from_aadl`` accepts an ``AADLPackage``
-  or iterable of ``AADLPackage`` objects and returns generated Python files as a
-  ``dict[str, str]``.
+- ``robotransform.robochart_to_aadl.generate_aadl_model`` returns AADL packages.
+- ``robotransform.robochart_to_aadl.generate_aadl_bundle`` returns named files.
+- ``robotransform.aadl_to_python.generate_python_from_aadl`` accepts packages
+  or a path to ``model.aadl.json`` and returns named Python files.
+- ``robotransform.pipeline.generate_python`` composes both stages.
+- ``robotransform.utils.Store`` loads multiple input files and their imports.
+- ``robotransform.output.write_generated_files`` writes a bundle, preserving
+  operation implementations.

@@ -1,24 +1,33 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import keyword
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable
 
 from robotransform.aadl import (
     AADLPackage,
+    Assignment,
     BehaviorAction,
     BehaviorTransition,
+    CallOperation,
     ComponentImplementation,
     ComponentType,
     ConnectionEndpoint,
     Port,
+    Receive,
+    ResetClock,
+    Send,
     Subcomponent,
     SubprogramAccess,
     TypeReference,
+    Wait,
 )
 from robotransform.aadl_io import load_aadl
+from robotransform.expressions.compiler import _guard_parts, compile_expression, compile_target
 from robotransform.runtime_codegen import render_runtime
 
 
@@ -428,7 +437,7 @@ def _transition_literal(transition: BehaviorTransition) -> str:
         f"destination={transition.destination!r}, "
         f"guard={guard}, "
         f"actions=[{', '.join(actions)}], "
-        f"deadline={transition.deadline!r}, "
+        f"deadline={_expression_callable(transition.deadline)}, "
         f"resets={transition.resets!r}"
         ")"
     )
@@ -443,43 +452,86 @@ def _python_identifier(value: str) -> str:
     return clean
 
 
-def _action_text(action: BehaviorAction | str) -> str:
-    if isinstance(action, BehaviorAction):
-        return action.to_aadl()
-    return action
-
-
 def _guard_literal(guard) -> str:
     if guard is None:
         return "None"
-    parts = getattr(guard, "parts", []) or []
+    kind = getattr(guard, 'kind', 'expression')
+    if guard.expression == 'else':
+        kind = 'else'
+    parts = getattr(guard, "parts", []) or (
+        _guard_parts(guard.expression) if 'on dispatch ' in guard.expression else [guard.expression]
+    )
+    events = []
+    predicates = []
+    for part in parts:
+        if part.startswith('on dispatch '):
+            name = part.removeprefix('on dispatch ').strip()
+            if not name.isidentifier():
+                raise ValueError(f"Invalid dispatch event: {name!r}")
+            events.append(name)
+            predicates.append(f"_ctx._has_event({name!r})")
+        elif part and part != 'else':
+            predicates.append(_expression_value(part))
+    predicate = ' and '.join(f'({item})' for item in predicates) or 'True'
     return (
         "GuardSpec("
         f"expression={guard.expression!r}, "
-        f"kind={getattr(guard, 'kind', 'expression')!r}, "
-        f"parts={parts!r}"
+        f"kind={kind!r}, "
+        f"predicate=lambda _ctx: {predicate}, events={events!r}"
         ")"
     )
 
 
-def _action_literal(action: BehaviorAction | str) -> str:
-    if isinstance(action, BehaviorAction):
-        then_actions = ", ".join(_action_literal(item) for item in action.then_actions)
-        else_actions = ", ".join(_action_literal(item) for item in action.else_actions)
-        nested_actions = ", ".join(_action_literal(item) for item in action.nested_actions)
-        return (
-            "ActionSpec("
-            f"text={action.to_aadl()!r}, "
-            f"kind={action.kind!r}, "
-            f"source={action.source!r}, "
-            f"condition={action.condition!r}, "
-            f"then_actions=[{then_actions}], "
-            f"else_actions=[{else_actions}], "
-            f"nested_actions=[{nested_actions}], "
-            f"deadline={action.deadline!r}"
-            ")"
-        )
-    return f"ActionSpec(text={action!r})"
+def _expression_value(source: str) -> str:
+    return f"({compile_expression(source)})(_ctx._expression_names())"
+
+
+def _expression_callable(source: str | None) -> str:
+    return 'None' if source is None else f"lambda _ctx: {_expression_value(source)}"
+
+
+def _action_key(action):
+    def semantic(value):
+        if isinstance(value, dict):
+            return {k: semantic(v) for k, v in value.items() if k not in {'text', 'source'}}
+        if isinstance(value, list):
+            return [semantic(v) for v in value]
+        return value
+    return hashlib.sha256(json.dumps(semantic(asdict(action)), sort_keys=True).encode()).hexdigest()[:20]
+
+
+def _action_literal(action: BehaviorAction) -> str:
+    if not isinstance(action, BehaviorAction):
+        raise TypeError("Executable actions must be structural BehaviorAction values.")
+    operation = action.operation
+    if isinstance(operation, Assignment):
+        effect = f"({compile_target(operation.target)})(_ctx, {_expression_value(operation.value)})"
+    elif isinstance(operation, Send):
+        value = 'None' if operation.value is None else _expression_value(operation.value)
+        effect = f"_ctx._send({operation.port!r}, {value})"
+    elif isinstance(operation, Receive):
+        effect = f"_ctx._receive({operation.port!r}, {compile_target(operation.target)})"
+    elif isinstance(operation, CallOperation):
+        arguments = ', '.join(_expression_value(arg) for arg in operation.arguments)
+        effect = f"_ctx._invoke({operation.name.replace('::', '__')!r}, [{arguments}])"
+    elif isinstance(operation, Wait):
+        effect = f"_ctx.clock.sleep(float({_expression_value(operation.duration)}))"
+    elif isinstance(operation, ResetClock):
+        effect = f"_ctx._reset_clock({operation.name!r})"
+    elif action.kind == 'if' and action.condition is not None:
+        then_actions = ', '.join(_action_literal(item) for item in action.then_actions)
+        else_actions = ', '.join(_action_literal(item) for item in action.else_actions)
+        effect = f"_ctx._apply_actions([{then_actions}] if {_expression_value(action.condition)} else [{else_actions}])"
+    elif action.kind == 'comment':
+        nested_actions = ', '.join(_action_literal(item) for item in action.nested_actions)
+        effect = f"_ctx._apply_actions([{nested_actions}])" if nested_actions else 'None'
+    elif action.kind in {'null', 'deadline'}:
+        effect = 'None'
+    else:
+        raise ValueError(f"Action {action.kind!r} has no supported structural operation: {action.text}")
+    return (f"ActionSpec(text={action.text!r}, kind={action.kind!r}, source={action.source!r}, "
+            f"effect=lambda _ctx: {effect}, key={_action_key(action)!r}, "
+            f"deadline={_expression_callable(action.deadline)})")
 
 
 def _python_type(aadl_type: TypeReference | str) -> str:

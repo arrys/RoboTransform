@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from robotransform.aadl import BehaviorAction
+from robotransform.aadl import Assignment, BehaviorAction, CallOperation, Receive, ResetClock, Send, Wait
 from robotransform.names import aadl_name, aadl_qualified_name, source_slice
 
 
@@ -153,8 +153,19 @@ class BehaviorRenderer:
                 return f"-- sync {event}.{self.expression_to_aadl(getattr(comm_type, 'value', None))};"
         return f"-- event {event};"
 
-    def action(self, text: str, kind: str = "comment", source: str | None = None) -> BehaviorAction:
-        return BehaviorAction(text=text, kind=kind, source=source)
+    def action(self, text: str, kind: str = "comment", source: str | None = None, operation=None) -> BehaviorAction:
+        return BehaviorAction(text=text, kind=kind, source=source, operation=operation)
+
+    def communication_action(self, communication: object) -> BehaviorAction:
+        event = aadl_name(getattr(communication, "event", "event"))
+        comm_type = getattr(communication, "type", None)
+        if comm_type is not None and comm_type.__class__.__name__ == "InputType":
+            operation = Receive(event, aadl_name(getattr(comm_type, "parameter", "")))
+        elif comm_type is not None:
+            operation = Send(event, self.expression_to_aadl(getattr(comm_type, "value", None)))
+        else:
+            operation = Send(event)
+        return self.action(self.communication_to_action(communication), "communication", operation=operation)
 
     def variable_selection_to_aadl(self, selection: object) -> str:
         reference = self.expression_to_aadl(getattr(selection, "reference", ""))
@@ -200,22 +211,22 @@ class BehaviorRenderer:
         if cls_name == "Assignment":
             left = self.variable_selection_to_aadl(getattr(statement, "left", ""))
             right = self.expression_to_aadl(getattr(statement, "right", ""))
-            return [self.action(f"{left} := {right};", "assignment")]
+            return [self.action(f"{left} := {right};", "assignment", operation=Assignment(left, right))]
         if cls_name == "CommunicationStmt":
-            return [self.action(
-                self.communication_to_action(getattr(statement, "communication", None)),
-                "communication",
-            )]
+            return [self.communication_action(getattr(statement, "communication", None))]
         if cls_name == "Call":
             operation = aadl_name(getattr(statement, "operation", "operation"))
             args = ", ".join(self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
-            return [self.action(f"{operation}({args});", "call")]
+            arguments = [self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or []]
+            return [self.action(f"{operation}({args});", "call", operation=CallOperation(operation, arguments))]
         if cls_name == "Skip":
             return [self.action("null;", "null")]
         if cls_name == "Wait":
-            return [self.action(f"-- wait({self.expression_to_aadl(getattr(statement, 'duration', None))});", "wait")]
+            duration = self.expression_to_aadl(getattr(statement, 'duration', None))
+            return [self.action(f"-- wait({duration});", "wait", operation=Wait(duration))]
         if cls_name == "ClockReset":
-            return [self.action(f"-- reset {aadl_name(getattr(statement, 'clock', ''))};", "clock_reset")]
+            name = aadl_name(getattr(statement, 'clock', ''))
+            return [self.action(f"-- reset {name};", "clock_reset", operation=ResetClock(name))]
         if cls_name == "IfStmt":
             condition = self.expression_to_aadl(getattr(statement, "expression", None))
             then_actions = self.statement_to_actions(getattr(statement, "then", None))
@@ -226,30 +237,6 @@ class BehaviorRenderer:
                 condition=condition,
                 then_actions=then_actions,
                 else_actions=else_actions,
-            )]
-        if hasattr(statement, "communication"):
-            return [self.action(self.communication_to_action(statement.communication), "communication")]
-        if hasattr(statement, "left") and hasattr(statement, "right"):
-            left = self.variable_selection_to_aadl(statement.left)
-            right = self.expression_to_aadl(statement.right)
-            return [self.action(f"{left} := {right};", "assignment")]
-        if hasattr(statement, "operation"):
-            operation = aadl_name(statement.operation)
-            args = ", ".join(self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
-            return [self.action(f"{operation}({args});", "call")]
-        if hasattr(statement, "duration"):
-            duration = self.expression_to_aadl(statement.duration)
-            return [self.action(f"-- wait({duration});", "wait")]
-        if hasattr(statement, "clock"):
-            return [self.action(f"-- reset {aadl_name(statement.clock)};", "clock_reset")]
-        if hasattr(statement, "expression") and hasattr(statement, "then"):
-            condition = self.expression_to_aadl(statement.expression)
-            return [BehaviorAction(
-                text=f"-- if {condition} then ... end;",
-                kind="if",
-                condition=condition,
-                then_actions=self.statement_to_actions(statement.then),
-                else_actions=self.statement_to_actions(getattr(statement, "else", None)),
             )]
         if cls_name in {"NoOp", "NullStatement"}:
             return [self.action("null;", "null")]
@@ -338,6 +325,7 @@ class BehaviorRenderer:
                     kind="comment",
                     source=rendered,
                     nested_actions=self.statement_to_actions(statement),
+                    role=keyword,
                 ))
         return structured_actions
 

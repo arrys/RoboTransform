@@ -29,6 +29,8 @@ def test_lossless_aadl_boundary(fixture, tmp_path):
     assert loads_aadl(serialized) == model
     assert dumps_aadl(loads_aadl(serialized)) == serialized
     bundle = generate_aadl_bundle(fixture)
+    for package in model:
+        assert bundle[f"{package.name}.aadl"] == package.to_aadl() + "\n"
     path = tmp_path / "model.aadl.json"
     path.write_text(bundle["model.aadl.json"], encoding="utf-8")
     assert load_aadl(path) == model
@@ -86,7 +88,7 @@ generate_python_from_aadl(AADLPackage('Independent'))
 
 
 @pytest.mark.parametrize("change", [
-    lambda doc: doc.update(version=2),
+    lambda doc: doc.update(version=999),
     lambda doc: doc.update(version=True),
     lambda doc: doc.update(schema="other"),
     lambda doc: doc.update(packages="invalid"),

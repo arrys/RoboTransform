@@ -15,7 +15,7 @@ from typing import Literal, Union, get_args, get_origin, get_type_hints
 from robotransform import aadl
 
 SCHEMA = "robotransform.aadl"
-VERSION = 1
+VERSION = 2
 _TYPES = {
     cls.__name__: cls for cls in (
         aadl.AADLPackage, aadl.Mode, aadl.Port, aadl.SubprogramAccess,
@@ -25,6 +25,7 @@ _TYPES = {
         aadl.BehaviorVariable, aadl.BehaviorState, aadl.BehaviorTransition,
         aadl.BehaviorSpecification, aadl.ComponentImplementation,
         aadl.ThreadImplementation, aadl.ProcessImplementation, aadl.SystemImplementation,
+        aadl.Assignment, aadl.Send, aadl.Receive, aadl.CallOperation, aadl.Wait, aadl.ResetClock,
     )
 }
 

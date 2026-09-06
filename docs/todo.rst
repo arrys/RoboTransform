@@ -32,9 +32,8 @@ the two-stage architecture.
 -----------------------------
 
 
-- Keep ``generate_aadl(...)``, ``generate_logical_aadl(...)``, and
-  ``generate_messages_aadl(...)`` for text output.
-- Add a public in-memory API that returns AADL packages.
+- Use ``generate_aadl_model`` for in-memory packages and ``generate_aadl_bundle``
+  for all named outputs.
 - Keep this stage responsible for:
 
   - RoboChart parsing.

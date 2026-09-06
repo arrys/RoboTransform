@@ -1,7 +1,7 @@
 # RoboTransform
 
 RoboTransform generates Python from RoboChart through two independently runnable
-transformations: **RoboChart → AADL model → Python**.
+transformations: **RoboChart â†’ AADL model â†’ Python**.
 
 The original language definitions are
 [`docs/static/models/robochart.xtext`](docs/static/models/robochart.xtext) and
@@ -34,9 +34,8 @@ Generated Python consists of one module per AADL package, including messages,
 and a standalone `runtime.py`. Put the output directory on `PYTHONPATH`. It does
 not require RoboTransform or RPIO to execute.
 
-Use `--strict-imports` with `to-aadl` to reject missing imports. The convenience
-command `rt model.rct --python --output generated/python` still composes the same
-two transformations through the serialized model boundary.
+Use `--strict-imports` with `to-aadl` to reject missing imports. Both commands
+require an explicit output directory.
 
 ## Python API
 
@@ -58,8 +57,10 @@ write_generated_files(
 
 For an in-memory workflow, `generate_aadl_model` returns AADL packages accepted by
 `generate_python_from_aadl`. `dumps_aadl`, `loads_aadl`, and `load_aadl` provide the
-interchange API. `generate_python` composes both stages. The old `convert` and
-`codegen` module imports remain compatibility facades.
+interchange API. `pipeline.generate_python` composes both stages for Python callers.
+The legacy `convert` and `codegen` modules, tuple-output APIs, `MapleKStore`,
+`write_output`, and positional CLI have been removed. Use `Store` for multiple
+input files and `write_generated_files` for named output bundles.
 
 ## Operation implementations
 
@@ -89,9 +90,11 @@ evaluate_expression("if ready then 1 else 2 end", {"ready": True})
 ```
 
 `expressions/syntax.py` owns expression/action parsing and Python AST translation;
-`expressions/runtime.py` owns evaluation and collection helpers. Both depend only
-on the standard library. The component runtime uses this same parser/evaluator;
-its former regex expression-normalization pipeline has been removed.
+`expressions/compiler.py` compiles expressions to Python callables, and
+`expressions/runtime.py` evaluates them for standalone use. Collection helpers live
+in `expressions/helpers.py`. Generated deployments contain only component behavior
+and helpers: expressions, guards, deadlines, and structural actions are compiled
+during generation, with no deployed parser or AST interpreter.
 
 The evaluator retains the existing execution profile: one-based sequence indices,
 inclusive ascending/descending set ranges, and finite quantification with explicit
@@ -116,3 +119,7 @@ reference checkout.
 
 See [the transformation documentation](docs/conversion.rst) for architecture and
 scope. DOT generation has been removed.
+
+The intermediate model uses schema version 2. Regenerate older models with
+`rt to-aadl`. Action payloads (assignment targets/values, ports, operation arguments,
+and durations) drive execution; action text is display metadata.

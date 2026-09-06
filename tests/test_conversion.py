@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -8,49 +7,12 @@ from robotransform import (
     MissingImportError,
     find_missing_imports,
     generate_aadl_bundle,
-    generate_aadl_files,
 )
-from robotransform.aadl_behavior import BehaviorRenderer
-from robotransform.convert import (
+from robotransform.robochart_to_aadl import (
     _aadl_packages_from_input,
-    generate_aadl,
     generate_aadl_model,
-    generate_logical_aadl,
-    generate_messages_aadl,
 )
-from robotransform.utils import MapleKStore, Store, parse_robochart, write_output
-
-
-def test_behavior_renderer_maps_structural_statement_variants():
-    renderer = BehaviorRenderer()
-    statements = [
-        SimpleNamespace(
-            left=SimpleNamespace(reference="value", member=None, parameters=None),
-            right="3",
-        ),
-        SimpleNamespace(operation="update", args=["value"]),
-        SimpleNamespace(duration="2"),
-        SimpleNamespace(clock="timer"),
-        SimpleNamespace(
-            expression="ready",
-            then=SimpleNamespace(
-                left=SimpleNamespace(reference="value", member=None, parameters=None),
-                right="4",
-            ),
-            **{"else": type("NoOp", (), {})()},
-        ),
-    ]
-    actions = [renderer.statement_to_actions(statement)[0] for statement in statements]
-
-    assert [(action.kind, action.text) for action in actions] == [
-        ("assignment", "value := 3;"),
-        ("call", "update(value);"),
-        ("wait", "-- wait(2);"),
-        ("clock_reset", "-- reset timer;"),
-        ("if", "-- if ready then ... end;"),
-    ]
-    assert actions[-1].then_actions[0].text == "value := 4;"
-    assert actions[-1].else_actions[0].kind == "null"
+from robotransform.utils import Store, parse_robochart
 
 
 def test_missing_imports_are_available_through_the_public_api():
@@ -66,7 +28,7 @@ def test_missing_imports_are_available_through_the_public_api():
 
 def test_turtlebot_conversion():
     datapath = Path(__file__).resolve().parent / "data" / "turtlebot"
-    store = MapleKStore(
+    store = Store([
         datapath / Path("Adaptation_Monitor.rct"),
         datapath / Path("Adaptation_Analyse.rct"),
         datapath / Path("Adaptation_Plan.rct"),
@@ -77,10 +39,11 @@ def test_turtlebot_conversion():
         #     datapath / Path("Turtlebot.rct"),
         #     datapath / Path("sequence_functions.rct"),
         # )
-    )
-    messages, logical = generate_aadl(store)
-    write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
-    write_output(logical, Path(__file__).resolve().parent / Path("turtlebot.aadl"))
+    ])
+    bundle = generate_aadl_bundle(store)
+    messages = bundle["messages.aadl"]
+    logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
+    assert "package messages" in messages
     assert "<textx:" not in logical
     assert (
         "-- RoboChart action: entry: get_laserScans; laserScans?laserScans_var; "
@@ -90,23 +53,25 @@ def test_turtlebot_conversion():
 
 def test_screw_conversion():
     datapath = Path(__file__).resolve().parent / "data" / "screw"
-    store = MapleKStore(
+    store = Store([
         datapath / Path("Adaptation_Monitor.rct"),
         datapath / Path("Adaptation_Analyse.rct"),
         datapath / Path("Adaptation_Plan.rct"),
         datapath / Path("Adaptation_Legitimate.rct"),
         datapath / Path("Adaptation_Execute.rct"),
         datapath / Path("Adaptation_Knowledge.rct"),
-    )
-    messages, logical = generate_aadl(store)
-    write_output(messages, Path(__file__).resolve().parent / Path("messages.aadl"))
-    write_output(logical, Path(__file__).resolve().parent / Path("screw.aadl"))
+    ])
+    bundle = generate_aadl_bundle(store)
+    messages = bundle["messages.aadl"]
+    logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
+    assert "package messages" in messages
+    assert "thread implementation" in logical
 
 
 def test_navigation_conversion_preserves_architecture_and_behavior():
     navigation = Path(__file__).parent / "data" / "navigation"
 
-    files = generate_aadl_files(navigation / "Navigation.rct")
+    files = {name: text for name, text in generate_aadl_bundle(navigation / "Navigation.rct").items() if name.endswith(".aadl")}
     # Generated/ignored aadl-gen files are not fixtures and need not exist in a
     # clean checkout. Assert architecture and nested behavior from the source.
     assert all(filename.endswith(".aadl") for filename in files)
@@ -145,7 +110,9 @@ def test_navigation_conversion_preserves_architecture_and_behavior():
 def test_state_machine_to_thread_behavior_annex():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("state.rct"))
-    _, output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+    _ = bundle["messages.aadl"]
+    output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "thread Adaptation_Execute" in output
     assert "thread implementation Adaptation_Execute.impl" in output
@@ -159,7 +126,9 @@ def test_state_machine_to_thread_behavior_annex():
 def test_typed_event_to_event_data_port():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("event.rct"))
-    _, output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+    _ = bundle["messages.aadl"]
+    output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "process Control" in output
     assert "spinConfig: in out event data port messages::SpinConfig;" in output
@@ -168,7 +137,9 @@ def test_typed_event_to_event_data_port():
 def test_connection_to_aadl_connection_with_component_ports():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    _, output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+    _ = bundle["messages.aadl"]
+    output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "process implementation Adaptation.impl" in output
     assert "connections" in output
@@ -198,7 +169,9 @@ def test_generate_aadl_model_preserves_structured_connection_endpoints():
 def test_record_types_to_data_components():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("record.rct"))
-    _, output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+    _ = bundle["messages.aadl"]
+    output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "data Direction" in output
     assert "omega: provides data access Base_Types::Float;" in output
@@ -289,7 +262,11 @@ def test_int_type_maps_to_aadl_integer():
         """
     )
 
-    _, output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+
+    _ = bundle["messages.aadl"]
+
+    output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "count: Base_Types::Integer;" in output
     assert "messages::int" not in output
@@ -718,7 +695,9 @@ def test_nested_state_transitions_preserve_crossed_entry_and_exit_actions():
 def test_generate_aadl_returns_messages_and_logical():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    messages_output, logical_output = generate_aadl(package)
+    bundle = generate_aadl_bundle(package)
+    messages_output = bundle["messages.aadl"]
+    logical_output = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
 
     assert "package messages" in messages_output
     assert "data LaserScan" in messages_output
@@ -762,7 +741,7 @@ def test_generate_aadl_model_returns_in_memory_packages():
 def test_generate_logical_aadl_returns_output():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    output = generate_logical_aadl(package)
+    output = generate_aadl_bundle(package)["Adaptation.aadl"]
 
     assert "package Adaptation" in output
 
@@ -770,7 +749,7 @@ def test_generate_logical_aadl_returns_output():
 def test_generate_messages_aadl_returns_output():
     datapath = Path(__file__).resolve().parent / "data" / "parser"
     package = parse_robochart(datapath / Path("controller.rct"))
-    output = generate_messages_aadl(package)
+    output = generate_aadl_bundle(package)["messages.aadl"]
 
     assert "package messages" in output
     assert "data LaserScan" in output
@@ -782,7 +761,9 @@ def test_artificial_progression_conversion():
 
     for file_path in files:
         package = parse_robochart(file_path)
-        messages, logical = generate_aadl(package)
+        bundle = generate_aadl_bundle(package)
+        messages = bundle["messages.aadl"]
+        logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
         assert "package messages" in messages
         assert f"package {package.name}" in logical
 

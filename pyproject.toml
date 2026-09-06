@@ -21,14 +21,9 @@ license = {file = "LICENSE"}
 keywords = ["transformation"]
 dependencies = [
     "arklog  >= 0.7.0, < 1",
-    "arkfast >= 0.1.0, < 1",
     "textx   >= 4.2.3, < 5",
-    "jinja2  >= 3.1.6, < 4",
-    "pyecore >= 0.15.2, < 1",
 ]
 
-[project.optional-dependencies]
-gui = []
 [dependency-groups]
 dev = [
     "rys",

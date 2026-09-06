@@ -1,15 +1,12 @@
-import io
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Iterator, Optional, Union
+from typing import Iterable, Iterator
 
 import arklog
-from jinja2 import Environment, FileSystemLoader, Template
 from textx import metamodel_from_str
 
 from robotransform.concepts import Package, all_concepts
-from robotransform.filters import type_to_aadl_type
 from robotransform.processors import processors
 
 
@@ -76,32 +73,6 @@ def find_missing_imports(source: Store | Path) -> list[Path]:
     return list(store.missing_imports)
 
 
-@dataclass
-class MapleKStore(Store):
-    monitor: Path
-    analysis: Path
-    plan: Path
-    legitimate: Path
-    execute: Path
-    knowledge: Path
-
-    def __init__(self, monitor: Path, analysis: Path, plan: Path, legitimate: Path, execute: Path, knowledge: Path,
-                 additional: Optional[Iterable[Path]] = None):
-        self.monitor = monitor
-        self.analysis = analysis
-        self.plan = plan
-        self.legitimate = legitimate
-        self.execute = execute
-        self.knowledge = knowledge
-        self.packages = [monitor, analysis, plan, legitimate, execute, knowledge]
-        self.missing_imports = []
-        if additional is not None:
-            self.packages += additional
-
-    def verify(self):
-        pass
-
-
 @lru_cache(maxsize=1)
 def get_robochart_metamodel(name: str = "robochart.tx"):
     arklog.debug(f"Loading ({name}) metamodel.")
@@ -121,32 +92,3 @@ def parse_robochart(source: Path | str) -> Package:
     model._source_text = data
     model._source_path = source.resolve() if isinstance(source, Path) else None
     return model
-
-
-@lru_cache(maxsize=3)
-def get_template(name: str) -> Template:
-    environment = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"))
-    environment.filters["type_to_aadl_type"] = type_to_aadl_type  # For use with pipes
-    templates = {
-        "messages": "messages.aadl.jinja",
-        "logical": "logical.aadl.jinja",
-    }
-    if found := templates.get(name):
-        return environment.get_template(found)
-    else:
-        raise ValueError(f"No template found for name ({name}).")
-
-
-def write_output(data: str, output: Optional[Union[io.TextIOBase, Path, str]] = None) -> str:
-    if output is None:
-        return data
-    if isinstance(output, (str, Path)):
-        output = Path(output)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(data)
-    elif isinstance(output, io.TextIOBase):
-        output.write(data)
-        output.flush()
-    else:
-        raise TypeError(f"Unsupported output type ({type(output)}).")
-    return data

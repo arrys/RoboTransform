@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 from robotransform.aadl import AADLPackage, ComponentType, Port
-from robotransform.concepts import Package
-from robotransform.utils import get_template
 
 
 def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
@@ -11,7 +9,7 @@ def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
     RPIO generates messages from AADL data classifiers, separately from process
     behavior. Retain that separation without consulting RoboChart at stage two.
     """
-    messages = AADLPackage("messages", with_packages=["Base_Types"])
+    messages = AADLPackage("messages")
     definitions = {}
     for package in packages:
         if package.name == "messages":
@@ -23,18 +21,12 @@ def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
             if previous is not None and previous != data_type:
                 raise ValueError(f"Conflicting message classifier {name!r} in AADL packages.")
             definitions[name] = data_type
+            if package.name not in messages.with_packages:
+                messages.with_packages.append(package.name)
             messages.public_types[name] = ComponentType(name, "data", extends=f"{package.name}::{name}")
     for name in sorted(collect_message_types(packages) - messages.public_types.keys()):
         messages.public_types[name] = ComponentType(name, "data")
     return messages
-
-
-def render_messages(robo_packages: list[Package], aadl_packages: list[AADLPackage]) -> str:
-    used_types = collect_message_types(aadl_packages)
-    defined_types = collect_defined_message_types(robo_packages)
-    extra_types = sorted(used_types - defined_types)
-    template = get_template("messages")
-    return template.render(packages=robo_packages, extra_types=extra_types)
 
 
 def collect_message_types(packages: list[AADLPackage]) -> set[str]:
@@ -58,14 +50,6 @@ def collect_message_types(packages: list[AADLPackage]) -> set[str]:
                 msg_name = message_type_name(subcomponent.component_type)
                 if msg_name:
                     names.add(msg_name)
-    return names
-
-
-def collect_defined_message_types(robo_packages: list[Package]) -> set[str]:
-    names: set[str] = set()
-    for package in robo_packages:
-        for record in getattr(package, "types", []):
-            names.add(str(getattr(record, "name", "")))
     return names
 
 

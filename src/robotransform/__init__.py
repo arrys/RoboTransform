@@ -10,7 +10,6 @@ _EXPORTS = {
     'load_aadl': 'robotransform.aadl_io',
     'ExtractedExpression': 'robotransform.extraction',
     'ExtractedFunction': 'robotransform.extraction',
-    'MapleKStore': 'robotransform.utils',
     'MissingImportError': 'robotransform.utils',
     'PythonCodegenOptions': 'robotransform.aadl_to_python',
     'RoboChartExtraction': 'robotransform.extraction',
@@ -22,19 +21,13 @@ _EXPORTS = {
     'expression_to_python_source': 'robotransform.expressions',
     'extract_robochart': 'robotransform.extraction',
     'find_missing_imports': 'robotransform.utils',
-    'generate_aadl': 'robotransform.robochart_to_aadl',
     'generate_aadl_bundle': 'robotransform.robochart_to_aadl',
-    'generate_aadl_files': 'robotransform.robochart_to_aadl',
     'generate_aadl_model': 'robotransform.robochart_to_aadl',
-    'generate_aadl_trace_files': 'robotransform.robochart_to_aadl',
-    'generate_logical_aadl': 'robotransform.robochart_to_aadl',
-    'generate_messages_aadl': 'robotransform.robochart_to_aadl',
     'generate_python': 'robotransform.pipeline',
     'generate_python_from_aadl': 'robotransform.aadl_to_python',
     'parse_action': 'robotransform.expressions',
     'parse_expression': 'robotransform.expressions',
     'parse_robochart': 'robotransform.utils',
-    'write_output': 'robotransform.utils',
 }
 
 __all__ = tuple(_EXPORTS)
