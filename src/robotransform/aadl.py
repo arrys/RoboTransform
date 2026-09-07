@@ -12,11 +12,6 @@ ComponentCategory = Literal[
 FeatureDirection = Literal["in", "out", "in out"]
 PortCategory = Literal["event", "event_data", "data"]
 SubprogramAccessDirection = Literal["requires", "provides"]
-BehaviorActionKind = Literal[
-    "assignment", "call", "communication", "null", "wait", "clock_reset",
-    "if", "deadline", "comment", "unsupported"
-]
-BehaviorGuardKind = Literal["expression", "dispatch", "condition", "else", "compound"]
 TypeCollectionKind = Literal["scalar", "sequence", "vector", "matrix", "product"]
 
 
@@ -162,67 +157,116 @@ class ComponentType:
 
 
 @dataclass
-class BehaviorGuard:
-    expression: str
-    kind: BehaviorGuardKind = "expression"
-    parts: List[str] = field(default_factory=list)
+class ConditionGuard:
+    condition: Optional[str] = None
+    dispatch_events: List[str] = field(default_factory=list)
 
-    def to_aadl(self) -> str:
-        return f"-[{self.expression}]-" if self.expression else ""
+    def to_expression(self) -> str:
+        parts = [f"on dispatch {event}" for event in self.dispatch_events]
+        if self.condition is not None:
+            parts.append(f"({self.condition})" if parts else self.condition)
+        return " and ".join(parts)
 
 
 @dataclass
-class Assignment:
+class ElseGuard:
+    dispatch_events: List[str] = field(default_factory=list)
+
+    def to_expression(self) -> str:
+        return " and ".join([*(f"on dispatch {event}" for event in self.dispatch_events), "else"])
+
+
+Guard = Union[ConditionGuard, ElseGuard]
+
+
+@dataclass(kw_only=True)
+class ActionMetadata:
+    text: str = ""
+    source: Optional[str] = None
+    deadline: Optional[str] = None
+    role: Optional[Literal["entry", "exit", "during"]] = None
+
+    def to_aadl(self) -> str:
+        return self.text or _render_action(self)
+
+
+@dataclass
+class Assignment(ActionMetadata):
     target: str
     value: str
 
 
 @dataclass
-class Send:
+class Send(ActionMetadata):
     port: str
     value: Optional[str] = None
 
 
 @dataclass
-class Receive:
+class Receive(ActionMetadata):
     port: str
     target: str
 
 
 @dataclass
-class CallOperation:
+class CallOperation(ActionMetadata):
     name: str
     arguments: List[str] = field(default_factory=list)
 
 
 @dataclass
-class Wait:
+class Wait(ActionMetadata):
     duration: str
 
 
 @dataclass
-class ResetClock:
+class ResetClock(ActionMetadata):
     name: str
 
 
-ActionOperation = Union[Assignment, Send, Receive, CallOperation, Wait, ResetClock]
+@dataclass
+class If(ActionMetadata):
+    condition: str
+    then_actions: List["Action"] = field(default_factory=list)
+    else_actions: List["Action"] = field(default_factory=list)
 
 
 @dataclass
-class BehaviorAction:
-    text: str
-    kind: BehaviorActionKind = "comment"
-    source: Optional[str] = None
-    condition: Optional[str] = None
-    then_actions: List["BehaviorAction"] = field(default_factory=list)
-    else_actions: List["BehaviorAction"] = field(default_factory=list)
-    nested_actions: List["BehaviorAction"] = field(default_factory=list)
-    deadline: Optional[str] = None
-    operation: Optional[ActionOperation] = None
-    role: Optional[str] = None
+class Sequence(ActionMetadata):
+    actions: List["Action"] = field(default_factory=list)
 
-    def to_aadl(self) -> str:
-        return self.text
+
+@dataclass
+class Skip(ActionMetadata):
+    pass
+
+
+Action = Union[Assignment, Send, Receive, CallOperation, Wait, ResetClock, If, Sequence, Skip]
+
+
+def _render_action(action: Action) -> str:
+    match action:
+        case Assignment(target=target, value=value):
+            return f"{target} := {value};"
+        case Send(port=port, value=None):
+            return f"-- event {port};"
+        case Send(port=port, value=value):
+            return f"-- send {port}!{value};"
+        case Receive(port=port, target=target):
+            return f"-- receive {port}?{target};"
+        case CallOperation(name=name, arguments=arguments):
+            return f"{name}({', '.join(arguments)});"
+        case Wait(duration=duration):
+            return f"-- wait({duration});"
+        case ResetClock(name=name):
+            return f"-- reset {name};"
+        case If(condition=condition):
+            return f"-- if {condition} then ... end;"
+        case Sequence(actions=actions):
+            return " ".join(item.to_aadl() for item in actions)
+        case Skip():
+            return "null;"
+    raise TypeError(f"Unsupported action: {type(action).__name__}")
 
 
 @dataclass
@@ -239,9 +283,9 @@ class BehaviorState:
     name: str
     initial: bool = False
     final: bool = False
-    entry_actions: List[BehaviorAction] = field(default_factory=list)
-    exit_actions: List[BehaviorAction] = field(default_factory=list)
-    during_actions: List[BehaviorAction] = field(default_factory=list)
+    entry_actions: List[Action] = field(default_factory=list)
+    exit_actions: List[Action] = field(default_factory=list)
+    during_actions: List[Action] = field(default_factory=list)
     trace: dict[str, object] = field(default_factory=dict)
 
     def to_aadl(self, indent: str = "", complete: bool = False) -> str:
@@ -260,8 +304,8 @@ class BehaviorState:
 class BehaviorTransition:
     source: str
     destination: str
-    guard: Optional[BehaviorGuard] = None
-    actions: List[BehaviorAction] = field(default_factory=list)
+    guard: Optional[Guard] = None
+    actions: List[Action] = field(default_factory=list)
     deadline: Optional[str] = None
     resets: List[str] = field(default_factory=list)
     trace: dict[str, object] = field(default_factory=dict)
@@ -272,7 +316,7 @@ class BehaviorTransition:
         name: str = "transition",
         variable_names: dict[str, str] | None = None,
     ) -> str:
-        expression = self.guard.expression if self.guard else ""
+        expression = self.guard.to_expression() if self.guard else ""
         expression = expression.replace("/\\", " and ").replace("\\/", " or ")
         for original, replacement in (variable_names or {}).items():
             expression = re.sub(rf"\b{re.escape(original)}\b", replacement, expression, flags=re.IGNORECASE)
@@ -308,7 +352,7 @@ class BehaviorSpecification:
             complete_states = {
                 transition.source
                 for transition in self.transitions
-                if transition.guard and transition.guard.expression.startswith("on dispatch")
+                if transition.guard and transition.guard.dispatch_events
             }
             if not self.transitions:
                 complete_states.update(state.name for state in self.states if state.initial)

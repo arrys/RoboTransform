@@ -66,7 +66,7 @@ class MonotonicClock:
 class GuardSpec:
     expression: str
     predicate: Callable[[Any], bool]
-    kind: str = 'expression'
+    otherwise: bool = False
     events: list[str] = field(default_factory=list)
 
     def __post_init__(self):
@@ -79,7 +79,6 @@ class ActionSpec:
     text: str
     effect: Callable[[Any], Any]
     key: str
-    kind: str = 'comment'
     source: str | None = None
     deadline: Callable[[Any], float] | None = None
 
@@ -142,7 +141,8 @@ class ThreadStateMachine:
         ]
         if matched:
             return matched
-        return [transition for transition in candidates if self._is_else(transition) and self._deadline_matches(transition)]
+        return [transition for transition in candidates
+                if self._is_else(transition) and self._guard_matches(transition.guard) and self._deadline_matches(transition)]
 
     def step(self, transition: Transition) -> None:
         if transition not in self.enabled():
@@ -268,7 +268,7 @@ class ThreadStateMachine:
         return isinstance(port, EventPort) and bool(port.queue)
 
     def _is_else(self, transition: Transition) -> bool:
-        return transition.guard is not None and transition.guard.kind == 'else'
+        return transition.guard is not None and transition.guard.otherwise
 
     def _consume_dispatch_events(self, guard: GuardSpec | None) -> None:
         for name in guard.events if guard else []:

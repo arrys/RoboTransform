@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from robotransform.aadl import Assignment, BehaviorAction, CallOperation, Receive, ResetClock, Send, Wait
+from robotransform.aadl import Action, Assignment, CallOperation, If, Receive, ResetClock, Send, Sequence, Skip, Wait
 from robotransform.names import aadl_name, aadl_qualified_name, source_slice
 
 
@@ -153,10 +153,7 @@ class BehaviorRenderer:
                 return f"-- sync {event}.{self.expression_to_aadl(getattr(comm_type, 'value', None))};"
         return f"-- event {event};"
 
-    def action(self, text: str, kind: str = "comment", source: str | None = None, operation=None) -> BehaviorAction:
-        return BehaviorAction(text=text, kind=kind, source=source, operation=operation)
-
-    def communication_action(self, communication: object) -> BehaviorAction:
+    def communication_action(self, communication: object) -> Action:
         event = aadl_name(getattr(communication, "event", "event"))
         comm_type = getattr(communication, "type", None)
         if comm_type is not None and comm_type.__class__.__name__ == "InputType":
@@ -165,7 +162,8 @@ class BehaviorRenderer:
             operation = Send(event, self.expression_to_aadl(getattr(comm_type, "value", None)))
         else:
             operation = Send(event)
-        return self.action(self.communication_to_action(communication), "communication", operation=operation)
+        operation.text = self.communication_to_action(communication)
+        return operation
 
     def variable_selection_to_aadl(self, selection: object) -> str:
         reference = self.expression_to_aadl(getattr(selection, "reference", ""))
@@ -178,12 +176,12 @@ class BehaviorRenderer:
             reference = f"{reference}[{rendered}]"
         return reference
 
-    def statement_to_actions(self, statement: object) -> list[BehaviorAction]:
+    def statement_to_actions(self, statement: object) -> list[Action]:
         if not statement:
             return []
         cls_name = statement.__class__.__name__
         if cls_name == "Statement":
-            actions: list[BehaviorAction] = []
+            actions: list[Action] = []
             for item in getattr(statement, "statements", []) or []:
                 actions.extend(self.statement_to_actions(item))
             return actions
@@ -194,12 +192,11 @@ class BehaviorRenderer:
                     actions = self.statement_to_actions(value)
                     if getattr(statement, "deadline", None):
                         deadline = self.expression_to_aadl(statement.deadline)
-                        for action in actions:
-                            action.deadline = deadline
-                        actions.append(self.action(
-                            f"-- action deadline: {deadline};",
-                            "deadline",
-                        ))
+                        if len(actions) == 1:
+                            actions[0].deadline = deadline
+                        else:
+                            actions = [Sequence(actions=actions, deadline=deadline)]
+
                     return actions
             return []
         if cls_name == "BasicStatement":
@@ -211,36 +208,33 @@ class BehaviorRenderer:
         if cls_name == "Assignment":
             left = self.variable_selection_to_aadl(getattr(statement, "left", ""))
             right = self.expression_to_aadl(getattr(statement, "right", ""))
-            return [self.action(f"{left} := {right};", "assignment", operation=Assignment(left, right))]
+            return [Assignment(left, right)]
         if cls_name == "CommunicationStmt":
             return [self.communication_action(getattr(statement, "communication", None))]
         if cls_name == "Call":
             operation = aadl_name(getattr(statement, "operation", "operation"))
-            args = ", ".join(self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or [])
             arguments = [self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or []]
-            return [self.action(f"{operation}({args});", "call", operation=CallOperation(operation, arguments))]
+            return [CallOperation(operation, arguments)]
         if cls_name == "Skip":
-            return [self.action("null;", "null")]
+            return [Skip()]
         if cls_name == "Wait":
             duration = self.expression_to_aadl(getattr(statement, 'duration', None))
-            return [self.action(f"-- wait({duration});", "wait", operation=Wait(duration))]
+            return [Wait(duration)]
         if cls_name == "ClockReset":
             name = aadl_name(getattr(statement, 'clock', ''))
-            return [self.action(f"-- reset {name};", "clock_reset", operation=ResetClock(name))]
+            return [ResetClock(name)]
         if cls_name == "IfStmt":
             condition = self.expression_to_aadl(getattr(statement, "expression", None))
             then_actions = self.statement_to_actions(getattr(statement, "then", None))
             else_actions = self.statement_to_actions(getattr(statement, "else", None))
-            return [BehaviorAction(
-                text=f"-- if {condition} then ... end;",
-                kind="if",
+            return [If(
                 condition=condition,
                 then_actions=then_actions,
                 else_actions=else_actions,
             )]
         if cls_name in {"NoOp", "NullStatement"}:
-            return [self.action("null;", "null")]
-        return [self.action(f"-- unsupported action: {cls_name};", "unsupported")]
+            return [Skip()]
+        raise ValueError(f"Unsupported RoboChart statement: {cls_name}")
 
     def communication_to_source(self, communication: object) -> str:
         event = aadl_name(getattr(communication, "event", "event"))
@@ -306,9 +300,9 @@ class BehaviorRenderer:
             return f"if {condition} then {then_source}{else_source} end"
         return ""
 
-    def body_action_texts(self, state: object, keyword: str) -> list[BehaviorAction]:
+    def body_action_texts(self, state: object, keyword: str) -> list[Action]:
         action_nodes = getattr(state, "actions", []) or []
-        structured_actions: list[BehaviorAction] = []
+        structured_actions: list[Action] = []
         for action_node in action_nodes:
             node_name = action_node.__class__.__name__
             if keyword == "entry" and node_name != "EntryAction":
@@ -320,17 +314,16 @@ class BehaviorRenderer:
             statement = getattr(action_node, "action", None)
             rendered = self.statement_to_source(statement)
             if rendered:
-                structured_actions.append(BehaviorAction(
+                structured_actions.append(Sequence(
                     text=f"-- {keyword}: {rendered};",
-                    kind="comment",
                     source=rendered,
-                    nested_actions=self.statement_to_actions(statement),
+                    actions=self.statement_to_actions(statement),
                     role=keyword,
                 ))
         return structured_actions
 
-    def state_action_map(self, state_machine: object, keyword: str) -> dict[str, list[BehaviorAction]]:
-        actions: dict[str, list[BehaviorAction]] = {}
+    def state_action_map(self, state_machine: object, keyword: str) -> dict[str, list[Action]]:
+        actions: dict[str, list[Action]] = {}
         for node in getattr(state_machine, "nodes", []) or []:
             if node.__class__.__name__ != "State":
                 continue

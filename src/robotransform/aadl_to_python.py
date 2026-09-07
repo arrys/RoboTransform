@@ -4,30 +4,36 @@ import hashlib
 import json
 import keyword
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
 from typing import Iterable
 
 from robotransform.aadl import (
     AADLPackage,
+    Action,
     Assignment,
-    BehaviorAction,
     BehaviorTransition,
     CallOperation,
     ComponentImplementation,
     ComponentType,
+    ConditionGuard,
     ConnectionEndpoint,
+    ElseGuard,
+    Guard,
+    If,
     Port,
     Receive,
     ResetClock,
     Send,
+    Sequence,
+    Skip,
     Subcomponent,
     SubprogramAccess,
     TypeReference,
     Wait,
 )
 from robotransform.aadl_io import load_aadl
-from robotransform.expressions.compiler import _guard_parts, compile_expression, compile_target
+from robotransform.expressions.compiler import compile_expression, compile_target
 from robotransform.runtime_codegen import render_runtime
 
 
@@ -452,34 +458,22 @@ def _python_identifier(value: str) -> str:
     return clean
 
 
-def _guard_literal(guard) -> str:
+def _guard_literal(guard: Guard | None) -> str:
     if guard is None:
         return "None"
-    kind = getattr(guard, 'kind', 'expression')
-    if guard.expression == 'else':
-        kind = 'else'
-    parts = getattr(guard, "parts", []) or (
-        _guard_parts(guard.expression) if 'on dispatch ' in guard.expression else [guard.expression]
-    )
-    events = []
+    if not isinstance(guard, (ConditionGuard, ElseGuard)):
+        raise TypeError("Expected a structural guard.")
     predicates = []
-    for part in parts:
-        if part.startswith('on dispatch '):
-            name = part.removeprefix('on dispatch ').strip()
-            if not name.isidentifier():
-                raise ValueError(f"Invalid dispatch event: {name!r}")
-            events.append(name)
-            predicates.append(f"_ctx._has_event({name!r})")
-        elif part and part != 'else':
-            predicates.append(_expression_value(part))
+    for event in guard.dispatch_events:
+        if not event.isidentifier():
+            raise ValueError(f"Invalid dispatch event: {event!r}")
+        predicates.append(f"_ctx._has_event({event!r})")
+    if isinstance(guard, ConditionGuard) and guard.condition is not None:
+        predicates.append(_expression_value(guard.condition))
     predicate = ' and '.join(f'({item})' for item in predicates) or 'True'
-    return (
-        "GuardSpec("
-        f"expression={guard.expression!r}, "
-        f"kind={kind!r}, "
-        f"predicate=lambda _ctx: {predicate}, events={events!r}"
-        ")"
-    )
+    return (f"GuardSpec(expression={guard.to_expression()!r}, "
+            f"predicate=lambda _ctx: {predicate}, otherwise={isinstance(guard, ElseGuard)!r}, "
+            f"events={guard.dispatch_events!r})")
 
 
 def _expression_value(source: str) -> str:
@@ -490,46 +484,46 @@ def _expression_callable(source: str | None) -> str:
     return 'None' if source is None else f"lambda _ctx: {_expression_value(source)}"
 
 
-def _action_key(action):
+def _action_key(action: Action) -> str:
     def semantic(value):
-        if isinstance(value, dict):
-            return {k: semantic(v) for k, v in value.items() if k not in {'text', 'source'}}
+        if is_dataclass(value):
+            return {"$type": type(value).__name__, **{
+                item.name: semantic(getattr(value, item.name))
+                for item in fields(value) if item.name not in {'text', 'source'}
+            }}
         if isinstance(value, list):
-            return [semantic(v) for v in value]
+            return [semantic(item) for item in value]
         return value
-    return hashlib.sha256(json.dumps(semantic(asdict(action)), sort_keys=True).encode()).hexdigest()[:20]
+    return hashlib.sha256(json.dumps(semantic(action), sort_keys=True).encode()).hexdigest()[:20]
 
 
-def _action_literal(action: BehaviorAction) -> str:
-    if not isinstance(action, BehaviorAction):
-        raise TypeError("Executable actions must be structural BehaviorAction values.")
-    operation = action.operation
-    if isinstance(operation, Assignment):
-        effect = f"({compile_target(operation.target)})(_ctx, {_expression_value(operation.value)})"
-    elif isinstance(operation, Send):
-        value = 'None' if operation.value is None else _expression_value(operation.value)
-        effect = f"_ctx._send({operation.port!r}, {value})"
-    elif isinstance(operation, Receive):
-        effect = f"_ctx._receive({operation.port!r}, {compile_target(operation.target)})"
-    elif isinstance(operation, CallOperation):
-        arguments = ', '.join(_expression_value(arg) for arg in operation.arguments)
-        effect = f"_ctx._invoke({operation.name.replace('::', '__')!r}, [{arguments}])"
-    elif isinstance(operation, Wait):
-        effect = f"_ctx.clock.sleep(float({_expression_value(operation.duration)}))"
-    elif isinstance(operation, ResetClock):
-        effect = f"_ctx._reset_clock({operation.name!r})"
-    elif action.kind == 'if' and action.condition is not None:
+def _action_literal(action: Action) -> str:
+    if isinstance(action, Assignment):
+        effect = f"({compile_target(action.target)})(_ctx, {_expression_value(action.value)})"
+    elif isinstance(action, Send):
+        value = 'None' if action.value is None else _expression_value(action.value)
+        effect = f"_ctx._send({action.port!r}, {value})"
+    elif isinstance(action, Receive):
+        effect = f"_ctx._receive({action.port!r}, {compile_target(action.target)})"
+    elif isinstance(action, CallOperation):
+        arguments = ', '.join(_expression_value(arg) for arg in action.arguments)
+        effect = f"_ctx._invoke({action.name.replace('::', '__')!r}, [{arguments}])"
+    elif isinstance(action, Wait):
+        effect = f"_ctx.clock.sleep(float({_expression_value(action.duration)}))"
+    elif isinstance(action, ResetClock):
+        effect = f"_ctx._reset_clock({action.name!r})"
+    elif isinstance(action, If):
         then_actions = ', '.join(_action_literal(item) for item in action.then_actions)
         else_actions = ', '.join(_action_literal(item) for item in action.else_actions)
         effect = f"_ctx._apply_actions([{then_actions}] if {_expression_value(action.condition)} else [{else_actions}])"
-    elif action.kind == 'comment':
-        nested_actions = ', '.join(_action_literal(item) for item in action.nested_actions)
+    elif isinstance(action, Sequence):
+        nested_actions = ', '.join(_action_literal(item) for item in action.actions)
         effect = f"_ctx._apply_actions([{nested_actions}])" if nested_actions else 'None'
-    elif action.kind in {'null', 'deadline'}:
+    elif isinstance(action, Skip):
         effect = 'None'
     else:
-        raise ValueError(f"Action {action.kind!r} has no supported structural operation: {action.text}")
-    return (f"ActionSpec(text={action.text!r}, kind={action.kind!r}, source={action.source!r}, "
+        raise TypeError(f"Unsupported action type: {type(action).__name__}")
+    return (f"ActionSpec(text={action.to_aadl()!r}, source={action.source!r}, "
             f"effect=lambda _ctx: {effect}, key={_action_key(action)!r}, "
             f"deadline={_expression_callable(action.deadline)})")
 

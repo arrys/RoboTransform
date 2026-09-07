@@ -3,16 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from robotransform import (
-    MissingImportError,
-    find_missing_imports,
-    generate_aadl_bundle,
-)
+from robotransform.aadl import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
 from robotransform.robochart_to_aadl import (
     _aadl_packages_from_input,
+    generate_aadl_bundle,
     generate_aadl_model,
 )
-from robotransform.utils import Store, parse_robochart
+from robotransform.utils import MissingImportError, Store, find_missing_imports, parse_robochart
 
 
 def test_missing_imports_are_available_through_the_public_api():
@@ -298,7 +295,7 @@ def test_generate_aadl_model_preserves_structured_behavior_actions():
     aadl_package = generate_aadl_model(package)[0]
     transition = aadl_package.public_implementations["DriveController.impl"].behavior.transitions[0]
 
-    assert transition.actions[0].kind == "assignment"
+    assert isinstance(transition.actions[0], Assignment)
     assert transition.actions[0].to_aadl() == "speed := 10;"
 
 
@@ -326,7 +323,7 @@ def test_generate_aadl_model_preserves_arithmetic_operators():
     behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
     action = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
 
-    assert action.text == "speed := speed + 2 * scale;"
+    assert action.to_aadl() == "speed := speed + 2 * scale;"
 
 
 def test_generate_aadl_model_preserves_conditional_action_branches():
@@ -356,13 +353,13 @@ def test_generate_aadl_model_preserves_conditional_action_branches():
 
     behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
     wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
-    action = wrapper.nested_actions[0]
+    action = wrapper.actions[0]
 
-    assert wrapper.kind == "comment"
-    assert action.kind == "if"
+    assert isinstance(wrapper, Sequence)
+    assert isinstance(action, If)
     assert action.condition == "ready"
-    assert action.then_actions[0].text == "result := 1;"
-    assert action.else_actions[0].text == "result := 2;"
+    assert action.then_actions[0].to_aadl() == "result := 1;"
+    assert action.else_actions[0].to_aadl() == "result := 2;"
 
 
 def test_state_actions_keep_structured_runtime_actions():
@@ -388,8 +385,8 @@ def test_state_actions_keep_structured_runtime_actions():
     wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
 
     assert wrapper.to_aadl() == "-- entry: result!value;"
-    assert wrapper.nested_actions[0].kind == "communication"
-    assert wrapper.nested_actions[0].text == "-- send result!value;"
+    assert isinstance(wrapper.actions[0], Send)
+    assert wrapper.actions[0].to_aadl() == "-- send result!value;"
 
 
 def test_state_wait_actions_keep_their_duration():
@@ -411,8 +408,8 @@ def test_state_wait_actions_keep_their_duration():
     wrapper = next(transition.actions[0] for transition in behavior.transitions if transition.actions)
 
     assert wrapper.to_aadl() == "-- entry: wait(5);"
-    assert wrapper.nested_actions[0].kind == "wait"
-    assert wrapper.nested_actions[0].text == "-- wait(5);"
+    assert isinstance(wrapper.actions[0], Wait)
+    assert wrapper.actions[0].to_aadl() == "-- wait(5);"
 
 
 def test_action_deadlines_are_attached_to_structured_actions():
@@ -437,9 +434,9 @@ def test_action_deadlines_are_attached_to_structured_actions():
     behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
     actions = next(transition.actions for transition in behavior.transitions if transition.actions)
 
-    assert actions[0].kind == "wait"
+    assert isinstance(actions[0], Wait)
     assert actions[0].deadline == "3"
-    assert actions[1].text == "-- action deadline: 3;"
+    assert len(actions) == 1
 
 
 def test_during_actions_are_preserved_on_behavior_states():
@@ -461,8 +458,8 @@ def test_during_actions_are_preserved_on_behavior_states():
     behavior = generate_aadl_model(package)[0].public_implementations["Controller.impl"].behavior
     wrapper = behavior.states[0].during_actions[0]
 
-    assert wrapper.text == "-- during: count := count + 1;"
-    assert wrapper.nested_actions[0].kind == "assignment"
+    assert wrapper.to_aadl() == "-- during: count := count + 1;"
+    assert isinstance(wrapper.actions[0], Assignment)
 
 
 def test_operation_parameter_types_are_preserved_for_codegen():
@@ -514,9 +511,10 @@ def test_generate_aadl_model_preserves_structured_behavior_guards():
     aadl_package = generate_aadl_model(package)[0]
     transition = aadl_package.public_implementations["DriveController.impl"].behavior.transitions[0]
 
-    assert transition.guard.kind == "compound"
-    assert transition.guard.parts == ["on dispatch start", "speed == 0"]
-    assert transition.guard.expression == "on dispatch start and speed == 0"
+    assert isinstance(transition.guard, ConditionGuard)
+    assert transition.guard.dispatch_events == ["start"]
+    assert transition.guard.condition == "speed == 0"
+    assert transition.guard.to_expression() == "on dispatch start and (speed == 0)"
 
 
 def test_generate_aadl_model_preserves_transition_timing_metadata():
@@ -548,7 +546,8 @@ def test_generate_aadl_model_preserves_transition_timing_metadata():
 
     assert transition.deadline == "10"
     assert transition.resets == ["c"]
-    assert [action.kind for action in transition.actions] == ["deadline", "clock_reset"]
+    assert len(transition.actions) == 1
+    assert isinstance(transition.actions[0], ResetClock)
 
 
 def test_nested_states_are_flattened_into_behavior_states():

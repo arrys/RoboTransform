@@ -1,7 +1,8 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from robotransform import extract_robochart, parse_robochart
+from robotransform.extraction import extract_robochart
+from robotransform.utils import parse_robochart
 
 
 def test_extracts_functions_contracts_python_and_source_locations():

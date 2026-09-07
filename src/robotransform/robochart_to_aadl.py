@@ -7,15 +7,17 @@ from typing import TypeAlias
 
 from robotransform.aadl import (
     AADLPackage,
-    BehaviorAction,
-    BehaviorGuard,
+    Action,
     BehaviorSpecification,
     BehaviorState,
     BehaviorTransition,
     BehaviorVariable,
     ComponentType,
+    ConditionGuard,
     ConnectionEndpoint,
     DataField,
+    ElseGuard,
+    Guard,
     Port,
     ProcessImplementation,
     ResetClock,
@@ -242,25 +244,18 @@ def _package_to_aadl(
                 feature = convert_operation_feature(operation)
                 component.features.setdefault(feature.name, feature)
 
-    def transition_guard(transition: object) -> BehaviorGuard | None:
-        parts: list[str] = []
+    def transition_guard(transition: object) -> Guard | None:
         trigger = getattr(transition, "trigger", None)
         communication = getattr(trigger, "trigger", None) if trigger else None
-        if communication:
-            parts.append(f"on dispatch {aadl_name(getattr(communication, 'event', ''))}")
+        events = [aadl_name(communication.event)] if communication else []
         condition = getattr(transition, "condition", None)
-        condition_expr = behavior_renderer.condition_to_aadl(condition)
-        if condition_expr:
-            parts.append(condition_expr)
-        if not parts:
+        # textX returns the match-only Else grammar rule as its literal token.
+        if condition == "else":
+            return ElseGuard(dispatch_events=events)
+        expression = behavior_renderer.condition_to_aadl(condition)
+        if not events and not expression:
             return None
-        if len(parts) > 1:
-            return BehaviorGuard(" and ".join(parts), "compound", parts)
-        if communication:
-            return BehaviorGuard(parts[0], "dispatch", parts)
-        if condition_expr == "else":
-            return BehaviorGuard(parts[0], "else", parts)
-        return BehaviorGuard(parts[0], "condition", parts)
+        return ConditionGuard(condition=expression, dispatch_events=events)
 
     def ensure_thread(sm: StateMachineDef) -> ThreadImplementation:
         type_name = aadl_name(sm.name)
@@ -292,9 +287,9 @@ def _package_to_aadl(
         state_lineage: dict[str, tuple[str, ...]] = {}
         state_paths: dict[str, tuple[str, ...]] = {}
         state_nodes: dict[str, object] = {}
-        entry_actions: dict[str, list[BehaviorAction]] = {}
-        exit_actions: dict[str, list[BehaviorAction]] = {}
-        during_actions: dict[str, list[BehaviorAction]] = {}
+        entry_actions: dict[str, list[Action]] = {}
+        exit_actions: dict[str, list[Action]] = {}
+        during_actions: dict[str, list[Action]] = {}
         all_transitions: list[tuple[object, tuple[str, ...]]] = []
 
         def register_local(context: tuple[str, ...], raw_name: object, flattened_name: str) -> None:
@@ -351,8 +346,8 @@ def _package_to_aadl(
                     return targets[name]
             return name
 
-        def transition_actions(source: str, destination: str, transition: object) -> list[BehaviorAction]:
-            actions: list[BehaviorAction] = []
+        def transition_actions(source: str, destination: str, transition: object) -> list[Action]:
+            actions: list[Action] = []
             source_lineage = state_lineage.get(source, (source,))
             destination_lineage = state_lineage.get(destination, (destination,))
             common = 0
@@ -365,18 +360,7 @@ def _package_to_aadl(
             actions.extend(behavior_renderer.statement_to_actions(getattr(transition, "action", None)))
             for state_name in destination_lineage[common:]:
                 actions.extend(entry_actions.get(state_name, []))
-            return unique_actions(actions)
-
-        def unique_actions(actions: list[BehaviorAction]) -> list[BehaviorAction]:
-            unique: list[BehaviorAction] = []
-            seen: set[tuple[str, str, str | None]] = set()
-            for action in actions:
-                key = (action.kind, action.to_aadl(), action.deadline)
-                if key in seen:
-                    continue
-                seen.add(key)
-                unique.append(action)
-            return unique
+            return actions
 
         collect_nodes(nodes, ())
         all_transitions.extend((transition, ()) for transition in getattr(sm, "transitions", []) or [])
@@ -424,16 +408,15 @@ def _package_to_aadl(
                 deadline = None
                 if getattr(t, "deadline", None):
                     deadline = behavior_renderer.expression_to_aadl(t.deadline)
-                    actions.append(BehaviorAction(f"-- transition deadline: {deadline};", "deadline"))
                 resets = []
                 entry_index = next(
-                    (index for index, action in enumerate(actions) if action.text.startswith("-- entry:")),
+                    (index for index, action in enumerate(actions) if action.role == "entry"),
                     len(actions),
                 )
                 for reset in getattr(t, "reset", []) or []:
                     clock_name = aadl_name(getattr(reset, "clock", ""))
                     resets.append(clock_name)
-                    actions.insert(entry_index, BehaviorAction(f"-- reset {clock_name};", "clock_reset", operation=ResetClock(clock_name)))
+                    actions.insert(entry_index, ResetClock(clock_name))
                     entry_index += 1
                 transitions.append(
                     BehaviorTransition(

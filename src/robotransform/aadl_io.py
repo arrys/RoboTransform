@@ -12,16 +12,16 @@ from dataclasses import fields, is_dataclass
 from pathlib import Path
 from typing import Literal, Union, get_args, get_origin, get_type_hints
 
-from robotransform import aadl
+import robotransform.aadl as aadl
 
 SCHEMA = "robotransform.aadl"
-VERSION = 2
+VERSION = 3
 _TYPES = {
     cls.__name__: cls for cls in (
         aadl.AADLPackage, aadl.Mode, aadl.Port, aadl.SubprogramAccess,
         aadl.SubprogramParameter, aadl.TypeReference, aadl.DataField,
         aadl.Subcomponent, aadl.ConnectionEndpoint, aadl.Connection,
-        aadl.ComponentType, aadl.BehaviorGuard, aadl.BehaviorAction,
+        aadl.ComponentType, aadl.ConditionGuard, aadl.ElseGuard, aadl.If, aadl.Sequence, aadl.Skip,
         aadl.BehaviorVariable, aadl.BehaviorState, aadl.BehaviorTransition,
         aadl.BehaviorSpecification, aadl.ComponentImplementation,
         aadl.ThreadImplementation, aadl.ProcessImplementation, aadl.SystemImplementation,

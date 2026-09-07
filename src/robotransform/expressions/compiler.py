@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import ast
 
-from .syntax import expression_to_python_ast, tokenize_expression
+from .syntax import expression_to_python_ast
 
 
 class _RuntimeIndexing(ast.NodeTransformer):
@@ -135,19 +135,3 @@ class _FiniteDomains(ast.NodeTransformer):
             helper = '_quantifier'
             args.insert(0, ast.Constant(name.removeprefix('robo_')))
         return ast.Call(func=ast.Name(id=helper, ctx=ast.Load()), args=args, keywords=[])
-
-
-def _guard_parts(text: str) -> list[str]:
-    depth = 0
-    start = 0
-    parts = []
-    for token in tokenize_expression(text):
-        if token.kind in {'(', '[', '{', '[|', '(|'}:
-            depth += 1
-        elif token.kind in {')', ']', '}', '|]', '|)'}:
-            depth -= 1
-        elif token.kind == '/\\' and depth == 0:
-            parts.append(text[start:token.position].strip())
-            start = token.position + (3 if text[token.position:].startswith('and') else 2)
-    parts.append(text[start:].strip())
-    return parts

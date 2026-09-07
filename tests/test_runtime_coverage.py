@@ -27,8 +27,7 @@ def test_deployment_executes_without_parser(runtime):
     source = render_runtime()
     for removed in ('import ast', '_ExpressionEvaluator', 'eval(', 'tokenize_expression'):
         assert removed not in source
-    action = compiled_action(runtime, text='misleading display text', kind='assignment',
-                             operation=Assignment('values[2]', 'values[1] + 3'))
+    action = compiled_action(runtime, Assignment('values[2]', 'values[1] + 3', text='misleading display text'))
     machine = runtime['ThreadStateMachine'](None, [])
     machine.values = [4, 0]
     with patch('ast.parse', side_effect=AssertionError('runtime parsed an expression')):
@@ -56,8 +55,7 @@ def test_native_expression_semantics(source, expected):
 def test_assignment_to_indexed_attribute(runtime):
     machine = runtime['ThreadStateMachine'](None, [])
     machine.values = [type('Item', (), {'value': 0})()]
-    action = compiled_action(runtime, text='', kind='assignment',
-                             operation=Assignment('values[1].value', '9'))
+    action = compiled_action(runtime, Assignment('values[1].value', '9', text=''))
     machine._apply_action(action)
     assert machine.values[0].value == 9
 

@@ -72,10 +72,16 @@ Python Generation
   standalone evaluation and generation. These modules use only the standard library.
   ``runtime_codegen.py`` bundles only component behavior and collection helpers;
   deployed code contains no expression parser or AST interpreter.
-- Schema version 2 stores structural action payloads: assignments, sends, receives,
-  operation calls, waits, and clock resets. Text is display metadata. Regenerate
-  version 1 models using ``rt to-aadl``. Unsupported actions and expressions fail
-  during Python generation.
+- Schema version 3 stores concrete action nodes: ``Assignment``, ``Send``,
+  ``Receive``, ``CallOperation``, ``Wait``, ``ResetClock``, ``If``, ``Sequence``,
+  and ``Skip``. Text, source, deadline, and state-action role are common metadata.
+  A sequence preserves order and repetition; its deadline covers the whole sequence.
+- ``ConditionGuard`` stores an optional condition and explicit dispatch events.
+  ``ElseGuard`` stores only dispatch events and is eligible when no ordinary
+  transition is enabled. Dispatch events gate the whole condition, including
+  disjunctions, and must be available for an else transition too.
+- Regenerate version 1 or 2 models using ``rt to-aadl``. There is no automatic
+  conversion from the old action wrappers or string-based guard fields.
 - Use the named stage modules. Compatibility facades and the positional CLI have
   been removed; the CLI exposes only ``to-aadl`` and ``to-python``.
 
@@ -151,6 +157,8 @@ separate message templates or RoboChart-based text generators.
 
 Entry Points
 ============
+
+Import APIs from their owning modules. The root package has no dynamic exports.
 
 - ``robotransform.robochart_to_aadl.generate_aadl_model`` returns AADL packages.
 - ``robotransform.robochart_to_aadl.generate_aadl_bundle`` returns named files.

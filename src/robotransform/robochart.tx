@@ -347,7 +347,7 @@ SyncType: '.' value=CallExp;
 
 ClockReset: '#' clock=QualifiedName;
 
-ConditionExpr: Expression | Else;
+ConditionExpr: Else | Expression;
 
 Else: 'else';
 

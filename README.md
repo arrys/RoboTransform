@@ -1,7 +1,7 @@
 # RoboTransform
 
 RoboTransform generates Python from RoboChart through two independently runnable
-transformations: **RoboChart â†’ AADL model â†’ Python**.
+transformations: **RoboChart Ã¢â€ â€™ AADL model Ã¢â€ â€™ Python**.
 
 The original language definitions are
 [`docs/static/models/robochart.xtext`](docs/static/models/robochart.xtext) and
@@ -41,11 +41,9 @@ require an explicit output directory.
 
 ```python
 from pathlib import Path
-from robotransform import (
-    generate_aadl_bundle,
-    generate_python_from_aadl,
-    write_generated_files,
-)
+from robotransform.robochart_to_aadl import generate_aadl_bundle
+from robotransform.aadl_to_python import generate_python_from_aadl
+from robotransform.output import write_generated_files
 
 write_generated_files("generated/aadl", generate_aadl_bundle(Path("models/Navigation.rct")))
 # This can run later, in another process, without the RoboChart source.
@@ -120,6 +118,19 @@ reference checkout.
 See [the transformation documentation](docs/conversion.rst) for architecture and
 scope. DOT generation has been removed.
 
-The intermediate model uses schema version 2. Regenerate older models with
-`rt to-aadl`. Action payloads (assignment targets/values, ports, operation arguments,
-and durations) drive execution; action text is display metadata.
+The intermediate model uses schema version 3. Regenerate older models with
+`rt to-aadl`. Guards store dispatch events and conditions explicitly; `ElseGuard`
+represents a fallback transition. Actions are concrete nodes rather than wrappers
+with a kind and an optional payload. Text and source are display metadata.
+
+```python
+from robotransform.aadl import Assignment, ConditionGuard, If, Sequence, Wait
+
+guard = ConditionGuard(condition="ready or override", dispatch_events=["start"])
+action = If("ready", then_actions=[Assignment("speed", "10")])
+timed_actions = Sequence([Wait("1"), Assignment("speed", "0")], deadline="2")
+```
+
+Import APIs from their owning modules; the root `robotransform` package no longer
+re-exports them. A sequence preserves action order and repeated actions, and its
+deadline applies to the total execution time.
