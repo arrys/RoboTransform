@@ -5,21 +5,28 @@ import csv
 import json
 from pathlib import Path
 
-from robotransform.expressions import expression_to_python_ast, expression_to_python_source
+from robotransform.expressions import compile_expression
+from robotransform.output import write_generated_files
+from robotransform.runtime_codegen import runtime_files
 
-from .expression_cases import CASES
+from .expression_cases import PRODUCTION_CASES
 from .expression_support import evaluate
 
 
 def rows():
-    for case in CASES:
-        translated = expression_to_python_source(case.robochart)
+    for case in PRODUCTION_CASES:
+        try:
+            translated = compile_expression(case.robochart)
+            rejection = None
+        except (ValueError, TypeError) as error:
+            translated = None
+            rejection = {"error": type(error).__name__, "phase": "compile"}
         for index, inputs in enumerate(case.inputs):
             yield {
                 "id": f"{case.id}/{index:03d}", "feature": case.id,
                 "robochart": case.robochart, "python": translated,
-                "inputs": inputs, "python_output": evaluate(translated, inputs),
-                "ast_output": evaluate(compile(expression_to_python_ast(case.robochart), "<case>", "eval"), inputs),
+                "inputs": inputs,
+                "python_output": rejection if rejection is not None else evaluate(translated, inputs),
             }
 
 
@@ -35,7 +42,12 @@ def main():
         writer.writeheader()
         for row in records:
             writer.writerow({k: json.dumps(v, sort_keys=True) if isinstance(v, (dict, list)) else v for k, v in row.items()})
-    print(f"Exported {len(records)} input/output rows for {len(CASES)} expressions to {args.output}")
+    support = Path(__file__).parent
+    files = runtime_files()
+    files['run_cases.py'] = (support / 'run_expression_cases.py').read_text(encoding='utf-8')
+    files['expression_fixtures.py'] = (support / 'expression_fixtures.py').read_text(encoding='utf-8')
+    write_generated_files(args.output, files)
+    print(f"Exported {len(records)} input/output rows for {len(PRODUCTION_CASES)} expressions to {args.output}")
 
 
 if __name__ == "__main__":

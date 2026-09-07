@@ -14,3 +14,8 @@ def compiled_transition(namespace, *args, **kwargs):
     if isinstance(kwargs.get('deadline'), str):
         kwargs['deadline'] = eval(_expression_callable(kwargs['deadline']), namespace)
     return namespace['Transition'](*args, **kwargs)
+
+
+def runtime_namespace():
+    from robotransform.runtime import components, expressions
+    return {**vars(expressions), **vars(components)}

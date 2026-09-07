@@ -1,4 +1,3 @@
-import builtins
 import importlib
 import sys
 from dataclasses import dataclass
@@ -42,20 +41,14 @@ from robotransform.robochart_to_aadl import generate_aadl_model
 from robotransform.utils import find_missing_imports, parse_robochart
 
 from .compiled_runtime import compiled_action, compiled_guard, compiled_transition
-
-_RUNTIME_TEMPLATE = Path(__file__).parents[1] / "src" / "robotransform" / "runtime.py"
-
-
-def exec(source: object, namespace: dict[str, object]) -> None:
-    """Execute generated runtimes with their template filename for coverage attribution."""
-    if isinstance(source, str) and "class ThreadStateMachine:" in source and "class EventPort:" in source:
-        source = compile(source, _RUNTIME_TEMPLATE, "exec")
-    builtins.exec(source, namespace)
+from .compiled_runtime import runtime_namespace as load_runtime
 
 
 def _clear_generated_modules(output: dict[str, str]) -> None:
-    for filename in output:
-        sys.modules.pop(Path(filename).stem, None)
+    roots = {filename.split("/")[0].removesuffix(".py") for filename in output}
+    for name in list(sys.modules):
+        if name.split(".")[0] in roots:
+            sys.modules.pop(name, None)
 
 
 def test_generate_python_from_aadl_thread_behavior():
@@ -83,7 +76,7 @@ def test_generate_python_from_aadl_thread_behavior():
 
     output = generate_python_from_aadl(package)
 
-    assert "runtime.py" in output
+    assert "runtime/__init__.py" in output
     assert "example.py" in output
     assert "class Controller(ThreadStateMachine):" in output["example.py"]
     assert "self.start = EventPort('start')" in output["example.py"]
@@ -92,10 +85,8 @@ def test_generate_python_from_aadl_thread_behavior():
 
 
 def test_generated_runtime_executes_simple_assignment_actions():
-    package = AADLPackage(name="Example")
-    output = generate_python_from_aadl(package)
     namespace = {}
-    exec(output["runtime.py"], namespace)
+    namespace.update(load_runtime())
 
     machine = namespace["ThreadStateMachine"](
         "Idle",
@@ -113,7 +104,7 @@ def test_generated_runtime_executes_simple_assignment_actions():
 
 def test_generated_runtime_checks_guards_and_consumes_dispatch_events():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -136,7 +127,7 @@ def test_generated_runtime_checks_guards_and_consumes_dispatch_events():
 
 def test_generated_runtime_uses_explicit_dispatch_events():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     transition = compiled_transition(namespace, source='Idle', destination='Done', guard=compiled_guard(namespace, ConditionGuard(condition='ready', dispatch_events=['start'])))
     machine = namespace["ThreadStateMachine"]("Idle", [transition])
     machine.start = namespace["EventPort"]("start")
@@ -151,7 +142,7 @@ def test_generated_runtime_uses_explicit_dispatch_events():
 
 def test_generated_runtime_consumes_explicit_dispatch_events():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     transition = compiled_transition(namespace, 'Idle', 'Done', guard=compiled_guard(namespace, ConditionGuard(condition='ready', dispatch_events=['start'])))
     machine = namespace["ThreadStateMachine"]("Idle", [transition])
     machine.start = namespace["EventPort"]("start")
@@ -166,7 +157,7 @@ def test_generated_runtime_consumes_explicit_dispatch_events():
 
 def test_generated_runtime_executes_expression_assignments():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -183,7 +174,7 @@ def test_generated_runtime_executes_expression_assignments():
 
 def test_generated_runtime_assigns_attributes_and_list_items():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -201,7 +192,7 @@ def test_generated_runtime_assigns_attributes_and_list_items():
 
 def test_generated_runtime_executes_conditional_actions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action_type = partial(compiled_action, namespace)
     machine = namespace["ThreadStateMachine"](
         "Idle",
@@ -218,7 +209,7 @@ def test_generated_runtime_executes_conditional_actions():
 
 def test_generated_runtime_executes_actions_nested_in_comments():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action_type = partial(compiled_action, namespace)
     machine = namespace["ThreadStateMachine"](
         "Idle",
@@ -236,7 +227,7 @@ def test_generated_runtime_executes_actions_nested_in_comments():
 
 def test_generated_runtime_executes_plain_event_actions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -252,14 +243,14 @@ def test_generated_runtime_executes_plain_event_actions():
 
 def test_generated_runtime_reports_unsupported_actions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     with pytest.raises(TypeError, match='Unsupported action type'):
         compiled_action(namespace, object())
 
 
 def test_generated_runtime_executes_during_actions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action = compiled_action(namespace, Assignment('count', 'count + 1', text='count := count + 1;'))
     states = [
         namespace["StateSpec"]("Parent", during_actions=[action]),
@@ -275,7 +266,7 @@ def test_generated_runtime_executes_during_actions():
 
 def test_generated_runtime_enters_initial_states_once():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action = compiled_action(namespace, Assignment('count', 'count + 1', text='count := count + 1;'))
     states = [
         namespace["StateSpec"]("Parent", entry_actions=[action]),
@@ -292,7 +283,7 @@ def test_generated_runtime_enters_initial_states_once():
 
 def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     exit_action = compiled_action(namespace, Assignment('count', 'count + 1', text='count := count + 1;'))
     states = [
         namespace["StateSpec"]("Parent"),
@@ -310,7 +301,7 @@ def test_generated_runtime_matches_ancestor_transitions_and_exits_children():
 
 def test_generated_runtime_runs_state_actions_from_direct_aadl():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action_type = partial(compiled_action, namespace)
     states = [
         namespace["StateSpec"]("Idle", exit_actions=[action_type(Assignment('count', 'count + 1', text='count := count + 1;'))]),
@@ -327,7 +318,7 @@ def test_generated_runtime_runs_state_actions_from_direct_aadl():
 
 def test_generated_runtime_does_not_repeat_embedded_state_actions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     action = compiled_action(namespace, Assignment('count', 'count + 1', text='count := count + 1;'))
     states = [namespace["StateSpec"]("Done", entry_actions=[action])]
     transition = compiled_transition(namespace, 'Idle', 'Done', actions=[action])
@@ -380,7 +371,7 @@ def test_generated_thread_runs_initial_entry_actions_after_field_setup():
     )
     output = generate_python_from_aadl(package)
     runtime_namespace: dict[str, object] = {}
-    exec(output["runtime.py"], runtime_namespace)
+    runtime_namespace.update(load_runtime())
     module_namespace = dict(runtime_namespace)
     module_source = "\n".join(
         line for line in output["example.py"].splitlines() if not line.startswith("from runtime import ")
@@ -481,6 +472,7 @@ def test_generated_operation_callbacks_execute(monkeypatch):
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -496,7 +488,7 @@ def test_generated_operation_callbacks_execute(monkeypatch):
 
 def test_generated_runtime_evaluates_membership_and_data_access():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -512,7 +504,7 @@ def test_generated_runtime_evaluates_membership_and_data_access():
 
 def test_generated_runtime_uses_one_based_sequence_indices():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [10, 20, 30]
     machine.matrix = [[1, 2], [3, 4]]
@@ -526,7 +518,7 @@ def test_generated_runtime_uses_one_based_sequence_indices():
 
 def test_generated_runtime_evaluates_robochart_logical_operators():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     expressions = [
         "ready /\\ active",
         "ready \\/ blocked",
@@ -553,7 +545,7 @@ def test_generated_runtime_evaluates_robochart_logical_operators():
 
 def test_generated_runtime_evaluates_conditional_expressions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.ready = True
     machine.values = [1, 2, 3]
@@ -566,7 +558,7 @@ def test_generated_runtime_evaluates_conditional_expressions():
 
 def test_generated_runtime_evaluates_let_expressions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
 
@@ -577,7 +569,7 @@ def test_generated_runtime_evaluates_let_expressions():
 
 def test_generated_runtime_evaluates_let_with_multi_argument_lambda():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     expression = "let add == lambda x : int, y : int @ x + y, value == 3 @ add(value, 4)"
@@ -587,7 +579,7 @@ def test_generated_runtime_evaluates_let_with_multi_argument_lambda():
 
 def test_generated_runtime_evaluates_finite_quantifiers():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
     machine.flags = [True, False]
@@ -601,7 +593,7 @@ def test_generated_runtime_evaluates_finite_quantifiers():
 
 def test_generated_runtime_rejects_unbounded_quantifiers():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="finite domain"):
@@ -610,7 +602,7 @@ def test_generated_runtime_rejects_unbounded_quantifiers():
 
 def test_generated_runtime_evaluates_finite_set_comprehensions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
     machine.flags = [True, False]
@@ -623,7 +615,7 @@ def test_generated_runtime_evaluates_finite_set_comprehensions():
 
 def test_generated_runtime_rejects_unbounded_set_comprehensions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="finite domain"):
@@ -632,7 +624,7 @@ def test_generated_runtime_rejects_unbounded_set_comprehensions():
 
 def test_generated_runtime_evaluates_finite_definite_descriptions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
 
@@ -647,7 +639,7 @@ def test_generated_runtime_evaluates_finite_definite_descriptions():
 
 def test_generated_runtime_evaluates_collection_functions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
     machine.other = [4, 5, 6]
@@ -668,7 +660,7 @@ def test_generated_runtime_evaluates_collection_functions():
 
 def test_generated_runtime_evaluates_safe_numeric_functions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     assert evaluate_expression("abs(-3)", machine._expression_names()) == 3
@@ -678,7 +670,7 @@ def test_generated_runtime_evaluates_safe_numeric_functions():
 
 def test_generated_runtime_evaluates_registered_operations():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine._expression_operations = {"double": lambda value: value * 2}
 
@@ -687,7 +679,7 @@ def test_generated_runtime_evaluates_registered_operations():
 
 def test_generated_runtime_evaluates_set_expressions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     assert evaluate_expression("{1, 2, 3}", machine._expression_names()) == {1, 2, 3}
@@ -698,7 +690,7 @@ def test_generated_runtime_evaluates_set_expressions():
 
 def test_generated_runtime_evaluates_interval_membership():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     assert evaluate_expression("1 in [1, 3]", machine._expression_names()) is True
@@ -709,7 +701,7 @@ def test_generated_runtime_evaluates_interval_membership():
 
 def test_generated_runtime_evaluates_vector_and_matrix_expressions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     assert evaluate_expression("[|1, 2, 3|]", machine._expression_names()) == [1, 2, 3]
@@ -727,7 +719,7 @@ def test_generated_runtime_constructs_record_expressions():
         y: int
 
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine._expression_types = {"Point": Point}
 
@@ -748,7 +740,7 @@ def test_generated_runtime_evaluates_type_operations():
         y: int
 
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine._expression_types = {"Point": Point}
     machine.point = Point(1, 2)
@@ -761,7 +753,7 @@ def test_generated_runtime_evaluates_type_operations():
 
 def test_generated_runtime_evaluates_tuple_expressions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     assert evaluate_expression("(||)", machine._expression_names()) == ()
@@ -771,7 +763,7 @@ def test_generated_runtime_evaluates_tuple_expressions():
 
 def test_generated_runtime_rejects_invalid_matrix_inverse():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
     with pytest.raises(ValueError, match="nonempty and square"):
@@ -782,7 +774,7 @@ def test_generated_runtime_rejects_invalid_matrix_inverse():
 
 def test_generated_runtime_concatenates_collections():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.left = [1, 2]
     machine.right = [3, 4]
@@ -793,7 +785,7 @@ def test_generated_runtime_concatenates_collections():
 
 def test_generated_runtime_evaluates_sequence_literals():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [2, 3]
 
@@ -804,7 +796,7 @@ def test_generated_runtime_evaluates_sequence_literals():
 
 def test_generated_runtime_evaluates_robochart_lambdas():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
     machine.values = [1, 2, 3]
 
@@ -814,7 +806,7 @@ def test_generated_runtime_evaluates_robochart_lambdas():
 
 def test_generated_runtime_executes_communications_and_calls():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"](
         "Idle",
         [
@@ -834,7 +826,7 @@ def test_generated_runtime_executes_communications_and_calls():
 
 def test_generated_event_data_ports_check_value_types():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     port = namespace["EventDataPort"]("speed", expected_type=float)
 
     port.send(2.5)
@@ -868,7 +860,7 @@ def test_generate_python_adds_event_data_port_types():
 
 def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     clock = namespace["VirtualClock"]()
     machine = namespace["ThreadStateMachine"](
         "Idle",
@@ -887,7 +879,7 @@ def test_generated_runtime_uses_virtual_time_for_waits_and_clocks():
 
 def test_generated_runtime_tracks_nested_state_entry_time():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     clock = namespace["VirtualClock"]()
     states = [
         namespace["StateSpec"]("Parent"),
@@ -906,7 +898,7 @@ def test_generated_runtime_tracks_nested_state_entry_time():
 
 def test_generated_runtime_enforces_action_deadlines():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     clock = namespace["VirtualClock"]()
     transition = compiled_transition(namespace, source='Idle', destination='Done', actions=[compiled_action(namespace, Wait('5', text='-- wait(5);', deadline='3'))])
     machine = namespace["ThreadStateMachine"]("Idle", [transition], clock)
@@ -923,7 +915,7 @@ def test_generated_runtime_enforces_action_deadlines():
 
 def test_generated_runtime_disables_expired_transitions():
     namespace: dict[str, object] = {}
-    exec(generate_python_from_aadl(AADLPackage(name="Example"))["runtime.py"], namespace)
+    namespace.update(load_runtime())
     clock = namespace["VirtualClock"]()
     transition = compiled_transition(namespace, 'Idle', 'Done', deadline='10')
     machine = namespace["ThreadStateMachine"]("Idle", [transition], clock)
@@ -1255,7 +1247,7 @@ def test_generate_python_from_robochart_fixture():
 
     output = generate_python(package)
 
-    assert "runtime.py" in output
+    assert "runtime/__init__.py" in output
     assert "adaptation_execute.py" in output
     assert "class Adaptation_Execute(ThreadStateMachine):" in output["adaptation_execute.py"]
     for filename, source in output.items():
@@ -1290,6 +1282,7 @@ def test_generated_imported_package_files_import(monkeypatch):
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -1310,6 +1303,7 @@ def test_generated_screw_package_files_import(monkeypatch):
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -1337,6 +1331,7 @@ def test_generated_real_fixture_state_machine_executes(
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -1367,13 +1362,14 @@ def test_navigation_fixture_runs_full_conversion_and_execution(monkeypatch):
     assert {variable.name for variable in plan_behavior.variables} >= {"minRotation", "maxRotation"}
 
     output = generate_python(fixture)
-    assert {"runtime.py", "turtlebot.py", "adaptation.py", "adaptation_execute.py"} <= output.keys()
+    assert {"runtime/__init__.py", "turtlebot.py", "adaptation.py", "adaptation_execute.py"} <= output.keys()
     for filename, source in output.items():
         compile(source, filename, "exec")
 
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -1415,6 +1411,7 @@ def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
     with TemporaryDirectory(dir=Path.cwd()) as directory:
         generated_path = Path(directory)
         for filename, source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
             (generated_path / filename).write_text(source, encoding="utf-8")
 
         monkeypatch.syspath_prepend(str(generated_path))
@@ -1438,7 +1435,7 @@ def test_generated_nested_timing_fixture_executes() -> None:
     fixture = Path(__file__).resolve().parent / "data" / "artificial" / "07_nested_states_timing.rct"
     output = generate_python(parse_robochart(fixture))
     runtime_namespace: dict[str, object] = {}
-    exec(output["runtime.py"], runtime_namespace)
+    runtime_namespace.update(load_runtime())
     module_namespace = dict(runtime_namespace)
     module_source = "\n".join(
         line for line in output["artificialnestedtiming.py"].splitlines() if not line.startswith("from runtime import ")

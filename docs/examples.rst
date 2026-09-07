@@ -18,7 +18,7 @@ Run each transformation independently:
    rt to-aadl tests/data/artificial/04_state_machine_basics.rct --output generated/aadl
    rt to-python generated/aadl/model.aadl.json --output generated/python
 
-The generated ``artificialstatemachine.py`` and ``runtime.py`` can be imported
+The generated ``artificialstatemachine.py`` and ``runtime/`` package can be imported
 from the generated directory. Stage two can run after the original model files
 have been removed; this is checked by ``tests/test_pipeline.py``.
 

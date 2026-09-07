@@ -273,7 +273,7 @@ It generates source strings from ``AADLPackage`` objects or their versioned
      - Python module
      - The filename is derived from the package name.
    * - Runtime support
-     - ``runtime.py``
+     - ``runtime/``
      - Contains ``EventPort``, ``EventDataPort``, ``Transition``,
        ``ThreadStateMachine``, ``Process``, and ``System``.
    * - ``data`` component type

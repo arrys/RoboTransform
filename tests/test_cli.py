@@ -18,7 +18,7 @@ def test_cli_writes_generated_python(monkeypatch):
 
         main()
 
-        assert (output / "runtime.py").is_file()
+        assert (output / "runtime" / "__init__.py").is_file()
         assert (output / "artificialminimal.py").is_file()
 
 

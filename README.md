@@ -31,7 +31,7 @@ comments. The JSON schema is validated before generation; unknown versions,
 types, and fields are rejected.
 
 Generated Python consists of one module per AADL package, including messages,
-and a standalone `runtime.py`. Put the output directory on `PYTHONPATH`. It does
+and a standalone `runtime/` package. Put the output directory on `PYTHONPATH`. It does
 not require RoboTransform or RPIO to execute.
 
 Use `--strict-imports` with `to-aadl` to reject missing imports. Both commands
@@ -79,10 +79,10 @@ transport clients, or deployment dependencies.
 ## Standalone expressions
 
 ```python
-from robotransform.expressions import expression_to_python_source, evaluate_expression
+from robotransform.expressions import compile_expression, evaluate_expression
 
-expression_to_python_source("if ready then 1 else 2 end")
-# '1 if ready else 2'
+compile_expression("if ready then 1 else 2 end")
+# "lambda _env: 1 if _env['ready'] else 2"
 evaluate_expression("if ready then 1 else 2 end", {"ready": True})
 # 1
 ```
@@ -90,17 +90,22 @@ evaluate_expression("if ready then 1 else 2 end", {"ready": True})
 `expressions/syntax.py` owns expression/action parsing and Python AST translation;
 `expressions/compiler.py` compiles expressions to Python callables, and
 `expressions/runtime.py` evaluates them for standalone use. Collection helpers live
-in `expressions/helpers.py`. Generated deployments contain only component behavior
+in `runtime/expressions.py`. Generated deployments contain only component behavior
 and helpers: expressions, guards, deadlines, and structural actions are compiled
 during generation, with no deployed parser or AST interpreter.
 
-The evaluator retains the existing execution profile: one-based sequence indices,
-inclusive ascending/descending set ranges, and finite quantification with explicit
-membership bounds. The source-translation characterization suite uses its own
-explicit helper fixtures; native Python subscripts in that API are zero-based.
-Those profiles are not a claim of verified RoboChart semantic equivalence. See the
-[expression suite](tests/data/expression_conformance/README.md) for its 507 input/output
-cases and pending independent semantic comparison.
+Standalone evaluation, public expression lowering, and deployment use one-based
+sequence indices, inclusive ascending/descending set ranges, and quantification
+with explicit finite membership bounds. The raw syntax AST is a compiler internal.
+The [expression suite](tests/data/expression_conformance/README.md) exports 576 rows
+for 110 expressions through the production compiler, including 65 explicitly
+rejected unbounded cases. It includes a standalone replay script and copied runtime
+modules. The previous 507-row comparison is archived under `historical/`.
+Independent RoboChart semantic comparison remains necessary.
+
+`runtime_codegen.py` copies `runtime/__init__.py`, `runtime/components.py`, and
+`runtime/expressions.py` unchanged. Relative imports replace source concatenation
+and AST-based import removal.
 
 ## Development
 

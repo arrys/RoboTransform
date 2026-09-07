@@ -1,156 +1,82 @@
-# Expression translation conformance suite
+# Production expression comparison suite
 
-This handoff contains **93 RoboChart expressions and 507 deterministic input/output
-rows**. Open `cases.csv` in a spreadsheet, or use `cases.json` for automation.
-Each row contains a stable ID, RoboChart source, actual translated Python source,
-input overrides, Python-source output, and Python-AST output.
+The active export contains **110 expressions and 576 input/output rows**. Python
+code comes from `compile_expression`, the same compiler used for generated guards
+and actions. Outputs use the actual deployment helpers. The old 93-expression,
+507-row catalogue is preserved unchanged under `historical/`; it is a frozen
+syntax-translation baseline, not the current execution profile.
 
-These are **Python characterization results**, not independently verified
-RoboChart answers. The RoboChart review is still pending. Do not infer semantic
-equivalence from passing tests or from code coverage.
+## Generate and replay
 
-## Run and regenerate
+From the repository root:
 
-From the repository root, using the project's Python environment:
-
-```powershell
-.venv\Scripts\python.exe -m pytest tests/test_expressions.py tests/test_actions.py tests/test_expression_conformance.py -q
-.venv\Scripts\python.exe -m tests.export_expressions --output expression-review
+```console
+python -m tests.export_expressions --output tests/data/expression_conformance
+python tests/data/expression_conformance/run_cases.py
 ```
 
-The exporter writes both JSON and CSV. It requires an explicit destination and
-overwrites `cases.json` and `cases.csv` there: use a separate directory for new
-exports so completed reviewer work is preserved. Inputs use fixed Cartesian
-products, with no randomness, current time, network access, or external services.
+Copy the entire exported directory to another machine and run `run_cases.py`
+there. It requires only Python 3.14+ and the supplied files, with no RoboTransform,
+textX, or source model installation. `python -I run_cases.py` also works. The
+`runtime/` files are copied directly from the production runtime package.
 
-The catalogue is `tests/expression_cases.py`. Add an expression with a unique ID,
-handwritten expected Python translation, and input dictionaries. `NUMBERS` covers
-negative, zero, positive, equal and unequal pairs; `BOOLS` covers the complete
-Boolean truth table; `DOMAINS` covers empty, singleton and multiple-binding cases.
-Cases include undefined operations as well as successful results.
+Each JSON/CSV row contains `id`, `feature`, `robochart`, `python`, `inputs`, and
+`python_output`. There are no reviewer-status fields. The Python column is a
+lambda accepting an environment dictionary. `expression_fixtures.py` defines
+the data bindings and output encoding; it contains no alternative implementation
+of quantifiers, indexing, ranges, or matrix operations.
 
-After reviewing intentional changes, regenerate the committed baseline:
-
-```powershell
-.venv\Scripts\python.exe -m tests.export_expressions --output tests/data/expression_conformance
-```
-
-Do not regenerate the baseline merely to silence a regression. Tests check actual
-translations against handwritten Python, compare AST and source execution, check
-selected independently specified outputs, and compare all exported rows against
-the committed baseline. The baseline itself was generated from Python execution.
-
-## Coverage
-
-With `coverage` installed in the project environment:
-
-```powershell
-.venv\Scripts\python.exe -m coverage run --rcfile=tests/expression.coveragerc -m pytest tests/test_expressions.py tests/test_actions.py tests/test_expression_conformance.py -q
-.venv\Scripts\python.exe -m coverage report --rcfile=tests/expression.coveragerc
-```
-
-The coverage command requires **100% statement and branch coverage**, with
-no coverage exclusions. The report command fails below 100%. Scope is the whole
-`src/robotransform/expressions/syntax.py` module, including its shared action parser.
-The exported cases are expressions; action and malformed-input tests are separate.
-Every concrete expression AST class is exercised. TypeLiteral's parser branch
-requires an isolated mock (explained below), and abstract/defensive paths have
-direct unit tests. Thus 100% does not mean every branch is reachable from RoboChart
-source. It also does not mean exhaustive coverage of all values or compositions.
-
-The evaluator in `expressions/runtime.py`, full model parsing, code-generation
-integration, and all of RoboChart's type semantics are outside this suite's coverage
-claim. The component runtime now uses this standalone expression package rather
-than a second regex parser. Its existing execution profile uses one-based sequence
-indexing and descending set ranges; this source-translation catalogue retains the
-explicit Python fixture profile below for independent comparison.
+`{"value": ...}` is an execution result. `{"error": "IndexError"}` records an
+execution failure. A null Python column and an output with `"phase": "compile"`
+mean the production compiler rejected the expression. These rows cannot be
+replayed without the compiler; the standalone runner reports them separately.
+The 65 unbounded-quantifier rows are retained for visibility. Their 65 `_bounded`
+counterparts declare membership in the finite `domain` input explicitly, rather
+than assuming a finite meaning for the type `int`.
 
 ## Reviewer workflow
 
-1. Copy the exported files before editing. Match results using `id`.
-2. Declare the variables and fixtures below in the RoboChart test environment,
-   then apply the row's `inputs` overrides.
-3. Evaluate `robochart`. For a lambda, apply the arguments in `inputs.apply`.
-4. Compare the RoboChart result with `python_output` using the tagged JSON format
-   described below. Record independent review results separately, keyed by `id`.
-5. For real-valued results, agree a tolerance with the reviewer. JSON numbers do
-   not encode an integer/real type distinction; compare RoboChart types separately
-   when relevant. There is no automatic float tolerance in this suite.
+1. Match results using `id`; keep independent review results in a separate file.
+2. Declare the data fixtures below, apply `inputs`, and evaluate `robochart`.
+3. If `inputs.apply` is present, apply those arguments to the resulting lambda.
+4. Compare the result or failure with `python_output`. Compile rejections are
+   unsupported cases, not claims about the result of evaluating RoboChart.
+5. Agree a numeric tolerance for real values. The replay script compares its
+   deterministic Python results exactly; cross-language comparisons should not
+   infer integer/real types from JSON numbers alone.
 
-`{"value": ...}` denotes success. `{"error": "ZeroDivisionError"}` (or another
-Python exception class) denotes failure, not a RoboChart expected value. Record
-the corresponding RoboChart undefined/error condition; exception names need not
-match between languages. Sets are unordered, exported with deterministic sorting
-as `{"type":"set","items":[...]}`. Tuples use the same structure with type
-`tuple`, preserving order. Records use `{"type":"record","fields":{...}}`.
-Sequences and vectors use JSON arrays; matrices use nested arrays. Interval
-results are descriptors with `start`, `end`, `left_closed`, and `right_closed`.
+Default fixtures in `expression_fixtures.py`:
 
-## Input environment and explicit test assumptions
+- `items = [0, 1, 2]`, `matrix = [[1, 2], [3, 4]]`, and `grid = {(0, 1): 9}`.
+  Multi-indexing is nested collection access; the tuple-key dictionary case
+  therefore raises `KeyError` under the production profile.
+- `obj.value = 4`, `obj.child.value = 5`; `R` constructs records from named fields.
+- `pkg::Type` denotes integer, `pkg::value = 7`, `Color::red = "red"`,
+  `result = 3`, `to = 4`, and `from = 5`. Qualified bindings use `__` in Python.
+- `answer()` returns 42; `add(a, b)` returns their sum.
+- The clock fixtures return 7.5 for `since(timer)` and 3.0 for
+  `sinceEntry(pkg::state)`. These are supplied readings, not clock simulations.
 
-`tests/expression_support.py` is the executable fixture specification. These
-**test-only** helpers supply functions that the translator emits but the package
-does not implement under those names. They must be reviewed as assumptions, not
-treated as an authoritative RoboChart interpreter.
+Sets, tuples, records, intervals, and type values have tagged JSON encodings.
+Sequences and matrices use JSON arrays. Set items are sorted by their JSON
+encoding for reproducibility, not by a RoboChart ordering relation.
 
-Every input dictionary overrides this fixed environment:
+## Coverage and semantics
 
-| Name in RoboChart | Python binding / meaning |
-| --- | --- |
-| `pkg::value` | `pkg__value = 7` |
-| `Color::red` | `Color__red = "red"` (symbolic test value) |
-| `result`, `to`, `from` | `3`, `4`, `5` |
-| `real` | Python `float` type; exported as `{"type":"type","name":"float"}` |
-| `int`, `pkg::Type` | Python `int` type |
-| `items` | Sequence `[0, 1, 2]` |
-| `grid` | Tuple-indexed mapping with `(0, 1)` mapped to `9` |
-| `matrix` | `[[1, 2], [3, 4]]` |
-| `obj.value`, `obj.child::value` | `4`, `5` |
-| `R` | Record constructor accepting the named fields in the expression |
-| `answer()` | Pure function returning `42` |
-| `add(a, b)` | Pure function returning `a + b` |
-| `timer` | Clock elapsed time fixed at `7.5` |
-| `pkg::state` | State elapsed time fixed at `3.0` |
+Execution uses one-based sequence indices, inclusive ascending or descending
+set ranges, and quantification over explicit finite membership bounds. The
+public expression translator and callable compiler share the same lowering.
+Raw AST/source contracts in `expressions/syntax.py` are tested as compiler
+internals; they are not a separate supported evaluator.
 
-Other names (`a`, `b`, etc.) come from the row. Local declarations bind `x`, `y`.
-The support runtime flattens qualified names with `__`, as the translator does.
+```console
+python -m coverage run --rcfile=tests/expression.coveragerc -m pytest tests/test_expressions.py tests/test_actions.py tests/test_expression_conformance.py
+python -m coverage report --rcfile=tests/expression.coveragerc
+```
 
-Helper contracts:
-
-- Quantification and comprehensions enumerate the Cartesian product of finite
-  type domains. The default `int` domain is `[-1, 0, 1, 2]`; `inputs.domains`
-  replaces it. **This is bounded integer testing, not quantification over all
-  mathematical integers.** The reviewer must constrain domains equivalently.
-- Filters select bindings before evaluating bodies. `forall` over an empty
-  selection is true; `exists` and `exists1` are false. `exists1` counts bindings
-  with a true body, not distinct output values.
-- `the` requires exactly one filtered binding and evaluates its body there;
-  zero or multiple bindings raise `ValueError`.
-- Restricted lambdas reject arguments failing their predicate with `ValueError`.
-  Unrestricted lambdas behave like Python functions. `apply` is test metadata,
-  not an expression variable.
-- `let` evaluates all initializers in the outer environment, then calls the body
-  with the bindings. Casts use Python constructors; type tests use `isinstance`.
-- Set ranges enumerate integers inclusively; descending ranges are empty.
-  Ordinary ranges return interval descriptors, including an optional unbounded
-  upper endpoint. They do not enumerate elements or normalize reversed bounds.
-- Transpose uses rows/columns of a rectangular matrix. Inverse is a test helper
-  for 2-by-2 matrices only. Clock outputs are fixed elapsed times.
-- Python `/`, `%`, zero-based indexing, truth values, and numeric precision apply.
-  Negative modulo, division by zero, and index conventions deserve explicit
-  cross-language review. Both `cat` and `^` translate to Python addition.
-
-## Known issues surfaced by the suite
-
-- `from` translates to the reserved Python keyword `from`. Its source output is
-  `SyntaxError`; compiling its generated AST directly succeeds and returns `5`.
-  Both outcomes are exported. The test records this defect without fixing it.
-- `parse_qualified_name` consumes all `::` separators before the type-literal
-  branch can see one. `Color::red` therefore becomes `Color__red`, not `Color.red`.
-  The TypeLiteral AST contract and branch are tested in isolation with a mocked
-  qualified-name parser; this is not end-to-end type-literal support.
-- Unbounded ranges and case-insensitive Boolean spellings are accepted by this
-  translator; the checked-in RoboChart grammar is narrower. Such cases must be
-  reviewed as parser extensions, not assumed legal RoboChart.
-- Python-source formatting is pinned by the handwritten catalogue and may need
-  review when changing Python versions (for example, empty-set AST unparsing).
+The 100% statement/branch coverage claim is specifically for
+`expressions/syntax.py`, including internal AST and error-path tests. It does not
+claim full coverage of the compiler, runtime, all input values, compositions,
+or verified equivalence with RoboChart. Bounded quantifier outputs are also
+checked against the independent historical results. Semantic review remains
+an external task.

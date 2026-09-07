@@ -4,7 +4,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
-from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS, _set_item
+from .expressions import _EXPRESSION_FUNCTIONS, _set_item
 
 
 @dataclass

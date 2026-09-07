@@ -2,7 +2,7 @@ import ast
 
 import pytest
 
-from robotransform.expressions import (
+from robotransform.expressions.syntax import (
     BinaryOp,
     Conditional,
     ExpressionSyntaxError,

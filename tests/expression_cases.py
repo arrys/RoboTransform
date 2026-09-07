@@ -107,3 +107,34 @@ def catalogue():
 
 
 CASES = catalogue()
+
+
+def production_cases():
+    """Original syntax cases plus executable versions with explicit finite domains."""
+    from robotransform.expressions.syntax import DefiniteDescription, Quantifier, SetComprehension, parse_expression
+    for case in CASES:
+        yield case
+        parsed = parse_expression(case.robochart)
+        if not isinstance(parsed, (Quantifier, DefiniteDescription, SetComprehension)):
+            continue
+        is_set = isinstance(parsed, SetComprehension)
+        core = case.robochart[1:-1] if is_set else case.robochart
+        declaration = core.split('|', 1)[0].split('@', 1)[0].strip()
+        predicate = core.split('|', 1)[1].split('@', 1)[0].strip() if '|' in core else ''
+        body = core.split('@', 1)[1].strip() if '@' in core else ''
+        bounds = ' /\\ '.join(f'{v.name} in domain' for v in parsed.variables)
+        source = declaration + ' | ' + bounds + (f' /\\ ({predicate})' if predicate else '')
+        if body:
+            source += ' @ ' + body
+        if is_set:
+            source = '{' + source + '}'
+        inputs = tuple({'domain': values['domains']['int']} for values in case.inputs)
+        yield Case(case.id + '_bounded', source, '', inputs)
+
+    yield Case('index_first', 'items[1]', '')
+    yield Case('index_last', 'items[size(items)]', '')
+    yield Case('matrix_index', 'matrix[2, 1]', '')
+    yield Case('index_out_of_range', 'items[4]', '')
+
+
+PRODUCTION_CASES = tuple(production_cases())

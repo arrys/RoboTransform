@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import ast
 
-from .syntax import expression_to_python_ast
+from .syntax import expression_to_python_ast as syntax_to_python_ast
 
 
 class _RuntimeIndexing(ast.NodeTransformer):
@@ -45,6 +45,17 @@ def _fresh_name(tree, prefix):
     return prefix
 
 
+def expression_to_python_ast(source):
+    """Lower parsed syntax to the same helper operations used by deployment."""
+    tree = _FiniteDomains().visit(syntax_to_python_ast(source))
+    return ast.fix_missing_locations(_RuntimeIndexing().visit(tree))
+
+
+def expression_to_python_source(source) -> str:
+    """Render a lowered expression; helper names come from the runtime environment."""
+    return ast.unparse(expression_to_python_ast(source))
+
+
 def compile_expression(source: str) -> str:
     """Return a Python lambda accepting an explicit environment dictionary.
 
@@ -52,8 +63,7 @@ def compile_expression(source: str) -> str:
     is lowered to runtime helpers, so native Python and standalone evaluation
     have identical semantics.
     """
-    tree = _FiniteDomains().visit(expression_to_python_ast(source))
-    tree = _RuntimeIndexing().visit(tree)
+    tree = expression_to_python_ast(source)
     environment = _fresh_name(tree, '_env')
     body = _Bindings(environment).visit(tree.body)
     return ast.unparse(ast.fix_missing_locations(_lambda([environment], body)))
@@ -61,7 +71,7 @@ def compile_expression(source: str) -> str:
 
 def compile_target(source: str) -> str:
     """Return a setter lambda (machine, value) for a structural assignment target."""
-    node = expression_to_python_ast(source).body
+    node = syntax_to_python_ast(source).body
     def operand(value):
         lowered = _RuntimeIndexing().visit(_FiniteDomains().visit(value))
         environment = _fresh_name(lowered, '_env')

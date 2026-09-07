@@ -34,7 +34,7 @@ from robotransform.aadl import (
 )
 from robotransform.aadl_io import load_aadl
 from robotransform.expressions.compiler import compile_expression, compile_target
-from robotransform.runtime_codegen import render_runtime
+from robotransform.runtime_codegen import runtime_files
 
 
 @dataclass(frozen=True)
@@ -67,7 +67,7 @@ def generate_python_from_aadl(
     for package in packages:
         for name, component_type in package.public_types.items():
             known_types.setdefault((name, component_type.category), []).append((package, component_type))
-    output = {f"{options.runtime_module}.py": render_runtime()}
+    output = runtime_files(options.runtime_module)
     for package in packages:
         output[f"{_module_name(package.name)}.py"] = _render_package(package, options, known_types)
     return output

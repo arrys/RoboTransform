@@ -43,7 +43,7 @@ Step 2: AADL to Python code
 
 
 ``generate_python_from_aadl(aadl_packages)`` consumes the in-memory AADL model.
-It generates one Python module per AADL package plus ``runtime.py``, which provides
+It generates one Python module per AADL package plus ``runtime/``, which provides
 ports, component containers, transition tables, guards, actions, and state
 machine execution support.
 

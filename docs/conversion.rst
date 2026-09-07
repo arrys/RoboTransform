@@ -70,7 +70,7 @@ Python Generation
 - ``expressions/syntax.py`` owns expression/action parsing and Python AST translation.
   ``expressions/compiler.py`` lowers expressions to Python callables, shared by
   standalone evaluation and generation. These modules use only the standard library.
-  ``runtime_codegen.py`` bundles only component behavior and collection helpers;
+  ``runtime_codegen.py`` copies the runtime package using ordinary relative imports;
   deployed code contains no expression parser or AST interpreter.
 - Schema version 3 stores concrete action nodes: ``Assignment``, ``Send``,
   ``Receive``, ``CallOperation``, ``Wait``, ``ResetClock``, ``If``, ``Sequence``,

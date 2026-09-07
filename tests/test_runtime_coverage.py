@@ -4,14 +4,14 @@ import pytest
 
 from robotransform.aadl import Assignment
 from robotransform.expressions import compile_expression, evaluate_expression
-from robotransform.runtime_codegen import render_runtime
-from tests.compiled_runtime import compiled_action
+from robotransform.runtime_codegen import runtime_files
+from tests.compiled_runtime import compiled_action, runtime_namespace
 
 
 @pytest.fixture(scope='module')
 def runtime():
     namespace = {}
-    exec(render_runtime(), namespace)
+    namespace.update(runtime_namespace())
     return namespace
 
 def test_clocks(runtime):
@@ -24,7 +24,7 @@ def test_clocks(runtime):
         sleep.assert_called_once_with(0.25)
 
 def test_deployment_executes_without_parser(runtime):
-    source = render_runtime()
+    source = "\n".join(runtime_files().values())
     for removed in ('import ast', '_ExpressionEvaluator', 'eval(', 'tokenize_expression'):
         assert removed not in source
     action = compiled_action(runtime, Assignment('values[2]', 'values[1] + 3', text='misleading display text'))

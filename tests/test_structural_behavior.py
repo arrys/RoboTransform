@@ -23,15 +23,15 @@ from robotransform.aadl import (
     Wait,
 )
 from robotransform.aadl_io import AADLModelError, dumps_aadl, loads_aadl
-from robotransform.aadl_to_python import _action_key, generate_python_from_aadl
+from robotransform.aadl_to_python import _action_key
 from robotransform.robochart_to_aadl import generate_aadl_model
-from tests.compiled_runtime import compiled_action, compiled_guard, compiled_transition
+from tests.compiled_runtime import compiled_action, compiled_guard, compiled_transition, runtime_namespace
 
 
 @pytest.fixture
 def runtime():
     namespace = {}
-    exec(generate_python_from_aadl(AADLPackage('Example'))['runtime.py'], namespace)
+    namespace.update(runtime_namespace())
     return namespace
 
 

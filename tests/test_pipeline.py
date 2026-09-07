@@ -12,8 +12,29 @@ from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_f
 from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
 from robotransform.robochart_to_aadl import generate_aadl_bundle, generate_aadl_model
+from robotransform.runtime_codegen import runtime_files
 
 DATA = Path(__file__).parent / "data"
+
+
+def test_runtime_modules_are_copied_unchanged():
+    from importlib.resources import files
+
+    generated = generate_python_from_aadl(AADLPackage('Example'), PythonCodegenOptions(runtime_module='support'))
+    for path, source in runtime_files('support').items():
+        assert source == files('robotransform.runtime').joinpath(Path(path).name).read_text(encoding='utf-8')
+        assert generated[path] == source
+    assert 'support.py' not in generated
+
+
+def test_expression_handoff_replays_without_repository_imports(tmp_path):
+    subprocess.run([sys.executable, '-m', 'tests.export_expressions', '--output', str(tmp_path)], check=True)
+    replay = subprocess.run(
+        [sys.executable, '-I', str(tmp_path / 'run_cases.py')],
+        cwd=tmp_path, check=True, capture_output=True, text=True,
+    )
+    assert 'Matched 511 rows' in replay.stdout
+    assert '65 compile-rejected' in replay.stdout
 
 
 @pytest.fixture

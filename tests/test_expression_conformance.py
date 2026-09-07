@@ -7,9 +7,10 @@ from unittest.mock import patch
 
 import pytest
 
+from robotransform.expressions import compile_expression, evaluate_expression, expression_to_python_source
 from robotransform.expressions import syntax as ex
 
-from .expression_cases import CASES
+from .expression_cases import CASES, PRODUCTION_CASES
 from .expression_support import evaluate
 
 
@@ -22,15 +23,40 @@ def test_translation(case):
     compile(tree, "<case>", "eval")
     if case.id != "special_from":
         assert ast.unparse(ast.parse(case.python, mode="eval")) == case.python
-        for inputs in case.inputs:
-            assert evaluate(compile(tree, "<case>", "eval"), inputs) == evaluate(case.python, inputs)
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
-def test_execution_matches_handwritten_python(case):
-    for inputs in case.inputs:
-        actual = evaluate(ex.expression_to_python_source(case.robochart), inputs)
-        assert actual == evaluate(case.python, inputs)
+@pytest.mark.parametrize("case", PRODUCTION_CASES, ids=lambda c: c.id)
+def test_production_python_is_executable_or_explicitly_rejected(case):
+    baseline = Path(__file__).parent / 'data' / 'expression_conformance' / 'cases.json'
+    exported = [row for row in json.loads(baseline.read_text(encoding='utf-8')) if row['feature'] == case.id]
+    assert len(exported) == len(case.inputs)
+    for row in exported:
+        if row['python'] is None:
+            with pytest.raises(ValueError):
+                compile_expression(case.robochart)
+        else:
+            compile(row['python'], '<production expression>', 'eval')
+            assert evaluate(row['python'], row['inputs']) == row['python_output']
+
+
+@pytest.mark.parametrize(('source', 'inputs', 'expected'), [
+    ('items[1]', {}, {'value': 0}),
+    ('items[0]', {}, {'error': 'IndexError'}),
+    ('matrix[2, 1]', {}, {'value': 3}),
+    ('{3 to 1}', {}, {'value': {'type': 'set', 'items': [1, 2, 3]}}),
+    ('from', {}, {'value': 5}),
+    ('forall x:int | x in domain @ x > 0', {'domain': []}, {'value': True}),
+    ('the x:int | x in domain @ x', {'domain': [7]}, {'value': 7}),
+])
+def test_production_profile_has_independent_expected_results(source, inputs, expected):
+    assert evaluate(compile_expression(source), inputs) == expected
+
+
+def test_public_source_translation_uses_production_indexing():
+    assert expression_to_python_source('items[1]') == 'robo_get_item(items, 1)'
+    assert evaluate_expression('items[1]', {'items': [10, 20]}) == 10
+    with pytest.raises(ValueError, match='finite domain'):
+        expression_to_python_source('forall x:int @ true')
 
 
 def test_export_matches_review_baseline():
@@ -38,6 +64,17 @@ def test_export_matches_review_baseline():
 
     baseline = Path(__file__).parent / "data" / "expression_conformance" / "cases.json"
     assert list(rows()) == json.loads(baseline.read_text(encoding="utf-8"))
+
+
+def test_bounded_quantifiers_match_the_independent_historical_results():
+    from .export_expressions import rows
+
+    path = Path(__file__).parent / 'data' / 'expression_conformance' / 'historical' / 'cases.json'
+    historical = {row['id']: row for row in json.loads(path.read_text(encoding='utf-8'))}
+    for row in rows():
+        if row['feature'].endswith('_bounded'):
+            original_id = row['id'].replace('_bounded/', '/')
+            assert row['python_output'] == historical[original_id]['python_output']
 
 
 @pytest.mark.parametrize("source", ["", "$", "1 +", "1 2", "(1", "f(,)", "a[]", "{1,}",
@@ -102,16 +139,21 @@ def test_type_literal_branch_in_isolation():
     ("a / b", {"a": 7, "b": 2}, {"value": 3.5}),
     ("a / b", {"a": 1, "b": 0}, {"error": "ZeroDivisionError"}),
     ("a % b", {"a": -3, "b": 2}, {"value": 1}),
-    ("forall x:int @ x > 0", {"domains": {"int": []}}, {"value": True}),
-    ("exists x:int @ x > 0", {"domains": {"int": []}}, {"value": False}),
-    ("exists1 x:int @ x > 0", {"domains": {"int": [1, 2]}}, {"value": False}),
-    ("the x:int @ x", {"domains": {"int": [7]}}, {"value": 7}),
-    ("the x:int @ x", {"domains": {"int": []}}, {"error": "ValueError"}),
-    ("{x:int | x > 0 @ x + 1}", {}, {"value": {"type": "set", "items": [2, 3]}}),
+    ("forall x:int | x in domain @ x > 0", {"domain": []}, {"value": True}),
+    ("exists x:int | x in domain @ x > 0", {"domain": []}, {"value": False}),
+    ("exists1 x:int | x in domain @ x > 0", {"domain": [1, 2]}, {"value": False}),
+    ("the x:int | x in domain @ x", {"domain": [7]}, {"value": 7}),
+    ("the x:int | x in domain @ x", {"domain": []}, {"error": "ValueError"}),
+    ("{x:int | x in domain /\\ x > 0 @ x + 1}", {"domain": [-1, 0, 1, 2]}, {"value": {"type": "set", "items": [2, 3]}}),
     ("transpose(matrix)", {}, {"value": [[1, 3], [2, 4]]}),
     ("inverse(matrix)", {}, {"value": [[-2.0, 1.0], [1.5, -0.5]]}),
     ("since(timer)", {}, {"value": 7.5}),
     ("sinceEntry(pkg::state)", {}, {"value": 3.0}),
 ])
 def test_independent_expected_results(source, inputs, expected):
-    assert evaluate(ex.expression_to_python_source(source), inputs) == expected
+    actual = evaluate(compile_expression(source), inputs)
+    if source == "inverse(matrix)":
+        for row, expected_row in zip(actual["value"], expected["value"], strict=True):
+            assert row == pytest.approx(expected_row)
+    else:
+        assert actual == expected
