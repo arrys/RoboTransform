@@ -33,8 +33,8 @@ def test_expression_handoff_replays_without_repository_imports(tmp_path):
         [sys.executable, '-I', str(tmp_path / 'run_cases.py')],
         cwd=tmp_path, check=True, capture_output=True, text=True,
     )
-    assert 'Matched 511 rows' in replay.stdout
-    assert '65 compile-rejected' in replay.stdout
+    assert 'Matched 576 rows' in replay.stdout
+    assert '0 compile-rejected' in replay.stdout
 
 
 @pytest.fixture

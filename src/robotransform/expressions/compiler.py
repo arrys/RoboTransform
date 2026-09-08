@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import keyword
 
 from .syntax import expression_to_python_ast as syntax_to_python_ast
 
@@ -16,19 +17,43 @@ class _RuntimeIndexing(ast.NodeTransformer):
 class _Bindings(ast.NodeTransformer):
     def __init__(self, environment):
         self.environment = environment
-        self.bound = set()
+        self.bound = {}
 
     def visit_Name(self, node):
         if node.id in self.bound:
+            node.id = self.bound[node.id]
             return node
         return ast.Subscript(value=ast.Name(id=self.environment, ctx=ast.Load()),
                              slice=ast.Constant(node.id), ctx=ast.Load())
 
     def visit_Lambda(self, node):
         previous = self.bound
-        self.bound = previous | {arg.arg for arg in node.args.args}
+        bindings = {}
+        for arg in node.args.args:
+            original = arg.arg
+            if keyword.iskeyword(original):
+                arg.arg = _fresh_name(node, '_bound_' + original)
+                while arg.arg in previous.values() or arg.arg == self.environment:
+                    arg.arg += '_'
+            bindings[original] = arg.arg
+        self.bound = previous | bindings
         node.body = self.visit(node.body)
         self.bound = previous
+        return node
+
+    def visit_Attribute(self, node):
+        self.generic_visit(node)
+        if keyword.iskeyword(node.attr):
+            return ast.Call(func=self.visit(ast.Name(id='getattr', ctx=ast.Load())),
+                            args=[node.value, ast.Constant(node.attr)], keywords=[])
+        return node
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        for argument in node.keywords:
+            if argument.arg is not None and keyword.iskeyword(argument.arg):
+                argument.value = ast.Dict(keys=[ast.Constant(argument.arg)], values=[argument.value])
+                argument.arg = None
         return node
 
 
@@ -47,7 +72,7 @@ def _fresh_name(tree, prefix):
 
 def expression_to_python_ast(source):
     """Lower parsed syntax to the same helper operations used by deployment."""
-    tree = _FiniteDomains().visit(syntax_to_python_ast(source))
+    tree = _QuantifiedExpressions().visit(syntax_to_python_ast(source))
     return ast.fix_missing_locations(_RuntimeIndexing().visit(tree))
 
 
@@ -73,7 +98,7 @@ def compile_target(source: str) -> str:
     """Return a setter lambda (machine, value) for a structural assignment target."""
     node = syntax_to_python_ast(source).body
     def operand(value):
-        lowered = _RuntimeIndexing().visit(_FiniteDomains().visit(value))
+        lowered = _RuntimeIndexing().visit(_QuantifiedExpressions().visit(value))
         environment = _fresh_name(lowered, '_env')
         body = _Bindings(environment).visit(lowered)
         return ast.unparse(ast.fix_missing_locations(_lambda([environment], body)))
@@ -90,8 +115,8 @@ def compile_target(source: str) -> str:
                 f"({index})(_ctx._expression_names()), _value)")
     raise ValueError(f"Unsupported assignment target: {source!r}")
 
-class _FiniteDomains(ast.NodeTransformer):
-    """Lower finite quantification from the shared AST, never from regex text."""
+class _QuantifiedExpressions(ast.NodeTransformer):
+    """Retain typed declarations; domain enumeration is an evaluation concern."""
 
     def visit_Call(self, node):
         # The sequence toolkit filters a sequence by membership in a set.
@@ -128,20 +153,22 @@ class _FiniteDomains(ast.NodeTransformer):
             if (isinstance(condition, ast.Compare) and isinstance(condition.left, ast.Name)
                     and len(condition.ops) == 1 and isinstance(condition.ops[0], ast.In)):
                 domains.setdefault(condition.left.id, condition.comparators[0])
-        if any(variable not in domains for variable in names):
-            raise ValueError('Each quantified variable must have a finite domain (x in values).')
         arguments = ast.arguments(posonlyargs=[], args=[ast.arg(arg=n) for n in names],
                                   kwonlyargs=[], kw_defaults=[], defaults=[])
         if isinstance(body, ast.Constant) and body.value is None:
             result = ast.Name(id=names[0], ctx=ast.Load()) if len(names) == 1 else ast.Tuple(
                 elts=[ast.Name(id=n, ctx=ast.Load()) for n in names], ctx=ast.Load())
             body = ast.Lambda(args=arguments, body=result)
-        args = [ast.List(elts=[domains[n] for n in names], ctx=ast.Load()), predicate, body]
-        if name == 'robo_the':
-            helper = '_definite_description'
-        elif name == 'robo_set_comprehension':
-            helper = '_set_comprehension'
-        else:
-            helper = '_quantifier'
-            args.insert(0, ast.Constant(name.removeprefix('robo_')))
-        return ast.Call(func=ast.Name(id=helper, ctx=ast.Load()), args=args, keywords=[])
+        bounds = []
+        for index, variable in enumerate(names):
+            domain = domains.get(variable)
+            # Only extract bounds whose dependencies are already in scope.
+            later = set(names[index:])
+            if domain is not None and not any(
+                    isinstance(part, ast.Name) and part.id in later for part in ast.walk(domain)):
+                bounds.append(_lambda(names[:index], domain))
+            else:
+                bounds.append(ast.Constant(None))
+        args = [ast.Constant(name.removeprefix('robo_')), declarations, predicate, body,
+                ast.List(elts=bounds, ctx=ast.Load())]
+        return ast.Call(func=ast.Name(id='robo_quantified', ctx=ast.Load()), args=args, keywords=[])

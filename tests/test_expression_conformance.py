@@ -26,17 +26,14 @@ def test_translation(case):
 
 
 @pytest.mark.parametrize("case", PRODUCTION_CASES, ids=lambda c: c.id)
-def test_production_python_is_executable_or_explicitly_rejected(case):
+def test_every_catalogue_expression_translates(case):
     baseline = Path(__file__).parent / 'data' / 'expression_conformance' / 'cases.json'
     exported = [row for row in json.loads(baseline.read_text(encoding='utf-8')) if row['feature'] == case.id]
     assert len(exported) == len(case.inputs)
     for row in exported:
-        if row['python'] is None:
-            with pytest.raises(ValueError):
-                compile_expression(case.robochart)
-        else:
-            compile(row['python'], '<production expression>', 'eval')
-            assert evaluate(row['python'], row['inputs']) == row['python_output']
+        assert row['python'] == compile_expression(case.robochart)
+        compile(row['python'], '<production expression>', 'eval')
+        assert evaluate(row['python'], row['inputs']) == row['python_output']
 
 
 @pytest.mark.parametrize(('source', 'inputs', 'expected'), [
@@ -55,8 +52,7 @@ def test_production_profile_has_independent_expected_results(source, inputs, exp
 def test_public_source_translation_uses_production_indexing():
     assert expression_to_python_source('items[1]') == 'robo_get_item(items, 1)'
     assert evaluate_expression('items[1]', {'items': [10, 20]}) == 10
-    with pytest.raises(ValueError, match='finite domain'):
-        expression_to_python_source('forall x:int @ true')
+    assert "[('x', 'int')]" in expression_to_python_source('forall x:int @ true')
 
 
 def test_export_matches_review_baseline():
@@ -66,15 +62,81 @@ def test_export_matches_review_baseline():
     assert list(rows()) == json.loads(baseline.read_text(encoding="utf-8"))
 
 
-def test_bounded_quantifiers_match_the_independent_historical_results():
-    from .export_expressions import rows
+# Explicit semantic expectations, independent of the exporter and runtime.
+# Columns correspond to [], [-2, -1], [0], [1], [-1, 0, 1, 2].
+BOUNDED_EXPECTED = {
+    'forall_False': [True, False, False, True, False],
+    'forall_True': [True, True, True, True, False],
+    'exists_False': [False, False, False, True, True],
+    'exists_True': [False, False, False, True, True],
+    'exists1_False': [False, False, False, True, True],
+    'exists1_True': [False, False, False, True, True],
+    'multiple_variables': [True, False, True, True, False],
+    'the_False': [ValueError, ValueError, 0, 1, ValueError],
+    'the_True': [ValueError, ValueError, ValueError, 1, ValueError],
+    'comprehension_False_False': [[], [-1, -2], [0], [1], [-1, 0, 1, 2]],
+    'comprehension_False_True': [[], [-1, 0], [1], [2], [0, 1, 2, 3]],
+    'comprehension_True_False': [[], [], [], [1], [1, 2]],
+    'comprehension_True_True': [[], [], [], [2], [2, 3]],
+}
 
-    path = Path(__file__).parent / 'data' / 'expression_conformance' / 'historical' / 'cases.json'
-    historical = {row['id']: row for row in json.loads(path.read_text(encoding='utf-8'))}
-    for row in rows():
-        if row['feature'].endswith('_bounded'):
-            original_id = row['id'].replace('_bounded/', '/')
-            assert row['python_output'] == historical[original_id]['python_output']
+
+@pytest.mark.parametrize('case', [c for c in PRODUCTION_CASES if c.id.endswith('_bounded')],
+                         ids=lambda c: c.id)
+def test_bounded_quantifiers_have_independent_expected_results(case):
+    expected_values = BOUNDED_EXPECTED[case.id.removesuffix('_bounded')]
+    code = compile_expression(case.robochart)
+    for inputs, value in zip(case.inputs, expected_values, strict=True):
+        if value is ValueError:
+            expected = {'error': 'ValueError'}
+        elif isinstance(value, list):
+            expected = {'value': {'type': 'set', 'items': value}}
+        else:
+            expected = {'value': value}
+        assert evaluate(code, inputs) == expected
+
+
+@pytest.mark.parametrize('case', [c for c in PRODUCTION_CASES if c.id in BOUNDED_EXPECTED],
+                         ids=lambda c: c.id)
+def test_declared_domains_match_independent_bounded_results(case):
+    for inputs, value in zip(case.inputs, BOUNDED_EXPECTED[case.id], strict=True):
+        expected = ({'error': 'ValueError'} if value is ValueError else
+                    {'value': {'type': 'set', 'items': value}} if isinstance(value, list) else
+                    {'value': value})
+        assert evaluate(compile_expression(case.robochart), inputs) == expected
+
+
+@pytest.mark.parametrize('source', [
+    'forall x:pkg::T @ true',
+    'exists x:Set(int) @ true',
+    'exists1 x:vector(real,3) @ true',
+    'the x:pkg::T @ x',
+    '{x:pkg::T}',
+    'lambda x:pkg::T @ x',
+])
+def test_translation_retains_declared_types_without_resolving_them(source):
+    parsed = ex.parse_expression(source)
+    translated = compile_expression(source)
+    compile(translated, '<typed expression>', 'eval')
+    assert repr(parsed.variables[0].type.name) in translated
+
+
+def test_typed_domain_evaluation_and_lexical_scope():
+    from robotransform.runtime.expressions import DomainEvaluationError
+
+    code = compile_expression('forall x:int @ x > 0')
+    assert "[('x', 'int')]" in code
+    with pytest.raises(DomainEvaluationError, match="declared type 'int'"):
+        evaluate_expression('forall x:int @ x > 0')
+    assert evaluate_expression('forall b:boolean @ b or not b') is True
+    assert evaluate_expression('exists x:int | x in {1,2} @ x == 1 or 1 / 0 > 0') is True
+    assert evaluate_expression('forall x:int | x in {1,2} @ false and 1 / 0 > 0') is False
+    assert evaluate_expression('{x:int, y:int | x in {1,2} and y in {x} @ (|x,y|)}') == {(1, 1), (2, 2)}
+    assert evaluate_expression('forall x:int | x in {1,2} @ exists x:int | x in {3} @ x == 3') is True
+    assert evaluate_expression('{x:int | x in values}', {'values': [True, 1, 2.5]}) == {1}
+    function = evaluate_expression('lambda x:pkg::T @ x')
+    assert function.declarations == (('x', 'pkg::T'),)
+    assert function('value') == 'value'
 
 
 @pytest.mark.parametrize("source", ["", "$", "1 +", "1 2", "(1", "f(,)", "a[]", "{1,}",

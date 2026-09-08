@@ -85,7 +85,7 @@ def test_parse_set_comprehension_expression():
 
 
 def test_parse_lambda_and_let_expression():
-    assert expression_to_python_source("lambda x: int @ x + 1") == "lambda x: x + 1"
+    assert expression_to_python_source("lambda x: int @ x + 1") == "robo_lambda([('x', 'int')], None, lambda x: x + 1)"
     assert expression_to_python_source("let x == 1, y == 2 @ x + y") == "robo_let({'x': 1, 'y': 2}, lambda x, y: x + y)"
 
 

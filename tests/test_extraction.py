@@ -103,7 +103,7 @@ def test_extracts_every_expression_from_multiline_entry_block():
         "bconcat(lidarMasks_var,<lidarMask>)",
     ]
     assert [item.python_source for item in block] == [
-        "mapMask(lambda x: x > occlusionThreshold, probLidarMask)",
+        "mapMask(robo_lambda([('x', 'real')], None, lambda x: x > occlusionThreshold), probLidarMask)",
         "foldSeq(orBoolLidarMasks, maskRotations(round(occlusionSensitivity / lidarMask.baseAngle), lidarMask), lidarMask)",
         "foldSeq(orBoolLidarMasks, maskRotations(round(-occlusionSensitivity / lidarMask.baseAngle), lidarMask), lidarMask)",
         "foldSeq(andBoolLidarMasks, maskRotations(round(occlusionSensitivity / lidarMask.baseAngle), lidarMask), lidarMask)",
@@ -143,9 +143,10 @@ def test_extracts_and_translates_navigation_function_library():
     assert "return ProbLidarMask(values=" in laser_scan.python_source
     assert "lambda range: 1 if range < 0 and range > 12 else 0" in laser_scan.python_source
     assert extraction.functions[5].python_source.endswith(
-        "return combineBoolLidarMasks(lambda a, b: a or b, mask1, mask2)"
+        "return combineBoolLidarMasks(robo_lambda([('a', 'boolean'), ('b', 'boolean')], None, lambda a, b: a or b), mask1, mask2)"
     )
     assert extraction.functions[-1].python_source.endswith(
-        "return foldSeq(lambda x, y: x + y, mapSeq(lambda a, b: 1 if a != b else 0, "
+        "return foldSeq(robo_lambda([('x', 'real'), ('y', 'real')], None, lambda x, y: x + y), "
+        "mapSeq(robo_lambda([('a', 'boolean'), ('b', 'boolean')], None, lambda a, b: 1 if a != b else 0), "
         "zipSeqs(mask1.values, mask2.values)), 0)"
     )

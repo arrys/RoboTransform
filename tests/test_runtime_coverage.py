@@ -35,9 +35,10 @@ def test_deployment_executes_without_parser(runtime):
     assert machine.values == [4, 7]
 
 @pytest.mark.parametrize('text', ['{x:int | true}', 'forall x:int | true @ x', 'the x:int | true @ x'])
-def test_compiler_requires_finite_domains(text):
-    with pytest.raises(ValueError, match='finite domain'):
-        compile_expression(text)
+def test_compiler_preserves_unbounded_declarations(text):
+    translated = compile_expression(text)
+    compile(translated, '<typed expression>', 'eval')
+    assert "[('x', 'int')]" in translated
 
 @pytest.mark.parametrize(('source', 'expected'), [
     ('false and (1 / 0 > 0)', False),

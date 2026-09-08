@@ -53,9 +53,11 @@ _KEYWORDS = {
 _TOKEN_RE = re.compile(
     r"""
     (?P<space>\s+)
+  | (?P<comment>//[^\r\n]*|/\*[\s\S]*?\*/)
   | (?P<float>\d+\.\d+)
   | (?P<int>\d+)
   | (?P<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
+  | (?P<escaped>\^[A-Za-z_][A-Za-z0-9_]*)
   | (?P<symbol>\(\||\|\)|\[\||\|\]|\<\>|\=\=|\!\=|\>\=|\<\=|\=\>|\:\:|\/\\|\\\/|[(){}\[\],.;:@+\-*/%^=<>|?!#])
   | (?P<id>[A-Za-z_][A-Za-z0-9_]*)
     """,
@@ -73,7 +75,10 @@ def tokenize_expression(source: str) -> list[Token]:
         position = match.end()
         kind = match.lastgroup
         text = match.group()
-        if kind == "space":
+        if kind in {"space", "comment"}:
+            continue
+        if kind == 'escaped':
+            tokens.append(Token('ID', text[1:], match.start()))
             continue
         if kind == "id":
             lower = text.lower()
@@ -108,6 +113,8 @@ class TypeName:
     name: str
 
     def to_python_ast(self) -> ast.expr:
+        if not re.fullmatch(r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*', self.name):
+            return _helper_call('robo_type', [ast.Constant(self.name)])
         return _qualified_name_ast(self.name)
 
 
@@ -257,9 +264,9 @@ class Lambda(Expr):
     such_that: Expr | None = None
 
     def to_python_ast(self) -> ast.expr:
-        if self.such_that is None:
-            return _lambda_for(self.variables, self.expression)
-        return _helper_call("robo_lambda", [_variables_ast(self.variables), _lambda_for(self.variables, self.such_that), _lambda_for(self.variables, self.expression)])
+        return _helper_call("robo_lambda", [_variables_ast(self.variables),
+                            ast.Constant(None) if self.such_that is None else _lambda_for(self.variables, self.such_that),
+                            _lambda_for(self.variables, self.expression)])
 
 
 @dataclass(frozen=True)
@@ -680,26 +687,57 @@ class ExpressionParser:
         return None
 
     def parse_type_name(self) -> TypeName:
-        parts: list[str] = []
-        depth = 0
-        stop_tokens = {",", "|", "@", "}", "then", "else", "end", "EOF"}
-        while True:
-            token = self.current
-            if token.kind == "EOF":
-                break
-            if depth == 0 and token.kind in stop_tokens:
-                break
-            if token.kind in {"(", "[", "{"}:
-                depth += 1
-            elif token.kind in {")", "]", "}"}:
-                if depth == 0:
-                    break
-                depth -= 1
-            parts.append(_token_text(token))
+        start = self.index
+
+        def atom():
+            if self.match("("):
+                relation()
+                self.expect(")")
+                return
+            if self.match("?"):
+                self.expect("ID")
+                return
+            if self.current.kind not in {"ID", "real"}:
+                raise self.error("Expected type")
             self.advance()
-        if not parts:
-            raise self.error("Expected type")
-        return TypeName(_join_type_tokens(parts))
+            while self.match("::"):
+                self.expect("ID")
+            # Type constructors contain nested types and atomic dimensions.
+            # Retain their complete spelling, including extension constructors.
+            pairs = {"(": ")", "[": "]", "{": "}"}
+            if self.current.kind in pairs:
+                closing = [pairs[self.advance().kind]]
+                while closing:
+                    token = self.advance()
+                    if token.kind == "EOF":
+                        raise ExpressionSyntaxError("Unclosed type constructor")
+                    if token.kind in pairs:
+                        closing.append(pairs[token.kind])
+                    elif token.kind == closing[-1]:
+                        closing.pop()
+
+        def product():
+            atom()
+            while self.match("*"):
+                atom()
+
+        def function():
+            product()
+            if self.current.kind == "-" and self.peek().kind == ">":
+                self.advance()
+                self.advance()
+                function()
+
+        def relation():
+            function()
+            if self.current.kind == "<" and self.peek().kind == "-" and self.peek(2).kind == ">":
+                self.advance()
+                self.advance()
+                self.advance()
+                relation()
+
+        relation()
+        return TypeName(_join_type_tokens([_token_text(t) for t in self.tokens[start:self.index]]))
 
     def parse_qualified_name(self) -> str:
         parts = [str(self.expect("ID").value)]
@@ -1059,4 +1097,4 @@ def _token_text(token: Token) -> str:
 
 def _join_type_tokens(parts: Sequence[str]) -> str:
     compact = "".join(parts)
-    return compact.replace("::", "::").replace("->", " -> ").replace("<->", " <-> ")
+    return re.sub(r"<->|->", lambda match: f" {match.group()} ", compact)

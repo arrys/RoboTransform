@@ -9,6 +9,8 @@ output
 
 *.bkp
 
+docs/rpio
+
 tests/*.aadl
 
 # Generated documentation

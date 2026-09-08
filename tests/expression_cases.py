@@ -90,7 +90,7 @@ def catalogue():
         "robo_forall([('x', 'int'), ('y', 'int')], None, lambda x, y: x == y)", DOMAINS)
     for filtered in (False, True):
         add(f"lambda_{filtered}", f"lambda x: int {'| x > 0 ' if filtered else ''}@ x + 1",
-            "robo_lambda([('x', 'int')], lambda x: x > 0, lambda x: x + 1)" if filtered else "lambda x: x + 1",
+            "robo_lambda([('x', 'int')], lambda x: x > 0, lambda x: x + 1)" if filtered else "robo_lambda([('x', 'int')], None, lambda x: x + 1)",
             tuple({"apply": [x]} for x in (-1, 0, 1, 2)))
         add(f"the_{filtered}", f"the x: int {'| x > 0 ' if filtered else ''}@ x",
             f"robo_the([('x', 'int')], {'lambda x: x > 0' if filtered else 'None'}, lambda x: x)", DOMAINS)

@@ -1,9 +1,73 @@
 """Expression runtime helpers. No parser, AST interpreter, eval, or compiler."""
 from __future__ import annotations
 
-import itertools
 from dataclasses import dataclass
 from typing import Any, Callable
+
+
+class DomainEvaluationError(ValueError):
+    """Translation succeeded, but evaluation needs a declared type's domain."""
+
+
+class TypeResolutionError(ValueError):
+    """Evaluation needs the model's interpretation of a compound type."""
+
+
+def _unresolved_type(name):
+    raise TypeResolutionError(f'Evaluation requires a type provider for {name!r}.')
+
+
+def _declared_domain(type_name):
+    if type_name == 'boolean':
+        return (False, True)
+    raise DomainEvaluationError(f'Evaluation requires a domain provider for declared type {type_name!r}.')
+
+
+def _typed_quantified(kind, declarations, condition, result, bounds, *, domain_provider=_declared_domain):
+    """Evaluate typed binders without inventing a finite universe for a type.
+
+    A provider must supply the domain intended by the calling model. Supplying
+    finite integer samples is a test interpretation, not all mathematical integers.
+    Membership bounds retain the original predicate and may depend on earlier binders.
+    """
+    def bindings(prefix=()):
+        index = len(prefix)
+        if index == len(declarations):
+            if condition is None or condition(*prefix):
+                yield prefix
+            return
+        _, type_name = declarations[index]
+        bound = bounds[index]
+        domain = domain_provider(type_name) if bound is None else bound(*prefix)
+        for value in domain:
+            # Python bool is an int subclass; RoboChart keeps these types distinct.
+            if type_name == 'int' and type(value) is not int:
+                continue
+            if type_name == 'boolean' and type(value) is not bool:
+                continue
+            yield from bindings((*prefix, value))
+
+    values = bindings()
+    if kind == 'forall':
+        return all(result(*value) for value in values)
+    if kind == 'exists':
+        return any(result(*value) for value in values)
+    if kind == 'exists1':
+        matches = 0
+        for value in values:
+            if result(*value):
+                matches += 1
+                if matches > 1:
+                    return False
+        return matches == 1
+    if kind == 'set_comprehension':
+        return {result(*value) for value in values}
+    if kind == 'the':
+        first = next(values, None)
+        if first is None or next(values, None) is not None:
+            raise ValueError('The definite description must have exactly one match.')
+        return result(*first)
+    raise ValueError(f'Unknown quantified expression: {kind}')
 
 
 @dataclass(frozen=True)
@@ -76,14 +140,6 @@ def _set_range(start: int, end: int) -> set[int]:
     return set(range(start, end + step, step))
 
 
-def _set_comprehension(
-    domains: list[Any],
-    condition: Callable[..., bool],
-    result: Callable[..., Any],
-) -> set[Any]:
-    return {result(*values) for values in itertools.product(*domains) if condition(*values)}
-
-
 def _cast(value: Any, target_type: type[Any]) -> Any:
     return target_type(value)
 
@@ -92,37 +148,15 @@ def _let_expression(values: dict[str, Any], body: Callable[..., Any]) -> Any:
     return body(*values.values())
 
 
-def _restricted_lambda(_variables, predicate, body):
+def _restricted_lambda(variables, predicate, body):
     def call(*args):
-        if not predicate(*args):
+        if len(args) != len(variables):
+            raise TypeError(f'Expected {len(variables)} arguments, got {len(args)}.')
+        if predicate is not None and not predicate(*args):
             raise ValueError('Argument outside lambda domain.')
         return body(*args)
+    call.declarations = tuple(variables)
     return call
-
-
-def _quantifier(
-    kind: str,
-    domains: list[Any],
-    condition: Callable[..., bool],
-    predicate: Callable[..., bool],
-) -> bool:
-    results = [bool(predicate(*values)) for values in itertools.product(*domains) if condition(*values)]
-    if kind == 'forall':
-        return all(results)
-    if kind == 'exists':
-        return any(results)
-    return sum(results) == 1
-
-
-def _definite_description(
-    domains: list[Any],
-    condition: Callable[..., bool],
-    result: Callable[..., Any],
-) -> Any:
-    matches = [values for values in itertools.product(*domains) if condition(*values)]
-    if len(matches) != 1:
-        raise ValueError(f'The definite description has {len(matches)} matches instead of one.')
-    return result(*matches[0])
 
 
 def _interval(start: Any, end: Any, left_closed: bool, right_closed: bool) -> _Interval:
@@ -158,6 +192,9 @@ def _inverse(matrix: list[list[float]]) -> list[list[float]]:
 
 
 _EXPRESSION_FUNCTIONS = {
+    'getattr': getattr,
+    'robo_type': _unresolved_type,
+    'robo_quantified': _typed_quantified,
     'robo_get_item': _get_item,
     'robo_as': _cast,
     'robo_inverse': _inverse,
@@ -171,9 +208,6 @@ _EXPRESSION_FUNCTIONS = {
     'int': int,
     'real': float,
     'string': str,
-    '_definite_description': _definite_description,
-    '_quantifier': _quantifier,
-    '_set_comprehension': _set_comprehension,
     'abs': abs,
     'size': len,
     'head': _head,

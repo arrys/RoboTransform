@@ -1,6 +1,7 @@
 """Data fixtures and JSON encoding for expression replay; no language evaluator."""
 import json
 from dataclasses import asdict, is_dataclass
+from functools import partial
 from types import SimpleNamespace
 
 
@@ -39,6 +40,9 @@ def encode(value):
 
 def run_expression(code, inputs, helpers):
     try:
+        if 'domains' in inputs:
+            helpers = {**helpers, 'robo_quantified': partial(
+                helpers['robo_quantified'], domain_provider=inputs['domains'].__getitem__)}
         function = eval(code, {'__builtins__': {}})
         value = function({**helpers, **environment(inputs)})
         if 'apply' in inputs:

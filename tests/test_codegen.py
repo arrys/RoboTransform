@@ -596,7 +596,7 @@ def test_generated_runtime_rejects_unbounded_quantifiers():
     namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    with pytest.raises(ValueError, match="finite domain"):
+    with pytest.raises(ValueError, match="domain provider"):
         evaluate_expression("forall x: int @ x > 0", machine._expression_names())
 
 
@@ -618,7 +618,7 @@ def test_generated_runtime_rejects_unbounded_set_comprehensions():
     namespace.update(load_runtime())
     machine = namespace["ThreadStateMachine"]("Idle", [])
 
-    with pytest.raises(ValueError, match="finite domain"):
+    with pytest.raises(ValueError, match="domain provider"):
         evaluate_expression("{x: int @ x + 1}", machine._expression_names())
 
 
@@ -631,9 +631,9 @@ def test_generated_runtime_evaluates_finite_definite_descriptions():
     expression = "the x: int | x in values and x == 2 @ x * 10"
     assert evaluate_expression(expression, machine._expression_names()) == 20
 
-    with pytest.raises(ValueError, match="0 matches"):
+    with pytest.raises(ValueError, match="exactly one match"):
         evaluate_expression("the x: int | x in values and x > 3 @ x", machine._expression_names())
-    with pytest.raises(ValueError, match="3 matches"):
+    with pytest.raises(ValueError, match="exactly one match"):
         evaluate_expression("the x: int | x in values @ x", machine._expression_names())
 
 
