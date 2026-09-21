@@ -1,0 +1,736 @@
+[
+  {
+    "id": "skip",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    pass\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    pass\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "skip"
+  },
+  {
+    "id": "assignment",
+    "inputs": {
+      "variables": {
+        "awaitingAdaptation": true
+      }
+    },
+    "python": "def execute(_ctx):\n    (lambda _ctx, _value: _ctx._set_variable('awaitingAdaptation', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "awaitingAdaptation": false
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = False\n    variables['awaitingAdaptation'] = _v1\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "awaitingAdaptation": false
+      }
+    },
+    "robochart": "awaitingAdaptation = false"
+  },
+  {
+    "id": "sequence_order",
+    "inputs": {
+      "variables": {
+        "x": 1,
+        "y": 0
+      }
+    },
+    "python": "def execute(_ctx):\n    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))\n    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "x": 2,
+        "y": 3
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['x']\n    _v2 = 1\n    _v3 = _v1 + _v2\n    variables['x'] = _v3\n    _v4 = variables['x']\n    _v5 = 1\n    _v6 = _v4 + _v5\n    variables['y'] = _v6\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "x": 2,
+        "y": 3
+      }
+    },
+    "robochart": "x = x + 1; y = x + 1"
+  },
+  {
+    "id": "indexed_assignment",
+    "inputs": {
+      "variables": {
+        "model": 2,
+        "modelScore": [
+          4,
+          8
+        ]
+      }
+    },
+    "python": "def execute(_ctx):\n    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['modelScore'])(_ctx._expression_names()), (lambda _env: _env['model'])(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['modelScore'], _env['model']) + 1)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "model": 2,
+        "modelScore": [
+          4,
+          9
+        ]
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['modelScore']\n    _v2 = variables['model']\n    if isinstance(_v1, (list, tuple, str)):\n        if isinstance(_v2, int) and not isinstance(_v2, bool):\n            if _v2 < 1:\n                raise IndexError('The sequence index must be greater than zero.')\n            _v2 -= 1\n    _v3 = _v1[_v2]\n    _v4 = 1\n    _v5 = _v3 + _v4\n    _v6 = variables['modelScore']\n    _v7 = variables['model']\n    if isinstance(_v6, (list, tuple, str)):\n        if isinstance(_v7, int) and not isinstance(_v7, bool):\n            if _v7 < 1:\n                raise IndexError('The sequence index must be greater than zero.')\n            _v7 -= 1\n    _v6[_v7] = _v5\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "model": 2,
+        "modelScore": [
+          4,
+          9
+        ]
+      }
+    },
+    "robochart": "modelScore[model] = modelScore[model] + 1"
+  },
+  {
+    "id": "invalid_index",
+    "inputs": {
+      "variables": {
+        "items": [
+          1
+        ]
+      }
+    },
+    "python": "def execute(_ctx):\n    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 0)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 9)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": "IndexError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "items": [
+          1
+        ]
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 9\n    _v2 = variables['items']\n    _v3 = 0\n    if isinstance(_v2, (list, tuple, str)):\n        if isinstance(_v3, int) and not isinstance(_v3, bool):\n            if _v3 < 1:\n                raise IndexError('The sequence index must be greater than zero.')\n            _v3 -= 1\n    _v2[_v3] = _v1\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": "IndexError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "items": [
+          1
+        ]
+      }
+    },
+    "robochart": "items[0] = 9"
+  },
+  {
+    "id": "completion_event",
+    "inputs": {
+      "ports": {
+        "adaptationCompleted": []
+      }
+    },
+    "python": "def execute(_ctx):\n    _ctx._send('adaptationCompleted', None)\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "adaptationCompleted": [
+          null
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    if 'adaptationCompleted' not in ports:\n        raise ValueError(\"The event port 'adaptationCompleted' does not exist.\")\n    ports['adaptationCompleted'].append(None)\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "adaptationCompleted": [
+          null
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "adaptationCompleted"
+  },
+  {
+    "id": "send_keyword",
+    "inputs": {
+      "ports": {
+        "adaptationCompleted": []
+      }
+    },
+    "python": "def execute(_ctx):\n    _ctx._send('adaptationCompleted', None)\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "adaptationCompleted": [
+          null
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    if 'adaptationCompleted' not in ports:\n        raise ValueError(\"The event port 'adaptationCompleted' does not exist.\")\n    ports['adaptationCompleted'].append(None)\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "adaptationCompleted": [
+          null
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "send adaptationCompleted"
+  },
+  {
+    "id": "navigation_output",
+    "inputs": {
+      "ports": {
+        "processedData": []
+      },
+      "variables": {
+        "dataToSend": true,
+        "outputData": [
+          1,
+          2
+        ]
+      }
+    },
+    "python": "def execute(_ctx):\n    _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))\n    (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": [
+          1,
+          2
+        ]
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['outputData']\n    if 'processedData' not in ports:\n        raise ValueError(\"The event port 'processedData' does not exist.\")\n    ports['processedData'].append(_v1)\n    _v2 = False\n    variables['dataToSend'] = _v2\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": [
+          1,
+          2
+        ]
+      }
+    },
+    "robochart": "processedData ! outputData; dataToSend = false"
+  },
+  {
+    "id": "navigation_receive_send",
+    "inputs": {
+      "ports": {
+        "directions": [
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            9
+          ]
+        ],
+        "get_directions": [],
+        "spinConfig": []
+      },
+      "variables": {
+        "directions_var": null
+      }
+    },
+    "python": "def execute(_ctx):\n    _ctx._send('get_directions', None)\n    _ctx._receive('directions', lambda _ctx, _value: _ctx._set_variable('directions_var', _value))\n    _ctx._send('spinConfig', (lambda _env: _env['directions_var'])(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "directions": [
+          [
+            3,
+            9
+          ]
+        ],
+        "get_directions": [
+          null
+        ],
+        "spinConfig": [
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "directions_var": [
+          2,
+          8
+        ]
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    if 'get_directions' not in ports:\n        raise ValueError(\"The event port 'get_directions' does not exist.\")\n    ports['get_directions'].append(None)\n    if 'directions' not in ports:\n        raise ValueError(\"The event port 'directions' does not exist.\")\n    _v1 = ports['directions'].pop(0) if ports['directions'] else None\n    variables['directions_var'] = _v1\n    _v2 = variables['directions_var']\n    if 'spinConfig' not in ports:\n        raise ValueError(\"The event port 'spinConfig' does not exist.\")\n    ports['spinConfig'].append(_v2)\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "directions": [
+          [
+            3,
+            9
+          ]
+        ],
+        "get_directions": [
+          null
+        ],
+        "spinConfig": [
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "directions_var": [
+          2,
+          8
+        ]
+      }
+    },
+    "robochart": "get_directions; directions?directions_var; spinConfig!directions_var"
+  },
+  {
+    "id": "operation",
+    "inputs": {
+      "operations": [
+        "switchModel"
+      ],
+      "variables": {
+        "newModel_var": 2
+      }
+    },
+    "python": "def execute(_ctx):\n    _ctx._invoke('switchModel', [(lambda _env: _env['newModel_var'])(_ctx._expression_names())])\n",
+    "python_output": {
+      "calls": [
+        [
+          "switchModel",
+          [
+            2
+          ]
+        ]
+      ],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "newModel_var": 2
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['newModel_var']\n    _v2 = operations.get('switchModel')\n    if not callable(_v2):\n        raise ValueError('The operation is not bound.')\n    _v2(_v1)\n",
+    "python_plain_output": {
+      "calls": [
+        [
+          "switchModel",
+          [
+            2
+          ]
+        ]
+      ],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "newModel_var": 2
+      }
+    },
+    "robochart": "switchModel(newModel_var)"
+  },
+  {
+    "id": "unbound_operation",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _ctx._invoke('switchModel', [(lambda _env: 2)(_ctx._expression_names())])\n",
+    "python_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 2\n    _v2 = operations.get('switchModel')\n    if not callable(_v2):\n        raise ValueError('The operation is not bound.')\n    _v2(_v1)\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "switchModel(2)"
+  },
+  {
+    "id": "missing_port",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _ctx._send('missing', None)\n",
+    "python_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    if 'missing' not in ports:\n        raise ValueError(\"The event port 'missing' does not exist.\")\n    ports['missing'].append(None)\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "missing"
+  },
+  {
+    "id": "wait",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 2.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 2\n    _v2 = float(_v1)\n    if _v2 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v2\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 2.0,
+      "variables": {}
+    },
+    "robochart": "wait(2)"
+  },
+  {
+    "id": "negative_wait",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _ctx.clock.sleep(float((lambda _env: -1)(_ctx._expression_names())))\n",
+    "python_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 1\n    _v2 = -_v1\n    _v3 = float(_v2)\n    if _v3 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v3\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": "ValueError",
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "wait(-1)"
+  },
+  {
+    "id": "reset_clock",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))\n    _ctx._reset_clock('timer')\n    _ctx.clock.sleep(float((lambda _env: 3)(_ctx._expression_names())))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {
+        "timer": 2.0
+      },
+      "time": 5.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 2\n    _v2 = float(_v1)\n    if _v2 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v2\n    state[\"resets\"]['timer'] = state[\"time\"]\n    _v3 = 3\n    _v4 = float(_v3)\n    if _v4 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v4\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {
+        "timer": 2.0
+      },
+      "time": 5.0,
+      "variables": {}
+    },
+    "robochart": "wait(2); #timer; wait(3)"
+  },
+  {
+    "id": "deadline_boundary",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _deadline_0 = float((lambda _env: 2)(_ctx._expression_names()))\n    _started_0 = _ctx.clock.now()\n    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))\n    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))\n    if _ctx.clock.now() - _started_0 > _deadline_0:\n        raise TimeoutError('The action exceeded its deadline.')\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 2.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 2\n    _v2 = float(_v1)\n    _v3 = state[\"time\"]\n    _v4 = 1\n    _v5 = float(_v4)\n    if _v5 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v5\n    _v6 = 1\n    _v7 = float(_v6)\n    if _v7 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v7\n    if state[\"time\"] - _v3 > _v2:\n        raise TimeoutError('The action exceeded its deadline.')\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 2.0,
+      "variables": {}
+    },
+    "robochart": "(wait(1); wait(1)) <{2}"
+  },
+  {
+    "id": "deadline_exceeded",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    _deadline_0 = float((lambda _env: 2)(_ctx._expression_names()))\n    _started_0 = _ctx.clock.now()\n    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))\n    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))\n    if _ctx.clock.now() - _started_0 > _deadline_0:\n        raise TimeoutError('The action exceeded its deadline.')\n",
+    "python_output": {
+      "calls": [],
+      "error": "TimeoutError",
+      "ports": {},
+      "resets": {},
+      "time": 3.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = 2\n    _v2 = float(_v1)\n    _v3 = state[\"time\"]\n    _v4 = 1\n    _v5 = float(_v4)\n    if _v5 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v5\n    _v6 = 2\n    _v7 = float(_v6)\n    if _v7 < 0:\n        raise ValueError('The duration must not be negative.')\n    state[\"time\"] += _v7\n    if state[\"time\"] - _v3 > _v2:\n        raise TimeoutError('The action exceeded its deadline.')\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": "TimeoutError",
+      "ports": {},
+      "resets": {},
+      "time": 3.0,
+      "variables": {}
+    },
+    "robochart": "(wait(1); wait(2)) <{2}"
+  },
+  {
+    "id": "untaken_branch",
+    "inputs": {},
+    "python": "def execute(_ctx):\n    if (lambda _env: False)(_ctx._expression_names()):\n        _ctx._invoke('missingOperation', [])\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = False\n    if _v1:\n        _v2 = operations.get('missingOperation')\n        if not callable(_v2):\n            raise ValueError('The operation is not bound.')\n        _v2()\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {}
+    },
+    "robochart": "if false then missingOperation() end"
+  },
+  {
+    "id": "nested_branch",
+    "inputs": {
+      "variables": {
+        "x": 0
+      }
+    },
+    "python": "def execute(_ctx):\n    if (lambda _env: True)(_ctx._expression_names()):\n        if (lambda _env: False)(_ctx._expression_names()):\n            (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 1)(_ctx._expression_names()))\n        else:\n            (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 2)(_ctx._expression_names()))\n    else:\n        (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 3)(_ctx._expression_names()))\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "x": 2
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = True\n    if _v1:\n        _v2 = False\n        if _v2:\n            _v3 = 1\n            variables['x'] = _v3\n        else:\n            _v4 = 2\n            variables['x'] = _v4\n    else:\n        _v5 = 3\n        variables['x'] = _v5\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {},
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "x": 2
+      }
+    },
+    "robochart": "if true then if false then x = 1 else x = 2 end else x = 3 end"
+  },
+  {
+    "id": "navigation_conditional_False",
+    "inputs": {
+      "ports": {
+        "processedData": []
+      },
+      "variables": {
+        "dataToSend": false,
+        "outputData": 7
+      }
+    },
+    "python": "def execute(_ctx):\n    if (lambda _env: _env['dataToSend'])(_ctx._expression_names()):\n        _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))\n        (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))\n    else:\n        pass\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": []
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": 7
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['dataToSend']\n    if _v1:\n        _v2 = variables['outputData']\n        if 'processedData' not in ports:\n            raise ValueError(\"The event port 'processedData' does not exist.\")\n        ports['processedData'].append(_v2)\n        _v3 = False\n        variables['dataToSend'] = _v3\n    else:\n        pass\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": []
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": 7
+      }
+    },
+    "robochart": "if dataToSend then processedData ! outputData; dataToSend = false else skip end"
+  },
+  {
+    "id": "navigation_conditional_True",
+    "inputs": {
+      "ports": {
+        "processedData": []
+      },
+      "variables": {
+        "dataToSend": true,
+        "outputData": 7
+      }
+    },
+    "python": "def execute(_ctx):\n    if (lambda _env: _env['dataToSend'])(_ctx._expression_names()):\n        _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))\n        (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))\n    else:\n        pass\n",
+    "python_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": [
+          7
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": 7
+      }
+    },
+    "python_plain": "def execute(state, operations=None):\n    variables = state[\"variables\"]\n    ports = state[\"ports\"]\n    operations = {} if operations is None else operations\n    _v1 = variables['dataToSend']\n    if _v1:\n        _v2 = variables['outputData']\n        if 'processedData' not in ports:\n            raise ValueError(\"The event port 'processedData' does not exist.\")\n        ports['processedData'].append(_v2)\n        _v3 = False\n        variables['dataToSend'] = _v3\n    else:\n        pass\n",
+    "python_plain_output": {
+      "calls": [],
+      "error": null,
+      "ports": {
+        "processedData": [
+          7
+        ]
+      },
+      "resets": {},
+      "time": 0.0,
+      "variables": {
+        "dataToSend": false,
+        "outputData": 7
+      }
+    },
+    "robochart": "if dataToSend then processedData ! outputData; dataToSend = false else skip end"
+  }
+]

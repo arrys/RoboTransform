@@ -179,6 +179,8 @@ class BehaviorRenderer:
     def statement_to_actions(self, statement: object) -> list[Action]:
         if not statement:
             return []
+        if isinstance(statement, str) and statement == "skip":
+            return [Skip()]
         cls_name = statement.__class__.__name__
         if cls_name == "Statement":
             actions: list[Action] = []
@@ -262,6 +264,8 @@ class BehaviorRenderer:
     def statement_to_source(self, statement: object) -> str:
         if not statement:
             return ""
+        if isinstance(statement, str) and statement == "skip":
+            return "skip"
         cls_name = statement.__class__.__name__
         if cls_name == "Statement":
             return "; ".join(self.statement_to_source(item) for item in getattr(statement, "statements", []) or [])

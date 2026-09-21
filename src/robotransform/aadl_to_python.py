@@ -498,6 +498,13 @@ def _action_key(action: Action) -> str:
 
 
 def _action_literal(action: Action) -> str:
+    effect = _action_effect(action)
+    return (f"ActionSpec(text={action.to_aadl()!r}, source={action.source!r}, "
+            f"effect=lambda _ctx: {effect}, key={_action_key(action)!r}, "
+            f"deadline={_expression_callable(action.deadline)})")
+
+
+def _action_effect(action: Action) -> str:
     if isinstance(action, Assignment):
         effect = f"({compile_target(action.target)})(_ctx, {_expression_value(action.value)})"
     elif isinstance(action, Send):
@@ -523,9 +530,51 @@ def _action_literal(action: Action) -> str:
         effect = 'None'
     else:
         raise TypeError(f"Unsupported action type: {type(action).__name__}")
-    return (f"ActionSpec(text={action.to_aadl()!r}, source={action.source!r}, "
-            f"effect=lambda _ctx: {effect}, key={_action_key(action)!r}, "
-            f"deadline={_expression_callable(action.deadline)})")
+    return effect
+
+
+def compile_action_function(actions: Iterable[Action], name: str = 'execute') -> str:
+    """Emit an executable function with native control flow and no ActionSpec.
+
+    The argument is a runtime ThreadStateMachine context. Leaf effects share the
+    deployment generator's expression, assignment, port and operation lowering.
+    Deadlines are evaluated before their action and checked after completion,
+    matching ThreadStateMachine._apply_action (including partial effects).
+    """
+    if not name.isidentifier() or keyword.iskeyword(name):
+        raise ValueError(f'Invalid action function name: {name!r}')
+    lines = [f'def {name}(_ctx):']
+    next_deadline = 0
+
+    def emit(items, indent):
+        nonlocal next_deadline
+        items = list(items)
+        if not items:
+            lines.append(indent + 'pass')
+        for action in items:
+            deadline_id = next_deadline
+            if action.deadline is not None:
+                next_deadline += 1
+                lines.append(indent + f'_deadline_{deadline_id} = float({_expression_value(action.deadline)})')
+                lines.append(indent + f'_started_{deadline_id} = _ctx.clock.now()')
+            if isinstance(action, If):
+                lines.append(indent + f'if {_expression_value(action.condition)}:')
+                emit(action.then_actions, indent + '    ')
+                if action.else_actions:
+                    lines.append(indent + 'else:')
+                    emit(action.else_actions, indent + '    ')
+            elif isinstance(action, Sequence):
+                emit(action.actions, indent)
+            elif isinstance(action, Skip):
+                lines.append(indent + 'pass')
+            else:
+                lines.append(indent + _action_effect(action))
+            if action.deadline is not None:
+                lines.append(indent + f'if _ctx.clock.now() - _started_{deadline_id} > _deadline_{deadline_id}:')
+                lines.append(indent + "    raise TimeoutError('The action exceeded its deadline.')")
+
+    emit(actions, '    ')
+    return '\n'.join(lines) + '\n'
 
 
 def _python_type(aadl_type: TypeReference | str) -> str:
