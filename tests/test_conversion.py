@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -63,6 +64,68 @@ def test_screw_conversion():
     logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
     assert "package messages" in messages
     assert "thread implementation" in logical
+
+
+NEGATION_FIXTURE = """package Negation
+
+stm Negation {
+  var flag : boolean
+  var other : boolean
+  initial i0
+  state Waiting {}
+  state Positive {}
+  state Negative {}
+  transition initialize { from i0 to Waiting }
+  transition whenFlag {
+    from Waiting
+    to Positive
+    condition flag
+  }
+  transition whenNotFlag {
+    from Waiting
+    to Negative
+    condition not flag
+  }
+}
+"""
+
+
+def _negation_aadl(condition: str) -> str:
+    """Convert the negation fixture with ``whenNotFlag`` using ``condition``."""
+    with TemporaryDirectory() as directory:
+        fixture = Path(directory) / "Negation.rct"
+        fixture.write_text(NEGATION_FIXTURE.replace("condition not flag", f"condition {condition}"), encoding="utf-8")
+        bundle = generate_aadl_bundle(fixture)
+        return bundle["Negation.aadl"]
+
+
+def test_condition_negation_survives_conversion():
+    """A negated RoboChart condition must not collapse onto its positive twin.
+
+    ``Not`` used to match the ``not`` keyword without capturing it, so every
+    ``condition not x`` rendered as ``x``.  Complementary guards then became
+    identical, making one of the two branches unreachable in the state machine.
+    """
+    logical = _negation_aadl("not flag")
+
+    assert "Waiting -[flag]-> Positive;" in logical
+    assert "Waiting -[not flag]-> Negative;" in logical
+
+
+def test_repeated_negation_is_preserved():
+    # ``not not flag`` is boolean true, but the intermediate form must not be
+    # mistaken for a single negation (or dropped back to a bare ``flag``).
+    logical = _negation_aadl("not not flag")
+
+    assert "Waiting -[not flag]-> Negative;" not in logical
+    assert "Waiting -[not not flag]-> Negative;" in logical
+
+
+def test_negation_of_a_conjunction_is_preserved():
+    logical = _negation_aadl("not (flag /\\ other)")
+
+    # ``/\\`` is translated to AADL's ``and``; the ``not`` must survive it.
+    assert "Waiting -[not (flag  and  other)]-> Negative;" in logical
 
 
 def test_navigation_conversion_preserves_architecture_and_behavior():

@@ -120,6 +120,7 @@ class And:
 
 @dataclass
 class Not:
+    negated: Optional[str]
     exp: Union[Not, Comp]
     parent: Any
 

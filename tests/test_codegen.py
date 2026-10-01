@@ -1431,6 +1431,72 @@ def test_generated_robochart_files_import_and_execute(monkeypatch) -> None:
     sys.modules.pop("artificialstatemachine", None)
 
 
+NEGATED_GUARD_MODEL = """package ArtificialNegatedGuard
+
+stm NegatedGuardLoop {
+  var flag : boolean
+  initial i0
+  state Waiting {}
+  state Positive {}
+  state Negative {}
+  transition initialize { from i0 to Waiting }
+  transition whenFlag {
+    from Waiting
+    to Positive
+    condition flag
+  }
+  transition whenNotFlag {
+    from Waiting
+    to Negative
+    condition not flag
+  }
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ("flag", "expected_state"),
+    [(False, "Negative"), (True, "Positive")],
+)
+def test_generated_negated_guard_selects_the_matching_branch(
+    monkeypatch, flag: bool, expected_state: str
+) -> None:
+    """End-to-end: a negated RoboChart condition must select the other branch.
+
+    Guards ``flag`` and ``not flag`` used to render identically, so the
+    generated machine only ever offered the positive transition and the
+    ``Negative`` state was unreachable.
+    """
+    output = generate_python(parse_robochart(NEGATED_GUARD_MODEL))
+    source = output["artificialnegatedguard.py"]
+
+    # Both guards survive into the generated module and stay distinguishable.
+    assert "expression='flag'" in source
+    assert "expression='not flag'" in source
+
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        generated_path = Path(directory)
+        for filename, generated_source in output.items():
+            (generated_path / filename).parent.mkdir(parents=True, exist_ok=True)
+            (generated_path / filename).write_text(generated_source, encoding="utf-8")
+
+        monkeypatch.syspath_prepend(str(generated_path))
+        _clear_generated_modules(output)
+        importlib.invalidate_caches()
+        machine = importlib.import_module("artificialnegatedguard").NegatedGuardLoop()
+
+        assert machine.state == "Waiting"
+        machine.flag = flag
+
+        enabled = machine.enabled()
+        assert len(enabled) == 1, f"expected exactly one enabled transition, got {enabled}"
+        machine.step(enabled[0])
+
+        assert machine.state == expected_state
+
+    _clear_generated_modules(output)
+
+
 def test_generated_nested_timing_fixture_executes() -> None:
     fixture = Path(__file__).resolve().parent / "data" / "artificial" / "07_nested_states_timing.rct"
     output = generate_python(parse_robochart(fixture))

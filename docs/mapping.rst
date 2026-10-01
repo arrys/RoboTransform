@@ -15,7 +15,7 @@ AADL Behavior Annex.
 Current Implementation Status
 =============================
 
-The implementation in ``src/robotransform/convert.py`` follows the layered
+The implementation in ``src/robotransform/robochart_to_aadl.py`` follows the layered
 mapping below, with some semantic limitations.
 
 - RoboChart packages become AADL packages.
