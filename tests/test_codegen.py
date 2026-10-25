@@ -684,7 +684,7 @@ def test_generated_runtime_evaluates_set_expressions():
 
     assert evaluate_expression("{1, 2, 3}", machine._expression_names()) == {1, 2, 3}
     assert evaluate_expression("{1 to 3}", machine._expression_names()) == {1, 2, 3}
-    assert evaluate_expression("{3 to 1}", machine._expression_names()) == {1, 2, 3}
+    assert evaluate_expression("{3 to 1}", machine._expression_names()) == set()
     assert evaluate_expression("2 in {1 to 3}", machine._expression_names()) is True
 
 

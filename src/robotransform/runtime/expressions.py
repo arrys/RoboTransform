@@ -136,8 +136,8 @@ def _fold_sequence(function: Callable[[Any, Any], Any], value: Any, initial: Any
 
 
 def _set_range(start: int, end: int) -> set[int]:
-    step = 1 if start <= end else -1
-    return set(range(start, end + step, step))
+    # RoboChart integer ranges are inclusive and empty when start > end.
+    return set(range(start, end + 1))
 
 
 def _cast(value: Any, target_type: type[Any]) -> Any:

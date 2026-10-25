@@ -6208,12 +6208,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          -1,
-          -2,
-          -3,
-          0
-        ],
+        "items": [],
         "type": "set"
       }
     },
@@ -6292,14 +6287,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          -1,
-          -2,
-          -3,
-          0,
-          1,
-          2
-        ],
+        "items": [],
         "type": "set"
       }
     },
@@ -6315,11 +6303,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          0,
-          1,
-          2
-        ],
+        "items": [],
         "type": "set"
       }
     },
@@ -6376,19 +6360,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          -1,
-          -2,
-          -3,
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
+        "items": [],
         "type": "set"
       }
     },
@@ -6404,16 +6376,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
+        "items": [],
         "type": "set"
       }
     },
@@ -6429,14 +6392,7 @@
     "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
     "python_output": {
       "value": {
-        "items": [
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
+        "items": [],
         "type": "set"
       }
     },

@@ -40,13 +40,21 @@ def test_every_catalogue_expression_translates(case):
     ('items[1]', {}, {'value': 0}),
     ('items[0]', {}, {'error': 'IndexError'}),
     ('matrix[2, 1]', {}, {'value': 3}),
-    ('{3 to 1}', {}, {'value': {'type': 'set', 'items': [1, 2, 3]}}),
+    ('{3 to 1}', {}, {'value': {'type': 'set', 'items': []}}),
     ('from', {}, {'value': 5}),
     ('forall x:int | x in domain @ x > 0', {'domain': []}, {'value': True}),
     ('the x:int | x in domain @ x', {'domain': [7]}, {'value': 7}),
 ])
 def test_production_profile_has_independent_expected_results(source, inputs, expected):
     assert evaluate(compile_expression(source), inputs) == expected
+
+
+@pytest.mark.parametrize('start', [-3, 0, 2, 7])
+@pytest.mark.parametrize('end', [-3, 0, 2, 7])
+def test_set_range_matches_robochart_bounds(start, end):
+    expected = {value for value in [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7]
+                if start <= value <= end}
+    assert evaluate_expression('{a to b}', {'a': start, 'b': end}) == expected
 
 
 def test_public_source_translation_uses_production_indexing():
