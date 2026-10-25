@@ -1,0 +1,216 @@
+id,feature,robochart,python,inputs,types,observe,python_output,events,datatypes,domains,expected_status
+range_assignment/c00,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": -3, ""b"": -3, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": -3, ""b"": -3, ""found"": true}}",{},{},{},pass
+range_assignment/c01,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": -3, ""b"": 0, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": -3, ""b"": 0, ""found"": true}}",{},{},{},pass
+range_assignment/c02,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": -3, ""b"": 2, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": -3, ""b"": 2, ""found"": true}}",{},{},{},pass
+range_assignment/c03,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": -3, ""b"": 7, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": -3, ""b"": 7, ""found"": true}}",{},{},{},pass
+range_assignment/c04,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 0, ""b"": -3, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 0, ""b"": -3, ""found"": false}}",{},{},{},pass
+range_assignment/c05,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 0, ""b"": 0, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 0, ""b"": 0, ""found"": true}}",{},{},{},pass
+range_assignment/c06,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 0, ""b"": 2, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 0, ""b"": 2, ""found"": true}}",{},{},{},pass
+range_assignment/c07,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 0, ""b"": 7, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 0, ""b"": 7, ""found"": true}}",{},{},{},pass
+range_assignment/c08,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 2, ""b"": -3, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 2, ""b"": -3, ""found"": false}}",{},{},{},pass
+range_assignment/c09,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 2, ""b"": 0, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 2, ""b"": 0, ""found"": false}}",{},{},{},pass
+range_assignment/c10,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 2, ""b"": 2, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 2, ""b"": 2, ""found"": true}}",{},{},{},pass
+range_assignment/c11,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 2, ""b"": 7, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 2, ""b"": 7, ""found"": true}}",{},{},{},pass
+range_assignment/c12,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 7, ""b"": -3, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 7, ""b"": -3, ""found"": false}}",{},{},{},pass
+range_assignment/c13,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 7, ""b"": 0, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 7, ""b"": 0, ""found"": false}}",{},{},{},pass
+range_assignment/c14,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 7, ""b"": 2, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 7, ""b"": 2, ""found"": false}}",{},{},{},pass
+range_assignment/c15,range_assignment,found = a in {a to b},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['a'] in _env['robo_set_range'](_env['a'], _env['b']))(_ctx._expression_names()))
+","{""a"": 7, ""b"": 7, ""found"": false}","{""a"": ""int"", ""b"": ""int"", ""found"": ""boolean""}","[""a"", ""b"", ""found""]","{""events"": [], ""state"": {""a"": 7, ""b"": 7, ""found"": true}}",{},{},{},pass
+range_membership/c0,range_membership,found = q in {-1 to 1},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['q'] in _env['robo_set_range'](-1, 1))(_ctx._expression_names()))
+","{""found"": false, ""q"": -2}","{""found"": ""boolean"", ""q"": ""int""}","[""q"", ""found""]","{""events"": [], ""state"": {""found"": false, ""q"": -2}}",{},{},{},pass
+range_membership/c1,range_membership,found = q in {-1 to 1},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['q'] in _env['robo_set_range'](-1, 1))(_ctx._expression_names()))
+","{""found"": false, ""q"": -1}","{""found"": ""boolean"", ""q"": ""int""}","[""q"", ""found""]","{""events"": [], ""state"": {""found"": true, ""q"": -1}}",{},{},{},pass
+range_membership/c2,range_membership,found = q in {-1 to 1},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['q'] in _env['robo_set_range'](-1, 1))(_ctx._expression_names()))
+","{""found"": false, ""q"": 0}","{""found"": ""boolean"", ""q"": ""int""}","[""q"", ""found""]","{""events"": [], ""state"": {""found"": true, ""q"": 0}}",{},{},{},pass
+range_membership/c3,range_membership,found = q in {-1 to 1},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['q'] in _env['robo_set_range'](-1, 1))(_ctx._expression_names()))
+","{""found"": false, ""q"": 1}","{""found"": ""boolean"", ""q"": ""int""}","[""q"", ""found""]","{""events"": [], ""state"": {""found"": true, ""q"": 1}}",{},{},{},pass
+range_membership/c4,range_membership,found = q in {-1 to 1},"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('found', _value))(_ctx, (lambda _env: _env['q'] in _env['robo_set_range'](-1, 1))(_ctx._expression_names()))
+","{""found"": false, ""q"": 2}","{""found"": ""boolean"", ""q"": ""int""}","[""q"", ""found""]","{""events"": [], ""state"": {""found"": false, ""q"": 2}}",{},{},{},pass
+no_else/c0,no_else,if x > 0 then y = x end,"def execute(_ctx):
+    if (lambda _env: _env['x'] > 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'])(_ctx._expression_names()))
+","{""x"": -2, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": -2, ""y"": 7}}",{},{},{},pass
+nested_branch/c0,nested_branch,if x < 0 then y = -1 else if x == 0 then y = 0 else y = 1 end end,"def execute(_ctx):
+    if (lambda _env: _env['x'] < 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: -1)(_ctx._expression_names()))
+    else:
+        if (lambda _env: _env['x'] == 0)(_ctx._expression_names()):
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 0)(_ctx._expression_names()))
+        else:
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 1)(_ctx._expression_names()))
+","{""x"": -2, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": -2, ""y"": -1}}",{},{},{},pass
+no_else/c2,no_else,if x > 0 then y = x end,"def execute(_ctx):
+    if (lambda _env: _env['x'] > 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'])(_ctx._expression_names()))
+","{""x"": 0, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": 0, ""y"": 7}}",{},{},{},pass
+nested_branch/c2,nested_branch,if x < 0 then y = -1 else if x == 0 then y = 0 else y = 1 end end,"def execute(_ctx):
+    if (lambda _env: _env['x'] < 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: -1)(_ctx._expression_names()))
+    else:
+        if (lambda _env: _env['x'] == 0)(_ctx._expression_names()):
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 0)(_ctx._expression_names()))
+        else:
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 1)(_ctx._expression_names()))
+","{""x"": 0, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": 0, ""y"": 0}}",{},{},{},pass
+no_else/c4,no_else,if x > 0 then y = x end,"def execute(_ctx):
+    if (lambda _env: _env['x'] > 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'])(_ctx._expression_names()))
+","{""x"": 2, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": 2, ""y"": 2}}",{},{},{},pass
+nested_branch/c4,nested_branch,if x < 0 then y = -1 else if x == 0 then y = 0 else y = 1 end end,"def execute(_ctx):
+    if (lambda _env: _env['x'] < 0)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: -1)(_ctx._expression_names()))
+    else:
+        if (lambda _env: _env['x'] == 0)(_ctx._expression_names()):
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 0)(_ctx._expression_names()))
+        else:
+            (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: 1)(_ctx._expression_names()))
+","{""x"": 2, ""y"": 7}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": 2, ""y"": 1}}",{},{},{},pass
+boolean_update/c00,boolean_update,flag = left /\ not right; left = not left; right = left \/ right,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('flag', _value))(_ctx, (lambda _env: _env['left'] and (not _env['right']))(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('left', _value))(_ctx, (lambda _env: not _env['left'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('right', _value))(_ctx, (lambda _env: _env['left'] or _env['right'])(_ctx._expression_names()))
+","{""flag"": false, ""left"": false, ""right"": false}","{""flag"": ""boolean"", ""left"": ""boolean"", ""right"": ""boolean""}","[""left"", ""right"", ""flag""]","{""events"": [], ""state"": {""flag"": false, ""left"": true, ""right"": true}}",{},{},{},pass
+boolean_update/c01,boolean_update,flag = left /\ not right; left = not left; right = left \/ right,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('flag', _value))(_ctx, (lambda _env: _env['left'] and (not _env['right']))(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('left', _value))(_ctx, (lambda _env: not _env['left'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('right', _value))(_ctx, (lambda _env: _env['left'] or _env['right'])(_ctx._expression_names()))
+","{""flag"": false, ""left"": false, ""right"": true}","{""flag"": ""boolean"", ""left"": ""boolean"", ""right"": ""boolean""}","[""left"", ""right"", ""flag""]","{""events"": [], ""state"": {""flag"": false, ""left"": true, ""right"": true}}",{},{},{},pass
+boolean_update/c10,boolean_update,flag = left /\ not right; left = not left; right = left \/ right,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('flag', _value))(_ctx, (lambda _env: _env['left'] and (not _env['right']))(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('left', _value))(_ctx, (lambda _env: not _env['left'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('right', _value))(_ctx, (lambda _env: _env['left'] or _env['right'])(_ctx._expression_names()))
+","{""flag"": false, ""left"": true, ""right"": false}","{""flag"": ""boolean"", ""left"": ""boolean"", ""right"": ""boolean""}","[""left"", ""right"", ""flag""]","{""events"": [], ""state"": {""flag"": true, ""left"": false, ""right"": false}}",{},{},{},pass
+boolean_update/c11,boolean_update,flag = left /\ not right; left = not left; right = left \/ right,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('flag', _value))(_ctx, (lambda _env: _env['left'] and (not _env['right']))(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('left', _value))(_ctx, (lambda _env: not _env['left'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('right', _value))(_ctx, (lambda _env: _env['left'] or _env['right'])(_ctx._expression_names()))
+","{""flag"": false, ""left"": true, ""right"": true}","{""flag"": ""boolean"", ""left"": ""boolean"", ""right"": ""boolean""}","[""left"", ""right"", ""flag""]","{""events"": [], ""state"": {""flag"": false, ""left"": false, ""right"": true}}",{},{},{},pass
+assignment_order/swap,assignment_order,tmp = x; x = y; y = tmp,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('tmp', _value))(_ctx, (lambda _env: _env['x'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['y'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['tmp'])(_ctx._expression_names()))
+","{""tmp"": 0, ""x"": -2, ""y"": 3}","{""tmp"": ""int"", ""x"": ""int"", ""y"": ""int""}","[""x"", ""y"", ""tmp""]","{""events"": [], ""state"": {""tmp"": -2, ""x"": 3, ""y"": -2}}",{},{},{},pass
+assignment_order/repeated,assignment_order,x = x + 1; x = x * 2; y = x - y,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] * 2)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'] - _env['y'])(_ctx._expression_names()))
+","{""x"": -2, ""y"": 3}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": -2, ""y"": -5}}",{},{},{},pass
+assignment_order/grouped,assignment_order,(x = 2; (y = x + 1; x = y + 1)); y = x + y,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 2)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['y'] + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'] + _env['y'])(_ctx._expression_names()))
+","{""x"": 0, ""y"": 0}","{""x"": ""int"", ""y"": ""int""}","[""x"", ""y""]","{""events"": [], ""state"": {""x"": 4, ""y"": 7}}",{},{},{},pass
+assignment_order/skip,assignment_order,skip; x = x + 1; skip; x = x + 1,"def execute(_ctx):
+    pass
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+    pass
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+","{""x"": 0}","{""x"": ""int""}","[""x""]","{""events"": [], ""state"": {""x"": 2}}",{},{},{},pass
+indexed_write/c1,indexed_write,items[1] = items[1] + 1; picked = items[1],"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 1)(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 1) + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('picked', _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 1))(_ctx._expression_names()))
+","{""items"": [-1, 0, 1], ""picked"": 0}","{""items"": ""Seq(int)"", ""picked"": ""int""}","[""items"", ""picked""]","{""events"": [], ""state"": {""items"": [0, 0, 1], ""picked"": 0}}",{},{},"{""sequence_length"": 3}",pass
+indexed_write/c2,indexed_write,items[2] = items[2] + 1; picked = items[2],"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 2)(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 2) + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('picked', _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 2))(_ctx._expression_names()))
+","{""items"": [-1, 0, 1], ""picked"": 0}","{""items"": ""Seq(int)"", ""picked"": ""int""}","[""items"", ""picked""]","{""events"": [], ""state"": {""items"": [-1, 1, 1], ""picked"": 1}}",{},{},"{""sequence_length"": 3}",pass
+indexed_write/c3,indexed_write,items[3] = items[3] + 1; picked = items[3],"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 3)(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 3) + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('picked', _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 3))(_ctx._expression_names()))
+","{""items"": [-1, 0, 1], ""picked"": 0}","{""items"": ""Seq(int)"", ""picked"": ""int""}","[""items"", ""picked""]","{""events"": [], ""state"": {""items"": [-1, 0, 2], ""picked"": 2}}",{},{},"{""sequence_length"": 3}",pass
+indexed_write/dependent,indexed_write,items[1] = items[2]; items[2] = items[1] + 1,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 1)(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 2))(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 2)(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['items'], 1) + 1)(_ctx._expression_names()))
+","{""items"": [1, 2]}","{""items"": ""Seq(int)""}","[""items""]","{""events"": [], ""state"": {""items"": [2, 3]}}",{},{},"{""sequence_length"": 2}",pass
+conditional_write/c0,conditional_write,if flag then items[1] = 7 else items[2] = 8 end,"def execute(_ctx):
+    if (lambda _env: _env['flag'])(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 1)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 7)(_ctx._expression_names()))
+    else:
+        (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 2)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 8)(_ctx._expression_names()))
+","{""flag"": false, ""items"": [1, 2]}","{""flag"": ""boolean"", ""items"": ""Seq(int)""}","[""flag"", ""items""]","{""events"": [], ""state"": {""flag"": false, ""items"": [1, 8]}}",{},{},"{""sequence_length"": 2}",pass
+conditional_write/c1,conditional_write,if flag then items[1] = 7 else items[2] = 8 end,"def execute(_ctx):
+    if (lambda _env: _env['flag'])(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 1)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 7)(_ctx._expression_names()))
+    else:
+        (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 2)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 8)(_ctx._expression_names()))
+","{""flag"": true, ""items"": [1, 2]}","{""flag"": ""boolean"", ""items"": ""Seq(int)""}","[""flag"", ""items""]","{""events"": [], ""state"": {""flag"": true, ""items"": [7, 2]}}",{},{},"{""sequence_length"": 2}",pass
+sequence_replace/empty,sequence_replace,items = <>,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('items', _value))(_ctx, (lambda _env: [])(_ctx._expression_names()))
+","{""items"": [1, 2]}","{""items"": ""Seq(int)""}","[""items""]","{""events"": [], ""state"": {""items"": []}}",{},{},"{""values"": {""Seq(int)"": [[1, 2], []]}}",pass
+sequence_replace/append,sequence_replace,items = items ^ <3>,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('items', _value))(_ctx, (lambda _env: _env['items'] + [3])(_ctx._expression_names()))
+","{""items"": [1, 2]}","{""items"": ""Seq(int)""}","[""items""]","{""events"": [], ""state"": {""items"": [1, 2, 3]}}",{},{},"{""values"": {""Seq(int)"": [[1, 2], [1, 2, 3]]}}",pass
+sequence_replace/guarded_append,sequence_replace,if size(items) < 3 then items = items ^ <1> end,"def execute(_ctx):
+    if (lambda _env: _env['size'](_env['items']) < 3)(_ctx._expression_names()):
+        (lambda _ctx, _value: _ctx._set_variable('items', _value))(_ctx, (lambda _env: _env['items'] + [1])(_ctx._expression_names()))
+","{""items"": [0]}","{""items"": ""Seq(int)""}","[""items""]","{""events"": [], ""state"": {""items"": [0, 1]}}",{},{},"{""sequence_length"": 3}",pass
+conditional_event/c0,conditional_event,if flag then sent ! x else ignored end; done,"def execute(_ctx):
+    if (lambda _env: _env['flag'])(_ctx._expression_names()):
+        _ctx._send('sent', (lambda _env: _env['x'])(_ctx._expression_names()))
+    else:
+        _ctx._send('ignored', None)
+    _ctx._send('done', None)
+","{""flag"": false, ""x"": 3}","{""flag"": ""boolean"", ""x"": ""int""}","[""flag"", ""x""]","{""events"": [{""event"": ""ignored""}, {""event"": ""done""}], ""state"": {""flag"": false, ""x"": 3}}","{""done"": null, ""ignored"": null, ""sent"": ""int""}",{},{},pass
+conditional_event/c1,conditional_event,if flag then sent ! x else ignored end; done,"def execute(_ctx):
+    if (lambda _env: _env['flag'])(_ctx._expression_names()):
+        _ctx._send('sent', (lambda _env: _env['x'])(_ctx._expression_names()))
+    else:
+        _ctx._send('ignored', None)
+    _ctx._send('done', None)
+","{""flag"": true, ""x"": 3}","{""flag"": ""boolean"", ""x"": ""int""}","[""flag"", ""x""]","{""events"": [{""event"": ""sent"", ""value"": 3}, {""event"": ""done""}], ""state"": {""flag"": true, ""x"": 3}}","{""done"": null, ""ignored"": null, ""sent"": ""int""}",{},{},pass
+event_values/before_after,event_values,sent ! x; x = x + 1; sent ! x; done,"def execute(_ctx):
+    _ctx._send('sent', (lambda _env: _env['x'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+    _ctx._send('sent', (lambda _env: _env['x'])(_ctx._expression_names()))
+    _ctx._send('done', None)
+","{""x"": 2}","{""x"": ""int""}","[""x""]","{""events"": [{""event"": ""sent"", ""value"": 2}, {""event"": ""sent"", ""value"": 3}, {""event"": ""done""}], ""state"": {""x"": 3}}","{""done"": null, ""sent"": ""int""}",{},{},pass
+event_values/interleaved,event_values,first; second; first,"def execute(_ctx):
+    _ctx._send('first', None)
+    _ctx._send('second', None)
+    _ctx._send('first', None)
+","{""marker"": 0}","{""marker"": ""int""}","[""marker""]","{""events"": [{""event"": ""first""}, {""event"": ""second""}, {""event"": ""first""}], ""state"": {""marker"": 0}}","{""first"": null, ""second"": null}",{},{},pass
+record_field/c0,record_field,box.value = box.value + 1; picked = box.other,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_attribute((lambda _env: _env['box'])(_ctx._expression_names()), 'value', _value))(_ctx, (lambda _env: _env['box'].value + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('picked', _value))(_ctx, (lambda _env: _env['box'].other)(_ctx._expression_names()))
+","{""box"": {""other"": 4, ""value"": -1}, ""picked"": 0}","{""box"": ""Box"", ""picked"": ""int""}","[""box"", ""picked""]","{""events"": [], ""state"": {""box"": {""other"": 4, ""value"": 0}, ""picked"": 4}}",{},"{""Box"": [[""value"", ""int""], [""other"", ""int""]]}",{},pass
+record_field/c3,record_field,box.value = box.value + 1; picked = box.other,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_attribute((lambda _env: _env['box'])(_ctx._expression_names()), 'value', _value))(_ctx, (lambda _env: _env['box'].value + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('picked', _value))(_ctx, (lambda _env: _env['box'].other)(_ctx._expression_names()))
+","{""box"": {""other"": 4, ""value"": 2}, ""picked"": 0}","{""box"": ""Box"", ""picked"": ""int""}","[""box"", ""picked""]","{""events"": [], ""state"": {""box"": {""other"": 4, ""value"": 3}, ""picked"": 4}}",{},"{""Box"": [[""value"", ""int""], [""other"", ""int""]]}",{},pass

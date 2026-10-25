@@ -25,3 +25,6 @@ tests/data/**/aadl-gen/
 # Legacy output from the removed DOT generator.
 tests/data/**/dot-gen/
 .coverage
+
+# Local WSL oracle installations, generated projects, and verification logs.
+/.tools/

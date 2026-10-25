@@ -226,7 +226,8 @@ StateClockExp:
 ;
 
 SetExpression:
-  '{' (values+=Expression[','] | Expression 'to' end=Expression)? '}'
+  // Try ranges first: a successful expression-list choice consumes the start.
+  '{' (start=Expression 'to' end=Expression | values+=Expression[','])? '}'
 ;
 
 VectorOrMatrixExp:

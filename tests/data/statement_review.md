@@ -1,5 +1,9 @@
 # Statement generator review
 
+The subsequent [expanded campaign](statement_oracle/README.md) adds 50 cases
+whose observations come from executing this translator, with independent
+Python regression expectations and retained local oracle results.
+
 Reviewed on 2026-10-25 using:
 
 - robochart-python-testsuite commit `f1da437d33bbfc5833c8120a1a9057dacedec07f`
@@ -33,15 +37,27 @@ this checks a fixed unrolling, not general loop semantics. The observation
 specification allows SKIP or STOP afterwards, so it does not prove termination.
 
 The upstream verification-results.csv records all 28 statement cases as pass,
-including five deliberate mismatch controls. A fresh RoboTool/FDR check was
-not run locally: ROBOTOOL_HOME/FDR_REFINES are unset and refines is absent
-from PATH. Generation success alone does not establish model validity.
+including five deliberate mismatch controls. This was also verified locally
+in WSL on 2026-10-25 using RoboTool 1.2.2026062401, FDR 4.2.7 and the
+generator commit listed above. All 28 cases passed: 23 expected observations
+were confirmed and five deliberately wrong observations were refuted. Every
+verdict was unchanged in the wider-bounds recheck. There were no unsupported
+cases, translator defects or harness failures in this run.
+
+The installed tools and generated project are retained under `.tools/`.
+Run `bash .tools/check-statements.sh` in WSL to reproduce the checks.
+The generated report, CSV and per-case logs are in
+`.tools/statement-check/verification-results.md`, `verification-results.csv`
+and `verification-logs/`, respectively. These results verify the supplied
+observations against RoboTool semantics; the oracle does not itself execute
+this repository's Python translator.
 
 `test_upstream_statements.py` replays 17 scalar/sequence cases through this
 repository's parser, production compiler and runtime. Three are deliberately
 wrong observations and must disagree with the translator's result. The other
-11 cases require record, event/driver or helper context and are covered only
-by generation and the upstream recorded oracle results in this review.
+11 cases require record, event/driver or helper context and are covered by
+the fresh oracle checks of their supplied observations, rather than local
+replay through this repository's translator.
 The replay adapter supplies the generator's explicit fixed-iteration fixture;
 it does not claim native loop translation support. The existing action
 conformance tests separately exercise events and timing.
