@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -28,6 +29,27 @@ class Store:
             return
         yield from self.packages
 
+    def _is_known(self, path: Path, visited: dict[Path, Package]) -> bool:
+        """Report whether ``path`` was already resolved, parsed, or found missing.
+
+        RoboChart imports are resolved through the filesystem, so the authoritative
+        identity of an import is the file it points at -- not the spelling of the
+        ``Path`` used to reach it.  ``Path.__eq__``/``Path.__hash__`` are
+        case-sensitive, yet case-insensitive volumes (Windows, macOS, or a mounted
+        Windows drive) map several spellings onto one file.  A package importing
+        itself under a different capitalisation would therefore be parsed twice and
+        surface as two copies of the same AADL package, which codegen rejects as a
+        module-name collision.  Compare with ``os.path.samefile`` so the
+        filesystem, rather than the path spelling, decides.
+        """
+        if path in visited or path in self.missing_imports:
+            return True
+        try:
+            return any(os.path.samefile(path, known) for known in visited)
+        except OSError:
+            # Path is absent or unreadable: no existing file can match it.
+            return False
+
     def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
         stack = [package]
         while stack:
@@ -38,7 +60,7 @@ class Store:
 
                 if any(str(loaded.name) == name for loaded in visited.values()):
                     continue
-                if path in visited or path in self.missing_imports:
+                if self._is_known(path, visited):
                     continue
                 if not path.exists():
                     arklog.debug(f"The import does not exist: {path}.")
@@ -56,7 +78,7 @@ class Store:
         self.missing_imports.clear()
 
         for path in self:
-            if path not in visited:
+            if not self._is_known(path, visited):
                 package = parse_robochart(path)
                 visited[path] = package  # mark visited immediately
                 if imports:

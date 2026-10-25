@@ -27,7 +27,7 @@ class BehaviorRenderer:
             return " /\\ ".join(self.expression_to_aadl(value) for value in values if value is not None)
         if cls_name == "Not":
             inner = self.expression_to_aadl(getattr(expression, "exp", None))
-            return f"not {inner}" if expression.__dict__.get("not", False) else inner
+            return f"not {inner}" if getattr(expression, "negated", None) else inner
         if cls_name == "Comp":
             rendered = self.expression_to_aadl(getattr(expression, "left", None))
             for comparison in getattr(expression, "comp", []) or []:

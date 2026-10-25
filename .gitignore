@@ -17,6 +17,9 @@ tests/*.aadl
 # Generated documentation
 docs/_build/
 
+# Rendered presentations (the .typ sources are tracked)
+docs/static/documents/*.pdf
+
 # Generated model artifacts
 tests/data/**/aadl-gen/
 # Legacy output from the removed DOT generator.

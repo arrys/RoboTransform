@@ -162,7 +162,7 @@ And:
 ;
 
 Not:
-  'not' exp=Not | exp=Comp
+  negated='not' exp=Not | exp=Comp
 ;
 
 Comp: left=DefiniteDescription (comp+=Comparison)*;

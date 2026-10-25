@@ -91,7 +91,7 @@ targets.
 RoboChart To AADL Coverage
 ==========================
 
-The RoboChart-to-AADL stage is implemented in ``src/robotransform/convert.py``.
+The RoboChart-to-AADL stage is implemented in ``src/robotransform/robochart_to_aadl.py``.
 It supports the following mappings.
 
 .. list-table::
