@@ -35,9 +35,4 @@
 <text x="487" y="462" text-anchor="middle" font-size="17" font-weight="normal" fill="black">proximity</text>
 <path d="M900 385 V490" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
 <text x="933" y="462" text-anchor="middle" font-size="17" font-weight="normal" fill="black">move</text>
-<text x="355" y="571" text-anchor="middle" font-size="16" font-weight="normal" fill="black">Process</text>
-<path d="M399 557 H435 L429 574 H393 Z" fill="white" stroke="black"/>
-<text x="510" y="571" text-anchor="middle" font-size="16" font-weight="normal" fill="black">Thread</text>
-<path d="M551 557 H587 L581 574 H545 Z" fill="white" stroke="black" stroke-dasharray="4 3"/>
-<text x="800" y="571" text-anchor="middle" font-size="16" font-weight="normal" fill="black">Selected event-data connections</text>
 </g></svg>
