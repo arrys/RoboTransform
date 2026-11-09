@@ -55,3 +55,11 @@ the data input, nested action blocks, and completion signals. A note and the
 caption distinguish the conceptual action decomposition from the current
 single-thread implementation. The original geometry is retained rather than
 replaced with a reduced state graph.
+
+The Figure 9 legend was removed. Figure 12 was subsequently rebuilt from the
+original PNG's embedded diagrams.net model, retaining its actual icons. Its
+nine source and target rows share explicit centre coordinates, and the three
+rule brackets meet the source rows. State, action, and transition records are
+shown separately from architectural components. Machine-local variables are
+distinguished from AADL data components. The diagrams.net source is retained
+alongside the publication SVG.

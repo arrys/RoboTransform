@@ -50,6 +50,13 @@ def main() -> None:
         subprocess.run(['latexdiff', '--flatten', '--graphics-markup=both',
                         '--type=UNDERLINE', str(original / 'paper.tex'), str(revised / 'paper.tex')],
                        cwd=revised, stdout=diff, check=True)
+    # Old and new graphics share a float in the comparison. Allow a float page
+    # so a tall replacement does not hold all subsequent figures until the end.
+    comparison = revised / 'changes.tex'
+    marked = comparison.read_text(encoding='utf-8')
+    marked = marked.replace(r'\begin{figure*}[t]', r'\begin{figure*}[tp]')
+    marked = marked.replace(r'\begin{figure}[t]', r'\begin{figure}[tp]')
+    comparison.write_text(marked, encoding='utf-8')
     run(*latex, 'changes.tex', cwd=revised, log=args.work / 'changes-build.log')
     for build, name, output in [(original, 'paper', 'paper-original.pdf'),
                                 (revised, 'paper', 'paper-revised.pdf'),

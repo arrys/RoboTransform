@@ -178,7 +178,7 @@ An \textit{execution method annotation} is a property that defines the preferred
 \begin{figure*}[t] % 'htbp' controls the placement of the figure
     \centering
     \includegraphics[width=0.8\linewidth]{figures/transformation-rules.pdf}
-    \caption{High-level view of the RoboChart to AADL transformation}
+    \caption{High-level view of the RoboChart to AADL transformation. Architectural components and retained behaviour are distinguished in the intermediate representation}
     \label{fig:RoboChart2AADL} % Label for referencing the figure in the text
 \end{figure*}
 
@@ -202,7 +202,7 @@ transformation is described by %correspondence
 rules %between RoboChart and AADL,
 shown graphically in \cref{fig:RoboChart2AADL}. %By ensuring that each behavioural, structural, and timing construct in the source model is mapped to an AADL element with equivalent operational meaning, the \textit{RoboChart2AADL} transformation can be regarded as semantics preserving.
 
-A RoboChart module is mapped to an AADL system, its controllers to processes, and their state machines to threads, following the hierarchy rules shown in \cref{fig:RoboChart2AADL}. A robotic platform is represented by a system exposing its interfaces. Each thread retains a behavioural specification containing states, transitions, guards, and structured actions. Connections and events are translated into AADL connections and ports, while variables and their types are represented by data components. The following subsections explain these mappings.
+A RoboChart module is mapped to an AADL system, its controllers to processes, and their state machines to threads, following the hierarchy rules shown in \cref{fig:RoboChart2AADL}. A robotic platform is represented by a system exposing its interfaces. Each thread retains a behavioural specification containing states, transitions, guards, and structured actions. Connections and events are translated into AADL connections and ports. Machine-local variables remain in the behavioural specification, whereas controller variables and declared types are represented by data components. The state, action, and transition records in Fig.~\ref{fig:RoboChart2AADL} therefore describe retained behaviour, rather than additional architectural components or AADL modes. The following subsections explain these mappings.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection{Hierarchy rules}
@@ -233,7 +233,7 @@ In RoboChart, an event can trigger a transition or communicate between component
     % \item \textbf{Data port:} Handle data-based communication
     % \item \textbf{Event data port:} Handle both event signaling and data transmission
 %\end{itemize}
-Lastly, \textit{RoboChart variables} and \textit{types}, which capture the data manipulated within states and transitions, are directly mapped to \textit{AADL data components}
+Lastly, controller variables and declared types are represented by \textit{AADL data components}. Variables local to a state machine remain in the corresponding thread's behavioural specification.
 %The dataflow between components is represented through connections between AADL data ports, as previously described.
 
 \subsubsection{RoboChart to AADL:~example}

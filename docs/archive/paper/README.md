@@ -19,6 +19,12 @@ the original versions of edited sections; the SHA-256 manifest checks every
 remaining reference file before building the original. The revised directory
 contains replacement sections and editable SVG diagrams.
 
+Figure 12 also has an editable diagrams.net source. Its icons were recovered
+from the original PNG's embedded diagram. To regenerate the publication SVG,
+export that source to a cropped PDF with diagrams.net, then import the PDF
+with Inkscape's Poppler option and export plain SVG. This retains the native
+layout and avoids HTML text rendering differences in the LaTeX build.
+
 The build writes three PDFs to `output/pdf`: the original, the revision, and
 the revision with additions and deletions marked by latexdiff. Changed graphics
 are marked as well. Build files and logs are kept in `tmp/pdfs/paper-revision`.
