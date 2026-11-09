@@ -1,0 +1,4 @@
+include "expression_audit_attribute_dots.csp"
+expected = expression_audit_attribute_dots::mod0::output.out!5 -> (SKIP |~| STOP)
+model = expression_audit_attribute_dots::mod0::D__(0,((5)))
+assert expected [FD= model

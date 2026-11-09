@@ -1,0 +1,4 @@
+include "expression_audit_type_primitive.csp"
+expected = expression_audit_type_primitive::mod0::output.out!true -> (SKIP |~| STOP)
+model = expression_audit_type_primitive::mod0::D__(0,1)
+assert expected [FD= model

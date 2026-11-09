@@ -1,0 +1,116 @@
+process status: exit status: 0
+
+--- stdout ---
+jar:file:<ROBOTOOL_HOME>/plugins/circus.robocalc.robochart.textual_3.1.0.202506240935.jar!/lib/robochart
+Loaded: lib/robochart/relation_toolkit.rct
+Loaded: lib/robochart/core.rct
+Loaded: lib/robochart/function_toolkit.rct
+Loaded: lib/robochart/sequence_toolkit.rct
+Loaded: lib/robochart/set_toolkit.rct
+Loaded: <test-case-project>/cases/statements/record_nested/pass.rct
+0    INFO  ImportedNamesAdapter$WrappingScope - getElements should be called with a QualifiedName during linking.
+2    INFO  ImportedNamesAdapter$WrappingScope - getElements should be called with a QualifiedName during linking.
+Iterated compression status: true
+Assertions default compression status: false
+Generating [comp]: file:<test-case-project>/cases/statements/record_nested/pass.rct
+
+	Generating defs file statement_record_nested_pass_defs.csp
+	Completed generation defs file statement_record_nested_pass_defs.csp
+
+	Generating state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+	Completed generation of state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+
+	Generating controller definition statement_record_nested_pass_mod0_ctrl0
+	Completed generation of controller definition statement_record_nested_pass_mod0_ctrl0
+
+	Generating module statement_record_nested_pass_mod0
+	Completed generation module statement_record_nested_pass_mod0
+
+Iterated compression status: true
+Assertions default compression status: false
+Generating [comp]: file:<test-case-project>/cases/statements/record_nested/pass.rct
+
+	Generating defs file statement_record_nested_pass_defs.csp
+	Completed generation defs file statement_record_nested_pass_defs.csp
+
+	Generating state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+	Completed generation of state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+
+	Generating controller definition statement_record_nested_pass_mod0_ctrl0
+	Completed generation of controller definition statement_record_nested_pass_mod0_ctrl0
+
+	Generating module statement_record_nested_pass_mod0
+	Completed generation module statement_record_nested_pass_mod0
+
+Code generation finished.
+
+--- stderr ---
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+
+--- FDR stdout ---
+Welcome to FDR Version 4.2.7 copyright 2016 Oxford University Innovation Ltd. All Rights Reserved.
+License: Academic license for non-commercial use only
+expected [FD= model: Passed
+
+--- FDR stderr ---
+
+--- recheck with core_int {-6..10} ---
+process status: exit status: 0
+
+--- stdout ---
+jar:file:<ROBOTOOL_HOME>/plugins/circus.robocalc.robochart.textual_3.1.0.202506240935.jar!/lib/robochart
+Loaded: lib/robochart/relation_toolkit.rct
+Loaded: lib/robochart/core.rct
+Loaded: lib/robochart/function_toolkit.rct
+Loaded: lib/robochart/sequence_toolkit.rct
+Loaded: lib/robochart/set_toolkit.rct
+Loaded: <test-case-project>/cases/statements/record_nested/pass.rct
+0    INFO  ImportedNamesAdapter$WrappingScope - getElements should be called with a QualifiedName during linking.
+2    INFO  ImportedNamesAdapter$WrappingScope - getElements should be called with a QualifiedName during linking.
+Iterated compression status: true
+Assertions default compression status: false
+Generating [comp]: file:<test-case-project>/cases/statements/record_nested/pass.rct
+
+	Generating defs file statement_record_nested_pass_defs.csp
+	Completed generation defs file statement_record_nested_pass_defs.csp
+
+	Generating state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+	Completed generation of state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+
+	Generating controller definition statement_record_nested_pass_mod0_ctrl0
+	Completed generation of controller definition statement_record_nested_pass_mod0_ctrl0
+
+	Generating module statement_record_nested_pass_mod0
+	Completed generation module statement_record_nested_pass_mod0
+
+Iterated compression status: true
+Assertions default compression status: false
+Generating [comp]: file:<test-case-project>/cases/statements/record_nested/pass.rct
+
+	Generating defs file statement_record_nested_pass_defs.csp
+	Completed generation defs file statement_record_nested_pass_defs.csp
+
+	Generating state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+	Completed generation of state machine definition statement_record_nested_pass_mod0_ctrl0_stm0
+
+	Generating controller definition statement_record_nested_pass_mod0_ctrl0
+	Completed generation of controller definition statement_record_nested_pass_mod0_ctrl0
+
+	Generating module statement_record_nested_pass_mod0
+	Completed generation module statement_record_nested_pass_mod0
+
+Code generation finished.
+
+--- stderr ---
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+
+--- FDR stdout ---
+Welcome to FDR Version 4.2.7 copyright 2016 Oxford University Innovation Ltd. All Rights Reserved.
+License: Academic license for non-commercial use only
+expected [FD= model: Passed
+
+--- FDR stderr ---

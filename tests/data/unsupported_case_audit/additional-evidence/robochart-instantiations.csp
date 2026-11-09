@@ -1,0 +1,103 @@
+-- OPERATION BOUNDS
+
+-- MODULE CONSTANTS
+
+-- CONTROLLER CONSTANTS
+
+-- STATEMACHINE CONSTANTS
+
+-- OPERATION CONSTANTS
+
+-- BASIC TYPES
+-- generate nat not
+-- RoboTool bound: nametype core_nat = union({0..2},{calc_type_min(Union(
+-- RoboTool bound: 			{}))..calc_type_max(Union({}))})
+nametype core_nat = { 0..4}
+
+-- generate int not
+-- RoboTool bound: nametype core_int = union({ -2..2},{calc_type_min(Union(
+-- RoboTool bound: 			{}))..calc_type_max(Union({}))})
+nametype core_int = { -2..4}
+
+-- generate string
+nametype core_string = LSeq(Char,2)
+-- generate boolean
+nametype core_boolean = Bool
+-- generate real
+nametype core_real = union({ -2..2},{calc_type_min(Union(
+			{}))..calc_type_max(Union({}))}) 
+
+-- VECTOR TYPES AND OPERATIONS
+
+nametype matrix_int_2_2 = (core_int, core_int).(core_int, core_int)
+
+matrix_int_2_2_add((a11, a12).(a21, a22), (b11, b12).(b21, b22), T) =
+	(Plus(a11,b11,T), Plus(a12,b12,T)).(Plus(a21,b21,T), Plus(a22,b22,T))
+
+matrix_int_2_2_minus((a11, a12).(a21, a22), (b11, b12).(b21, b22), T) =
+	(Minus(a11,b11,T), Minus(a12,b12,T)).(Minus(a21,b21,T), Minus(a22,b22,T))
+
+matrix_int_2_2_mult(
+	(a11, a12).(a21, a22),
+	(b11, b12).(b21, b22), T
+) =
+	(Plus(Mult(a11,b11,T), Mult(a12,b21,T),T), Plus(Mult(a11,b12,T), Mult(a12,b22,T),T)).
+	(Plus(Mult(a21,b11,T), Mult(a22,b21,T),T), Plus(Mult(a21,b12,T), Mult(a22,b22,T),T))
+	
+matrix_int_2_2_vector_2_mult(
+					(a11, a12).(a21, a22),
+					(b1,b2), T
+				) = (
+					Plus(Mult(a11,b1,T), Mult(a12,b2,T),T),
+					Plus(Mult(a21,b1,T), Mult(a22,b2,T),T)
+				)
+	
+matrix_int_2_2_neg((a11, a12).(a21, a22), T) =
+					(-a11, -a12).(-a21, -a22)
+
+matrix_int_2_2_transpose((a11, a12).(a21, a22)) =
+		(a11, a12).(a21, a22)
+					
+-- THIS IS NOT IMPLEMENTED
+matrix_int_2_2_inverse((a11, a12).(a21, a22), T) =
+		(0, 0).(0, 0)
+		
+
+matrix_int_2_2_get((x__, _).(_, _),1,1) = x__
+matrix_int_2_2_get((_, x__).(_, _),1,2) = x__
+matrix_int_2_2_get((_, _).(x__, _),2,1) = x__
+matrix_int_2_2_get((_, _).(_, x__),2,2) = x__
+
+matrix_int_2_2_set((a11, a12).(a21, a22),value,1,1) =
+						(value, a12).(a21, a22)
+matrix_int_2_2_set((a11, a12).(a21, a22),value,1,2) =
+						(a11, value).(a21, a22)
+matrix_int_2_2_set((a11, a12).(a21, a22),value,2,1) =
+						(a11, a12).(value, a22)
+matrix_int_2_2_set((a11, a12).(a21, a22),value,2,2) =
+						(a11, a12).(a21, value)
+
+
+-- CLOCKS
+-- generate core_clock_type
+nametype core_clock_type = {0..10}
+
+-- BASIC FUNCTIONS			
+-- generate Plus
+Plus(e1,e2,T) = if member(e1+e2,T) then e1+e2 else e1
+
+-- generate Minus
+Minus(e1,e2,T) = if member(e1-e2,T) then e1-e2 else e1
+
+-- generate Mult
+Mult(e1,e2,T) = if member(e1*e2,T) then e1*e2 else e1
+
+-- generate Div
+Div(e1,e2,T) = if member(e1/e2,T) then e1/e2 else e1
+
+-- generate Modulus
+Modulus(e1,e2,T) = if member(e1%e2,T) then e1%e2 else e1
+
+-- generate Neg
+Neg(e1,T) = if member(-e1,T) then -e1 else e1
+

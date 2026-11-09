@@ -1,0 +1,8 @@
+id,status,category,reason/log
+audit/attribute_dots,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-5..8}; log=verification-logs/0001_expression_audit_attribute_dots.log"
+audit/boolean_lowercase,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..4}; log=verification-logs/0002_expression_audit_boolean_lowercase.log"
+audit/matrix_index_renamed,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-5..7}; log=verification-logs/0003_expression_audit_matrix_index_renamed.log"
+audit/postfix_parenthesized,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..4}; log=verification-logs/0004_expression_audit_postfix_parenthesized.log"
+audit/since_entry_renamed,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-5..8}; log=verification-logs/0005_expression_audit_since_entry_renamed.log"
+audit/transpose_renamed,translator_defect,fdr_mismatch,"FDR reported mismatch, expected pass; same verdict with core_int {-5..7}; log=verification-logs/0006_expression_audit_transpose_renamed.log"
+audit/type_primitive,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..4}; log=verification-logs/0009_expression_audit_type_primitive.log"

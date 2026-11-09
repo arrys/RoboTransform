@@ -1,0 +1,17 @@
+process status: exit status: 2
+
+--- stdout ---
+jar:file:<ROBOTOOL_HOME>/plugins/circus.robocalc.robochart.textual_3.1.0.202506240935.jar!/lib/robochart
+Loaded: lib/robochart/relation_toolkit.rct
+Loaded: lib/robochart/core.rct
+Loaded: lib/robochart/function_toolkit.rct
+Loaded: lib/robochart/sequence_toolkit.rct
+Loaded: lib/robochart/set_toolkit.rct
+Loaded: <test-case-project>/cases/expressions/audit/tuple_single_probe.rct
+
+--- stderr ---
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+ERROR:The feature 'values' of 'circus.robocalc.robochart.impl.TupleExpImpl@7a65c995{file:<test-case-project>/cases/expressions/audit/tuple_single_probe.rct#//@modules.0/@nodes.1/@machines.0/@transitions.0/@action/@communication/@value/@exp/@left}' with 1 values must have at least 2 values (file:<test-case-project>/cases/expressions/audit/tuple_single_probe.rct line : 18 column : 29)
+ERROR:The feature 'values' of 'circus.robocalc.robochart.impl.TupleExpImpl@3af10d0b{file:<test-case-project>/cases/expressions/audit/tuple_single_probe.rct#//@modules.0/@nodes.1/@machines.0/@transitions.0/@action/@communication/@value/@exp/@right}' with 1 values must have at least 2 values (file:<test-case-project>/cases/expressions/audit/tuple_single_probe.rct line : 18 column : 40)

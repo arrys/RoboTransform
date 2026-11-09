@@ -1,0 +1,4 @@
+include "expression_audit_boolean_lowercase.csp"
+expected = expression_audit_boolean_lowercase::mod0::output.out!true -> (SKIP |~| STOP)
+model = expression_audit_boolean_lowercase::mod0::D__(0)
+assert expected [FD= model
