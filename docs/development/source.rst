@@ -55,7 +55,7 @@ Expressions
 ``expressions/syntax.py`` parses expressions, ``compiler.py`` lowers them,
 ``evaluation.py`` provides interactive evaluation, and ``helpers.py`` contains
 the mathematical and collection operations copied into generated applications.
-See :doc:`expressions` for usage and semantics.
+See :doc:`/reference/expressions` for usage and semantics.
 
 Canonical imports
 -----------------

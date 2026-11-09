@@ -31,4 +31,4 @@ Open `public/index.html`. GitLab CI builds the documentation for branches,
 merge requests, and tags; the default branch publishes it to GitLab Pages.
 The site URL is available under **Deploy → Pages** in the GitLab project.
 
-For development setup and tests, see [Development](docs/install.rst).
+For development setup and tests, see [Development](docs/development/setup.rst).

@@ -1,10 +1,8 @@
 Two-Stage Architecture Plan
 ===========================
 
-
 Status
 ------
-
 
 This plan is complete. RoboTransform uses this two-stage pipeline:
 
@@ -21,7 +19,6 @@ the two-stage architecture.
 1. Define The AADL Boundary
 ---------------------------
 
-
 - Treat ``AADLPackage`` objects as the in-memory IR between stages.
 - Keep AADL text rendering for files, docs, and external tooling.
 - Ensure the AADL model contains enough information for code generation:
@@ -30,7 +27,6 @@ the two-stage architecture.
 
 2. Stage 1: RoboChart To AADL
 -----------------------------
-
 
 - Use ``generate_aadl_model`` for in-memory packages and ``generate_aadl_bundle``
   for all named outputs.
@@ -45,7 +41,6 @@ the two-stage architecture.
 
 3. Make The AADL Model Codegen-Ready
 ------------------------------------
-
 
 - Keep expanding ``src/robotransform/aadl/model.py`` as a real intermediate model, not
   only a renderer.
@@ -63,7 +58,6 @@ the two-stage architecture.
 
 4. Stage 2: AADL To Python
 --------------------------
-
 
 - Add Python code generation in a separate module.
 - Input: ``AADLPackage`` or ``list[AADLPackage]``.
@@ -86,7 +80,6 @@ runtime contract and standalone generator have been removed.
 6. Mapping To Python
 --------------------
 
-
 - AADL ``system`` -> Python system class.
 - AADL ``process`` -> Python process/controller class.
 - AADL ``thread`` + Behavior Annex -> native rpclpy node callbacks.
@@ -100,7 +93,6 @@ runtime contract and standalone generator have been removed.
 7. Public API
 -------------
 
-
 - ``generate_aadl_model(robochart_input) -> list[AADLPackage]``
 - ``generate_aadl_bundle(robochart_input) -> dict[str, str]``
 - ``generate_python_from_aadl(aadl_input) -> dict[str, str]``
@@ -113,7 +105,6 @@ The maintained composition wrapper is:
 8. Tests
 --------
 
-
 - Stage 1 tests should assert RoboChart produces the expected AADL architecture
   and Behavior Annex.
 - Stage 2 tests should construct small ``AADLPackage`` objects directly and
@@ -125,7 +116,6 @@ The maintained composition wrapper is:
 9. Migration Order
 ------------------
 
-
 - ``[x]`` Expose the in-memory AADL generation API.
 - ``[x]`` Stabilize the AADL model for code generation.
 - ``[x]`` Target the native rpclpy client contract.
@@ -134,7 +124,6 @@ The maintained composition wrapper is:
 
 10. Remaining Extensions
 ------------------------
-
 
 - Validate generated AADL with OSATE or Ocarina.
 - Extend coverage when the rpclpy client exposes additional scheduling APIs.

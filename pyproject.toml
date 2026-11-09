@@ -28,6 +28,7 @@ dependencies = [
 dev = [
     "ruff",
     "pytest",
+    "pyyaml",
     "coverage",
     "invoke",
     "vermin",
@@ -36,13 +37,7 @@ dev = [
 doc = [
     "sphinx",
     "sphinx-rtd-theme",
-    "sphinx-tabs",
-    "sphinx-toolbox",
-    "sphinxext-opengraph",
     "sphinx-notfound-page",
-    "sphinxcontrib-drawio",
-    "readthedocs-sphinx-search",
-    "myst-parser",
 ]
 
 [project.urls]

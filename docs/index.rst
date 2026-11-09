@@ -1,46 +1,44 @@
 RoboTransform
-#############
+=============
 
 RoboTransform translates RoboChart models through AADL into native rpclpy
-nodes. Start with the code-generation guide, then use the reference pages for
-architecture, supported behavior, and verification evidence.
+nodes. The guides show how to generate and run an application. The reference
+explains the model, the mapping, and the supported behavior.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
-   :name: sec-contents
+   :caption: Guides
 
-   simple
-   install
-   examples
-   rpclpy_backend
+   guides/quickstart
+   guides/examples
+   guides/rpclpy
 
 .. toctree::
    :maxdepth: 2
-   :caption: Transformation reference
+   :caption: Reference
 
-   design
-   conversion
-   source
-   mapping
-   statemachines
-   types
-   expressions
-   grammar
+   reference/pipeline
+   reference/design
+   reference/mapping
+   reference/states
+   reference/types
+   reference/expressions
+   reference/grammar
 
 .. toctree::
    :maxdepth: 1
-   :caption: Project status
+   :caption: Development
 
-   plan
-   todo
-   implemented
-   benchmark
+   development/setup
+   development/source
+   development/status
+   development/roadmap
+   development/benchmarks
 
 .. toctree::
    :maxdepth: 1
    :caption: Verification
 
-   expression_audit
-   testsuite_report
-   unsupported_case_audit
+   verification/expressions
+   verification/results
+   verification/unsupported

@@ -17,7 +17,7 @@ tests/*.aadl
 docs/_build/
 
 # Rendered presentations (the .typ sources are tracked)
-docs/static/documents/*.pdf
+docs/archive/documents/*.pdf
 
 # Generated model artifacts
 tests/fixtures/models/**/aadl-gen/

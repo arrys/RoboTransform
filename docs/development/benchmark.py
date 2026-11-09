@@ -107,7 +107,7 @@ def main() -> None:
     logging.getLogger("arklog").handlers.clear()
     logging.getLogger().addHandler(logging.NullHandler())
 
-    datapath = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "models"
+    datapath = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "models"
     out_dir: Path = args.out_dir
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     summary: dict = {"timestamp": timestamp, "datasets": {}}

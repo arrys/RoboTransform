@@ -1,7 +1,6 @@
 Code generation
 ===============
 
-
 RoboTransform uses AADL as the intermediate representation for code generation:
 
 .. code-block:: text
@@ -10,10 +9,8 @@ RoboTransform uses AADL as the intermediate representation for code generation:
                             |
                             +-------------> AADL text
 
-
 Step 1: RoboChart to AADL
 -------------------------
-
 
 The converter starts with a root RoboChart (``.rct``) file. It parses that file,
 loads referenced packages from sibling files, and normalizes the resulting
@@ -34,13 +31,12 @@ The main structural mappings are:
 generators. ``generate_aadl_bundle(model)`` renders ``.aadl`` files and includes
 the serialized model and traceability sidecars.
 
-See the :doc:`conversion pipeline <conversion>`, the complete
-:doc:`RoboChart-to-AADL mapping rules <mapping>`, and the explanation of
-:doc:`nested state-machine lowering <statemachines>` for more detail.
+See the :doc:`conversion pipeline </reference/pipeline>`, the complete
+:doc:`RoboChart-to-AADL mapping rules </reference/mapping>`, and the explanation of
+:doc:`nested state-machine lowering </reference/states>` for more detail.
 
 Step 2: AADL to Python code
 ---------------------------
-
 
 ``generate_python_from_aadl(aadl_packages)`` consumes the in-memory AADL model.
 It generates native ``rpclpy.node.Node`` subclasses, named knowledge classes,
@@ -62,18 +58,16 @@ function placeholders:
        PythonCodegenOptions(operation_placeholders=True),
    )
 
-
 Each editable method contains a marked ``<robotransform:operation ...>`` region
 and initially raises ``NotImplementedError``. Replace the statement inside that
 region with the application implementation.
 
-See :doc:`design and transformation coverage <design>` for the generated class
-structure and current semantic limitations, and :doc:`examples <examples>` for
+See :doc:`design and transformation coverage </reference/design>` for the generated class
+structure and current semantic limitations, and :doc:`examples </guides/examples>` for
 complete API usage.
 
 Running both steps
 ------------------
-
 
 ``generate_python(model)`` composes the two stages without writing and reparsing
 AADL text:
@@ -89,7 +83,6 @@ AADL text:
        Path("model.rct"),
        options=PythonCodegenOptions(operation_placeholders=True),
    )
-
 
 The returned ``dict[str, str]`` maps each output filename to its generated source.
 The caller chooses where to write those files. RoboTransform currently does not

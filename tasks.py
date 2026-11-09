@@ -49,7 +49,7 @@ def clean(_c):
 def minimum(c):
     """Check maintained Python sources without scanning reference checkouts."""
     with c.cd(str(PROJECT_ROOT)):
-        c.run("uvx vermin --no-parse-comments src tasks.py docs/bench.py docs/conf.py")
+        c.run("uvx vermin --no-parse-comments src tasks.py docs/development/benchmark.py docs/conf.py")
 
 
 @task

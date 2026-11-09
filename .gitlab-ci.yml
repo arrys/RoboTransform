@@ -88,7 +88,7 @@ typst:
     name: ghcr.io/typst/typst:latest
     entrypoint: [""]
   script:
-    - typst compile docs/static/documents/main.typ main.pdf
+    - typst compile docs/archive/documents/main.typ main.pdf
   artifacts:
     paths:
       - main.pdf
@@ -140,7 +140,7 @@ bench-run:
     - uv cache prune --ci
     - uv sync --locked --no-dev
     - mkdir -p bench_results
-    - uv run --locked --no-dev python docs/bench.py --runs 250 --out-dir bench_results --save-last --save-results
+    - uv run --locked --no-dev python docs/development/benchmark.py --runs 250 --out-dir bench_results --save-last --save-results
   artifacts:
     paths:
       - bench_results

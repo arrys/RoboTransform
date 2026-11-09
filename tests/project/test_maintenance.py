@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 import tasks
-from docs.bench import benchmark_function
+from docs.development.benchmark import benchmark_function
 from tests.paths import ROOT
 
 

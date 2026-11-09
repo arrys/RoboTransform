@@ -1,13 +1,13 @@
 Examples
-########
+========
 
 Generate these examples from the maintained test models rather than keeping
 copies of generated Python and runtime code in the documentation.
 
 Simple Controller
-=================
+-----------------
 
-.. literalinclude:: ../tests/fixtures/models/artificial/04_state_machine_basics.rct
+.. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
    :language: text
    :caption: A controller with ports, a variable, and guarded transitions
 
@@ -23,7 +23,7 @@ and run ``main.py``. Node modules live under ``nodes/``. Stage two can run after
 have been removed; this is checked by ``tests/project/test_pipeline.py``.
 
 Navigation
-==========
+----------
 
 The multi-file example at ``tests/fixtures/models/navigation/Navigation.rct`` exercises
 controllers, imported interfaces, messages, nested states, and operation calls:
@@ -38,4 +38,4 @@ command to regenerate. Region bodies are preserved by component and operation
 name. The readable ``.aadl`` projection and trace sidecars can be inspected beside
 the executable ``model.aadl.json`` intermediate model.
 
-The library equivalents are described in :doc:`conversion`.
+The library equivalents are described in :doc:`/reference/pipeline`.

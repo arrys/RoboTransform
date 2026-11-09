@@ -1,0 +1,28 @@
+/* Keep prose readable and let technical tables wrap on smaller screens. */
+.wy-nav-content {
+  max-width: 74rem;
+}
+
+.rst-content p,
+.rst-content li {
+  line-height: 1.65;
+}
+
+.rst-content h2,
+.rst-content h3 {
+  margin-top: 1.6rem;
+}
+
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.rst-content code.literal {
+  overflow-wrap: anywhere;
+}
+
+.rst-content pre {
+  overflow-x: auto;
+}

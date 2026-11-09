@@ -1,4 +1,4 @@
-"""Rule-by-rule translation audit of docs/static/models/robochart.xtext.
+"""Rule-by-rule translation audit of docs/reference/language/robochart.xtext.
 
 These are syntax/translation witnesses, not a proof of model-level semantics.
 """
@@ -53,7 +53,7 @@ TYPE_FORMS = ['int', 'pkg::T', 'Set(int)', 'Seq(int)', '?T', '(int)',
 
 @pytest.mark.parametrize('rule,source', [(rule, source) for rule, cases in RULE_CASES.items() for source in cases])
 def test_original_expression_rule_translates(rule, source):
-    grammar = (ROOT / 'docs/static/models/robochart.xtext').read_text()
+    grammar = (ROOT / 'docs/reference/language/robochart.xtext').read_text()
     assert rule + ':' in grammar or rule + ' returns ' in grammar
     code = compile_expression(source)
     compile(code, '<grammar witness>', 'eval')

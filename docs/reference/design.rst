@@ -1,5 +1,5 @@
 Design And Transformation Coverage
-##################################
+==================================
 
 RoboTransform uses AADL as the canonical intermediate representation between
 RoboChart parsing and executable code generation. The implemented pipeline is:
@@ -15,7 +15,7 @@ or as Python source. Python generation therefore consumes AADL, not RoboChart
 directly.
 
 Design Reasons
-==============
+--------------
 
 AADL is used as the boundary between modelling and code generation for several
 practical reasons.
@@ -52,7 +52,7 @@ Multiple targets from one model
   targets.
 
 Supported Transformations
-=========================
+-------------------------
 
 The following table describes the implemented transformation paths and their
 targets.
@@ -89,7 +89,7 @@ targets.
      - Not supported. Transformations are one-way.
 
 RoboChart To AADL Coverage
-==========================
+--------------------------
 
 The RoboChart-to-AADL stage is implemented in ``src/robotransform/frontend/convert.py``.
 It supports the following mappings.
@@ -170,7 +170,7 @@ It supports the following mappings.
      - Variables are structural subcomponents outside state-machine behaviour.
 
 Supported AADL Behavior Rendering
-=================================
+---------------------------------
 
 The Behavior Annex renderer translates common expressions and statements. When
 a construct cannot be rendered faithfully, it is emitted as a comment in the
@@ -217,7 +217,7 @@ generated AADL.
      - Preserved as ``-- action deadline: ...;``.
 
 Type Mapping
-============
+------------
 
 Primitive and referenced RoboChart types are mapped conservatively.
 
@@ -256,7 +256,7 @@ Primitive and referenced RoboChart types are mapped conservatively.
        fields yet.
 
 AADL To Python Coverage
-=======================
+-----------------------
 
 ``codegen.api.generate_python_from_aadl`` accepts the lossless AADL model or
 ``model.aadl.json`` and targets rpclpy exclusively. ``codegen/node.py`` compiles
@@ -271,7 +271,7 @@ queues, custom codecs, worker executor, or runtime graph resolver are deployed.
 Operations use application callbacks or preserved implementation regions.
 
 Python Target Limitations
-=========================
+-------------------------
 
 The inspected rpclpy client has no timer or periodic callback API. Waits, clocks,
 deadlines, and during actions are rejected at generation time. Knowledge uses

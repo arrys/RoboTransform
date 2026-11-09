@@ -1,5 +1,5 @@
 Mapping Rules
-#############
+=============
 
 RoboTransform translates RoboChart models to AADL in layers. RoboChart is built
 around timed state machines with CSP/tock-CSP semantics, mainly for robotic
@@ -13,7 +13,7 @@ State-machine behaviour is then emitted inside thread implementations with the
 AADL Behavior Annex.
 
 Current Implementation Status
-=============================
+-----------------------------
 
 The implementation in ``src/robotransform/frontend/convert.py`` follows the layered
 mapping below, with some semantic limitations.
@@ -22,17 +22,23 @@ mapping below, with some semantic limitations.
 - RoboChart modules become AADL ``system`` component types and implementations.
 - RoboChart controllers become AADL ``process`` component types and
   implementations.
+
 - RoboChart state machines become AADL ``thread`` component types and
   implementations.
+
 - RoboChart states, initial targets, final states, and junctions become Behavior
   Annex states in the thread implementation.
+
 - Transitions between RoboChart states become Behavior Annex transitions.
 - Transition triggers are rendered as dispatch guards on the corresponding
   event port.
+
 - RoboChart variables declared in a state machine become Behavior Annex local
   variables.
+
 - Transition assignments are rendered as Behavior Annex assignments where the
   parsed action shape is supported.
+
 - Entry and exit action text is inserted on incoming and outgoing transitions
   respectively as conservative comments when it cannot be rendered as Behavior
   Annex statements.
@@ -42,14 +48,16 @@ Limitations:
 - Complex expressions, communication actions, waits, clock resets, and timed
   action deadlines are preserved as comments when there is no direct Behavior
   Annex rendering yet.
+
 - RoboChart CSP/tock-CSP refusal and interaction semantics are not fully
   preserved by AADL Behavior Annex syntax.
+
 - Robotic platforms are still emitted conservatively as AADL ``system``
   components unless the source model gives enough information to classify them
   as ``device``, ``bus``, or ``data``.
 
 Core Mapping
-============
+------------
 
 .. list-table::
    :header-rows: 1
@@ -88,10 +96,10 @@ Core Mapping
      - AADL port connection
 
 Translation Layers
-==================
+------------------
 
 Architecture Layer
-------------------
+~~~~~~~~~~~~~~~~~~
 
 The architecture layer should establish the AADL component hierarchy before
 encoding behaviour.
@@ -113,7 +121,7 @@ encoding behaviour.
        modelled resource
 
 Communication Layer
--------------------
+~~~~~~~~~~~~~~~~~~~
 
 The communication layer maps RoboChart interfaces and controller connections to
 AADL features and connections.
@@ -136,7 +144,7 @@ AADL features and connections.
      - AADL ``connection`` between ports
 
 Behaviour Layer
----------------
+~~~~~~~~~~~~~~~
 
 The behaviour layer should preserve the shape of each RoboChart state machine
 inside the AADL thread that represents it.
@@ -167,7 +175,7 @@ inside the AADL thread that represents it.
      - Action inserted on outgoing transitions
 
 Example Target Translation
-==========================
+--------------------------
 
 Given a simple RoboChart state machine:
 
@@ -223,7 +231,7 @@ action and timing details may be rendered as comments when they cannot yet be
 translated safely.
 
 Timing Semantics
-================
+----------------
 
 Timing is the hardest part of the mapping. RoboChart has explicit timed
 semantics: deadlines, budgets, clocks, time since entering a state, and
@@ -236,57 +244,67 @@ The practical rule is:
 
 - Use AADL properties such as ``Period`` and ``Deadline`` when the RoboChart
   timing constraint is architectural or dispatch-related.
+
 - Use latency or execution-time properties when the timing constraint describes
   end-to-end flow or computation budget.
+
 - Use annex-level guards or generated variables only as an approximation for
   clock-like state-machine constraints.
+
 - Document any timing constraint that cannot be preserved exactly.
 
 Current Mapping Details
-=======================
+-----------------------
 
 Naming and Qualification
-------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 - Qualified names such as ``A::B::C`` are converted to AADL-friendly
   identifiers by using the last segment for local names and replacing
   unsupported characters with ``_``.
+
 - Connection names are derived from ``source_event`` and ``target_event`` to
   keep them deterministic.
 
 Ports and Connections
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 - Each RoboChart ``event`` becomes an AADL port on the owning component type.
   Typed events map to ``event data port <type>`` and untyped events map to
   ``event port``.
+
 - Connections are emitted in the owning implementation. Endpoints are rendered
   as ``component.port`` when the endpoint refers to a subcomponent; otherwise
   the port name is used directly.
+
 - Bidirectional connections are emitted with ``<->``. Asynchronous flags are
   currently ignored.
 
 States, Threads, and Transitions
---------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - Every state machine becomes a thread type and thread implementation.
 - Every state in a state machine becomes a Behavior Annex state in that thread
   implementation.
+
 - Junctions become intermediate Behavior Annex states.
 - Final nodes become final Behavior Annex states.
 - Nested states are flattened into scoped Behavior Annex states such as
   ``Parent__Child``.
+
 - Transitions between top-level and nested states become
   ``annex behavior_specification`` transitions. If a transition has a trigger
   event, it becomes an ``on dispatch`` guard.
+
 - Initial states are inferred from transitions that leave ``initial`` nodes. If
   no initial transition is found, the first state is marked initial.
 
 Types and Data
---------------
+~~~~~~~~~~~~~~
 
 - Record types declared in the RoboChart package are emitted as local AADL
   ``data`` component types.
+
 - Variables become ``data`` subcomponents. If the variable type is defined in
   the same package, the local data type name is used; otherwise the type is
   mapped to ``messages::`` or ``Base_Types`` according to
