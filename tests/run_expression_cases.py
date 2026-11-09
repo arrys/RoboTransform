@@ -8,7 +8,7 @@ def main():
     # Explicitly allow this bundle even when Python is run in isolated mode.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from expression_fixtures import run_expression
-    from runtime.expressions import _EXPRESSION_FUNCTIONS
+    from expression_helpers import _EXPRESSION_FUNCTIONS
 
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name('cases.json')
     rows = json.loads(path.read_text(encoding='utf-8'))

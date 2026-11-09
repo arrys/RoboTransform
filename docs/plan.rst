@@ -21,7 +21,8 @@ Development Plan
 -------------------------------------
 
 
-- Execute supported communication and timing behavior through the runtime.
+- Compile supported communication into native rpclpy event callbacks and knowledge
+  access. Reject timing constructs until the client provides scheduling support.
 - Keep Python generation based on AADL model objects, not direct RoboChart
   concepts.
 

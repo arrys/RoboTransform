@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import keyword
+from copy import deepcopy
 
 from .syntax import expression_to_python_ast as syntax_to_python_ast
 
@@ -72,7 +73,8 @@ def _fresh_name(tree, prefix):
 
 def expression_to_python_ast(source):
     """Lower parsed syntax to the same helper operations used by deployment."""
-    tree = _QuantifiedExpressions().visit(syntax_to_python_ast(source))
+    tree = ast.Expression(deepcopy(source)) if isinstance(source, ast.expr) else syntax_to_python_ast(source)
+    tree = _QuantifiedExpressions().visit(tree)
     return ast.fix_missing_locations(_RuntimeIndexing().visit(tree))
 
 
@@ -81,7 +83,7 @@ def expression_to_python_source(source) -> str:
     return ast.unparse(expression_to_python_ast(source))
 
 
-def compile_expression(source: str) -> str:
+def compile_expression(source: str | ast.expr) -> str:
     """Return a Python lambda accepting an explicit environment dictionary.
 
     Bindings are lexical, including nested lambdas and let expressions. Indexing
@@ -94,26 +96,16 @@ def compile_expression(source: str) -> str:
     return ast.unparse(ast.fix_missing_locations(_lambda([environment], body)))
 
 
-def compile_target(source: str) -> str:
-    """Return a setter lambda (machine, value) for a structural assignment target."""
+def parse_assignment_target(source: str) -> ast.Name | ast.Attribute | ast.Subscript:
+    """Return a writable target AST without referring to an execution engine."""
     node = syntax_to_python_ast(source).body
-    def operand(value):
-        lowered = _RuntimeIndexing().visit(_QuantifiedExpressions().visit(value))
-        environment = _fresh_name(lowered, '_env')
-        body = _Bindings(environment).visit(lowered)
-        return ast.unparse(ast.fix_missing_locations(_lambda([environment], body)))
-    if isinstance(node, ast.Name):
-        return f"lambda _ctx, _value: _ctx._set_variable({node.id!r}, _value)"
-    if isinstance(node, ast.Attribute):
-        receiver = operand(node.value)
-        return f"lambda _ctx, _value: _ctx._set_attribute(({receiver})(_ctx._expression_names()), {node.attr!r}, _value)"
-    if isinstance(node, ast.Subscript):
-        # Work from the source AST directly; unparsed Python tuples are not
-        # RoboChart intervals and must not be sent back through the parser.
-        receiver, index = operand(node.value), operand(node.slice)
-        return (f"lambda _ctx, _value: _ctx._set_item(({receiver})(_ctx._expression_names()), "
-                f"({index})(_ctx._expression_names()), _value)")
-    raise ValueError(f"Unsupported assignment target: {source!r}")
+    root = node
+    while isinstance(root, (ast.Attribute, ast.Subscript)):
+        root = root.value
+    if not isinstance(root, ast.Name):
+        raise ValueError(f"Unsupported assignment target: {source!r}")
+    return node
+
 
 class _QuantifiedExpressions(ast.NodeTransformer):
     """Retain typed declarations; domain enumeration is an evaluation concern."""

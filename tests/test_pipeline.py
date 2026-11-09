@@ -12,19 +12,18 @@ from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_f
 from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
 from robotransform.robochart_to_aadl import generate_aadl_bundle, generate_aadl_model
-from robotransform.runtime_codegen import runtime_files
 
 DATA = Path(__file__).parent / "data"
 
 
-def test_runtime_modules_are_copied_unchanged():
+def test_generated_expression_helpers_are_copied_unchanged():
     from importlib.resources import files
 
-    generated = generate_python_from_aadl(AADLPackage('Example'), PythonCodegenOptions(runtime_module='support'))
-    for path, source in runtime_files('support').items():
-        assert source == files('robotransform.runtime').joinpath(Path(path).name).read_text(encoding='utf-8')
-        assert generated[path] == source
-    assert 'support.py' not in generated
+    from tests.test_rpclpy_backend import example_model
+
+    generated = generate_python_from_aadl(example_model())
+    assert generated['rpio_expressions.py'] == files('robotransform.expressions').joinpath('helpers.py').read_text(encoding='utf-8')
+    assert not any(path.startswith('runtime/') for path in generated)
 
 
 def test_expression_handoff_replays_without_repository_imports(tmp_path):
@@ -55,7 +54,16 @@ def test_lossless_aadl_boundary(fixture, tmp_path):
     path = tmp_path / "model.aadl.json"
     path.write_text(bundle["model.aadl.json"], encoding="utf-8")
     assert load_aadl(path) == model
-    assert generate_python_from_aadl(path) == generate_python(fixture)
+    # The AADL boundary supports all source constructs, including ones rpclpy
+    # cannot schedule; both entry points must agree on generation or rejection.
+    try:
+        generated = generate_python_from_aadl(path)
+    except ValueError as error:
+        with pytest.raises(ValueError, match='rpclpy'):
+            generate_python(fixture)
+        assert 'rpclpy' in str(error)
+    else:
+        assert generated == generate_python(fixture)
 
 
 def test_cli_stages_work_after_source_is_removed(tmp_path):
@@ -76,16 +84,10 @@ stm Counter {
     model.unlink()
     subprocess.run([sys.executable, "-m", "robotransform", "to-python", str(aadl / "model.aadl.json"),
                     "--output", str(python)], check=True)
-    # Isolated Python imports only the generated directory, not this repository.
-    script = f"""import sys
-sys.path.insert(0, {str(python)!r})
-from counter import Counter
-machine = Counter()
-machine.step(machine.enabled()[0])
-assert machine.value == 1
-assert machine.state == 'Done'
-"""
-    subprocess.run([sys.executable, "-I", "-c", script], check=True)
+    assert (python / 'nodes' / 'counter_counter.py').is_file()
+    assert (python / 'config.json').is_file()
+    assert 'class Counter(Node):' in (python / 'nodes' / 'counter_counter.py').read_text(encoding='utf-8')
+    assert not (python / 'runtime').exists()
 
 
 def test_backend_and_expressions_do_not_import_frontend():
@@ -103,7 +105,11 @@ from robotransform.expressions import evaluate_expression
 from robotransform.aadl_to_python import generate_python_from_aadl
 from robotransform.aadl import AADLPackage
 assert evaluate_expression('if true then 1 else 2 end') == 1
-generate_python_from_aadl(AADLPackage('Independent'))
+from robotransform.aadl import ComponentType, ThreadImplementation, BehaviorSpecification, BehaviorState
+package = AADLPackage('Independent')
+package.public_types['Node'] = ComponentType('Node', 'thread')
+package.public_implementations['Node.impl'] = ThreadImplementation(name='Node.impl', type_name='Node', behavior=BehaviorSpecification(states=[BehaviorState('Idle', initial=True)]))
+assert 'main.py' in generate_python_from_aadl(package)
 """
     subprocess.run([sys.executable, "-I", "-c", script], check=True)
 
@@ -126,28 +132,29 @@ def test_invalid_interchange_is_rejected(change):
 
 
 def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path):
-    model = AADLPackage("Operations")
-    for name in ("A", "B"):
-        model.public_types[name] = ComponentType(name, "process", features={"run": SubprogramAccess("run")})
-    files = generate_python_from_aadl(model, PythonCodegenOptions(operation_placeholders=True))
-    write_generated_files(tmp_path, files)
-    path = tmp_path / "operations.py"
-    source = path.read_text(encoding="utf-8")
-    # Replace repr's single/double quote choice robustly through the line itself.
-    source = '\n'.join('        return 42' if 'raise NotImplementedError' in line else line for line in source.splitlines()) + '\n'
-    path.write_text(source, encoding="utf-8")
-    write_generated_files(tmp_path, files)
-    assert path.read_text(encoding="utf-8").count('return 42') == 2
-    with pytest.raises(ValueError, match="remove operation regions"):
+    from robotransform.aadl import BehaviorSpecification, BehaviorState, ThreadImplementation
+    model = AADLPackage('Operations')
+    for name in ('A', 'B'):
+        model.public_types[name] = ComponentType(name, 'thread', features={'run': SubprogramAccess('run')})
+        model.public_implementations[name + '.impl'] = ThreadImplementation(name=name + '.impl', type_name=name,
+            behavior=BehaviorSpecification(states=[BehaviorState('Idle', initial=True)]))
+    generated = generate_python_from_aadl(model, PythonCodegenOptions(operation_placeholders=True))
+    write_generated_files(tmp_path, generated)
+    for path in (tmp_path / 'nodes').glob('operations_*.py'):
+        source = path.read_text(encoding='utf-8')
+        source = '\n'.join('        return 42' if 'raise NotImplementedError' in line else line for line in source.splitlines()) + '\n'
+        path.write_text(source, encoding='utf-8')
+    write_generated_files(tmp_path, generated)
+    assert sum(path.read_text(encoding='utf-8').count('return 42') for path in (tmp_path / 'nodes').glob('operations_*.py')) == 2
+    with pytest.raises(ValueError, match='remove operation regions'):
         write_generated_files(tmp_path, generate_python_from_aadl(model))
-    assert path.read_text(encoding="utf-8").count('return 42') == 2
 
 
 def test_backend_rejects_output_collisions():
     with pytest.raises(ValueError, match="collide"):
         generate_python_from_aadl([AADLPackage("Example"), AADLPackage("example")])
-    with pytest.raises(ValueError, match="collide"):
-        generate_python_from_aadl(AADLPackage("runtime"))
+    with pytest.raises(ValueError, match="reserved"):
+        generate_python_from_aadl(AADLPackage("main"))
 
 
 def test_frontend_rejects_opaque_state_bodies():

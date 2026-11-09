@@ -1,7 +1,6 @@
 """Independent effects for the expanded statement oracle campaign."""
 import csv
 import json
-from pathlib import Path
 
 import pytest
 
@@ -26,6 +25,5 @@ def test_statement_export_records_real_translator_outputs(tmp_path):
         code, observation = observe(case)
         assert row['python'] == code
         assert json.loads(row['python_output']) == observation
-    baseline = Path(__file__).parent / 'data' / 'statement_oracle'
-    assert (tmp_path / 'statement_cases.csv').read_text(encoding='utf-8') == (
-        baseline / 'statement_cases.csv').read_text(encoding='utf-8')
+    # Earlier CSVs remain historical evidence for the removed standalone backend.
+    assert all('class Harness(Node):' in row['python'] for row in exported)

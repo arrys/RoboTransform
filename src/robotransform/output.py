@@ -1,4 +1,4 @@
-"""RPIO-inspired regeneration of component operation regions (no RPIO dependency)."""
+"""Write generated artifacts while preserving editable operation regions."""
 from __future__ import annotations
 
 import ast

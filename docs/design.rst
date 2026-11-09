@@ -70,12 +70,12 @@ targets.
        ``AADLPackage`` objects.
    * - RoboChart ``Package`` or ``Store``
      - AADL text
-     - Supported through ``generate_aadl``. Produces a supporting
+     - Supported through ``generate_aadl_bundle``. Produces a supporting
        ``messages`` package and logical AADL packages.
    * - AADL model objects
      - Python source
-     - Supported through ``generate_python_from_aadl``. Produces a runtime
-       module and one Python module per AADL package.
+     - Supported through ``generate_python_from_aadl``. Produces native rpclpy
+       nodes, data and knowledge classes, configuration, and a launcher.
    * - RoboChart ``Package`` or ``Store``
      - Python source
      - Supported as a composed pipeline:
@@ -258,69 +258,25 @@ Primitive and referenced RoboChart types are mapped conservatively.
 AADL To Python Coverage
 =======================
 
-The AADL-to-Python stage is implemented in ``src/robotransform/aadl_to_python.py``.
-It generates source strings from ``AADLPackage`` objects or their versioned
-``model.aadl.json`` interchange file. See :doc:`conversion` for the stage boundary.
+``aadl_to_python.generate_python_from_aadl`` accepts the lossless AADL model or
+``model.aadl.json`` and targets rpclpy exclusively. ``rpclpy_codegen.py`` compiles
+model instances into native ``Node`` classes, callback methods, named knowledge
+objects, concrete interface configuration, and a standard launcher.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 32 32 36
-
-   * - AADL input
-     - Python output
-     - Notes
-   * - AADL package
-     - Python module
-     - The filename is derived from the package name.
-   * - Runtime support
-     - ``runtime/``
-     - Contains ``EventPort``, ``EventDataPort``, ``Transition``,
-       ``ThreadStateMachine``, ``Process``, and ``System``.
-   * - ``data`` component type
-     - ``@dataclass``
-     - Generated as an empty dataclass shell.
-   * - ``system`` component type
-     - Class extending ``System``
-     - Initializes the base runtime class, known structural subcomponents, and
-       generated connection wiring.
-   * - ``process`` component type
-     - Class extending ``Process``
-     - Initializes ports, subprogram stubs, known structural subcomponents, and
-       generated connection wiring.
-   * - ``thread`` component type with Behavior Annex
-     - Class extending ``ThreadStateMachine``
-     - Initializes the current state and transition table.
-   * - AADL ``event port``
-     - ``EventPort`` field
-     - Created in ``__init__``.
-   * - AADL ``event data port``
-     - ``EventDataPort`` field
-     - Created in ``__init__``.
-   * - AADL subprogram access
-     - Python method stub
-     - Raises ``NotImplementedError``.
-   * - AADL subcomponent
-     - Python attribute
-     - Known non-data subcomponents are instantiated. Data or unresolved
-       subcomponents remain ``None``.
-   * - Behavior transition
-     - Runtime ``Transition`` object
-     - Preserves source, destination, structured guard specs, and structured
-       action specs.
+Data types become data classes. Systems and controllers determine instance scope
+and connections at generation time. Thread behavior becomes Python callbacks.
+Receive continuations return to the native listener and resume on a later event.
+Variables use the client's named object knowledge API; no bulk snapshots, private
+queues, custom codecs, worker executor, or runtime graph resolver are deployed.
+Operations use application callbacks or preserved implementation regions.
 
 Python Target Limitations
 =========================
 
-Generated Python is a runtime skeleton, not a full semantic execution of
-RoboChart.
-
-- Guards and actions are represented as structured runtime specs. Simple
-  assignment actions are executable; other action kinds are preserved for
-  inspection.
-- Transition selection is manual through ``ThreadStateMachine.enabled`` and
-  ``ThreadStateMachine.step``.
-- Data or unresolved subcomponents are declared as attributes but remain
-  ``None``.
-- AADL text is not parsed back into model objects for Python generation.
-- Timing, CSP/tock-CSP refusal semantics, and communication synchronization are
-  not executed by the generated runtime.
+The inspected rpclpy client has no timer or periodic callback API. Waits, clocks,
+deadlines, and during actions are rejected at generation time. Knowledge uses
+native latest-value semantics and events use asynchronous pub/sub; synchronous
+RoboChart rendezvous, FIFO delivery, durable messages, and multi-object atomic
+updates are not supplied by a substitute runtime. Unresolved architecture
+references are reported. AADL text is not parsed by stage two; use the versioned
+intermediate JSON model.

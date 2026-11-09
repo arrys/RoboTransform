@@ -5,11 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from robotransform.runtime import components
-
-from .action_fixtures import run_action
-from .export_actions import compile_statement
-
+from .native_statements import observe_statement
 
 with (Path(__file__).parent / 'data' / 'statement_cases.csv').open(newline='', encoding='utf-8') as stream:
     CASES = [row for row in csv.DictReader(stream)
@@ -30,9 +26,9 @@ def test_upstream_statement_observation(case):
             f"{index} = {step}; " + source.replace('{{index}}', index)
             for step in range(1, iteration['count'] + 1)
         ) or 'skip'
-    result = run_action(compile_statement(source), {'variables': json.loads(case['inputs'])}, components)
+    _, result = observe_statement(source, json.loads(case['inputs']))
     assert result['error'] is None
-    state = {name: result['variables'][name] for name in json.loads(case['observe'])}
+    state = {name: result['state'][name] for name in json.loads(case['observe'])}
     expected = json.loads(case['python_output'])['state']
     # Deliberately wrong observations are negative controls, not translator bugs.
     assert (state == expected) == (case['expected_status'] == 'pass')

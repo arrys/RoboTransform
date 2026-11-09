@@ -43,14 +43,11 @@ Step 2: AADL to Python code
 
 
 ``generate_python_from_aadl(aadl_packages)`` consumes the in-memory AADL model.
-It generates one Python module per AADL package plus ``runtime/``, which provides
-ports, component containers, transition tables, guards, actions, and state
-machine execution support.
-
-Generated AADL data components become Python data classes. Systems, processes,
-and threads become runtime component classes; their ports, subcomponents, and
-connections are initialized in their constructors. Behavior Annex states and
-transitions become executable state-machine specifications.
+It generates native ``rpclpy.node.Node`` subclasses, named knowledge classes,
+model data classes, ``config.json``, ``main.py``, and ``requirements.txt``.
+Architecture connections become concrete registrations in ``register_callbacks``;
+RPIO owns event delivery, object serialization, knowledge storage, and lifecycle.
+Control flow is compiled into callbacks, without a separate execution runtime.
 
 Operations normally delegate to callbacks supplied through the generated
 class's ``operations`` mapping. To generate editable methods instead, enable

@@ -1,96 +1,47 @@
 Implementation Summary
 ======================
 
+The maintained Python target generates native rpclpy nodes. The earlier custom
+execution runtime and alternative Python generators have been removed.
 
-- Added ``generate_python(rc_input)`` to run both conversion stages.
-- Exported ``generate_python`` from the package API.
-- Added an end-to-end test for a RoboChart fixture.
-- Added guard checks for conditions, dispatch events, and ``else`` transitions.
-- Added safe evaluation for literals, names, arithmetic, Boolean operators, and comparisons.
-- Added expression support to assignment actions.
-- Added execution for send, receive, and sync communication actions.
-- Added execution for operation calls and clock reset actions.
-- Added a clock interface for generated state machines.
-- Added a deterministic virtual clock as the default clock.
-- Added a monotonic clock for real-time use.
-- Added wait actions, elapsed clock expressions, and transition deadline checks.
-- Added default values for Behavior Annex variables in generated threads.
-- Added assignment support for object attributes and list items.
-- Added structured conditional actions to the AADL model.
-- Added execution for conditional action branches.
-- Added an end-to-end test that imports and runs generated Python files.
-- Added structured runtime actions to state entry and exit comments.
-- Added execution for actions inside state entry and exit comments.
-- Fixed arithmetic and unary operator rendering in behavior actions.
-- Added execution for plain event actions.
-- Fixed the parser so ``wait`` actions keep their duration.
-- Added runtime support for RoboChart conjunction and disjunction.
-- Added runtime support for RoboChart implication and equivalence.
-- Added runtime support for ``size``, ``head``, ``tail``, ``front``, and ``last``.
-- Added runtime support for ``mapSeq``, ``filter``, ``foldSeq``, and ``zipSeqs``.
-- Added runtime support for ``cat`` and ``^`` sequence concatenation.
-- Added runtime support for RoboChart sequence literals.
-- Added safe execution for RoboChart lambda expressions.
-- Added action deadline metadata to structured actions.
-- Added deterministic action deadline checks to the runtime.
-- Added structured ``during`` actions to Behavior Annex states.
-- Added explicit runtime execution for active ``during`` actions.
-- Added parameter metadata to AADL subprogram access features.
-- Added typed parameters and return types to generated operation stubs.
-- Added runtime type checks for event-data ports.
-- Added generated type bindings for primitive and local event data.
-- Added entry and exit action metadata to Behavior Annex states.
-- Added one-time execution for initial-state entry actions.
-- Separated component runtime source from generation code.
-- Added a small runtime renderer based on package resources.
-- Added nested initial-state resolution for composite destinations.
-- Added ancestor transition matching for active nested states.
-- Added child exit actions for transitions out of composite states.
-- Moved transition clock resets before destination entry actions.
-- Added an end-to-end test for nested state timing.
-- Cleared the repository-wide Ruff backlog for source and test files.
-- Added runtime support for set literals and inclusive set ranges.
-- Added runtime support for conditional expressions.
-- Added runtime support for ``let`` expressions.
-- Added runtime support for vector literals, matrix literals, and matrix transpose.
-- Added runtime support for square matrix inversion.
-- Added runtime support for open and closed interval expressions.
-- Added safe runtime construction for generated record types.
-- Added runtime support for tuple expressions.
-- Added normalized expressions to runtime operation-call arguments.
-- Added safe runtime support for ``abs`` and ``round``.
-- Added safe expression access to generated operation methods.
-- Added fallback splitting for combined dispatch guards.
-- Added combined dispatch support for plain string guards.
-- Added entry-time expressions for simple and nested states.
-- Added direct runtime execution for state entry and exit metadata.
-- Added finite-domain runtime support for ``forall``, ``exists``, and ``exists1``.
-- Added finite-domain runtime support for set comprehensions.
-- Added safe runtime type casts and type checks.
-- Added finite-domain runtime support for definite descriptions.
-- Added one-based RoboChart indexing for sequences and matrices.
-- Added Python generation and compilation tests for all screw and TurtleBot fixtures.
-- Added path and source-text support to the public conversion APIs.
-- Preserved modules that have the same name as a nested robotic platform.
-- Added cross-package imports and external subcomponent construction to Python generation.
-- Added category-safe component resolution for generated Python packages.
-- Ignored connections that use unresolved subcomponents.
-- Added runtime type bindings for imported AADL data components.
-- Resolved equal cross-package type names by their AADL category.
-- Preserved package qualifiers during cross-package type resolution.
-- Rejected ambiguous unqualified cross-package type references.
-- Added generated diagnostics for unresolved subcomponents and omitted connections.
-- Added structural mappings for compatible assignment, call, wait, and clock-reset actions.
-- Added a runtime error for unknown action forms.
-- Added deterministic aliases for equal class names from different packages.
-- Added callback injection for generated subprogram operations.
-- Added public missing-import reports and strict import validation.
-- Added end-to-end state-machine execution tests for screw and TurtleBot fixtures.
-- Added compatible conditional and null action mappings.
-- Added CLI options for Python output and strict import validation.
-- Marked the two-stage architecture plan as complete.
-- Added full conversion and execution coverage for the navigation use case.
-- Added support for comma-separated RoboChart variable declarations.
-- Resolved qualified imports by package name.
-- Parsed record constructors before general references.
-- Executed the navigation adaptation event and data-port cycle end to end.
+Transformation stages
+---------------------
+
+- ``robotransform.robochart_to_aadl.generate_aadl_bundle`` emits AADL text, a
+  portable ``model.aadl.json`` model, and source traces.
+- ``robotransform.aadl_to_python.generate_python_from_aadl`` generates Python
+  from that portable model without loading the RoboChart parser.
+- ``robotransform.pipeline.generate_python`` composes both stages.
+- The CLI exposes ``rt to-aadl`` and ``rt to-python``.
+- Import loading supports missing-import reports and strict validation.
+- Sequence, product, vector, and matrix metadata is retained in record fields,
+  variables, event payloads, and operation parameters across the JSON boundary.
+  The textual AADL representation still needs collection classifier improvements.
+
+Generated applications
+----------------------
+
+- Nodes use ``rpclpy.node.Node``, registered callbacks, ``publish_event``, and
+  the standard client lifecycle.
+- State status and exchanged data use named knowledge objects through
+  ``read_knowledge`` and ``write_knowledge``.
+- Connections are resolved during generation into event and knowledge bindings.
+- Supported transitions, guards, assignments, branches, operations, and entry
+  and exit actions compile into Python callback bodies.
+- Receive actions suspend and resume through callbacks with the client's
+  latest-value semantics.
+- Operation placeholders have editable regions preserved during regeneration.
+- Expression compilation includes inclusive ascending ranges and one-based
+  sequence and matrix indexing. Descending ranges produce an empty set.
+
+Current limits
+--------------
+
+Waits, clocks, deadlines, and ``during`` actions are rejected by the Python
+backend because the client has no scheduling API for them. AADL metadata for a
+construct does not imply executable Python support. Generated applications need
+rpclpy and Redis; they do not ship a separate RoboChart execution engine.
+
+The regression suite covers conversion, portable model round trips, expression
+and statement conformance, generated callbacks, and integration with the real
+rpclpy client and Redis when those dependencies are configured.

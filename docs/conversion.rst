@@ -61,17 +61,18 @@ Python Generation
 - ``src/robotransform/aadl_to_python.py`` consumes ``AADLPackage`` objects or a
   path to ``model.aadl.json`` and emits
   Python source strings.
-- ``generate_python_from_aadl`` returns one module per AADL package plus a
-  runtime module.
-- The Python target currently represents AADL systems, processes, threads,
-  data types, ports, subprogram access features, and Behavior Annex transition
-  tables.
+- ``generate_python_from_aadl`` returns native rpclpy nodes, named knowledge
+  objects, model data modules, configuration, a launcher, and requirements.
+- Architecture connections are resolved at generation time. RPIO handles
+  callbacks, event delivery, object serialization, knowledge storage, and lifecycle.
 - ``aadl_io.py`` owns the schema and rejects unknown versions, types, and fields.
-- ``expressions/syntax.py`` owns expression/action parsing and Python AST translation.
+- ``expressions/syntax.py`` owns expression parsing and Python AST translation.
+- Statements are parsed by ``robochart.tx`` and lowered by ``aadl_behavior.py``
+  into structured AADL actions. ``rpclpy_codegen.py`` compiles those actions into
+  native node callbacks; there is no separate action parser or helper runtime.
   ``expressions/compiler.py`` lowers expressions to Python callables, shared by
-  standalone evaluation and generation. These modules use only the standard library.
-  ``runtime_codegen.py`` copies the runtime package using ordinary relative imports;
-  deployed code contains no expression parser or AST interpreter.
+  evaluation and rpclpy generation. Shared mathematical helpers live in
+  ``expressions/helpers.py``. Deployed code contains no parser or execution engine.
 - Schema version 3 stores concrete action nodes: ``Assignment``, ``Send``,
   ``Receive``, ``CallOperation``, ``Wait``, ``ResetClock``, ``If``, ``Sequence``,
   and ``Skip``. Text, source, deadline, and state-action role are common metadata.
@@ -92,8 +93,8 @@ The reference under ``docs/rpio`` separates AADL model parsing, message generati
 and process/component generation, and preserves custom-code regions during
 regeneration. RoboTransform uses that workflow: typed AADL is the boundary, message
 classifiers are carried with the architecture, and ``output.write_generated_files``
-preserves named operation bodies per component. It does not copy or import RPIO's
-runtime, transport clients, deployment dependencies, or reference implementation.
+preserves named operation bodies per component. Generated code imports the
+installed rpclpy client; it does not vendor the reference implementation.
 
 Nested States
 =============

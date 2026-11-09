@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
-from robotransform.runtime.expressions import _EXPRESSION_FUNCTIONS
+from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
 
 from .compiler import compile_expression
 

@@ -3,11 +3,11 @@
 import argparse
 import csv
 import json
+from importlib.resources import files as package_files
 from pathlib import Path
 
 from robotransform.expressions import compile_expression
 from robotransform.output import write_generated_files
-from robotransform.runtime_codegen import runtime_files
 
 from .expression_cases import PRODUCTION_CASES
 from .expression_support import evaluate
@@ -44,7 +44,7 @@ def main():
         for row in comparisons:
             writer.writerow({k: json.dumps(v, sort_keys=True) if isinstance(v, (dict, list)) else v for k, v in row.items()})
     support = Path(__file__).parent
-    files = runtime_files()
+    files = {'expression_helpers.py': package_files('robotransform.expressions').joinpath('helpers.py').read_text(encoding='utf-8')}
     files['run_cases.py'] = (support / 'run_expression_cases.py').read_text(encoding='utf-8')
     files['expression_fixtures.py'] = (support / 'expression_fixtures.py').read_text(encoding='utf-8')
     write_generated_files(args.output, files)

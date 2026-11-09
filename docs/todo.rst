@@ -71,26 +71,17 @@ the two-stage architecture.
 - Generate:
 
   - Python classes from AADL systems, processes, and threads.
-  - Runtime state-machine structures from Behavior Annex states and
-    transitions.
-  - Port fields from AADL event and event-data ports.
+  - Native rpclpy callback code from Behavior Annex control flow.
+  - Named knowledge objects and framework event registrations.
   - Data classes from AADL data components.
   - Operation stubs from AADL subprogram access.
 
-5. Define A Small Python Runtime Contract
------------------------------------------
+5. Use The rpclpy Client Contract
+---------------------------------
 
-
-Introduce lightweight runtime primitives before generating complex code:
-
-- ``EventPort``
-- ``EventDataPort``
-- ``ThreadStateMachine``
-- ``Process``
-- ``System``
-
-Generated Python should target this runtime instead of embedding all logic
-inline.
+The Python target uses native ``rpclpy.node.Node`` callbacks, event publication,
+named knowledge objects, and standard lifecycle configuration. The former custom
+runtime contract and standalone generator have been removed.
 
 6. Mapping To Python
 --------------------
@@ -98,11 +89,11 @@ inline.
 
 - AADL ``system`` -> Python system class.
 - AADL ``process`` -> Python process/controller class.
-- AADL ``thread`` + Behavior Annex -> Python state-machine class.
+- AADL ``thread`` + Behavior Annex -> native rpclpy node callbacks.
 - Behavior Annex state -> string or enum state constant.
 - Behavior Annex transition -> transition rule.
-- AADL event port -> runtime event port field.
-- AADL event data port -> typed runtime event port field.
+- AADL event port -> rpclpy event registration.
+- AADL event data port -> named knowledge plus a framework notification.
 - AADL data -> Python dataclass.
 - AADL subprogram access -> Python method or stub.
 
@@ -111,10 +102,10 @@ inline.
 
 
 - ``generate_aadl_model(robochart_input) -> list[AADLPackage]``
-- ``generate_aadl(robochart_input) -> tuple[str, str]``
+- ``generate_aadl_bundle(robochart_input) -> dict[str, str]``
 - ``generate_python_from_aadl(aadl_input) -> dict[str, str]``
 
-Only add a convenience wrapper after both stages are stable:
+The maintained composition wrapper is:
 
 - ``generate_python(robochart_input)``, implemented as RoboChart -> AADL ->
   Python.
@@ -137,9 +128,8 @@ Only add a convenience wrapper after both stages are stable:
 
 - ``[x]`` Expose the in-memory AADL generation API.
 - ``[x]`` Stabilize the AADL model for code generation.
-- ``[x]`` Add Python runtime primitives.
-- ``[x]`` Implement AADL-to-Python generation for data, ports, and simple Behavior
-  Annex state machines.
+- ``[x]`` Target the native rpclpy client contract.
+- ``[x]`` Compile AADL data, interfaces, and behavior into native node callbacks.
 - ``[x]`` Extend action and expression generation incrementally.
 
 10. Remaining Extensions
@@ -147,6 +137,6 @@ Only add a convenience wrapper after both stages are stable:
 
 
 - Validate generated AADL with OSATE or Ocarina.
-- Improve dispatch and scheduling fidelity in the Python runtime.
+- Extend coverage when the rpclpy client exposes additional scheduling APIs.
 - Add structured code-generation diagnostics.
-- Add runtime support when a new RoboChart action or expression form appears.
+- Extend callback compilation and expression helpers for new source constructs.
