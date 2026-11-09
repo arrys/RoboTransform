@@ -99,7 +99,7 @@ def main() -> None:
         "--datasets",
         nargs="*",
         default=["turtlebot", "screw"],
-        help="Datasets under tests/data to benchmark (default: turtlebot screw)",
+        help="Datasets under tests/fixtures/models to benchmark (default: turtlebot screw)",
     )
     args = parser.parse_args()
 
@@ -107,7 +107,7 @@ def main() -> None:
     logging.getLogger("arklog").handlers.clear()
     logging.getLogger().addHandler(logging.NullHandler())
 
-    datapath = Path(__file__).resolve().parent.parent / "tests" / "data"
+    datapath = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "models"
     out_dir: Path = args.out_dir
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     summary: dict = {"timestamp": timestamp, "datasets": {}}

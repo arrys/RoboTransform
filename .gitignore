@@ -23,9 +23,9 @@ docs/_build/
 docs/static/documents/*.pdf
 
 # Generated model artifacts
-tests/data/**/aadl-gen/
+tests/fixtures/models/**/aadl-gen/
 # Legacy output from the removed DOT generator.
-tests/data/**/dot-gen/
+tests/fixtures/models/**/dot-gen/
 .coverage
 
 # Local WSL oracle installations, generated projects, and verification logs.

@@ -59,13 +59,14 @@ extra-index-url = [
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["build", "dist", ".venv"]
+extend-exclude = ["build", "dist", ".venv", "tests/evidence"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "C4", "SIM", "TID", "ARG", "RUF"]
 ignore = ["E501"] # Ignore line length
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["evidence", "fixtures"]
 markers = [
     "long: marks tests as long-running (deselect with '-m \"not long\"')"
 ]
