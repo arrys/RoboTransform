@@ -1,17 +1,19 @@
 Development
 ===========
 
-You should grab all the requirements first::
+Use Python 3.14 or newer and uv 0.13.7 or newer. Install the project and its
+declared development group::
 
-    uv venv
-    uv sync
-    uv pip install -r pyproject.toml --all-extras
+    uv sync --locked --group dev
 
-Don’t forget to run the tests after making changes::
+Run the maintained test suite::
 
-    uv run pytest tests
+    uv run --locked --group dev pytest tests
 
-You can also build the documentation::
+Build the documentation using the documentation dependency group::
 
-    uv run sphinx-build -b html ./docs public
+    uv run --locked --no-dev --group doc sphinx-build -b html ./docs public
 
+The generator itself needs the RoboChart frontend dependencies. Generated node
+applications use rpclpy and Redis; install their emitted ``requirements.txt``
+before launching ``main.py``.

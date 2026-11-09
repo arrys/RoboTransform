@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel", "uv_build"]
+requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [project]
@@ -26,12 +26,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "rys",
     "ruff",
     "pytest",
+    "coverage",
     "invoke",
     "vermin",
-    "restview",
     {include-group = "doc"},
 ]
 doc = [
@@ -53,13 +52,14 @@ source = "https://git.rys.app/phd/robosapiens/robotransform"
 rt = "robotransform.__main__:main"
 
 [tool.uv]
+required-version = ">=0.13.7"
 extra-index-url = [
     "https://pip:rys-pjFdlcM99S27SICUGY5WG286MQp1OmgH.01.0w0sp28zf@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2027-07-01
 ]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["build", "dist", ".venv", "./tasks.py"]
+extend-exclude = ["build", "dist", ".venv"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "C4", "SIM", "TID", "ARG", "RUF"]
 ignore = ["E501"] # Ignore line length

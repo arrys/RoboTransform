@@ -3,7 +3,7 @@ import json
 import logging
 import statistics
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Callable
 
@@ -36,6 +36,8 @@ def benchmark_function(
     function_to_benchmark: Callable[[], None], number_of_runs: int = 10
 ) -> dict:
     """Run the provided callable `number_of_runs` times and return a stats dict."""
+    if number_of_runs < 1:
+        raise ValueError("The number of benchmark runs must be positive.")
     execution_times_seconds: list[float] = []
 
     for _ in range(number_of_runs):
@@ -53,8 +55,8 @@ def benchmark_function(
     )
 
     sorted_times_seconds = sorted(execution_times_seconds)
-    first_quartile = statistics.quantiles(sorted_times_seconds, n=4)[0]
-    third_quartile = statistics.quantiles(sorted_times_seconds, n=4)[2]
+    quartiles = statistics.quantiles(sorted_times_seconds, n=4) if number_of_runs > 1 else [sorted_times_seconds[0]] * 3
+    first_quartile, third_quartile = quartiles[0], quartiles[2]
     interquartile_range = third_quartile - first_quartile
 
     lower_fence = first_quartile - 1.5 * interquartile_range
@@ -107,7 +109,7 @@ def main() -> None:
 
     datapath = Path(__file__).resolve().parent.parent / "tests" / "data"
     out_dir: Path = args.out_dir
-    timestamp = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     summary: dict = {"timestamp": timestamp, "datasets": {}}
 
     for dataset in args.datasets:

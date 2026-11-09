@@ -1,8 +1,10 @@
 import sys
+import tomllib
 from datetime import datetime
 from pathlib import Path
 
-sys.path.append(str(Path("..").resolve()))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 html_favicon = "static/images/docs-logo.svg"
 
@@ -10,7 +12,7 @@ project = "robotransform"
 ogp_site_name = project
 copyright = f"{datetime.now().year}"
 author = "Arkadiusz Ryś"
-release = "0.1.1"
+release = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
 extensions = [
     "notfound.extension",
@@ -32,7 +34,7 @@ source_suffix = {".rst": "restructuredtext"}
 source_encoding = "utf-8-sig"
 master_doc = "index"
 
-exclude_patterns = ["_build", "rpio/**", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "build", "rpio/**", "dti/**", "ignore/**", "paper/**", "Thumbs.db", ".DS_Store"]
 html_theme = "sphinx_rtd_theme"
 html_theme_options = {
     "logo_only": True,
