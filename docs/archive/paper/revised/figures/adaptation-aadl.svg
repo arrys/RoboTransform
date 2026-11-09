@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="435" viewBox="0 0 1250 435">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="black"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" font-size="20" fill="black" stroke="none">
+<rect x="8" y="8" width="1234" height="419" rx="25" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="625.0" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="black">Adaptation</text>
+<path d="M80 85 H245 L230 230 H65 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="155.0" y="113" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Monitor</text>
+<path d="M100 145 H225 L210 205 H85 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="155.0" y="173" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Monitor</text>
+<path d="M305 85 H470 L455 230 H290 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="380.0" y="113" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Analyse</text>
+<path d="M325 145 H450 L435 205 H310 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="380.0" y="173" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Analyse</text>
+<path d="M530 85 H695 L680 230 H515 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="605.0" y="113" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Plan</text>
+<path d="M550 145 H675 L660 205 H535 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="605.0" y="173" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Plan</text>
+<path d="M755 85 H920 L905 230 H740 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="830.0" y="113" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Legitimate</text>
+<path d="M775 145 H900 L885 205 H760 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="830.0" y="173" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Legitimate</text>
+<path d="M980 85 H1145 L1130 230 H965 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="1055.0" y="113" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Execute</text>
+<path d="M1000 145 H1125 L1110 205 H985 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="1055.0" y="173" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Execute</text>
+<path d="M530 290 H695 L680 400 H515 Z" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="605.0" y="318" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Knowledge</text>
+<path d="M550 330 H675 L660 385 H535 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="605.0" y="358" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Knowledge</text>
+<path d="M245 125 H290" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M470 125 H515" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M695 125 H740" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M920 125 H965" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1155 125 H1220" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M30 125 H65" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1055 85 V55 H380 V85" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M155 230 V365 H515" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M380 230 V320 H515" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M830 230 V320 H695" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1055 230 V365 H695" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M605 230 V290" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+</g></svg>

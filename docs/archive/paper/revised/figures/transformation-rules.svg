@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="790" height="535" viewBox="0 0 790 535">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="black"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" font-size="20" fill="black" stroke="none">
+<text x="405" y="28" text-anchor="middle" font-size="26" font-weight="bold" fill="black">RoboChart</text>
+<text x="685" y="28" text-anchor="middle" font-size="26" font-weight="bold" fill="#7aa5e7">AADL</text>
+<rect x="8" y="160" width="65" height="230" fill="#d5e8d4" stroke="#82b366"/>
+<text transform="translate(49 275) rotate(-90)" text-anchor="middle" font-style="italic" font-weight="bold">Transformation</text>
+<path d="M73 275 H100 V80 H122 M235 80 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="55" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="87" text-anchor="middle" font-size="20" font-weight="normal" fill="black">module / platform</text>
+<path d="M535 80 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 80 L580 72 V88 Z" fill="#82b366"/>
+<rect x="615" y="55" width="160" height="50" rx="25" fill="white" stroke="#7aa5e7" stroke-width="1.5"/>
+<text x="695.0" y="83" text-anchor="middle" font-size="20" font-weight="bold" fill="#7aa5e7"></text>
+<text x="695" y="87" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">system</text>
+<path d="M73 275 H100 V150 H122 M235 150 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="125" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="157" text-anchor="middle" font-size="20" font-weight="normal" fill="black">controller</text>
+<path d="M535 150 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 150 L580 142 V158 Z" fill="#82b366"/>
+<path d="M630 125 H775 L760 175 H615 Z" fill="white" stroke="#7aa5e7" stroke-width="1.5"/>
+<text x="695.0" y="153" text-anchor="middle" font-size="20" font-weight="normal" fill="#7aa5e7"></text>
+<text x="695" y="157" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">process</text>
+<path d="M73 275 H100 V220 H122 M235 220 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="195" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="227" text-anchor="middle" font-size="20" font-weight="normal" fill="black">state machine</text>
+<path d="M535 220 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 220 L580 212 V228 Z" fill="#82b366"/>
+<path d="M630 195 H775 L760 245 H615 Z" fill="white" stroke="#7aa5e7" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="695.0" y="223" text-anchor="middle" font-size="20" font-weight="normal" fill="#7aa5e7"></text>
+<text x="695" y="227" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">thread</text>
+<path d="M73 275 H100 V310 H122 M235 310 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="285" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="317" text-anchor="middle" font-size="20" font-weight="normal" fill="black">states / actions</text>
+<path d="M535 310 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 310 L580 302 V318 Z" fill="#82b366"/>
+<rect x="615" y="285" width="160" height="50" fill="white" stroke="#7aa5e7"/>
+<text x="695" y="317" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">behaviour</text>
+<path d="M73 275 H100 V390 H122 M235 390 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="365" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="397" text-anchor="middle" font-size="20" font-weight="normal" fill="black">connection / event</text>
+<path d="M535 390 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 390 L580 382 V398 Z" fill="#82b366"/>
+<rect x="615" y="365" width="160" height="50" fill="white" stroke="#7aa5e7"/>
+<text x="695" y="397" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">connection / port</text>
+<path d="M73 275 H100 V475 H122 M235 475 H275" fill="none" stroke="#82b366" stroke-width="1.4"/>
+<rect x="275" y="450" width="245" height="50" fill="white" stroke="black"/>
+<text x="397" y="482" text-anchor="middle" font-size="20" font-weight="normal" fill="black">variable / type</text>
+<path d="M535 475 H595" fill="none" stroke="#82b366" stroke-width="5"/>
+<path d="M595 475 L580 467 V483 Z" fill="#82b366"/>
+<rect x="615" y="450" width="160" height="50" fill="white" stroke="#7aa5e7"/>
+<text x="695" y="482" text-anchor="middle" font-size="18" font-weight="normal" fill="#5684c7">data</text>
+<rect x="122" y="80" width="113" height="70" fill="#d5e8d4" stroke="#82b366"/>
+<text x="178" y="111" text-anchor="middle" font-size="17" font-weight="bold" fill="black">Hierarchy</text>
+<text x="178" y="135" text-anchor="middle" font-size="17" font-weight="bold" fill="black">rules</text>
+<rect x="122" y="275" width="113" height="70" fill="#d5e8d4" stroke="#82b366"/>
+<text x="178" y="306" text-anchor="middle" font-size="17" font-weight="bold" fill="black">Behaviour</text>
+<text x="178" y="330" text-anchor="middle" font-size="17" font-weight="bold" fill="black">rules</text>
+<rect x="122" y="395" width="113" height="70" fill="#d5e8d4" stroke="#82b366"/>
+<text x="178" y="426" text-anchor="middle" font-size="17" font-weight="bold" fill="black">Connection</text>
+<text x="178" y="450" text-anchor="middle" font-size="17" font-weight="bold" fill="black">rules</text>
+</g></svg>

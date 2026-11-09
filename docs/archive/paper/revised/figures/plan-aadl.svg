@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="785" viewBox="0 0 1200 785">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="black"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" font-size="20" fill="black" stroke="none">
+<path d="M25 10 H1190 L1175 775 H10 Z" fill="white" stroke="black" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="600.0" y="38" text-anchor="middle" font-size="20" font-weight="normal" fill="black">Plan : behavioural specification</text>
+<path d="M68 100 H182 L200 123 L182 146 H68 L50 123 Z" fill="white" stroke="black"/>
+<text x="125.0" y="129" text-anchor="middle" font-size="19" font-weight="normal" fill="black">Initialise</text>
+<path d="M298 100 H442 L460 123 L442 146 H298 L280 123 Z" fill="white" stroke="black"/>
+<text x="370.0" y="129" text-anchor="middle" font-size="19" font-weight="normal" fill="black">WaitForSignal</text>
+<path d="M298 250 H442 L460 273 L442 296 H298 L280 273 Z" fill="white" stroke="black"/>
+<text x="370.0" y="279" text-anchor="middle" font-size="19" font-weight="normal" fill="black">Replan</text>
+<path d="M298 425 H442 L460 448 L442 471 H298 L280 448 Z" fill="white" stroke="black"/>
+<text x="370.0" y="454" text-anchor="middle" font-size="19" font-weight="normal" fill="black">WaitForVerification</text>
+<path d="M298 650 H442 L460 673 L442 696 H298 L280 673 Z" fill="white" stroke="black"/>
+<text x="370.0" y="679" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanMade</text>
+<circle cx="65" cy="65" r="5" fill="white" stroke="black"/>
+<path d="M70 65 H125 V100" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M200 123 H280" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M460 123 H550 V140 H625" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="510" y="103" text-anchor="middle" font-size="17" font-weight="normal" fill="black">requestPlan</text>
+<path d="M460 448 H550 V140" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="514" y="480" text-anchor="middle" font-size="17" font-weight="normal" fill="black">requestPlan</text>
+<path d="M370 425 V296" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="435" y="370" text-anchor="middle" font-size="17" font-weight="normal" fill="black">planRejected</text>
+<path d="M280 273 H235 V673 H280" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M370 650 V471" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="450" y="570" text-anchor="middle" font-size="17" font-weight="normal" fill="black">planningCompleted</text>
+<rect x="625" y="65" width="540" height="650" fill="none" stroke="black" stroke-dasharray="2 4"/>
+<text x="700" y="95" text-anchor="middle" font-size="19" font-weight="normal" fill="black">MakePlan</text>
+<path d="M768 120 H1062 L1080 143 L1062 166 H768 L750 143 Z" fill="white" stroke="black"/>
+<text x="915.0" y="149" text-anchor="middle" font-size="19" font-weight="normal" fill="black">CalculateRotations</text>
+<circle cx="830" cy="95" r="5" fill="white" stroke="black"/>
+<path d="M835 95 H915 V120" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M915 166 V190 H680 V620" fill="none" stroke="black"/>
+<path d="M753 220 H1067 L1085 243 L1067 266 H753 L735 243 Z" fill="white" stroke="black"/>
+<text x="910.0" y="249" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanEmptyRotation</text>
+<path d="M680 243 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 243 H1120 V690" fill="none" stroke="black"/>
+<path d="M753 295 H1067 L1085 318 L1067 341 H753 L735 318 Z" fill="white" stroke="black"/>
+<text x="910.0" y="324" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanPositiveRotation</text>
+<path d="M680 318 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 318 H1120 V690" fill="none" stroke="black"/>
+<path d="M753 370 H1067 L1085 393 L1067 416 H753 L735 393 Z" fill="white" stroke="black"/>
+<text x="910.0" y="399" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanNegativeRotation</text>
+<path d="M680 393 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 393 H1120 V690" fill="none" stroke="black"/>
+<path d="M753 445 H1067 L1085 468 L1067 491 H753 L735 468 Z" fill="white" stroke="black"/>
+<text x="910.0" y="474" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanFullRotation</text>
+<path d="M680 468 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 468 H1120 V690" fill="none" stroke="black"/>
+<path d="M753 520 H1067 L1085 543 L1067 566 H753 L735 543 Z" fill="white" stroke="black"/>
+<text x="910.0" y="549" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanPositiveFirstRotation</text>
+<path d="M680 543 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 543 H1120 V690" fill="none" stroke="black"/>
+<path d="M753 595 H1067 L1085 618 L1067 641 H753 L735 618 Z" fill="white" stroke="black"/>
+<text x="910.0" y="624" text-anchor="middle" font-size="19" font-weight="normal" fill="black">PlanNegativeFirstRotation</text>
+<path d="M680 618 H735" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+<path d="M1085 618 H1120 V690" fill="none" stroke="black"/>
+<circle cx="1120" cy="690" r="5" fill="white" stroke="black"/>
+<path d="M1120 715 V740 H495 V673 H460" fill="none" stroke="black" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="0" y="0" text-anchor="middle" font-size="17" font-weight="normal" fill="black"></text>
+</g></svg>

@@ -1,0 +1,277 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% General introduction to the robosapiensIO toolkit
+
+%The development and commissioning of trustworthy self-adaptive systems present unique challenges that stem from the complexity of enabling systems to dynamically and safely adapt their behaviour in response to unprecedented changes in their environment. These challenges include maintaining consistency across different development stages, presented in Section \ref{sec:development-approach}, ensuring trustworthiness of the running system and running the self-adaptive system on complex, often distributed, compute architectures to meet the diverse needs of the robotics applications.
+
+%To address these challenges,
+We have developed tooling to support our development workflow. First, we have extended RoboTool, the tool for RoboArch and RoboChart, to implement our extensions to RoboArch and automate translation to RoboChart of RoboArch models using our novel MAPLE-K pattern.
+Second, we have developed RoboSAPIENSIO~(RPIO), a Python-based toolkit that provides a structured and streamlined approach to building and running trustworthy self-adaptive robotics systems using the RoboSAPIENS Adaptive Platform (RAP).
+%on the RoboSAPIENS Adaptive Platform (RaP) software architecture.
+In this section, we first present our extensions to RoboTool~(\cref{sec:robotool}) and then describe
+ RPIO~(Section~\ref{sec:rpio}). %give an overview of the RoboSAPIENS Adaptive Platform in \cref{sec:rap} and discuss its client libraries, which allow end users to implement programs in the framework.
+
+% %Key features of the toolkit
+% The key aspects of the rpio toolkit are:
+
+% \begin{itemize}
+
+%     \item \textbf{Development consistency:} the rpio toolkit ensures consistency across the \textit{conceptual}, \textit{design}, and \textit{realization stages}, ensuring that the final system implementation faithfully reflects the original, formally verified, design.
+
+%     \item \textbf{Efficiency and modularity:} the rpio toolkit minimizes (human) errors and improves development efficiency by leveraging automated modular development and commissioning workflows.
+
+
+%     \item \textbf{Seamless trustworthy adaptivity:} With built-in support for the MAPLE-K loop, the rpio toolkit ensures that systems can dynamically and safely adapt to unprecedented changes in their environment.
+% \end{itemize}
+
+\subsection{RoboArch and RoboChart in RoboTool}
+\label{sec:robotool}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/MAPLEKLayerToStateMachinesAndConnections_impl2.png}
+    \caption{Implementation of \RC{MAPLEKLayerToStateMachinesAndConnections} (\cref{rule:maplek-machines})}
+    \label{fig:maplek-machines-impl}
+\end{figure*}
+
+
+RoboTool\footnote{\url{https://robostar.cs.york.ac.uk/robotool/}} provides a set of tools, implemented as Eclipse plugins, for working with the RoboStar notations, including RoboArch and RoboChart.
+% As part of our extensions to RoboArch, presented in \cref{sec:roboarch-maple-k}, we have extended the support for RoboArch in RoboTool to handle MAPLE-K layers.
+%
+The RoboArch language is built upon an Eclipse Modelling Framework~(EMF) metamodel, which we have partially presented in \cref{sec:roboarch-maple-k-metamodel}.
+We have extended that metamodel to include our new \RC{MAPLEK} pattern, and this enables the inclusion of MAPLE-K into the underlying RoboArch models.
+
+The textual language of RoboArch is  implemented on top of this metamodel using Xtext\footnote{\url{https://eclipse.dev/Xtext/}}.
+This produces an editor with support for syntax highlighting and checking of the well-formedness conditions as architecture specifications are written.
+In addition to extending the metamodel, we have extended the RoboArch Xtext grammar to support writing models with the \RC{MAPLEK} pattern in the textual format shown earlier in \cref{fig:maple-k-example}.
+
+% The translation of a RoboArch model to RoboChart is implemented using Epsilon~\cite{} to perform a model-to-model transformation, mapping from the elements of RoboArch's metamodel to corresponding RoboChart elements.
+% We have extended the rules already in place with the rules for our translation discussed in \cref{sec:robochart-maple-k-translation}, thus allowing automatic generation of RoboChart models from RoboArch models using the \RC{MAPLEK} pattern.
+
+The translation of a RoboArch model to RoboChart has been implemented using Epsilon\footnote{\url{https://eclipse.dev/epsilon/}} to perform a model-to-model transformation, using the rules from \cref{sec:robochart-maple-k-translation} to map from the elements of RoboArch's metamodel to corresponding RoboChart elements. We have extended the existing rules, thus allowing the automatic generation of full RoboChart models from RoboArch models using the \RC{MAPLEK} pattern.
+
+Epsilon transformations are specified using a domain-specific language, which supports the definition of a series of rules that transform a specified element of the source model to one or more elements of the target model. The rules can have guards restricting their application. Within the body of a rule, elements of the model can be created and modified, and operations can be called. The elements generated by other rules can also be obtained by invoking the rule for the element that has not already been translated. With this, we can implement our tool using Epsilon rules in direct correspondence with those in \cref{sec:robochart-maple-k-translation}.
+
+%The existing rules for RoboArch include a top-level rule that transforms a RoboArch \RC{System} to a RoboChart \RC{RCPackage}, which invokes operations that dispatch to pattern-specific translation rules for each layer to generate elements such as interfaces and state machines. The components in these rules are generated by operations that take the arguments specified in the translation rules. The implementation of the translation thus relies on a mixture of rules and operations. For example, our \cref{rule:maplek-interfaces} from Chapter~\ref{sec:robosapiens} is implemented as a rule transforming a \RC{Layer} to a set of \RC{Interface}s, whereas the rules for generating the component state machines are implemented as operations taking multiple arguments.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[scale=.3]%,width=\textwidth]
+    {figures/RoboArch2RoboChart_tool2.png}
+    \caption{RoboTool: the plug-in for converting RoboArch to RoboChart}
+    \label{fig:roboarch2robochart-tool}
+\end{figure*}
+
+\Cref{fig:maplek-machines-impl} shows, as an example, our implementation of \cref{rule:maplek-machines}.  %As said, there is a one-to-one correspondence between the rules presented in \cref{sec:roboarch} and the Epsilon implementation. In our example,
+There, we can see the implementation of the function defined in \cref{rule:maplek-machines}: $$\meta{MAPLEKLayerToStateMachinesAndConnections}$$
+The Epsilon rule in \Cref{fig:maplek-machines-impl} states that it transforms an instance of a RoboArch \RC{Layer} to sequences of RoboChart \RC{StateMachine}s, \RC{Connection}s and \RC{Import}s.
+This matches \cref{rule:maplek-machines}, which takes a \RC{Layer} and outputs sets of \RC{StateMachine}s and \RC{Connection}s.
+%The implementation outputs sequences rather than sets to ensure ordering is maintained, but this is a valid implementation of sets.
+The output of \texttt{Import}s is not required by \cref{rule:maplek-machines}, and is not necessary if the output of the RoboChart definitions in a single file is acceptable. For ease of use, however, RoboTool outputs different elements in different files, necessitating the addition of imports of those files.
+These imports do not affect the semantics of the RoboChart model generated by Epsilon.
+
+The Epsilon rule has a guard, requiring that the layer's \RC{pattern} is an instance of~(\RC{istypeOf}) \RC{MAPLEK}, corresponding to the $\meta{\mathbf{provided}}$ clause in \cref{rule:maplek-machines}. The Epsilon rule is not applied to layers that do not satisfy this guard as required.
+
+The core of the body of the Epsilon rule is a set of nested if-statements that initialise a variable \RC{result}; they match one-to-one the if-statements in \cref{rule:maplek-machines}. The difference is that we use a functional language to define rules, and our implementation is imperative: hence, the assignments. The body of the rule first declares \RC{result}, before the if-statements, and afterwards adds the \RC{machines}, \RC{connections}, and \RC{imports} in \RC{result} to the variables representing the result of the transformation. In our rules, these variables are not named.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/RaP_Components.jpg}
+    \caption{RoboSAPIENS Adaptive Platform Concept}
+    \label{fig:architecture-concept}
+\end{figure*}
+
+The functions invoked by \cref{rule:maplek-machines} are implemented as operations. They are called just like in by the \cref{rule:maplek-machines} definition, with the layer \RC{ammkl} as argument, but they return a value stored in \texttt{result}.
+%The operations return a tuple type, which in Epsilon have named fields, so at the end of the rule the individual fields are extracted and copied to the returned sequences.
+Use of operations, rather than additional Epsilon rules, simplifies the implementation and use of our functions when they take several arguments or return a tuple. This is not allowed by rules.  The language used to define rules and operations is otherwise basically the same, with the use of operations making it easier for us to maintain a  direct correspondence between RoboTool's implementation and the specification of our rules.
+
+To implement the rules creating RoboChart components, shown graphically, we make use of the metamodel for RoboChart to capture the specification. This involves creating an instance of the relevant metamodel element and then initialising its attributes with the values defined graphically. For example, to create a \RC{Transition}, we use first \texttt{var trans = new RoboChart!Transition;}, and then its start node is set using an assignment such as \texttt{trans.from = state1;}.
+Here, \texttt{state1} is a reference to an instance of a state, so the assignment is not copying it and if \texttt{state1} is added to the corresponding \texttt{StateMachine}~(which is required for the generated RoboChart model to be well-formed) all the references to it will be consistent.
+
+% A new \texttt{StateMachineDef} named \texttt{result} is created, which is returned as the result of the operation at the end, and its \texttt{name} component is set as specified in the rule.
+% The \texttt{interfaces} and \texttt{events} are  added to the \texttt{result}.
+% The \texttt{interfaces} are obtained using an operation \texttt{ref} operation, which obtains references to model elements that have already been created:~in this case, RoboChart interfaces used by the state machine.
+% The \texttt{events} are added by creating new events using an operation \texttt{CreateRCEvent}.
+% The \RC{adaptationCompleted} event is conditionally included based on the presence of the \RC{analyse} component. Therefore, it is constructed and added inside an \texttt{if} statement, although the variable recording it is declared outside, since it is referred to later.
+
+% After the events and interfaces have been added, the states and transitions are created.
+% The states are created as instances of \texttt{State}, although the initial junction is instead an instance of \texttt{Initial}.
+% Their names are set and they are added to the \texttt{nodes} of the \texttt{result}.
+% The transitions are instances of \texttt{Transition}, which have their \texttt{source} and \texttt{target} defined as references to the elements of \texttt{nodes}, using the variables in which those elements were stored.
+% We omit the remaining transitions for brevity.
+
+\cref{fig:roboarch2robochart-tool} shows a screenshot of the RoboChart generator available for use in Eclipse.
+It shows the \RC{Convert RoboArch to RoboChart} right-click context menu option for running the tool on a RoboArch file \texttt{screw-detection.rac}, along with directories generated from a previous run of the tool.
+Our new tool generates intermediate artifacts in the \RC{xmi-gen} directory, and the RoboChart model in the \RC{rct-gen} directory, which is open to show the RoboChart files produced.
+The \RC{csp-gen} and \RC{src-gen} files are also automatically produced by existing RoboChart plugins available in RoboTool, based on the RoboChart model our tool generates.
+
+% \subsection{The RoboSAPIENS Adaptive Platform}
+% \label{sec:rap}
+
+% The RoboSAPIENS Adaptive Platform (RaP) is a versatile framework designed to provide a generic solution for the development of trusted self-adaptive applications across various robotic domains. Core components are encapsulated into interchangeable modules, allowing developers to customize and extend the framework as needed. The software architecture is designed to work in single-robot and distributed multi-environment scenarios.
+
+% \begin{figure*}
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{figures/RaP_Components.jpg}
+%     \caption{RoboSAPIENS Adaptive Platform Concept}
+%     \label{fig:architecture-concept}
+% \end{figure*}
+
+% As illustrated in Figure \ref{fig:architecture-concept}, the architecture comprises five main components:
+
+% \begin{itemize}
+%     \item \textbf{Adaptation Manager} Orchestrates adaptation processes, event exchanges, and monitors MAPE-K components, storing data in the Knowledge Base for adaptive management.
+
+%     \item \textbf{Knowledge Manager} Manages interactions with the Knowledge Base components, enabling global knowledge sharing based on Redis.
+
+%     \item \textbf{Communication Manager} Handles data and event exchanges between components using custom (AADL-generated) messages, using the MQTT and Redis based backbone.
+
+%     \item \textbf{Logging and Tracking} Monitors and records events to ensure transparency and traceability during adaptation.
+
+%     \item \textbf{Trustworthiness Manager} Assesses the trustworthiness of adaptation mechanisms in real time, ensuring compliance with trust requirements and supporting custom checks.
+% \end{itemize}
+
+
+% % \subsection{Client Libraries for the RoboSAPIENS Adaptive Platform}
+% % \label{sec:rap-client-libraries}
+
+% % \begin{figure*}
+% %     \centering
+% %     \includegraphics[width=1\linewidth]{images/rpio-client-library-overview.png}
+% %     \caption{Client library overview}
+% %     \label{fig:client-library-overview}
+% % \end{figure*}
+
+% % Client libraries are the Application Programming Interfaces (APIs) that allow users to implement their (MAPLE) software components and integrate them into the RoboSAPIENS Adaptive Platform, in order to build adaptive system applications. Client libraries come in a variety of programming languages so that users may write their (MAPLE) software components in the language that is best-suited for their application. For example, you might prefer to write the legitimate component in Python, as it makes prototyping iterations faster, while for parts of your system that are concerned with efficiency, e.g. system monitoring and analysis, the components might be better implemented in C++. To increase consistency and reduce engineering and maintenance effort, we are currently working on a \textbf{two-layered client library architecture}, as shown in the middle part of Figure \ref{fig:client-library-overview}. At the foundation lies a common base API, \textbf{rpCL}, which will be implemented in Rust, which encapsu
+% lated the basic functionality for all RaP nodes, e.g., access shared knowledge, message-based inter- and intra-component communication and advanced monitoring and diagnostics. Then the higher-level client libraries, e.g., \textbf{rpclpy} and \textbf{rpclcpp}, adapt this functionality for the particularities of each language. This allows new functionalities to be available sooner in any language, strengthening the RoboSAPIENS ecosystem by ensuring that developers can interact with the RoboSAPIENS Adaptive Platform using their preferred tools, reducing integration overhead and improving usability across diverse environments. These client libraries are designed not only to provide idiomatic access to the RoboSAPIENS base API but also to generate code skeletons for developers. These skeletons act as structured templates that guide the developer in integrating with the RoboSAPIENS architecture.
+% %\newline
+
+\subsection{RoboSAPIENSIO Toolkit and RAP Framework Specification}
+\label{section:rpio}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/rpio_vscode_screenshot.png}
+    \caption{RPIO: the toolkit containing transformations code sets and client libraries}
+    \label{fig:rpio-tool}
+\end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/rpio-workflow.png}
+    \caption{RPIO transformation workflow from RoboChart models to deployable adaptive robots.}
+    \label{fig:rpio-workflow}
+\end{figure}
+
+RAP is a framework  providing a generic solution for the development of trusted self-adaptive applications across  robotic domains. Core components are encapsulated into interchangeable modules, allowing developers to customise and extend RAP. It supports distributed and heterogeneous deployments, where adaptive components may run across different computing nodes, communication middleware, and execution environments. RAP focuses on architectural consistency, separation of concerns, and traceability between design-time assumptions and runtime behaviour~\cite{Sahar2025RaP}.
+
+%This paragraph can be deleted if we don't need the details
+As illustrated in Fig.~\ref{fig:architecture-concept}~(across the bottom), RAP is structured around five core components that collectively support the operation and governance of the self-adaptive system. To ensure transparency and traceability, the Logging and Tracking component continuously records system events and adaptation actions.  The Knowledge Manager provides controlled access to local and global knowledge, enabling shared system state through a Redis-based infrastructure. The Adaptation Manager coordinates the overall adaptation process by orchestrating MAPLE-K components, managing event exchanges, and storing relevant data in the Knowledge Base. Communication between components is handled by the Communication Manager, which relies on custom AADL-generated message definitions and an MQTT- and Redis-based backbone to exchange data and events. Finally, the Trustworthiness Checker performs runtime assessment of adaptations, enforcing trust requirements and supporting customisable checks to ensure the reliability and dependability of the adaptive behaviour.
+
+The \textbf{RPIO Toolkit}\footnote{Available at \url{https://github.com/BertVanAcker/rpio}} is a python based software toolkit designed to support the engineering, analysis, and deployment of self-adaptive robotic systems. It provides a unified environment where formally specified models, architectural descriptions, and runtime adaptive components can be transformed and executed in both simulation and physical robot platforms. RPIO covers the full lifecycle of the MAPLE-K loop by offering standardised runtime libraries together with model-transformation workflows that preserve architectural structure from high-level specifications down to deployment artifacts. In this sense, RAP defines what an adaptive robotic system should look like at the architectural level, while RPIO provides a means to develop such a system by offering reusable libraries, transformations, and deployment support. Together, they enable a structured approach to building self-adaptive robotic systems that span modelling, implementation, and execution~\cite{Sahar2025rpio} as illustrated in Fig.~\ref{fig:process}.
+
+Within the RAP framework, the RPIO Toolkit provides lightweight client libraries that support the implementation of Monitor, Analyze, Plan, Execute, and Knowledge components using consistent abstractions. These libraries reduce development effort by offering standard communication interfaces such as ROS 2, MQTT, and Redis, along with a uniform mechanism for component initialisation and configuration. They also provide APIs for accessing and sharing runtime knowledge, as well as event-based coordination and message-handling mechanisms that support distributed adaptation cycles. %This allows MAPLE-K components to be devea toolkit that contains transformation code sets and client libraries}ectural constraints defined by RAP.
+
+% alcc: already said.
+%The RPIO toolkit provides an automated model-transformation pipeline that bridges formal robotics modeling languages and concrete software implementations by systematically transforming RoboChart behavioral models into AADL architectural representations and then into executable system artifacts. %The RoboChart-to-AADL transformation preserves behavioral semantics while enabling structural and timing analysis, communication-pattern validation, schedulability checks, and integration with existing AADL toolchains.
+
+Building on validated AADL models, RPIO automatically generates code skeletons for MAPLE-K components using its client libraries, along with configuration, packaging, and deployment artifacts for distributed execution across development machines, embedded devices, and robotic platforms. As illustrated in Figure \ref{fig:rpio-workflow}, the RPIO transformation workflow spans the full pipeline from RoboChart models to deployable self-adaptive robotic systems.
+
+The implementation of the RPIO Toolkit is consistent with the RoboChart to AADL transformation technique described in Section~\ref{sec:aadl}. The mapping of RoboChart modules and controllers to AADL systems and processes is reflected at runtime by RPIO’s component structure, where each generated MAPLE-K element is realized as a deployable software component with well-defined interfaces and execution contexts. Likewise, the separation between behavioural structure and execution semantics introduced by mapping RoboChart states to AADL modes and threads is preserved in RPIO through the clear distinction between component lifecycle management and executable behaviour logic.
+
+As a result of the RoboChart to AADL transformation, the handling of events, variables, and connections directly influences the communication abstractions provided by RPIO. Event-triggered transitions mapped to AADL mode transitions are realized at runtime through event-based coordination mechanisms, while data and event-data ports correspond to explicit message and data interfaces in the RPIO client libraries. As a result, the architectural and behavioural assumptions encoded in the transformation are not only preserved at the model level, but are also carried through to the executable system. This consistency ensures that systems generated and deployed using RPIO faithfully implement the semantics of the RoboChart models as interpreted by the AADL architectural representation, thereby maintaining traceability and correctness from formal specification to runtime execution.
+
+Fig.~\ref{fig:rpio-tool} illustrates how RPIO is used by developers within a coding environment. Fig.~\ref{fig:rpio-tool} shows how the RPIO client libraries can be imported into application code to support the development of individual system nodes. In addition, Fig.~\ref{fig:rpio-tool} highlights the transformation utilities provided by RPIO, which can be executed directly from the development environment. %Figure~\ref{fig:m2m-debug-output} is a screenshot of the model-to-model transformation tool debug output while performing dependency resolution and generation of the AADL message and logical structure.
+Running these transformations triggers a visual feedback window, as shown in Figure~\ref{fig:workflow-screenshot}, indicating the progress and successful completion of the transformation workflow.
+Documentation is available online\footnote{\textbf{RPIO documentation:} https://rpio.readthedocs.io/en/latest/}, including detailed \textit{tutorials}, \textit{practical examples}, and \textit{guidelines} to help developers effectively use RPIO.
+
+%Together, the RPIO toolkit and RAP offer a comprehensive, end-to-end solution for addressing the challenges of developing and commissioning trustworthy self-adaptive (robotics) systems. By ensuring consistency across development stages, automating critical processes, and providing a robust platform for adaptive behaviours, the RPIO toolkit empower developers to build efficient, reliable, and scalable robotics applications that meet the demands of complex and dynamic environments. Documentation of the RPIO toolkit is available online\footnote{\textbf{RPIO documentation:} https://rpio.readthedocs.io/en/latest/}, including detailed \textit{tutorials}, \textit{practical examples}, and \textit{guidelines} to help developers effectively use the rpio toolkit.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{workflow_screenshot.png}
+    \caption{Code generation workflow checklist}
+    \label{fig:workflow-screenshot}
+\end{figure}
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/mo2m-transformation-output.jpg}
+%     \caption{RoboChart to AADL transformation debug output}
+%     \label{fig:m2m-debug-output}
+% \end{figure}
+
+% The \textbf{RPIO Toolkit} is a python based software toolkit designed to support the engineering, analysis, and deployment of self-adaptive robotic systems. It provides a unified environment where formally specified models, architectural descriptions, and runtime adaptive components can be transformed and executed in both simulation and physical robot platforms. RPIO covers the full lifecycle of the MAPE-K loop by offering standardized runtime libraries together with model-transformation workflows that preserve architectural structure from high-level specifications down to deployment artifacts.
+
+
+% \subsubsection{Client Libraries for the RaP}
+
+% RPIO includes lightweight client libraries for implementing Monitor, Analysis, Plan, Execute, and Knowledge components using consistent abstractions. These libraries provide:
+% \begin{itemize}
+%     \item standard communication interfaces (ROS~2, MQTT, Redis),
+%     \item a uniform initialization and configuration mechanism,
+%     \item knowledge-access APIs for reading and writing shared runtime data,
+%     \item event-based coordination and message-handling for distributed adaptation cycles.
+% \end{itemize}
+
+% \subsubsection{Model-Transformation Packages}
+
+% A central capability of RPIO is its automated model-transformation pipeline, which connects formal robotics modeling languages with concrete software implementations.
+
+% \paragraph{RoboChart to AADL}
+% RPIO provides a transformation from RoboChart behavioral models to AADL architectural representations. This mapping enables structural and timing analysis, communication-pattern validation, schedulability checks, and integration with existing AADL tools. The transformation ensures that the behavioural semantics captured in RoboChart are reflected in the architectural AADL view.
+
+% \paragraph{AADL to Development and Deployment Artifacts}
+% A second transformation step maps validated AADL models to executable system artifacts. RPIO automatically generates:
+% \begin{itemize}
+%     \item code skeletons for MAPE-K components based on the RPIO client libraries,
+%     \item configuration and packaging files for distributed execution,
+%     \item deployment bundles targeting development machines, embedded devices, and robotic platforms.
+% \end{itemize}
+
+
+
+
+\label{sec:rpio}
+
+% TODO - Bert
+
+% parts of the former Section 8.3 below may be useful in this section
+
+% \subsection{Development \& deployment workflow}
+
+% Figure~\ref{fig:developmentdeployment} shows the RoboSAPIENS development and deployment process structured into four stages: \textbf{Concept}, \textbf{Design}, \textbf{Development}, and \textbf{Deployment}. Each stage comprises specific engineering activities that contribute to the overall goal of constructing trustworthy self-adaptive (robotics) systems. Transitioning from one stage to the other involves a set of automated transformations, either model-to-model (M2M) or model-to-code (M2C) transformations. This ensures a seamless transition from initial architectural concepts to final deployment of self-adaptive systems, emphasizing safety, trustworthiness, and traceability throughout the development and deployment life cycle.
+
+% \begin{figure}[H]
+% \centering
+%      \includegraphics[width=1.0\columnwidth]{figures/dev_deploy_process.png}
+%       \caption{RoboSAPIENS development and deployment process~\cite{11118755}}
+%        \label{fig:developmentdeployment}
+% \end{figure}
+
+
+% \subsubsection{Development and deployment stages}
+% The following stages are identified within the workflow:
+
+% \begin{itemize}
+%     \item \textbf{Concept stage:} The purpose of this stage is construct the conceptual definition MAPLE-K architecture and verify it using formal verification methods to ensure reliability and trustworthiness of the system model.
+
+%     \item \textbf{Design stage:} The purpose of this stage is to explicitly define both the logical and physical architecture of the MAPLE-K architecture while specifying the mapping of its phases to the corresponding deployment spaces.
+
+%     \item \textbf{Realization stage:} is a compositional stage comprising \textit{user-specific application development} and \textit{deployment}. The purpose of this stage is to implement the actual self-adaptive application and generate platform-specific runnable, e.g. a Docker container, ready to be deployed and executed.
+
+
+% \end{itemize}
+
+
+
+% \subsubsection{Involved transformations}
+% The following transformations are involved to transition between different stages of the workflow:
+
+% \begin{itemize}
+%     \item \textbf{Concept-to-design transformation:} The purpose of this transformation is to translate the output artifacts of the concept stage, \textit{RoboChart models} to input for the design stage, \textit{AADL models}. It focuses on capturing both the messages exchanged within the system and the logical architecture skeleton, ensuring that the design remains consistent with the conceptual behavior defined in RoboChart. This transformation is described in detail in Section \ref{sec:robochart-to-aadl}.
+
+%     \item \textbf{Design-to-Realization transformation:} The purpose of this transformation is to translate the \textit{set of AADL models}, output artifacts of the design stage, to a \textbf{standalone deployment package}, containing (i) application-specific software skeletons, (ii) custom messages for message-based communication, (iii) a configuration set for the RoboSAPIENS Adaptive Platform, and (iv) workflows to deploy and run the self-adaptive application onto the corresponding compute architecture.
+
+
+% \end{itemize}

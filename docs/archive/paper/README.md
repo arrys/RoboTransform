@@ -1,0 +1,28 @@
+# Journal paper revision
+
+This revision corrects the obstacle-avoidance AADL example, aligns the
+transformation diagrams with the implemented mapping, and preserves the journal presentation. The paper retains its journal class,
+section order, notation, and bibliography.
+
+## Build the three versions
+
+Run in WSL with Python 3, TeX Live, latexmk, latexdiff, and Inkscape:
+
+```console
+python3 docs/archive/paper/build.py
+```
+
+The build reads the reference sources in `docs/ignore/paper/src`. Those sources
+and their third-party figures remain local. The baseline directory preserves
+the original versions of edited sections; the SHA-256 manifest checks every
+remaining reference file before building the original. The revised directory
+contains replacement sections and editable SVG diagrams.
+
+The build writes three PDFs to `output/pdf`: the original, the revision, and
+the revision with additions and deletions marked by latexdiff. Changed graphics
+are marked as well. Build files and logs are kept in `tmp/pdfs/paper-revision`.
+
+The original retains its existing empty citation placeholders and stale section
+reference. The revision removes the placeholders and corrects the reference
+without inventing bibliographic references. Deleted placeholders can still
+produce citation warnings in the marked comparison.
