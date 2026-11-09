@@ -111,7 +111,7 @@ TypeLit: type=QualifiedName '::' literal=QualifiedName;
 EqualDelim: '<' (values+=PlusMinus[','])? '>';
 
 RefExp:
-  ref=NamedExpression | unknown=ID | unknown=QualifiedName
+  ref=NamedExpression | unknown=QualifiedName | unknown=ID
 ;
 
 RecordExp:

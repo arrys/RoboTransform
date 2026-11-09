@@ -196,7 +196,7 @@ def _package_to_aadl(
             return None
 
     def convert_event(ev: Event) -> Port:
-        data_type = resolve_type(ev.type) if getattr(ev, "type", None) else None
+        data_type = resolve_type_reference(ev.type) if getattr(ev, "type", None) else None
         port_category = "event_data" if data_type else "event"
         return Port(
             name=aadl_id(ev.name),
@@ -209,20 +209,20 @@ def _package_to_aadl(
         return Subcomponent(
             name=aadl_id(var.name),
             category="data",
-            component_type=resolve_type(var.type),
+            component_type=resolve_type_reference(var.type),
         )
 
     def convert_behavior_variable(var: Variable) -> BehaviorVariable:
         return BehaviorVariable(
             name=aadl_id(var.name),
-            data_type=resolve_type(var.type),
+            data_type=resolve_type_reference(var.type),
         )
 
     def convert_operation_feature(operation, direction: str = "provides") -> SubprogramAccess:
         wrapped = getattr(operation, "operation", operation)
         name = getattr(wrapped, "name", "operation")
         parameters = [
-            SubprogramParameter(name=aadl_id(parameter.name), data_type=resolve_type(parameter.type))
+            SubprogramParameter(name=aadl_id(parameter.name), data_type=resolve_type_reference(parameter.type))
             for parameter in getattr(wrapped, "parameters", []) or []
         ]
         return SubprogramAccess(name=aadl_id(name), direction=direction, parameters=parameters)
@@ -453,9 +453,9 @@ def _package_to_aadl(
             behavior.initial_state = initial_leaf(root_initial_targets[0])
         for var in getattr(sm, "variables", []):
             behavior_variable = convert_behavior_variable(var)
-            classifier = behavior_variable.data_type.split("::")[-1]
+            classifier = str(behavior_variable.data_type).split("::")[-1]
             feature_names = {name.lower() for name in thread_type.features}
-            if classifier.lower() in feature_names:
+            if isinstance(behavior_variable.data_type, str) and classifier.lower() in feature_names:
                 alias = aadl_id(f"{type_name}_{classifier}")
                 register_type(ComponentType(
                     name=alias,

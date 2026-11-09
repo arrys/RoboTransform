@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from robotransform.aadl import AADLPackage, ComponentType, Port
+from robotransform.aadl import AADLPackage, ComponentType, Port, SubprogramAccess, TypeReference
 
 
 def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
@@ -33,27 +33,40 @@ def collect_message_types(packages: list[AADLPackage]) -> set[str]:
     names: set[str] = set()
     for package in packages:
         for component_type in package.public_types.values():
+            for data_field in component_type.data_fields:
+                names.update(_message_type_names(data_field.data_type))
             for feature in component_type.features.values():
                 if isinstance(feature, Port):
-                    msg_name = message_type_name(feature.data_type)
-                    if msg_name:
-                        names.add(msg_name)
+                    names.update(_message_type_names(feature.data_type))
+                elif isinstance(feature, SubprogramAccess):
+                    for parameter in feature.parameters:
+                        names.update(_message_type_names(parameter.data_type))
         for implementation in package.public_implementations.values():
             if implementation.behavior:
                 for variable in implementation.behavior.variables:
-                    msg_name = message_type_name(variable.data_type)
-                    if msg_name:
-                        names.add(msg_name)
+                    names.update(_message_type_names(variable.data_type))
             for subcomponent in implementation.subcomponents.values():
                 if subcomponent.category != "data":
                     continue
-                msg_name = message_type_name(subcomponent.component_type)
-                if msg_name:
-                    names.add(msg_name)
+                names.update(_message_type_names(subcomponent.component_type))
     return names
 
 
-def message_type_name(type_ref: str | None) -> str | None:
+def _message_type_names(type_ref: TypeReference | str | None) -> set[str]:
+    """Collect classifiers from every element of a structured type reference."""
+    names = set()
+    if isinstance(type_ref, TypeReference):
+        for element in [type_ref.element_type, *type_ref.element_types]:
+            names.update(_message_type_names(element))
+    name = message_type_name(type_ref)
+    if name:
+        names.add(name)
+    return names
+
+
+def message_type_name(type_ref: TypeReference | str | None) -> str | None:
+    if isinstance(type_ref, TypeReference):
+        type_ref = str(type_ref)
     if not type_ref or "::" not in type_ref:
         return None
     package_name, name = type_ref.split("::", 1)

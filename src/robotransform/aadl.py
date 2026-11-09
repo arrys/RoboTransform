@@ -31,7 +31,7 @@ class Port:
     name: str
     direction: FeatureDirection
     port_category: PortCategory = "data"
-    data_type: Optional[str] = None
+    data_type: Optional[Union["TypeReference", str]] = None
 
     def to_aadl(self, indent: str = "") -> str:
         port_type = "data port"
@@ -95,7 +95,7 @@ class DataField:
 class Subcomponent:
     name: str
     category: ComponentCategory
-    component_type: str
+    component_type: Union[TypeReference, str]
     component_implementation: Optional[str] = None
 
     def to_aadl(self, indent: str = "") -> str:
@@ -272,7 +272,7 @@ def _render_action(action: Action) -> str:
 @dataclass
 class BehaviorVariable:
     name: str
-    data_type: str
+    data_type: Union[TypeReference, str]
 
     def to_aadl(self, indent: str = "") -> str:
         return f"{indent}{self.name}: {self.data_type};"

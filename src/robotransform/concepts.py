@@ -510,9 +510,6 @@ class FunctionType:
     source: ProductType
     parent: Any
     target: Optional[FunctionType]
-    # added by processor
-    source_chain: list = field(default_factory=list)
-    final_target: Any = None
 
     def __repr__(self):
         if self.target:
@@ -524,6 +521,9 @@ class FunctionType:
 class SetType:
     domain: Type
     parent: Any
+
+    def __repr__(self):
+        return f"Set({self.domain})"
 
 
 @dataclass
@@ -568,7 +568,6 @@ class VectorType:
 @dataclass
 class ProductType:
     types: List[Union[VectorType, TypeRef]]
-    flat_types: List[VectorType] = field(default_factory=list)
     parent: Any = None
 
     def __repr__(self):

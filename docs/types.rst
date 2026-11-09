@@ -202,19 +202,14 @@ The parser accepts these expression forms:
      - ``(real * real)``
 
 
-Processor Metadata
-------------------
+Structured Type Nodes
+---------------------
 
 
-After parsing, processors add convenience metadata:
-
-- ``FunctionType.source_chain`` and ``FunctionType.final_target`` flatten chained
-  function types such as ``A -> B -> C``.
-- ``ProductType.flat_types`` stores the product elements from ``A * B * C``.
-- ``VectorType.flattened`` stores the base type for vector, matrix, or plain
-  reference sources.
-
-The original parsed tree is still retained.
+The converter reads the parsed type tree directly. Function types retain their
+``source`` and ``target``, product types retain ``types``, and vector and matrix
+definitions retain their base types and dimensions. No flattened copies are
+maintained by parser processors.
 
 AADL Lowering
 -------------

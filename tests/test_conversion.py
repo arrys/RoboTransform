@@ -265,6 +265,62 @@ def test_generate_aadl_model_preserves_sequence_type_metadata():
     assert commands.to_aadl("    ") == "    commands: provides data access Direction;"
 
 
+def test_collection_types_survive_outside_record_fields_and_json_round_trip():
+    from robotransform.aadl import SubprogramAccess, TypeReference
+    from robotransform.aadl_io import dumps_aadl, loads_aadl
+    from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
+
+    packages = generate_aadl_model("""package Collections
+      interface Samples {
+        event samples : Seq(real)
+        consume(values : Seq(real)) [terminates]
+      }
+      stm Collector {
+        uses Samples
+        var values : Seq(real)
+        var pair : int * boolean
+        var matrixValues : matrix(real, 2, 3)
+        initial i0
+        state Idle {}
+        transition start { from i0 to Idle }
+      }
+    """)
+    restored = loads_aadl(dumps_aadl(packages))
+    assert restored == packages
+    package = next(item for item in restored if item.name == 'Collections')
+    thread = package.public_types['Collector']
+    payload = thread.features['samples'].data_type
+    assert isinstance(payload, TypeReference)
+    assert payload.collection_kind == 'sequence'
+    operation = thread.features['consume']
+    assert isinstance(operation, SubprogramAccess)
+    assert operation.parameters[0].data_type == payload
+    implementation = next(item for item in package.public_implementations.values() if item.behavior)
+    variables = {item.name: item.data_type for item in implementation.behavior.variables}
+    assert variables['values'] == payload
+    assert variables['pair'].collection_kind == 'product'
+    assert variables['pair'].element_types == ['Base_Types::Integer', 'Base_Types::Boolean']
+    assert variables['matrixValues'].dimensions == [2, 3]
+    generated = generate_python_from_aadl(restored, PythonCodegenOptions(operation_placeholders=True))
+    for name, source in generated.items():
+        if name.endswith('.py'):
+            compile(source, name, 'exec')
+
+
+def test_controller_data_preserves_sequence_type_in_json():
+    from robotransform.aadl_io import dumps_aadl, loads_aadl
+
+    packages = generate_aadl_model('''package Collections
+      controller Storage { var stored : Seq(real) }
+    ''')
+    restored = loads_aadl(dumps_aadl(packages))
+    stored = [item for package in restored for impl in package.public_implementations.values()
+              for item in impl.subcomponents.values() if item.name == 'stored']
+    assert len(stored) == 1
+    assert stored[0].component_type.collection_kind == 'sequence'
+    assert stored[0].component_type.element_type == 'Base_Types::Float'
+
+
 def test_generate_aadl_model_preserves_product_type_metadata():
     package = parse_robochart(
         """
