@@ -41,3 +41,17 @@ All pages were rendered for review. Figure 9, the updated mapping and adaptation
 figures, the Plan behaviour, and the testing table were also inspected at a
 higher resolution. Additions appear in blue with underlining; deletions appear
 in red with strikeout. Replaced graphics are marked in the comparison.
+
+## Diagram corrections
+
+Figure 12 retains the original visual vocabulary: component icons, compartmented
+source boxes, green rule groups and arrows, and blue AADL symbols. Each group
+uses a single branch bracket. The source, transformation, and target arrows
+share the same row coordinates.
+
+Figure 15 preserves every path and symbol reference from the original vector
+PDF. This restores both views, the six guarded planning branches, event ports,
+the data input, nested action blocks, and completion signals. A note and the
+caption distinguish the conceptual action decomposition from the current
+single-thread implementation. The original geometry is retained rather than
+replaced with a reduced state graph.
