@@ -1,7 +1,8 @@
 # Journal paper revision
 
 This revision corrects the obstacle-avoidance AADL example, aligns the
-transformation diagrams with the implemented mapping, and preserves the journal presentation. The paper retains its journal class,
+transformation diagrams with the implemented mapping, and adds testing after
+the transformation descriptions. The paper retains its journal class,
 section order, notation, and bibliography.
 
 ## Build the three versions
@@ -26,3 +27,11 @@ The original retains its existing empty citation placeholders and stale section
 reference. The revision removes the placeholders and corrects the reference
 without inventing bibliographic references. Deleted placeholders can still
 produce citation warnings in the marked comparison.
+
+## Scope of the evidence
+
+The 626-case FDR campaign is historical evidence from 26 October 2026, rather
+than a fresh verification of the current node-based generator. Its table
+separates completed checks, timeouts, unsupported forms, and oracle errors.
+Current regression and real-client checks are reported separately. Neither
+campaign constitutes a proof of semantic preservation.

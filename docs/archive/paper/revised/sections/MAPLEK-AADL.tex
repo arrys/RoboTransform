@@ -289,6 +289,12 @@ After initialization~(\textsf{Initialise}), it waits for a trigger to begin plan
 %     \caption{The TurtleBot 4 navigating past obstacles with LiDAR occlusion}
 % \end{figure}
 
+\subsubsection{Testing the model-to-model transformation}
+
+We test the structural transformation separately from the generated behaviour. Regression tests check component categories, references, typed ports, connections, and the preservation of structured actions. They also serialise and reload the AADL intermediate representation and compare the result with the original representation. Generating code through this saved representation is checked against generation directly from the source model. These checks exercise the transformation boundary; they do not establish semantic equivalence for all RoboChart models.
+
+For the obstacle-avoidance example, the structural checks relate Fig.~\ref{fig:aadl_by_example} to the supplied RoboChart project: two controller processes contain five machine threads, and the selected connections have the same endpoints and directions as their source connections. The platform interface is retained without introducing deployment hardware. These checks concern the RoboChart-to-AADL transformation, rather than the preceding RoboArch-to-RoboChart rules. The supplied example also contains clock expressions, which the current rpclpy execution profile rejects because it has no timer API. Accordingly, the structural check does not establish that the complete example can be deployed by the current model-to-code transformation.
+
 \label{sec:aadl-to-code}
 
 The AADL model provides the platform-dependent realization of the RoboChart behaviour.
@@ -345,3 +351,34 @@ Deployed components do not need a model parser or an interpreter for the source 
 %Constructs requiring additional semantics, including collection indexing, quantified expressions, and matrix operations, are lowered to calls to a supplied runtime library.
 %Python source is then emitted from the resulting tree.
 %Parsing and translation take place during generation so deployed components execute the generated callables without the parser or an interpreter for our model syntax trees.
+\subsubsection{Testing the model-to-code transformation}
+\label{sec:transformation-testing}
+
+We test expressions and statements after their translation, comparing generated observations with the RoboChart semantics implemented by RoboTool and FDR. The test generator constructs a RoboChart model for each case, supplies its inputs, and records the expected result or event trace. RoboTool generates CSP, and FDR checks the corresponding observation at prepared and wider finite bounds. Statement cases include assignments, indexed updates, conditionals, loops, operations, and event sequences. Deliberately incorrect observations check that the oracle rejects an incorrect result.
+
+Table~\ref{tab:transformation-tests} summarises the recorded campaign of 26 October 2026, comprising 548 expression cases and 78 statement cases. Of these, 452 confirmed the expected verdict at both bounds. Three further statement cases completed at the prepared bounds, but their wider checks timed out. The remaining cases had unsupported source forms, limitations in the oracle representation, or CSP domain errors; they provide no oracle verdict. Five of the successful statement cases are negative controls, for which the expected verdict is rejection. No completed check refuted a translated observation.
+
+\begin{table}[t]
+\centering
+\caption{Recorded expression and statement checks. A confirmed verdict includes rejection of a deliberately incorrect observation.}
+\label{tab:transformation-tests}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\hline
+Outcome & Expressions & Statements \\
+\hline
+Confirmed at both bounds & 379 & 73 \\
+Prepared bounds only & 0 & 3 \\
+Unsupported source form & 76 & 0 \\
+Oracle limitation & 93 & 0 \\
+CSP domain error & 0 & 2 \\
+\hline
+Total & 548 & 78 \\
+\hline
+\end{tabular}
+\end{table}
+
+The campaign exposed a difference in range semantics. A RoboChart set range whose lower endpoint exceeds its upper endpoint is empty; sorting the endpoints before constructing a Python range incorrectly produces a non-empty set. The corrected transformation preserves the endpoint order and includes the upper endpoint only for an ascending range. All six affected cases were rechecked successfully at both bounds. A negative endpoint alone does not imply an empty range: for example, the range from $-3$ to $0$ contains four integers, whereas the range from $0$ to $-3$ is empty.
+
+These results are retained evidence for a recorded revision of the transformation, rather than a new full run of the current node-based implementation. Current regression checks additionally execute generated node callbacks and test statement effects, source-independent generation from the saved AADL representation, and communication using rpclpy and Redis. The communication checks respect the framework's latest-value event behaviour; they do not assume a FIFO queue. Together, these tests exercise the implemented profile, without constituting a proof of semantic preservation or coverage of unsupported timing constructs.

@@ -1,0 +1,43 @@
+# Revision checks
+
+Checked on 9 November 2026 against the source at `e5c3da8`.
+
+## Architecture and behaviour
+
+- Parsed all nine top-level RoboChart files in `docs/ignore/obstacle`.
+- Confirmed the `Application` and `MoveAndSense` controller processes and the
+  five machine threads: `Simple`, `SkillsManager`, `Explore`, `Move`, and
+  `Proximity`.
+- Compared the selected proximity, gap, velocity, and movement connections
+  with their source endpoints and directions.
+- Confirmed that native generation rejects the example's clock expressions:
+  `SkillsManager::SkillsManager: clock expressions require an rpclpy timer API`.
+  The revised paper states this limitation.
+
+The WSL regression run passed 705 tests. The real-client test initially failed
+because its import paths omitted the local framework package. After setting
+both required import roots, that test passed against rpclpy and Redis. Together,
+these checks account for all 706 selected tests. No implementation changes were
+needed for this paper revision.
+
+The historical oracle table was checked against
+`tests/evidence/combined/results.csv`: 548 expressions and 78 statements,
+including 452 expected verdicts confirmed at both bounds, three prepared-only
+checks, and 171 cases without an oracle verdict. This was not a fresh FDR run.
+
+## Manuscript and PDF builds
+
+The build checks the original source hashes before applying revised sections.
+It compiles the original, revised, and latexdiff versions with the existing
+journal class and bibliography. Editable SVGs are rendered to vector PDFs.
+
+The revised manuscript has no undefined references or citations and contains
+no occurrence of the excluded transformation name. The original retains its
+existing citation placeholders. The marked comparison also retains deleted
+placeholders, which can produce citation warnings. Existing typesetting
+warnings in unchanged sections are preserved.
+
+All pages were rendered for review. Figure 9, the updated mapping and adaptation
+figures, the Plan behaviour, and the testing table were also inspected at a
+higher resolution. Additions appear in blue with underlining; deletions appear
+in red with strikeout. Replaced graphics are marked in the comparison.
