@@ -6,12 +6,12 @@ unsupported expressions, verifies six repaired diagnostic forms, and exposes a R
 transpose defect. These new probes are separate from the 626 cases summarized below; the
 original tool verdicts have not been silently changed.
 
-Consolidated on 2026-10-26 for repository commit ``0e468e5``.
+This campaign was consolidated on 2026-10-26 for repository commit
+``0e468e5``. It is a historical record, not a fresh run of the current generator.
 
 **626 oracle cases: 452 matched their expected verdict at both prepared and wider
 bounds; three passed only the prepared-bounds check; 171 have no oracle verdict because
-of unsupported source forms, oracle limitations or CSP errors.** No current translator
-observation was refuted among completed checks. Five of the successful statement cases
+of unsupported source forms, oracle limitations or CSP errors.** No translator observation in this campaign was refuted by a completed check. Five of the successful statement cases
 are deliberately wrong observations: success means FDR rejected them as expected.
 
 Combined results
@@ -55,8 +55,9 @@ Combined results
 
 This table distinguishes successful wider-bounds checks from the runner's
 ``pass,verified`` label, which also includes the three wider-check timeouts. The
-machine-readable :download:`combined results <../../tests/evidence/combined/results.csv>` retain
-each case's raw status, category, evidence source, reason and log link.
+machine-readable :download:`combined results
+<../../tests/evidence/combined/results.csv>` retain each case's raw status, category,
+evidence source, reason and log link.
 
 Evidence and freshness
 ----------------------
@@ -84,8 +85,8 @@ This is a consolidated report, not a new full 626-case rerun.
      - Local WSL campaign on 2026-10-25; 45 both-bounds passes, 3 prepared-only
        passes, 2 domain errors
 
-The published expression baseline is from
-`robochart-python-testsuite <https://github.com/twright/robochart-python-testsuite/blob/f1da437d33bbfc5833c8120a1a9057dacedec07f/testsuite-project/verification-results.md>`__
+The published expression baseline is from `robochart-python-testsuite
+<https://github.com/twright/robochart-python-testsuite/blob/f1da437d33bbfc5833c8120a1a9057dacedec07f/testsuite-project/verification-results.md>`__
 at ``f1da437d33bbfc5833c8120a1a9057dacedec07f``. Comparing all 548 expression IDs showed
 identical source and inputs; only the six corrected range outputs differ. The current
 exported Python expression bundle was also replayed locally: **576 rows matched, zero
@@ -103,9 +104,9 @@ Expressions
 **379 confirmed at both bounds; 76 unsupported source cases; 93 oracle limits.** The six
 former translator defects are now resolved and independently rechecked:
 ``set_range/004``, ``/008``, ``/009``, ``/012``, ``/013``, ``/014``. Each descending
-range now evaluates to the empty set. See the :download:`fresh range
-results <../../tests/evidence/combined/range-results.csv>` and
-`logs <https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/range-logs/>`__.
+range now evaluates to the empty set. See the :download:`fresh range results
+<../../tests/evidence/combined/range-results.csv>` and `logs
+<https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/range-logs/>`__.
 
 The 76 unsupported source cases comprise 69 unsupported-syntax cases and seven RoboChart
 validation errors. The 93 oracle limitations comprise 72 CSP-generator exceptions, ten
@@ -140,12 +141,12 @@ statements.
        refinement verdict.
 
 These two CSP errors are not counterexamples to the Python results. They remain visible
-rather than being excluded or relabelled as verified. See the `expanded campaign
-report <https://git.rys.app/phd/robosapiens/robotransform/-/blob/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/README.md>`__
-and its `case
-logs <https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/verification-logs/>`__.
-The original local statement logs are `retained
-here <https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/upstream-statement-logs/>`__.
+rather than being excluded or relabeled as verified. See the `expanded campaign report
+<https://git.rys.app/phd/robosapiens/robotransform/-/blob/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/README.md>`__
+and its `case logs
+<https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/verification-logs/>`__.
+The original local statement logs are `retained here
+<https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/upstream-statement-logs/>`__.
 
 Scope and reproduction
 ----------------------

@@ -1,19 +1,18 @@
-Mapping Rules
+Mapping rules
 =============
 
-RoboTransform translates RoboChart models to AADL in layers. RoboChart is built
-around timed state machines with CSP/tock-CSP semantics, mainly for robotic
-controller modelling and verification. AADL separates architecture from
-behaviour: components, ports, processes, threads, deployment properties, and
-optional annexes such as the Behavior Annex.
+RoboTransform translates RoboChart models to AADL in layers. RoboChart is built around
+timed state machines with CSP/tock-CSP semantics, mainly for robotic controller modeling
+and verification. AADL separates architecture from behavior: components, ports,
+processes, threads, deployment properties, and optional annexes such as the Behavior
+Annex.
 
-For that reason, the translation is structural first and behavioural second.
-The architecture and communication structure is emitted as ordinary AADL.
-State-machine behaviour is then emitted inside thread implementations with the
-AADL Behavior Annex.
+For that reason, the translation is structural first and behavioral second. The
+architecture and communication structure is emitted as ordinary AADL. State-machine
+behavior is then emitted inside thread implementations with the AADL Behavior Annex.
 
-Current Implementation Status
------------------------------
+Current implementation
+----------------------
 
 The implementation in ``src/robotransform/frontend/convert.py`` follows the layered
 mapping below, with some semantic limitations.
@@ -56,7 +55,7 @@ Limitations:
   components unless the source model gives enough information to classify them
   as ``device``, ``bus``, or ``data``.
 
-Core Mapping
+Core mapping
 ------------
 
 .. list-table::
@@ -95,14 +94,14 @@ Core Mapping
    * - Connection between controllers
      - AADL port connection
 
-Translation Layers
+Translation layers
 ------------------
 
-Architecture Layer
+Architecture layer
 ~~~~~~~~~~~~~~~~~~
 
-The architecture layer should establish the AADL component hierarchy before
-encoding behaviour.
+The architecture layer should establish the AADL component hierarchy before encoding
+behavior.
 
 .. list-table::
    :header-rows: 1
@@ -120,11 +119,11 @@ encoding behaviour.
      - ``device``, ``bus``, ``data``, or external ``system``, depending on the
        modelled resource
 
-Communication Layer
+Communication layer
 ~~~~~~~~~~~~~~~~~~~
 
-The communication layer maps RoboChart interfaces and controller connections to
-AADL features and connections.
+The communication layer maps RoboChart interfaces and controller connections to AADL
+features and connections.
 
 .. list-table::
    :header-rows: 1
@@ -143,11 +142,11 @@ AADL features and connections.
    * - Controller connection
      - AADL ``connection`` between ports
 
-Behaviour Layer
-~~~~~~~~~~~~~~~
+Behavior layer
+~~~~~~~~~~~~~~
 
-The behaviour layer should preserve the shape of each RoboChart state machine
-inside the AADL thread that represents it.
+The behavior layer should preserve the shape of each RoboChart state machine inside the
+AADL thread that represents it.
 
 .. list-table::
    :header-rows: 1
@@ -174,8 +173,8 @@ inside the AADL thread that represents it.
    * - Exit action
      - Action inserted on outgoing transitions
 
-Example Target Translation
---------------------------
+Example translation
+-------------------
 
 Given a simple RoboChart state machine:
 
@@ -226,19 +225,18 @@ The target AADL shape is roughly:
    **};
    end Controller.impl;
 
-This is the same architectural shape emitted by the current generator. Some
-action and timing details may be rendered as comments when they cannot yet be
-translated safely.
+This is the same architectural shape emitted by the current generator. Some action and
+timing details may be rendered as comments when they cannot yet be translated safely.
 
-Timing Semantics
+Timing semantics
 ----------------
 
-Timing is the hardest part of the mapping. RoboChart has explicit timed
-semantics: deadlines, budgets, clocks, time since entering a state, and
-CSP-style refusal and interaction semantics. AADL can model periodic dispatch,
-deadlines, latency, and execution-time properties, but the Behavior Annex is
-mostly a transition-system notation with guards and actions. It does not
-naturally preserve all CSP/tock-CSP timing semantics.
+Timing is the hardest part of the mapping. RoboChart has explicit timed semantics:
+deadlines, budgets, clocks, time since entering a state, and CSP-style refusal and
+interaction semantics. AADL can model periodic dispatch, deadlines, latency, and
+execution-time properties, but the Behavior Annex is mostly a transition-system notation
+with guards and actions. It does not naturally preserve all CSP/tock-CSP timing
+semantics.
 
 The practical rule is:
 
@@ -253,10 +251,10 @@ The practical rule is:
 
 - Document any timing constraint that cannot be preserved exactly.
 
-Current Mapping Details
------------------------
+Mapping details
+---------------
 
-Naming and Qualification
+Naming and qualification
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 - Qualified names such as ``A::B::C`` are converted to AADL-friendly
@@ -266,7 +264,7 @@ Naming and Qualification
 - Connection names are derived from ``source_event`` and ``target_event`` to
   keep them deterministic.
 
-Ports and Connections
+Ports and connections
 ~~~~~~~~~~~~~~~~~~~~~
 
 - Each RoboChart ``event`` becomes an AADL port on the owning component type.
@@ -280,7 +278,7 @@ Ports and Connections
 - Bidirectional connections are emitted with ``<->``. Asynchronous flags are
   currently ignored.
 
-States, Threads, and Transitions
+States, threads, and transitions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - Every state machine becomes a thread type and thread implementation.
@@ -299,7 +297,7 @@ States, Threads, and Transitions
 - Initial states are inferred from transitions that leave ``initial`` nodes. If
   no initial transition is found, the first state is marked initial.
 
-Types and Data
+Types and data
 ~~~~~~~~~~~~~~
 
 - Record types declared in the RoboChart package are emitted as local AADL

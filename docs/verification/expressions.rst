@@ -1,8 +1,8 @@
 Expression grammar audit
 ========================
 
-The authority for this audit is ``docs/reference/language/robochart.xtext``, including its
-inherited Xtext terminals. The executable inventory is
+The authority for this audit is ``docs/reference/language/robochart.xtext``, including
+its inherited Xtext terminals. The executable inventory is
 ``tests/expressions/test_grammar.py`` (``RULE_CASES`` and ``TYPE_FORMS``).
 
 This inventory covers each expression production and each type constructor. It checks
@@ -66,19 +66,19 @@ checker. A grammar alone does not specify all evaluation semantics.
 Gaps fixed by this audit
 ------------------------
 
--  A type consumed following expression operators (``x is int and true``). Type parsing
-   now stops at the end of the type expression.
+- A type consumed following expression operators (``x is int and true``). Type parsing
+  now stops at the end of the type expression.
 
--  Relation type spelling was corrupted by replacing ``->`` inside ``<->``.
--  Compound cast/check types were converted to guessed Python identifiers. They now call
-   ``robo_type`` with the actual type spelling. A model may provide that resolver; the
-   default raises ``TypeResolutionError`` at evaluation.
+- Relation type spelling was corrupted by replacing ``->`` inside ``<->``.
+- Compound cast/check types were converted to guessed Python identifiers. They now call
+  ``robo_type`` with the actual type spelling. A model may provide that resolver; the
+  default raises ``TypeResolutionError`` at evaluation.
 
--  Python keywords in binder names produced invalid lambda source. Compilation now
-   renames those binders without capturing surrounding variables.
+- Python keywords in binder names produced invalid lambda source. Compilation now
+  renames those binders without capturing surrounding variables.
 
--  Keyword member names and record fields produced invalid Python syntax.
--  Inherited line/block comments and escaped identifiers were not accepted.
+- Keyword member names and record fields produced invalid Python syntax.
+- Inherited line/block comments and escaped identifiers were not accepted.
 
 Remaining semantic work
 -----------------------
@@ -87,19 +87,19 @@ Translation witnesses now exist for all original expression rules. This does not
 claiming every well-typed model expression has equivalent executable semantics. In
 particular:
 
--  The expression-only API has no model symbol table: reference/enum resolution,
-   user-defined types, and operation signatures depend on supplied model bindings.
+- The expression-only API has no model symbol table: reference/enum resolution,
+  user-defined types, and operation signatures depend on supplied model bindings.
 
--  Compound type resolution is explicit, but the runtime does not yet implement a
-   structural RoboChart type system. A resolver must enforce the requested type; mapping
-   ``Seq(int)`` to Python ``list`` alone does not check its element type.
+- Compound type resolution is explicit, but the default expression helpers do not implement a
+  structural RoboChart type system. A resolver must enforce the requested type; mapping
+  ``Seq(int)`` to Python ``list`` alone does not check its element type.
 
--  Native Python collection/arithmetic semantics still need a separate semantic audit.
-   For example, a set containing another set translates but native mutable Python sets
-   cannot serve as its elements. Translation success is insufficient.
+- Native Python collection/arithmetic semantics still need a separate semantic audit.
+  For example, a set containing another set translates but native mutable Python sets
+  cannot serve as its elements. Translation success is insufficient.
 
--  Infinite domains require an evaluation strategy. Finite test-domain results do not
-   establish universal integer/real results.
+- Infinite domains require an evaluation strategy. Finite test-domain results do not
+  establish universal integer/real results.
 
 The conformance export fails on translation errors. Runtime error rows must still be
 reviewed to distinguish intentionally undefined expressions from runtime implementation

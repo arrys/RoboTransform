@@ -1,53 +1,41 @@
-Implementation Summary
-======================
+Current status
+==============
 
-The maintained Python target generates native rpclpy nodes. The earlier custom
-execution runtime and alternative Python generators have been removed.
+RoboTransform generates native rpclpy nodes from a portable AADL model. The frontend and
+Python generator can run separately or through the composed pipeline.
 
-Transformation stages
----------------------
+Supported workflow
+------------------
 
-- ``robotransform.frontend.convert.generate_aadl_bundle`` emits AADL text, a
-  portable ``model.aadl.json`` model, and source traces.
+- ``rt to-aadl`` writes AADL text, ``model.aadl.json``, and source traces.
+- ``rt to-python`` reads the JSON model and writes the Python application.
+- The Python APIs support the same stages. See :doc:`/reference/pipeline`.
+- Import loading reports missing files and supports strict validation.
+- Structured collection types survive the JSON boundary. Their readable AADL
+  classifiers still need improvement.
 
-- ``robotransform.codegen.api.generate_python_from_aadl`` generates Python
-  from that portable model without loading the RoboChart parser.
+Generated behavior
+------------------
 
-- ``robotransform.pipeline.generate_python`` composes both stages.
-- The CLI exposes ``rt to-aadl`` and ``rt to-python``.
-- Import loading supports missing-import reports and strict validation.
-- Sequence, product, vector, and matrix metadata is retained in record fields,
-  variables, event payloads, and operation parameters across the JSON boundary.
-  The textual AADL representation still needs collection classifier improvements.
+Nodes use native rpclpy callbacks, events, and named knowledge objects. Connections are
+resolved during generation. Supported guards, transitions, assignments, branches,
+operations, and entry and exit actions become callback bodies.
 
-Generated applications
-----------------------
+Receives suspend and resume through callbacks. They use the client's latest-value
+storage, so they do not provide FIFO input queues. Editable operation regions are
+preserved during regeneration.
 
-- Nodes use ``rpclpy.node.Node``, registered callbacks, ``publish_event``, and
-  the standard client lifecycle.
+Expression support includes one-based indexing and inclusive ascending set ranges.
+Descending ranges produce an empty set. See :doc:`/reference/expressions` for the limits
+of expression-only evaluation.
 
-- State status and exchanged data use named knowledge objects through
-  ``read_knowledge`` and ``write_knowledge``.
+Limits
+------
 
-- Connections are resolved during generation into event and knowledge bindings.
-- Supported transitions, guards, assignments, branches, operations, and entry
-  and exit actions compile into Python callback bodies.
+The Python generator rejects waits, clocks, deadlines, and ``during`` actions. The
+client has no scheduling API for these constructs. Keeping timing metadata in AADL does
+not make it executable in Python.
 
-- Receive actions suspend and resume through callbacks with the client's
-  latest-value semantics.
-
-- Operation placeholders have editable regions preserved during regeneration.
-- Expression compilation includes inclusive ascending ranges and one-based
-  sequence and matrix indexing. Descending ranges produce an empty set.
-
-Current limits
---------------
-
-Waits, clocks, deadlines, and ``during`` actions are rejected by the Python
-backend because the client has no scheduling API for them. AADL metadata for a
-construct does not imply executable Python support. Generated applications need
-rpclpy and Redis; they do not ship a separate RoboChart execution engine.
-
-The regression suite covers conversion, portable model round trips, expression
-and statement conformance, generated callbacks, and integration with the real
-rpclpy client and Redis when those dependencies are configured.
+The full framework limits are in :doc:`/guides/rpclpy`. Future work is listed in
+:doc:`/development/roadmap`. The reports under Verification describe recorded campaigns,
+not a fresh proof of the current generator.

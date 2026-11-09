@@ -1,9 +1,9 @@
-State Machines
+State machines
 ==============
 
 RoboChart state machines are parsed as ``StateMachineDef`` objects. Top-level
-state-machine elements are stored on the state machine itself. Nested state
-content is stored inside the parent ``State`` object.
+state-machine elements are stored on the state machine itself. Nested state content is
+stored inside the parent ``State`` object.
 
 For example:
 
@@ -94,14 +94,14 @@ The grammar rule responsible is ``State`` in
 - ``actions+=Action``
 - ``body+=BodyContent``
 
-This means nested states are not separate ``StateMachineDef`` objects. They are
-ordinary ``State`` nodes contained by another ``State``.
+This means nested states are not separate ``StateMachineDef`` objects. They are ordinary
+``State`` nodes contained by another ``State``.
 
-AADL Lowering
+AADL lowering
 -------------
 
-During conversion, nested states are flattened into Behavior Annex state names
-using scoped names. For example:
+During conversion, nested states are flattened into Behavior Annex state names using
+scoped names. For example:
 
 .. code-block:: text
 
@@ -109,5 +109,5 @@ using scoped names. For example:
    Parent__ChildA
    Parent__ChildB
 
-Nested transitions are resolved in their local state scope and emitted as
-Behavior Annex transitions between the flattened state names.
+Nested transitions are resolved in their local state scope and emitted as Behavior Annex
+transitions between the flattened state names.

@@ -21,7 +21,7 @@ root_doc = "index"
 exclude_patterns = ["_build", "build", "archive/**", "ignore/**", "paper/**", "rpio/**", "dti/**"]
 
 html_theme = "sphinx_rtd_theme"
-html_theme_options = {"logo_only": True, "collapse_navigation": False}
+html_theme_options = {"logo_only": False, "collapse_navigation": False}
 html_title = project
 html_logo = "_static/images/docs-logo.svg"
 html_favicon = html_logo

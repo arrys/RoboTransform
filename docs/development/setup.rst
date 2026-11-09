@@ -1,32 +1,60 @@
-Development
-===========
+Development setup
+=================
 
-Use Python 3.14 or newer and uv 0.13.7 or newer. Install the project and its
-declared development group::
+Use Python 3.14 or newer and uv 0.13.7 or newer. Run these commands from the repository
+root.
 
-    uv sync --locked --group dev
+Install the tools
+-----------------
 
-Run the maintained test suite::
+.. code-block:: console
 
-    uv run --locked --group dev pytest tests
+   uv sync --locked --group dev
 
-Check expression parser coverage, including the grammar audit::
+This installs the generator, test tools, and documentation dependencies from
+``uv.lock``. Generated applications have their own requirements and need rpclpy and
+Redis.
 
-    uv run --locked --group dev coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
-    uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.ini
+Run the tests
+-------------
 
-Build the documentation using the documentation dependency group::
+.. code-block:: console
 
-    uv run --locked --no-dev --group doc sphinx-build -b html -W --keep-going docs public
+   uv run --locked --group dev pytest tests
 
-The generator itself needs the RoboChart frontend dependencies. Generated node
-applications use rpclpy and Redis; install their emitted ``requirements.txt``
-before launching ``main.py``.
+The tests are grouped into frontend, expressions, statements, codegen, and project
+checks. Run a group by giving its directory to pytest:
 
-Open ``public/index.html`` to browse the generated site. Sphinx includes both
-reStructuredText and Markdown pages from ``docs/``.
+.. code-block:: console
 
-GitLab CI runs ``build-docs`` automatically for branches, merge requests, and
-tags. The HTML output is available as the job's ``public`` artifact. The
-``pages`` job publishes that artifact on the default branch; find its URL under
-Deploy -> Pages in GitLab.
+   uv run --locked --group dev pytest tests/frontend
+   uv run --locked --group dev pytest tests/codegen
+
+Check expression parser coverage with:
+
+.. code-block:: console
+
+   uv run --locked --group dev coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
+   uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.ini
+
+Autobots, roll out. After the tests pass.
+
+Build the documentation
+-----------------------
+
+.. code-block:: console
+
+   uv run --locked --no-dev --group doc sphinx-build -b html -W --keep-going docs public
+
+Open ``public/index.html``. Warnings fail the build, so broken references and invalid
+markup are visible before publication. See :doc:`/development/writing` for the shared
+writing and formatting rules.
+
+GitLab CI
+---------
+
+``build-docs`` runs for branches, merge requests, and tags. It uses the same locked uv
+environment and Sphinx command. Download its ``public`` artifact to inspect the HTML.
+
+On the default branch, ``pages`` publishes that artifact to GitLab Pages. Find the site
+URL under Deploy -> Pages in GitLab.

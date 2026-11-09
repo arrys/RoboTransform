@@ -5,8 +5,10 @@ RoboTransform translates RoboChart models through AADL into native rpclpy
 nodes. The guides show how to generate and run an application. The reference
 explains the model, the mapping, and the supported behavior.
 
+Two stages. No AllSpark required.
+
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: Guides
 
    guides/quickstart
@@ -14,7 +16,7 @@ explains the model, the mapping, and the supported behavior.
    guides/rpclpy
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: Reference
 
    reference/pipeline
@@ -30,6 +32,7 @@ explains the model, the mapping, and the supported behavior.
    :caption: Development
 
    development/setup
+   development/writing
    development/source
    development/status
    development/roadmap

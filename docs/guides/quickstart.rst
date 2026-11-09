@@ -1,90 +1,67 @@
-Code generation
-===============
+Quick start
+===========
 
-RoboTransform uses AADL as the intermediate representation for code generation:
+RoboTransform turns a RoboChart model into native rpclpy nodes in two stages. First
+build the AADL model. Then generate Python from that model.
 
-.. code-block:: text
+Install the generator
+---------------------
 
-   RoboChart (.rct) -> in-memory AADL model -> Python source
-                            |
-                            +-------------> AADL text
+Use Python 3.14 or newer and uv 0.13.7 or newer. From the repository root, run:
 
-Step 1: RoboChart to AADL
--------------------------
+.. code-block:: console
 
-The converter starts with a root RoboChart (``.rct``) file. It parses that file,
-loads referenced packages from sibling files, and normalizes the resulting
-RoboChart model. The model is then lowered to typed ``AADLPackage`` objects.
+   uv sync --locked --no-dev
 
-The main structural mappings are:
+Generate an application
+-----------------------
 
-- packages become AADL packages;
-- modules become systems;
-- controllers become processes;
-- state machines become threads with Behavior Annex state machines;
-- events become event or event-data ports;
-- operations become subprogram-access features; and
-- component references and RoboChart connections become AADL subcomponents
-  and connections.
+Choose a root RoboChart file. The first command loads its sibling imports and writes the
+AADL model. The second command generates the Python application.
 
-``generate_aadl_model(model)`` returns the in-memory representation used by later
-generators. ``generate_aadl_bundle(model)`` renders ``.aadl`` files and includes
-the serialized model and traceability sidecars.
+.. code-block:: console
 
-See the :doc:`conversion pipeline </reference/pipeline>`, the complete
-:doc:`RoboChart-to-AADL mapping rules </reference/mapping>`, and the explanation of
-:doc:`nested state-machine lowering </reference/states>` for more detail.
+   uv run --locked --no-dev rt to-aadl models/Example.rct --output generated/aadl
+   uv run --locked --no-dev rt to-python generated/aadl/model.aadl.json --output generated/python
 
-Step 2: AADL to Python code
----------------------------
+Use ``--strict-imports`` with ``to-aadl`` to reject missing imports. Both commands
+require an output directory.
 
-``generate_python_from_aadl(aadl_packages)`` consumes the in-memory AADL model.
-It generates native ``rpclpy.node.Node`` subclasses, named knowledge classes,
-model data classes, ``config.json``, ``main.py``, and ``requirements.txt``.
-Architecture connections become concrete registrations in ``register_callbacks``;
-RPIO owns event delivery, object serialization, knowledge storage, and lifecycle.
-Control flow is compiled into callbacks, without a separate execution runtime.
+The first stage writes three kinds of file:
 
-Operations normally delegate to callbacks supplied through the generated
-class's ``operations`` mapping. To generate editable methods instead, enable
-function placeholders:
+- ``model.aadl.json`` holds the versioned model used by Python generation.
+- ``<Package>.aadl`` and ``messages.aadl`` show the readable architecture.
+- ``<Package>.trace.json`` links generated elements to their RoboChart source.
 
-.. code-block:: python
+Stage two reads ``model.aadl.json``. It can run without the original RoboChart files,
+but it does not parse arbitrary AADL text.
 
-   from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
+Run the output
+--------------
 
-   files = generate_python_from_aadl(
-       aadl_packages,
-       PythonCodegenOptions(operation_placeholders=True),
-   )
+Install the generated ``requirements.txt`` in the application's environment. Set the
+Redis connection details in ``config.json``, then run:
 
-Each editable method contains a marked ``<robotransform:operation ...>`` region
-and initially raises ``NotImplementedError``. Replace the statement inside that
-region with the application implementation.
+.. code-block:: console
 
-See :doc:`design and transformation coverage </reference/design>` for the generated class
-structure and current semantic limitations, and :doc:`examples </guides/examples>` for
-complete API usage.
+   python generated/python/main.py
 
-Running both steps
-------------------
+The application uses rpclpy for callbacks, events, and knowledge storage. It does not
+need RoboTransform at runtime. See :doc:`/guides/rpclpy` for the generated layout and
+framework limits.
 
-``generate_python(model)`` composes the two stages without writing and reparsing
-AADL text:
+Add operation bodies
+--------------------
 
-.. code-block:: python
+To generate editable operation methods, use:
 
-   from pathlib import Path
+.. code-block:: console
 
-   from robotransform.codegen.api import PythonCodegenOptions
-   from robotransform.pipeline import generate_python
+   uv run --locked --no-dev rt to-python generated/aadl/model.aadl.json --operation-placeholders --output generated/python
 
-   files = generate_python(
-       Path("model.rct"),
-       options=PythonCodegenOptions(operation_placeholders=True),
-   )
+Fill in the marked operation regions. Regenerating with the same option keeps those
+bodies. Operations can also be supplied as constructor callbacks.
 
-The returned ``dict[str, str]`` maps each output filename to its generated source.
-The caller chooses where to write those files. RoboTransform currently does not
-parse standalone AADL text back into its internal model, so an external ``.aadl``
-file cannot be passed directly to ``generate_python_from_aadl``.
+Next, try the :doc:`small controller example </guides/examples>`, read the
+:doc:`pipeline API </reference/pipeline>`, or set up the :doc:`development tools
+</development/setup>`.

@@ -1,24 +1,23 @@
-Design And Transformation Coverage
-==================================
+Design and coverage
+===================
 
-RoboTransform uses AADL as the canonical intermediate representation between
-RoboChart parsing and executable code generation. The implemented pipeline is:
+RoboTransform uses AADL as the canonical intermediate representation between RoboChart
+parsing and executable code generation. The implemented pipeline is:
 
 .. code-block:: text
 
    RoboChart (.rct) -> AADL model objects -> AADL text
                                       \----> Python source
 
-The first stage translates RoboChart into an in-memory AADL model
-(``AADLPackage`` objects). The same model is then rendered either as AADL text
-or as Python source. Python generation therefore consumes AADL, not RoboChart
-directly.
+The first stage translates RoboChart into an in-memory AADL model (``AADLPackage``
+objects). The same model is then rendered either as AADL text or as Python source.
+Python generation therefore consumes AADL, not RoboChart directly.
 
-Design Reasons
---------------
+Why AADL
+--------
 
-AADL is used as the boundary between modelling and code generation for several
-practical reasons.
+AADL is used as the boundary between modeling and code generation for several practical
+reasons.
 
 Explicit architecture
   RoboChart is centred on controllers and timed state machines. AADL gives the
@@ -51,11 +50,10 @@ Multiple targets from one model
   logic and makes it clearer which concepts are available to downstream
   targets.
 
-Supported Transformations
+Supported transformations
 -------------------------
 
-The following table describes the implemented transformation paths and their
-targets.
+The following table describes the implemented transformation paths and their targets.
 
 .. list-table::
    :header-rows: 1
@@ -88,8 +86,8 @@ targets.
      - AADL or RoboChart
      - Not supported. Transformations are one-way.
 
-RoboChart To AADL Coverage
---------------------------
+RoboChart to AADL
+-----------------
 
 The RoboChart-to-AADL stage is implemented in ``src/robotransform/frontend/convert.py``.
 It supports the following mappings.
@@ -169,12 +167,12 @@ It supports the following mappings.
      - AADL ``data`` subcomponent
      - Variables are structural subcomponents outside state-machine behaviour.
 
-Supported AADL Behavior Rendering
----------------------------------
+Behavior Annex rendering
+------------------------
 
-The Behavior Annex renderer translates common expressions and statements. When
-a construct cannot be rendered faithfully, it is emitted as a comment in the
-generated AADL.
+The Behavior Annex renderer translates common expressions and statements. When a
+construct cannot be rendered faithfully, it is emitted as a comment in the generated
+AADL.
 
 .. list-table::
    :header-rows: 1
@@ -216,7 +214,7 @@ generated AADL.
      - Comment
      - Preserved as ``-- action deadline: ...;``.
 
-Type Mapping
+Type mapping
 ------------
 
 Primitive and referenced RoboChart types are mapped conservatively.
@@ -255,28 +253,27 @@ Primitive and referenced RoboChart types are mapped conservatively.
      - Current approximation; product structure is not represented as AADL data
        fields yet.
 
-AADL To Python Coverage
------------------------
+AADL to Python
+--------------
 
 ``codegen.api.generate_python_from_aadl`` accepts the lossless AADL model or
-``model.aadl.json`` and targets rpclpy exclusively. ``codegen/node.py`` compiles
-model instances into native ``Node`` classes, callback methods, named knowledge
-objects, concrete interface configuration, and a standard launcher.
+``model.aadl.json`` and targets rpclpy exclusively. ``codegen/node.py`` compiles model
+instances into native ``Node`` classes, callback methods, named knowledge objects,
+concrete interface configuration, and a standard launcher.
 
-Data types become data classes. Systems and controllers determine instance scope
-and connections at generation time. Thread behavior becomes Python callbacks.
-Receive continuations return to the native listener and resume on a later event.
-Variables use the client's named object knowledge API; no bulk snapshots, private
-queues, custom codecs, worker executor, or runtime graph resolver are deployed.
-Operations use application callbacks or preserved implementation regions.
+Data types become data classes. Systems and controllers determine instance scope and
+connections at generation time. Thread behavior becomes Python callbacks. Receive
+continuations return to the native listener and resume on a later event. Variables use
+the client's named object knowledge API; no bulk snapshots, private queues, custom
+codecs, worker executor, or runtime graph resolver are deployed. Operations use
+application callbacks or preserved implementation regions.
 
-Python Target Limitations
--------------------------
+Python limits
+-------------
 
 The inspected rpclpy client has no timer or periodic callback API. Waits, clocks,
-deadlines, and during actions are rejected at generation time. Knowledge uses
-native latest-value semantics and events use asynchronous pub/sub; synchronous
-RoboChart rendezvous, FIFO delivery, durable messages, and multi-object atomic
-updates are not supplied by a substitute runtime. Unresolved architecture
-references are reported. AADL text is not parsed by stage two; use the versioned
-intermediate JSON model.
+deadlines, and during actions are rejected at generation time. Knowledge uses native
+latest-value semantics and events use asynchronous pub/sub; synchronous RoboChart
+rendezvous, FIFO delivery, durable messages, and multi-object atomic updates are not
+supplied by a substitute runtime. Unresolved architecture references are reported. AADL
+text is not parsed by stage two; use the versioned intermediate JSON model.

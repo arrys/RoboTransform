@@ -77,11 +77,11 @@ The parsed declaration shape is:
    functions:
      choose(window: Type(ScanWindow)): Type(Mode)
 
-Type Expression Shape
+Type expression shape
 ---------------------
 
-Every type expression starts with ``Type``. The nested objects describe the
-operator shape:
+Every type expression starts with ``Type``. The nested objects describe the operator
+shape:
 
 .. code-block:: text
 
@@ -127,10 +127,10 @@ The grammar rules are:
    SeqType: 'Seq(' domain=Type ')';
    AnyType: '?' identifier=ID;
 
-This means simple names and primitive names are also parsed as ``QualifiedName``
-inside a ``TypeRef``.
+This means simple names and primitive names are also parsed as ``QualifiedName`` inside
+a ``TypeRef``.
 
-Supported Forms
+Supported forms
 ---------------
 
 The parser accepts these declaration forms:
@@ -193,15 +193,15 @@ The parser accepts these expression forms:
      - nested ``Type`` inside ``TypeRef``
      - ``(real * real)``
 
-Structured Type Nodes
+Structured type nodes
 ---------------------
 
 The converter reads the parsed type tree directly. Function types retain their
 ``source`` and ``target``, product types retain ``types``, and vector and matrix
-definitions retain their base types and dimensions. No flattened copies are
-maintained by parser processors.
+definitions retain their base types and dimensions. No flattened copies are maintained
+by parser processors.
 
-AADL Lowering
+AADL lowering
 -------------
 
 The converter lowers RoboChart types conservatively.
@@ -230,8 +230,8 @@ The converter lowers RoboChart types conservatively.
    * - typed event
      - ``event data port <type>``
 
-Collection and product-like types keep metadata in the intermediate AADL model
-through ``TypeReference``, but the emitted AADL field type is approximated:
+Collection and product-like types keep metadata in the intermediate AADL model through
+``TypeReference``, but the emitted AADL field type is approximated:
 
 .. list-table::
    :header-rows: 1
@@ -253,19 +253,19 @@ through ``TypeReference``, but the emitted AADL field type is approximated:
      - element type ``T``
 
 The dimensions and source spelling are preserved in the intermediate model when
-available, for example ``dimensions=[3]`` for ``vector(real, 3)`` and
-``dimensions=[3, 3]`` for ``matrix(real, 3, 3)``.
+available, for example ``dimensions=[3]`` for ``vector(real, 3)`` and ``dimensions=[3,
+3]`` for ``matrix(real, 3, 3)``.
 
-Primitive declarations and enumerations are parsed, but they are not currently
-lowered as dedicated AADL data or enumeration types. Function, relation, set,
-and wildcard type expressions are parsed, but AADL generation only uses the
-parts needed by current fields, ports, variables, and operation signatures.
+Primitive declarations and enumerations are parsed, but they are not currently lowered
+as dedicated AADL data or enumeration types. Function, relation, set, and wildcard type
+expressions are parsed, but AADL generation only uses the parts needed by current
+fields, ports, variables, and operation signatures.
 
-Python Lowering
+Python lowering
 ---------------
 
-Generated Python is produced from the AADL model, not directly from the
-RoboChart type tree.
+Generated Python is produced from the AADL model, not directly from the RoboChart type
+tree.
 
 AADL ``data`` component types become Python dataclasses:
 
@@ -305,6 +305,6 @@ The Python type mapper handles the structured ``TypeReference`` metadata:
    * - named local type
      - local Python class name
 
-Because Python is generated after AADL lowering, any RoboChart type information
-that is only preserved as AADL comments or approximated AADL field types is not
-fully executable in Python.
+Because Python is generated after AADL lowering, any RoboChart type information that is
+only preserved as AADL comments or approximated AADL field types is not fully executable
+in Python.

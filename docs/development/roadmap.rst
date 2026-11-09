@@ -1,38 +1,33 @@
-Development Plan
-================
+Future work
+===========
 
-1. Fix product and sequence-like types
---------------------------------------
+The two-stage architecture is in place. Future work should improve the model, its
+diagnostics, and the evidence for supported behavior.
 
-- Decide how bounded sequences map to AADL arrays.
-- Document or reject unsupported unbounded sequence cases explicitly.
+Improve AADL output
+-------------------
 
-2. Expand executable Behavior Annex rendering
----------------------------------------------
+- Define faithful classifiers for bounded sequences, products, and arrays.
+- Report unsupported unbounded cases clearly.
+- Render more behavior as structured Behavior Annex where the mapping is sound.
+- Validate generated AADL with OSATE or Ocarina.
 
-- Convert supported communication actions, waits, clock resets, deadlines, and
-  simple timing constraints into real AADL Behavior Annex where possible.
+Extend native generation
+------------------------
 
-- Keep comments only for constructs that cannot be represented faithfully.
-- Add diagnostics for behavior that is preserved as comments or skipped.
+- Add scheduling support when rpclpy provides the required APIs.
+- Improve structured diagnostics for unsupported source constructs.
+- Extend callback and expression compilation with matching regression cases.
 
-3. Improve generated Python from AADL
--------------------------------------
+Keep Python generation based on AADL objects. It should remain independent of RoboChart
+parsing and should not add a replacement execution engine.
 
-- Compile supported communication into native rpclpy event callbacks and knowledge
-  access. Reject timing constructs until the client provides scheduling support.
+Strengthen semantic evidence
+----------------------------
 
-- Keep Python generation based on AADL model objects, not direct RoboChart
-  concepts.
+Separate exact support, documented approximations, and rejected behavior. Add cases that
+distinguish these outcomes, especially for timing, synchronization, refusal, and
+collection semantics.
 
-4. Address CSP/tock-CSP semantic gaps
--------------------------------------
-
-- Define which RoboChart semantics can be preserved exactly, approximated, or
-  rejected.
-
-- Add explicit diagnostics for unsupported refusal, synchronization, and timing
-  semantics.
-
-- Extend tests with cases that distinguish exact support from documented
-  approximations.
+The :download:`completed architecture plan <../archive/architecture-plan.rst>` records
+the earlier migration. Current behavior is described in :doc:`/development/status`.

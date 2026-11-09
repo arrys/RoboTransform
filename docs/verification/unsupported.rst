@@ -4,7 +4,7 @@ Audit of unsupported expression cases
 Investigated on 2026-10-26 against RoboTool 1.2.2026062401 and the pinned
 generator/runner ``c3d54db07f06a077ba234e9b2159e11dec245269``.
 
-All **76 ``unsupported_case`` rows are expression cases**, covering 16 distinct source
+All **76** ``unsupported_case`` rows are expression cases, covering 16 distinct source
 strings. The four open-ended interval forms account for 64 rows. There are no
 unsupported statement cases in the combined report.
 
@@ -106,14 +106,14 @@ wider-bounds rechecks. The unedited `tool-generated
 report <https://git.rys.app/phd/robosapiens/robotransform/-/blob/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/unsupported_case_audit/verification-results.md>`__
 records **six passes and one mismatch**:
 
--  ``true``: pass.
--  ``m[2,1]`` with a typed matrix input: pass.
--  ``(R(| x = <1,2> |).x)[1]`` with a declared record: pass.
--  ``obj.child.value`` with declared nested records: pass.
--  ``a is int`` with integer input: pass.
--  ``sinceEntry(Ready)`` with three explicit ticks: pass.
--  ``transpose(m)`` with an asymmetric matrix: mismatch, attributable to the generated
-   oracle implementation below.
+- ``true``: pass.
+- ``m[2,1]`` with a typed matrix input: pass.
+- ``(R(| x = <1,2> |).x)[1]`` with a declared record: pass.
+- ``obj.child.value`` with declared nested records: pass.
+- ``a is int`` with integer input: pass.
+- ``sinceEntry(Ready)`` with three explicit ticks: pass.
+- ``transpose(m)`` with an asymmetric matrix: mismatch, attributable to the generated
+  oracle implementation below.
 
 Two additional manual model probes embedded empty/singleton tuple comparisons inside
 Boolean-valued observations, bypassing the generator's upfront tuple filter. RoboTool
