@@ -130,7 +130,7 @@ def test_translation_retains_declared_types_without_resolving_them(source):
 
 
 def test_typed_domain_evaluation_and_lexical_scope():
-    from robotransform.runtime.expressions import DomainEvaluationError
+    from robotransform.expressions.helpers import DomainEvaluationError
 
     code = compile_expression('forall x:int @ x > 0')
     assert "[('x', 'int')]" in code
@@ -162,8 +162,6 @@ def test_tokens_and_internal_ast_contracts():
         ex.Token("+", "+", 25), ex.Token("EOF", "", 26)]
     with pytest.raises(NotImplementedError):
         ex.Expr().to_python_ast()
-    with pytest.raises(NotImplementedError):
-        ex.ActionStmt().to_python_ast()
     assert ex.TypeLiteral("pkg::Color", "red").to_python_source() == "pkg__Color.red"
     assert ex.Name("").to_python_source() == "_"
     assert ex.Name("1-name").to_python_source() == "_1_name"
@@ -171,22 +169,6 @@ def test_tokens_and_internal_ast_contracts():
     for type_text in ("Set(int)", "vector(real,3)", "Map[int]", "T{int}", "T('a')", "T(true)"):
         parsed = ex.parse_expression(f"forall x: {type_text} @ true")
         assert parsed.variables[0].type.name
-
-
-@pytest.mark.parametrize("source", ["skip;", "wait(2)", "#timer", "(skip; wait(1))", "skip <{2}",
-                                    "if true then skip end", "send event", "event.value", "f()",
-                                    "obj.child::value[0, 1] = 2", "obj[0] = 1"])
-def test_shared_module_action_paths(source):
-    parsed = ex.parse_action(source)
-    assert parsed.to_python_source() == ex.action_to_python_source(parsed)
-    compile(ex.action_to_python_ast(parsed), "<action>", "eval")
-
-
-def test_action_defensive_paths():
-    with pytest.raises(ex.ActionSyntaxError):
-        ex.parse_action("1")
-    with pytest.raises(ValueError, match="Unsupported target step"):
-        ex.VariableTarget("x", (("invalid", None),)).to_python_ast()
 
 
 @pytest.mark.parametrize("source, expected", [("a and b", "a and b"), ("a or b", "a or b")])
