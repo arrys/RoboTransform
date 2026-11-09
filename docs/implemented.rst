@@ -7,9 +7,9 @@ execution runtime and alternative Python generators have been removed.
 Transformation stages
 ---------------------
 
-- ``robotransform.robochart_to_aadl.generate_aadl_bundle`` emits AADL text, a
+- ``robotransform.frontend.convert.generate_aadl_bundle`` emits AADL text, a
   portable ``model.aadl.json`` model, and source traces.
-- ``robotransform.aadl_to_python.generate_python_from_aadl`` generates Python
+- ``robotransform.codegen.api.generate_python_from_aadl`` generates Python
   from that portable model without loading the RoboChart parser.
 - ``robotransform.pipeline.generate_python`` composes both stages.
 - The CLI exposes ``rt to-aadl`` and ``rt to-python``.

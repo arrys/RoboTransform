@@ -2,7 +2,7 @@
 
 The authority for this audit is `docs/static/models/robochart.xtext`, including
 its inherited Xtext terminals. The executable inventory is
-`tests/test_expression_grammar.py` (`RULE_CASES` and `TYPE_FORMS`).
+`tests/expressions/test_grammar.py` (`RULE_CASES` and `TYPE_FORMS`).
 
 This inventory covers each expression production and each type constructor.
 It checks parsing and Python compilation, plus selected independently specified

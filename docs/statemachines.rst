@@ -91,7 +91,7 @@ Structurally:
 
 
 The grammar rule responsible is ``State`` in
-``src/robotransform/robochart.tx``. A state body can contain:
+``src/robotransform/frontend/robochart.tx``. A state body can contain:
 
 - ``nodes+=Node``
 - ``transitions+=Transition``

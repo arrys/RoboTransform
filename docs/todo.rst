@@ -47,7 +47,7 @@ the two-stage architecture.
 ------------------------------------
 
 
-- Keep expanding ``src/robotransform/aadl.py`` as a real intermediate model, not
+- Keep expanding ``src/robotransform/aadl/model.py`` as a real intermediate model, not
   only a renderer.
 - Model:
   - Packages.

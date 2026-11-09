@@ -28,7 +28,7 @@ means FDR rejected them as expected.
 
 This table distinguishes successful wider-bounds checks from the runner's
 `pass,verified` label, which also includes the three wider-check timeouts.
-The machine-readable [combined results](../tests/data/verification_report/results.csv)
+The machine-readable [combined results](../tests/evidence/combined/results.csv)
 retain each case's raw status, category, evidence source, reason and log link.
 
 ## Evidence and freshness
@@ -61,8 +61,8 @@ consolidation.
 **379 confirmed at both bounds; 76 unsupported source cases; 93 oracle limits.**
 The six former translator defects are now resolved and independently rechecked:
 `set_range/004`, `/008`, `/009`, `/012`, `/013`, `/014`. Each descending range
-now evaluates to the empty set. See the [fresh range results](../tests/data/verification_report/range-results.csv)
-and [logs](../tests/data/verification_report/range-logs/).
+now evaluates to the empty set. See the [fresh range results](../tests/evidence/combined/range-results.csv)
+and [logs](https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/range-logs/).
 
 The 76 unsupported source cases comprise 69 unsupported-syntax cases and seven
 RoboChart validation errors. The 93 oracle limitations comprise 72 CSP-generator
@@ -88,9 +88,9 @@ now guard against the full-model parser rejecting `{a to b}` in statements.
 
 These two CSP errors are not counterexamples to the Python results. They
 remain visible rather than being excluded or relabelled as verified. See the
-[expanded campaign report](../tests/data/statement_oracle/README.md) and its
-[case logs](../tests/data/statement_oracle/verification-logs/). The original
-local statement logs are [retained here](../tests/data/verification_report/upstream-statement-logs/).
+[expanded campaign report](https://git.rys.app/phd/robosapiens/robotransform/-/blob/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/README.md) and its
+[case logs](https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/statement_oracle/verification-logs/). The original
+local statement logs are [retained here](https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/verification_report/upstream-statement-logs/).
 
 ## Scope and reproduction
 
@@ -111,7 +111,7 @@ To repeat the local statement campaigns in WSL:
 ```sh
 bash .tools/check-statements.sh
 source .tools/env.sh
-testsuite-generator tests/data/statement_oracle .tools/expanded-statements-final --statements
+testsuite-generator tests/evidence/statements/oracle .tools/expanded-statements-final --statements
 testsuite-runner verify .tools/expanded-statements-final --jobs 3
 ```
 
@@ -120,6 +120,6 @@ the corrected expression subset:
 
 ```sh
 source .tools/env.sh
-testsuite-generator tests/data/expression_conformance/cases.csv .tools/corrected-range-check set_range/004 set_range/008 set_range/009 set_range/012 set_range/013 set_range/014
+testsuite-generator tests/evidence/expressions/conformance/cases.csv .tools/corrected-range-check set_range/004 set_range/008 set_range/009 set_range/012 set_range/013 set_range/014
 testsuite-runner verify .tools/corrected-range-check --jobs 3
 ```

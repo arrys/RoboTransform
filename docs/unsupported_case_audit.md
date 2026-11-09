@@ -31,7 +31,7 @@ not retroactive passes for the original malformed/context-incomplete inputs.
 
 Seven corrected diagnostic cases were generated and checked with FDR, including
 wider-bounds rechecks. The unedited
-[tool-generated report](../tests/data/unsupported_case_audit/verification-results.md)
+[tool-generated report](https://git.rys.app/phd/robosapiens/robotransform/-/blob/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/unsupported_case_audit/verification-results.md)
 records **six passes and one mismatch**:
 
 - `true`: pass.
@@ -47,7 +47,7 @@ Two additional manual model probes embedded empty/singleton tuple comparisons
 inside Boolean-valued observations, bypassing the generator's upfront tuple
 filter. RoboTool rejected them directly with `0 values must have at least 2
 values` and `1 values must have at least 2 values`. Their models and logs are
-in [additional evidence](../tests/data/unsupported_case_audit/additional-evidence/).
+in [additional evidence](https://git.rys.app/phd/robosapiens/robotransform/-/tree/6832ec621ca70908daf73749aaefa56c21feb345/tests/data/unsupported_case_audit/additional-evidence/).
 This verifies the semantic cardinality restriction despite the permissive
 optional tuple-list grammar.
 
@@ -57,7 +57,7 @@ For input `[[1,2],[3,4]]`, this repository's Python evaluator returns
 `[[1,3],[2,4]]` for `transpose(m)`. FDR's counterexample emits the unchanged
 matrix `(1,2).(3,4)`. RoboTool generated this definition:
 
-```csp
+```text
 matrix_int_2_2_transpose((a11, a12).(a21, a22)) =
     (a11, a12).(a21, a22)
 ```
@@ -66,8 +66,8 @@ This is the identity function, not a transpose. The emitted action calls this
 function, so the mismatch is explained by the oracle code. The runner's raw
 `translator_defect` attribution is therefore misleading for this probe. The
 tool report is retained unchanged; this audit supplies the root-cause evidence.
-See [generated CSP](../tests/data/unsupported_case_audit/additional-evidence/robochart-instantiations.csp)
-and the [FDR counterexample](../tests/data/unsupported_case_audit/additional-evidence/transpose-counterexample.json).
+See [generated CSP](../tests/evidence/expressions/unsupported/additional-evidence/robochart-instantiations.csp)
+and the [FDR counterexample](../tests/evidence/expressions/unsupported/additional-evidence/transpose-counterexample.json).
 The same file explicitly labels its matrix inverse implementation as not
 implemented; that is an adjacent finding, not an inverse verification claim.
 

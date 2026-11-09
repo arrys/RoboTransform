@@ -23,27 +23,27 @@ RoboChart-to-AADL and AADL-to-Python transformation.
 Parsing
 =======
 
-- The grammar in ``src/robotransform/robochart.tx`` is loaded with textX.
+- The grammar in ``src/robotransform/frontend/robochart.tx`` is loaded with textX.
 - The authoritative grammar and metamodel are
   ``docs/static/models/robochart.xtext`` and ``robochart.ecore``.
 - Keyword boundaries and decimal literals follow the original grammar. State
   bodies must parse as nodes, transitions, and actions; there is no opaque-text
   fallback. Files are reread on each conversion.
-- Model classes come from ``src/robotransform/concepts.py``.
+- Model classes come from ``src/robotransform/frontend/model.py``.
 - Each ``.rct`` file is parsed into a ``Package`` object by
-  ``robotransform.utils.parse_robochart``.
+  ``robotransform.frontend.parser.parse_robochart``.
 
 Pre-processing
 ==============
 
-- ``src/robotransform/processors.py`` applies small normalizations to the parsed
+- ``src/robotransform/frontend/processors.py`` applies small normalizations to the parsed
   model (for example flattening function and product types).
 
 Conversion
 ==========
 
-- ``src/robotransform/robochart_to_aadl.py`` walks each ``Package`` and produces an
-  ``AADLPackage`` (see ``src/robotransform/aadl.py``).
+- ``src/robotransform/frontend/convert.py`` walks each ``Package`` and produces an
+  ``AADLPackage`` (see ``src/robotransform/aadl/model.py``).
 - Each RoboChart concept is mapped to a corresponding AADL concept
   (see ``docs/mapping.rst`` for the rules).
 - The converter builds both *types* (e.g., ``system``, ``process``, ``thread``,
@@ -58,17 +58,17 @@ Conversion
 Python Generation
 =================
 
-- ``src/robotransform/aadl_to_python.py`` consumes ``AADLPackage`` objects or a
+- ``src/robotransform/codegen/api.py`` consumes ``AADLPackage`` objects or a
   path to ``model.aadl.json`` and emits
   Python source strings.
 - ``generate_python_from_aadl`` returns native rpclpy nodes, named knowledge
   objects, model data modules, configuration, a launcher, and requirements.
 - Architecture connections are resolved at generation time. RPIO handles
   callbacks, event delivery, object serialization, knowledge storage, and lifecycle.
-- ``aadl_io.py`` owns the schema and rejects unknown versions, types, and fields.
+- ``aadl/io.py`` owns the schema and rejects unknown versions, types, and fields.
 - ``expressions/syntax.py`` owns expression parsing and Python AST translation.
-- Statements are parsed by ``robochart.tx`` and lowered by ``aadl_behavior.py``
-  into structured AADL actions. ``rpclpy_codegen.py`` compiles those actions into
+- Statements are parsed by ``robochart.tx`` and lowered by ``frontend/behavior.py``
+  into structured AADL actions. ``codegen/node.py`` compiles those actions into
   native node callbacks; there is no separate action parser or helper runtime.
   ``expressions/compiler.py`` lowers expressions to Python callables, shared by
   evaluation and rpclpy generation. Shared mathematical helpers live in
@@ -161,11 +161,11 @@ Entry Points
 
 Import APIs from their owning modules. The root package has no dynamic exports.
 
-- ``robotransform.robochart_to_aadl.generate_aadl_model`` returns AADL packages.
-- ``robotransform.robochart_to_aadl.generate_aadl_bundle`` returns named files.
-- ``robotransform.aadl_to_python.generate_python_from_aadl`` accepts packages
+- ``robotransform.frontend.convert.generate_aadl_model`` returns AADL packages.
+- ``robotransform.frontend.convert.generate_aadl_bundle`` returns named files.
+- ``robotransform.codegen.api.generate_python_from_aadl`` accepts packages
   or a path to ``model.aadl.json`` and returns named Python files.
 - ``robotransform.pipeline.generate_python`` composes both stages.
-- ``robotransform.utils.Store`` loads multiple input files and their imports.
+- ``robotransform.frontend.parser.Store`` loads multiple input files and their imports.
 - ``robotransform.output.write_generated_files`` writes a bundle, preserving
   operation implementations.

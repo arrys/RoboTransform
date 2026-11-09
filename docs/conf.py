@@ -15,6 +15,7 @@ author = "Arkadiusz Ryś"
 release = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
 extensions = [
+    "myst_parser",
     "notfound.extension",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
@@ -30,7 +31,8 @@ extensions = [
 # autosectionlabel_prefix_document = True
 sphinx_tabs_nowarn = True
 templates_path = ["templates"]
-source_suffix = {".rst": "restructuredtext"}
+source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+myst_heading_anchors = 3
 source_encoding = "utf-8-sig"
 master_doc = "index"
 

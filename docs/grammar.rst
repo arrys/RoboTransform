@@ -2,7 +2,7 @@ RoboChart Grammar
 #################
 
 The RoboChart grammar used by this project is defined in
-``src/robotransform/robochart.tx`` and parsed with textX. This document gives a
+``src/robotransform/frontend/robochart.tx`` and parsed with textX. This document gives a
 focused overview of the main syntactic structures; the ``.tx`` file is the
 source of truth.
 

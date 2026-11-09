@@ -33,7 +33,7 @@ Separation of concerns
   generator independent from textX parser details and RoboChart grammar changes.
 
 Stable intermediate API
-  ``AADLPackage`` and the related classes in ``src/robotransform/aadl.py`` form
+  ``AADLPackage`` and the related classes in ``src/robotransform/aadl/model.py`` form
   a small typed model that can be tested directly. Tests can construct AADL
   packages without parsing RoboChart, which keeps AADL-to-Python failures
   separate from parser or RoboChart mapping failures.
@@ -91,7 +91,7 @@ targets.
 RoboChart To AADL Coverage
 ==========================
 
-The RoboChart-to-AADL stage is implemented in ``src/robotransform/robochart_to_aadl.py``.
+The RoboChart-to-AADL stage is implemented in ``src/robotransform/frontend/convert.py``.
 It supports the following mappings.
 
 .. list-table::
@@ -258,8 +258,8 @@ Primitive and referenced RoboChart types are mapped conservatively.
 AADL To Python Coverage
 =======================
 
-``aadl_to_python.generate_python_from_aadl`` accepts the lossless AADL model or
-``model.aadl.json`` and targets rpclpy exclusively. ``rpclpy_codegen.py`` compiles
+``codegen.api.generate_python_from_aadl`` accepts the lossless AADL model or
+``model.aadl.json`` and targets rpclpy exclusively. ``codegen/node.py`` compiles
 model instances into native ``Node`` classes, callback methods, named knowledge
 objects, concrete interface configuration, and a standard launcher.
 

@@ -97,17 +97,12 @@ typst:
       when: manual
     - if: '$CI_COMMIT_BRANCH == "main"'
 
-pages:
+build-docs:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
-  stage: release
-  before_script:
-    - python -V
-    - uv --version
-    - echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi"
+  stage: build
   script:
-    - uv cache prune --ci
     - uv sync --locked --no-dev --group doc
-    - uv run --locked --no-dev --group doc sphinx-build -b html ./docs public
+    - uv run --locked --no-dev --group doc sphinx-build -b html -W --keep-going docs public
   artifacts:
     paths:
       - public
@@ -118,10 +113,22 @@ pages:
       paths:
         - .uv-cache
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
-    - if: $CI_PIPELINE_SOURCE == "push"
-      when: manual
-      allow_failure: true
+
+pages:
+  image: alpine:3
+  stage: release
+  needs:
+    - job: build-docs
+      artifacts: true
+  script:
+    - test -f public/index.html
+  pages:
+    publish: public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 bench-run:
   image: ghcr.io/astral-sh/uv:python3.14-alpine

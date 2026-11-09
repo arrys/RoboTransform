@@ -144,7 +144,7 @@ checkout, add both `docs/rpio/rpio/clientLibraries` and `docs/rpio` to `PYTHONPA
 along with the generated directory. That checkout also needs `redis`, `PyYAML`,
 and `paho-mqtt`.
 
-`tests/test_rpclpy_backend.py` verifies native event/knowledge exchanges,
+`tests/codegen/test_backend.py` verifies native event/knowledge exchanges,
 request/reply continuations, fan-out through architectural relays, native record
 and collection serialization, hierarchy/guard effects, and explicit unsupported
 feature errors. It checks that generated files contain none of the removed
@@ -154,7 +154,7 @@ For the live test, set `ROBOTRANSFORM_RPCLPY_PATH` to the required reference imp
 paths (using the OS path separator), set `ROBOTRANSFORM_REDIS_PORT`, and run:
 
 ```console
-python -m pytest tests/test_rpclpy_backend.py
+python -m pytest tests/codegen/test_backend.py
 ```
 
 The live test uses actual `rpclpy` object knowledge and Redis; the unit tests

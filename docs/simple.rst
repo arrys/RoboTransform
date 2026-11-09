@@ -55,7 +55,7 @@ function placeholders:
 
 .. code-block:: python
 
-   from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
+   from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
 
    files = generate_python_from_aadl(
        aadl_packages,
@@ -82,7 +82,7 @@ AADL text:
 
    from pathlib import Path
 
-   from robotransform.aadl_to_python import PythonCodegenOptions
+   from robotransform.codegen.api import PythonCodegenOptions
    from robotransform.pipeline import generate_python
 
    files = generate_python(

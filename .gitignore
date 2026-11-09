@@ -33,3 +33,6 @@ tests/fixtures/models/**/dot-gen/
 
 # Local paper rendering and build copies.
 /tmp/
+
+# Sphinx HTML output (also used by GitLab Pages).
+/public/
