@@ -11,6 +11,8 @@ output
 
 docs/rpio
 docs/paper
+docs/ignore/
+docs/dti
 
 tests/*.aadl
 
@@ -28,3 +30,6 @@ tests/data/**/dot-gen/
 
 # Local WSL oracle installations, generated projects, and verification logs.
 /.tools/
+
+# Local paper rendering and build copies.
+/tmp/
