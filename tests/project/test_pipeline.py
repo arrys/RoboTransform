@@ -4,10 +4,10 @@ import sys
 
 import pytest
 
-from robotransform.aadl_io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
-from robotransform.aadl import AADLPackage, ComponentType, SubprogramAccess
-from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.robochart_to_aadl import generate_aadl_bundle, generate_aadl_model
+from robotransform.aadl.io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
+from robotransform.aadl.model import AADLPackage, ComponentType, SubprogramAccess
+from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
+from robotransform.frontend.convert import generate_aadl_bundle, generate_aadl_model
 from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
 from tests.paths import MODELS, ROOT
@@ -90,14 +90,14 @@ import builtins
 original_import = builtins.__import__
 def isolated_import(name, *args, **kwargs):
     assert name.split('.')[0] not in ('textx', 'jinja2', 'arklog')
-    assert name not in ('robotransform.utils', 'robotransform.robochart_to_aadl')
+    assert not name.startswith('robotransform.frontend')
     return original_import(name, *args, **kwargs)
 builtins.__import__ = isolated_import
 from robotransform.expressions import evaluate_expression
-from robotransform.aadl_to_python import generate_python_from_aadl
-from robotransform.aadl import AADLPackage
+from robotransform.codegen.api import generate_python_from_aadl
+from robotransform.aadl.model import AADLPackage
 assert evaluate_expression('if true then 1 else 2 end') == 1
-from robotransform.aadl import ComponentType, ThreadImplementation, BehaviorSpecification, BehaviorState
+from robotransform.aadl.model import ComponentType, ThreadImplementation, BehaviorSpecification, BehaviorState
 package = AADLPackage('Independent')
 package.public_types['Node'] = ComponentType('Node', 'thread')
 package.public_implementations['Node.impl'] = ThreadImplementation(name='Node.impl', type_name='Node', behavior=BehaviorSpecification(states=[BehaviorState('Idle', initial=True)]))
@@ -124,7 +124,7 @@ def test_invalid_interchange_is_rejected(change):
 
 
 def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path):
-    from robotransform.aadl import BehaviorSpecification, BehaviorState, ThreadImplementation
+    from robotransform.aadl.model import BehaviorSpecification, BehaviorState, ThreadImplementation
     model = AADLPackage('Operations')
     for name in ('A', 'B'):
         model.public_types[name] = ComponentType(name, 'thread', features={'run': SubprogramAccess('run')})
@@ -152,14 +152,14 @@ def test_backend_rejects_output_collisions():
 def test_frontend_rejects_opaque_state_bodies():
     from textx.exceptions import TextXSyntaxError
 
-    from robotransform.utils import parse_robochart
+    from robotransform.frontend.parser import parse_robochart
 
     with pytest.raises(TextXSyntaxError):
         parse_robochart("package Invalid stm Machine { state Idle { nonsense unsupported syntax } }")
 
 
 def test_frontend_rereads_changed_source(tmp_path):
-    from robotransform.utils import parse_robochart
+    from robotransform.frontend.parser import parse_robochart
 
     path = tmp_path / "Changing.rct"
     path.write_text("package Before", encoding="utf-8")

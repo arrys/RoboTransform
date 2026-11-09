@@ -5,7 +5,9 @@ import re
 from pathlib import Path
 from typing import TypeAlias
 
-from robotransform.aadl import (
+from robotransform.aadl.io import dumps_aadl
+from robotransform.aadl.messages import build_messages_package
+from robotransform.aadl.model import (
     AADLPackage,
     Action,
     BehaviorSpecification,
@@ -26,15 +28,12 @@ from robotransform.aadl import (
     SubprogramParameter,
     SystemImplementation,
     ThreadImplementation,
-    TypeReference,
 )
-from robotransform.aadl import (
+from robotransform.aadl.model import (
     Connection as AADLConnection,
 )
-from robotransform.aadl_behavior import BehaviorRenderer
-from robotransform.aadl_io import dumps_aadl
-from robotransform.aadl_messages import build_messages_package
-from robotransform.concepts import (
+from robotransform.frontend.behavior import BehaviorRenderer
+from robotransform.frontend.model import (
     ControllerDef,
     Event,
     Interface,
@@ -44,9 +43,9 @@ from robotransform.concepts import (
     StateMachineDef,
     Variable,
 )
-from robotransform.filters import type_to_aadl_type
-from robotransform.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
-from robotransform.utils import Store, parse_robochart
+from robotransform.frontend.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
+from robotransform.frontend.parser import Store, parse_robochart
+from robotransform.frontend.types import TypeResolver
 
 RoboChartInput: TypeAlias = Package | Store | Path | str
 
@@ -94,15 +93,9 @@ def _package_to_aadl(
     def register_impl(comp_impl: ProcessImplementation | ThreadImplementation | SystemImplementation) -> ProcessImplementation | ThreadImplementation | SystemImplementation:
         return aadl_pkg.public_implementations.setdefault(comp_impl.name, comp_impl)
 
-    local_type_names = {str(getattr(t, "name", "")) for t in getattr(rc_pkg, "types", [])}
+    type_resolver = TypeResolver({str(getattr(t, "name", "")) for t in getattr(rc_pkg, "types", [])})
 
     # ---- helpers ----
-    def resolve_type(robo_type: object) -> str:
-        typename = str(robo_type)
-        short_name = typename.split("::")[-1]
-        if short_name in local_type_names:
-            return aadl_id(short_name)
-        return type_to_aadl_type(robo_type)
 
     def reference_classifier(reference: object) -> str:
         parts = list(getattr(reference, "parts", []) or [])
@@ -110,93 +103,9 @@ def _package_to_aadl(
             return f"{aadl_id(parts[0])}::{aadl_id(parts[0])}"
         return aadl_qualified_name(reference)
 
-    def resolve_type_reference(robo_type: object) -> TypeReference | str:
-        shape = type_shape(robo_type)
-        if shape is not None:
-            shape_name, payload = shape
-            if shape_name == "sequence":
-                element_type = resolve_type_reference(payload)
-                return TypeReference(
-                    name=str(element_type),
-                    collection_kind="sequence",
-                    element_type=element_type,
-                    source=str(robo_type),
-                )
-            if shape_name == "product":
-                element_types = [resolve_type_reference(part) for part in payload]
-                return TypeReference(
-                    name=str(element_types[0]) if element_types else resolve_type(robo_type),
-                    collection_kind="product",
-                    element_types=element_types,
-                    source=str(robo_type),
-                )
-            if shape_name == "vector":
-                base_type, size = payload
-                element_type = resolve_type_reference(base_type)
-                return TypeReference(
-                    name=str(element_type),
-                    collection_kind="vector",
-                    element_type=element_type,
-                    dimensions=[size],
-                    source=str(robo_type),
-                )
-            if shape_name == "matrix":
-                base_type, rows, columns = payload
-                element_type = resolve_type_reference(base_type)
-                return TypeReference(
-                    name=str(element_type),
-                    collection_kind="matrix",
-                    element_type=element_type,
-                    dimensions=[rows, columns],
-                    source=str(robo_type),
-                )
-        return resolve_type(robo_type)
-
-    def type_shape(robo_type: object) -> tuple[str, object] | None:
-        if robo_type is None:
-            return None
-        cls_name = robo_type.__class__.__name__
-        if cls_name == "Type":
-            return type_shape(getattr(robo_type, "source", None))
-        if cls_name == "FunctionType":
-            return type_shape(getattr(robo_type, "source", None))
-        if cls_name == "ProductType":
-            types = getattr(robo_type, "types", []) or []
-            if len(types) > 1:
-                return "product", types
-            if len(types) == 1:
-                return type_shape(types[0])
-            return None
-        if cls_name == "VectorType":
-            return type_shape(getattr(robo_type, "source", None))
-        if cls_name == "TypeRef":
-            return type_shape(getattr(robo_type, "type", None))
-        if cls_name == "SeqType":
-            return "sequence", getattr(robo_type, "domain", None)
-        if cls_name == "VectorDef":
-            return "vector", (
-                getattr(robo_type, "base", None),
-                atomic_integer(getattr(robo_type, "size", None)),
-            )
-        if cls_name == "MatrixDef":
-            return "matrix", (
-                getattr(robo_type, "base", None),
-                atomic_integer(getattr(robo_type, "rows", None)),
-                atomic_integer(getattr(robo_type, "columns", None)),
-            )
-        return None
-
-    def atomic_integer(value: object) -> int | None:
-        raw_value = getattr(value, "value", value)
-        if isinstance(raw_value, int):
-            return raw_value
-        try:
-            return int(str(raw_value))
-        except (TypeError, ValueError):
-            return None
 
     def convert_event(ev: Event) -> Port:
-        data_type = resolve_type_reference(ev.type) if getattr(ev, "type", None) else None
+        data_type = type_resolver.reference(ev.type) if getattr(ev, "type", None) else None
         port_category = "event_data" if data_type else "event"
         return Port(
             name=aadl_id(ev.name),
@@ -209,20 +118,20 @@ def _package_to_aadl(
         return Subcomponent(
             name=aadl_id(var.name),
             category="data",
-            component_type=resolve_type_reference(var.type),
+            component_type=type_resolver.reference(var.type),
         )
 
     def convert_behavior_variable(var: Variable) -> BehaviorVariable:
         return BehaviorVariable(
             name=aadl_id(var.name),
-            data_type=resolve_type_reference(var.type),
+            data_type=type_resolver.reference(var.type),
         )
 
     def convert_operation_feature(operation, direction: str = "provides") -> SubprogramAccess:
         wrapped = getattr(operation, "operation", operation)
         name = getattr(wrapped, "name", "operation")
         parameters = [
-            SubprogramParameter(name=aadl_id(parameter.name), data_type=resolve_type_reference(parameter.type))
+            SubprogramParameter(name=aadl_id(parameter.name), data_type=type_resolver.reference(parameter.type))
             for parameter in getattr(wrapped, "parameters", []) or []
         ]
         return SubprogramAccess(name=aadl_id(name), direction=direction, parameters=parameters)
@@ -708,7 +617,7 @@ def _package_to_aadl(
         data_fields = [
             DataField(
                 name=aadl_id(getattr(field, "name", "field")),
-                data_type=resolve_type_reference(getattr(field, "type", "")),
+                data_type=type_resolver.reference(getattr(field, "type", "")),
             )
             for field in getattr(record, "fields", []) or []
         ]

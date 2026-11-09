@@ -12,7 +12,7 @@ from dataclasses import fields, is_dataclass
 from pathlib import Path
 from typing import Literal, Union, get_args, get_origin, get_type_hints
 
-import robotransform.aadl as aadl
+import robotransform.aadl.model as aadl
 
 SCHEMA = "robotransform.aadl"
 VERSION = 3

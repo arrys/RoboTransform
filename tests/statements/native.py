@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from robotransform.aadl import (
+from robotransform.aadl.model import (
     AADLPackage,
     BehaviorSpecification,
     BehaviorState,
@@ -17,8 +17,8 @@ from robotransform.aadl import (
     SubprogramAccess,
     ThreadImplementation,
 )
-from robotransform.aadl_behavior import BehaviorRenderer
-from robotransform.utils import parse_robochart
+from robotransform.frontend.behavior import BehaviorRenderer
+from robotransform.frontend.parser import parse_robochart
 from tests.codegen.support import FakeNode, drain, inject, load_generated, stop
 
 

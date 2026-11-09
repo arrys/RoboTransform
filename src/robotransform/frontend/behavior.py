@@ -1,7 +1,18 @@
 from __future__ import annotations
 
-from robotransform.aadl import Action, Assignment, CallOperation, If, Receive, ResetClock, Send, Sequence, Skip, Wait
-from robotransform.names import aadl_name, aadl_qualified_name, source_slice
+from robotransform.aadl.model import (
+    Action,
+    Assignment,
+    CallOperation,
+    If,
+    Receive,
+    ResetClock,
+    Send,
+    Sequence,
+    Skip,
+    Wait,
+)
+from robotransform.frontend.names import aadl_name, aadl_qualified_name, source_slice
 
 
 class BehaviorRenderer:

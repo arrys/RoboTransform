@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from robotransform.__main__ import main
+from robotransform.cli import main
 from tests.paths import MODELS
 
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from robotransform.aadl import AADLPackage, ComponentType, Port, SubprogramAccess, TypeReference
+from robotransform.aadl.model import AADLPackage, ComponentType, Port, SubprogramAccess, TypeReference
 
 
 def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:

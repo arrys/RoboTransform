@@ -8,7 +8,7 @@ import time
 import types
 from collections import deque
 
-from robotransform.aadl_to_python import generate_python_from_aadl
+from robotransform.codegen.api import generate_python_from_aadl
 
 
 class FakeNode:

@@ -4,8 +4,8 @@ from dataclasses import replace
 import pytest
 
 import robotransform
-from robotransform.aadl_io import AADLModelError, dumps_aadl, loads_aadl
-from robotransform.aadl import (
+from robotransform.aadl.io import AADLModelError, dumps_aadl, loads_aadl
+from robotransform.aadl.model import (
     AADLPackage,
     Assignment,
     BehaviorSpecification,
@@ -23,8 +23,8 @@ from robotransform.aadl import (
     ThreadImplementation,
     Wait,
 )
-from robotransform.aadl_to_python import _action_key
-from robotransform.robochart_to_aadl import generate_aadl_model
+from robotransform.codegen.node import _action_key
+from robotransform.frontend.convert import generate_aadl_model
 
 
 def test_root_package_has_no_dynamic_exports():

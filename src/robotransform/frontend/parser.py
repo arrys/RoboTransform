@@ -7,8 +7,8 @@ from typing import Iterable, Iterator
 import arklog
 from textx import metamodel_from_str
 
-from robotransform.concepts import Package, all_concepts
-from robotransform.processors import processors
+from robotransform.frontend.model import Package, all_concepts
+from robotransform.frontend.processors import processors
 
 
 class MissingImportError(FileNotFoundError):

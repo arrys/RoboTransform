@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
-from robotransform.extraction import extract_robochart
-from robotransform.utils import parse_robochart
+from robotransform.frontend.extraction import extract_robochart
+from robotransform.frontend.parser import parse_robochart
 from tests.paths import MODELS
 
 
@@ -57,7 +57,7 @@ function typed(value : int) : boolean {
 }
 """
 
-    with patch("robotransform.extraction.expression_to_python_source", side_effect=ValueError("unsupported")):
+    with patch("robotransform.frontend.extraction.expression_to_python_source", side_effect=ValueError("unsupported")):
         extraction = extract_robochart(source)
 
     assert len(extraction.expressions) == 1

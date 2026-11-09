@@ -2,13 +2,13 @@ import json
 
 import pytest
 
-from robotransform.aadl import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
-from robotransform.robochart_to_aadl import (
+from robotransform.aadl.model import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
+from robotransform.frontend.convert import (
     _aadl_packages_from_input,
     generate_aadl_bundle,
     generate_aadl_model,
 )
-from robotransform.utils import MissingImportError, Store, find_missing_imports, parse_robochart
+from robotransform.frontend.parser import MissingImportError, Store, find_missing_imports, parse_robochart
 from tests.paths import MODELS
 
 
@@ -258,9 +258,9 @@ def test_generate_aadl_model_preserves_sequence_type_metadata():
 
 
 def test_collection_types_survive_outside_record_fields_and_json_round_trip():
-    from robotransform.aadl_io import dumps_aadl, loads_aadl
-    from robotransform.aadl import SubprogramAccess, TypeReference
-    from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
+    from robotransform.aadl.io import dumps_aadl, loads_aadl
+    from robotransform.aadl.model import SubprogramAccess, TypeReference
+    from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
 
     packages = generate_aadl_model("""package Collections
       interface Samples {
@@ -300,7 +300,7 @@ def test_collection_types_survive_outside_record_fields_and_json_round_trip():
 
 
 def test_controller_data_preserves_sequence_type_in_json():
-    from robotransform.aadl_io import dumps_aadl, loads_aadl
+    from robotransform.aadl.io import dumps_aadl, loads_aadl
 
     packages = generate_aadl_model('''package Collections
       controller Storage { var stored : Seq(real) }

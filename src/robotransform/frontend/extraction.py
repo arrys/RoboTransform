@@ -5,10 +5,10 @@ from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Iterator
 
-from robotransform.concepts import Expression, Function, Package
 from robotransform.expressions import expression_to_python_source
-from robotransform.names import source_slice
-from robotransform.utils import parse_robochart
+from robotransform.frontend.model import Expression, Function, Package
+from robotransform.frontend.names import source_slice
+from robotransform.frontend.parser import parse_robochart
 
 
 @dataclass(frozen=True)

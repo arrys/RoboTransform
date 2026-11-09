@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from robotransform.aadl import (
+from robotransform.aadl.model import (
     AADLPackage,
     BehaviorSpecification,
     BehaviorState,
@@ -14,8 +14,8 @@ from robotransform.aadl import (
     ThreadImplementation,
     TypeReference,
 )
-from robotransform.aadl_to_python import generate_python_from_aadl
-from robotransform.robochart_to_aadl import generate_aadl_bundle
+from robotransform.codegen.api import generate_python_from_aadl
+from robotransform.frontend.convert import generate_aadl_bundle
 from robotransform.output import write_generated_files
 
 

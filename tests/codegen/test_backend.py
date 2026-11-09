@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from robotransform.aadl import (
+from robotransform.aadl.model import (
     AADLPackage,
     Assignment,
     BehaviorSpecification,
@@ -27,7 +27,7 @@ from robotransform.aadl import (
     TypeReference,
     Wait,
 )
-from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
+from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
 from tests.paths import ROOT
 
 from .models import example_model, implementation_selection_model, nested_model

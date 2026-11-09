@@ -5,7 +5,7 @@ import types
 
 import pytest
 
-from robotransform.aadl_to_python import generate_python_from_aadl
+from robotransform.codegen.api import generate_python_from_aadl
 
 from .models import example_model
 

@@ -8,7 +8,7 @@ from .compiler import (
 from .compiler import (
     expression_to_python_source as expression_to_python_source,
 )
-from .runtime import evaluate_expression as evaluate_expression
+from .evaluation import evaluate_expression as evaluate_expression
 from .syntax import (
     ExpressionSyntaxError as ExpressionSyntaxError,
 )

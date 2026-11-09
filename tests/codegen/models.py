@@ -1,5 +1,5 @@
 """Small AADL models shared by native code-generation tests."""
-from robotransform.aadl import (
+from robotransform.aadl.model import (
     AADLPackage,
     Assignment,
     BehaviorSpecification,

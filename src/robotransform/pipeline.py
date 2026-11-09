@@ -1,8 +1,8 @@
 """Composition of the two transformations; neither stage depends on this module."""
 from __future__ import annotations
 
-from robotransform.aadl_to_python import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.robochart_to_aadl import RoboChartInput, generate_aadl_model
+from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
+from robotransform.frontend.convert import RoboChartInput, generate_aadl_model
 
 
 def generate_python(
