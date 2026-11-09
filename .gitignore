@@ -9,10 +9,7 @@ output
 
 *.bkp
 
-docs/rpio
-docs/paper
 docs/ignore/
-docs/dti
 
 tests/*.aadl
 
