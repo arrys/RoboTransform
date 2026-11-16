@@ -34,6 +34,24 @@ reference. The revision removes the placeholders and corrects the reference
 without inventing bibliographic references. Deleted placeholders can still
 produce citation warnings in the marked comparison.
 
+## Copy changes to Overleaf
+
+The build also writes `output/overleaf-updates/` and a matching ZIP archive.
+They contain only changed LaTeX sections and replacement PDF figures, with
+paths relative to the original paper's source directory. Copy these files
+into the existing Overleaf project and replace the matching files. Keep
+`paper.tex` as the main document.
+
+To refresh this folder without rebuilding the three manuscripts, run:
+
+```console
+python3 docs/archive/paper/overleaf.py
+```
+
+The update excludes unchanged sources, editable diagram files, build logs,
+and the original and highlighted manuscripts. The PDF figures are ready for
+Overleaf; SVG conversion is not needed there.
+
 ## Scope of the evidence
 
 The 626-case FDR campaign is historical evidence from 26 October 2026, rather

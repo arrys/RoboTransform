@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from overleaf import export_updates
+
 
 def run(*command: str, cwd: Path, log: Path) -> None:
     with log.open('w', encoding='utf-8') as stream:
@@ -63,6 +65,7 @@ def main() -> None:
                                 (revised, 'changes', 'paper-changes.pdf')]:
         shutil.copyfile(build / f'{name}.pdf', args.output / output)
         print(args.output / output)
+    export_updates(archive, revised, args.output.parent / 'overleaf-updates')
 
 
 if __name__ == '__main__':
