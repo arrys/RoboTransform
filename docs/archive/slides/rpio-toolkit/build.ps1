@@ -1,6 +1,6 @@
 param(
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../../../output/presentations'),
-    [string]$FileName = 'rpio-toolkit-vector'
+    [string]$FileName = 'rpio-toolkit-detailed'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,8 +52,15 @@ function Add-Picture($Slide, [string]$Name, [string]$File, [double]$X,
 function Add-Vector($Slide, [string]$Name, [string]$File, [double]$X,
     [double]$Y, [double]$Width, [double]$Height) {
     $source = Join-Path (Join-Path $assets 'vector') $File
+    $svg = [xml](Get-Content -LiteralPath $source -Raw)
+    $bounds = $svg.DocumentElement.GetAttribute('viewBox') -split '\s+'
+    $fit = [Math]::Min($Width / [double]$bounds[2], $Height / [double]$bounds[3])
+    $fittedWidth = [double]$bounds[2] * $fit
+    $fittedHeight = [double]$bounds[3] * $fit
     $picture = $Slide.Shapes.AddPicture($source, 0, -1,
-        $X * $scale, $Y * $scale, $Width * $scale, $Height * $scale)
+        ($X + ($Width - $fittedWidth) / 2) * $scale,
+        ($Y + ($Height - $fittedHeight) / 2) * $scale,
+        $fittedWidth * $scale, $fittedHeight * $scale)
     $picture.Name = $Name
     $picture.Shadow.Visible = 0
     $picture.AlternativeText = 'Independent transparent SVG component without shadows or inter-part links.'
@@ -136,7 +143,10 @@ components and follow them when moved. The short links inside the behaviour
 and architecture diagrams belong to those diagrams. All slide text is editable.
 Use the Selection Pane to select components or connectors. The original
 generated raster illustration is retained in the repository as a reference;
-the workflow components used on this slide contain only vector paths.
+the workflow components used on this slide contain only vector paths. Their
+detailed reference sheet was created with the built-in image-editing tool,
+following artwork-prompt.txt, and traced using trace-assets.py. Object aspect
+ratios are preserved. The original simplified redraw is superseded.
 The project mascot is from rpio/assets/robosapiens_icon.png in the supplied
 local RPIO reference project. The EU flag is extracted unchanged from the
 provided screenshot. Funding text and website are retained from that source.

@@ -1,19 +1,112 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18.5 18.5 245 306" width="245" height="306">
-  <g stroke="#174C6B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M22 63 173 22 210 56V252L22 299Z" fill="#F4FAFC" />
-    <path d="M173 22V65L210 56Z" fill="#68C7CD" stroke="#45AEB7" />
-    <g fill="none" stroke-width="7">
-      <path d="m43 85 57-15M43 115l40-11M43 145l57-15M43 175l31-8M43 205l46-12" />
-      <path d="m111 67 18-5M88 103l40-11M106 128l22-6M80 166l31-8M96 191l35-9" stroke="#31A7B3" />
-      <path d="m141 59 16-4M112 156l30-8M43 235l30-8" stroke="#E9AE16" />
-    </g>
-    <path d="M119 130 235 98 260 123V285L119 321Z" fill="#FFFFFF" />
-    <path d="M235 98V131L260 123Z" fill="#68C7CD" stroke="#45AEB7" />
-    <g fill="none" stroke-width="7">
-      <path d="m139 153 35-10M139 187l24-6M139 219l43-12M139 251l31-8M139 283l45-12" />
-      <path d="m185 140 29-8M174 178l37-10M193 204l36-10M181 240l43-12M196 268l24-7" stroke="#31A7B3" />
-      <path d="m139 169 28-8M208 155l22-6M139 267l29-8" stroke="#E9AE16" />
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="358.532" viewBox="14.5 54.4663 316 358.532">
+  <desc>Original-style isometric document with refined vector contours; transparent background and no shadow.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#E8F2F9" />
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#A0E3E2" />
+      <stop offset="1" stop-color="#45B5C1" />
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#D2EDF8" />
+      <stop offset="1" stop-color="#87BFDE" />
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9AE0DE" />
+      <stop offset="1" stop-color="#45B0BD" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFF7D2" />
+      <stop offset="1" stop-color="#FFD363" />
+    </linearGradient>
+    <linearGradient id="root" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#80B7D6" />
+      <stop offset="1" stop-color="#417EA6" />
+    </linearGradient>
+    <linearGradient id="group" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#DCF5F4" />
+      <stop offset="1" stop-color="#B5E2E5" />
+    </linearGradient>
+    <linearGradient id="lower" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F5F8EB" />
+      <stop offset="1" stop-color="#E4EEDB" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#143E5B" />
+    </marker>
+  </defs>
+  <g transform="translate(18 104) matrix(1 -0.27 0 1 0 0)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 1H174L210 36V288Q210 300 198 300H12Q0 300 0 288V13Q0 1 12 1Z" fill="url(#paper)" stroke="#285E85" stroke-width="3" />
+    <path d="M12 3Q3 3 3 14V286Q3 296 13 297" fill="none" stroke="#70A6C8" stroke-width="3" />
+    <path d="M174 1V33Q174 39 180 37L210 36Z" fill="url(#fold)" stroke="#3BA7B4" stroke-width="2" />
+    <path d="M28 48h52" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M91 48h30" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M132 48h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 46v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 71h27" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M66 71h49" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 69v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 94h43" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M82 94h24" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 92v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 117h22" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M61 117h43" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M115 117h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 115v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 140h58" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M97 140h26" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 138v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 163h36" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M75 163h52" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 161v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 186h47" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M86 186h23" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M120 186h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 184v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 209h24" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M63 209h42" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 207v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 232h48" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M87 232h26" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 230v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 255h30" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M69 255h40" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M120 255h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 253v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+  </g>
+  <g transform="translate(137 165) matrix(1 -0.27 0 1 0 0)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 1H154L190 36V235Q190 247 178 247H12Q0 247 0 235V13Q0 1 12 1Z" fill="url(#paper)" stroke="#285E85" stroke-width="3" />
+    <path d="M12 3Q3 3 3 14V233Q3 243 13 244" fill="none" stroke="#70A6C8" stroke-width="3" />
+    <path d="M154 1V33Q154 39 160 37L190 36Z" fill="url(#fold)" stroke="#3BA7B4" stroke-width="2" />
+    <path d="M28 48h52" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M91 48h30" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M132 48h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 46v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 71h27" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M66 71h49" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 69v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 94h43" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M82 94h24" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 92v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 117h22" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M61 117h43" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M115 117h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 115v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 140h58" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M97 140h26" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 138v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 163h36" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M75 163h52" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 161v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 186h47" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M86 186h23" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M120 186h20" fill="none" stroke="#EAAF16" stroke-width="5.8" />
+    <path d="M15 184v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
+    <path d="M28 209h24" fill="none" stroke="#1B5577" stroke-width="5.8" />
+    <path d="M63 209h42" fill="none" stroke="#35AAB4" stroke-width="5.8" />
+    <path d="M15 207v4" fill="none" stroke="#7CB1CE" stroke-width="2.4" />
   </g>
 </svg>
