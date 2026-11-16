@@ -1,12 +1,15 @@
 param(
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../../../output/presentations')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../../../output/presentations'),
+    [string]$FileName = 'rpio-toolkit-composable'
 )
 
 $ErrorActionPreference = 'Stop'
 $outputPath = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $outputPath -Force | Out-Null
-$slidePath = Join-Path $outputPath 'rpio-toolkit.pptx'
-$previewPath = Join-Path $outputPath 'rpio-toolkit.png'
+$slidePath = Join-Path $outputPath ($FileName + '.pptx')
+$previewPath = Join-Path $outputPath ($FileName + '.png')
+$partsPath = Join-Path $outputPath ($FileName + '-parts')
+New-Item -ItemType Directory -Path $partsPath -Force | Out-Null
 $assets = Join-Path $PSScriptRoot 'assets'
 $scale = 0.75 # Slide layout is specified in pixels; PowerPoint uses points.
 
@@ -46,6 +49,31 @@ function Add-Picture($Slide, [string]$Name, [string]$File, [double]$X,
     $picture.Name = $Name
 }
 
+function Add-Workflow-Part($Slide, [string]$Name, [double]$Left, [double]$Right) {
+    # Crop the picture in PowerPoint, preserving the original pixels and the
+    # complete source image behind each editable crop. No artwork is redrawn.
+    $sourceWidth = 2172.0
+    $fullWidth = 1168 * $scale
+    $fullHeight = 388 * $scale
+    $picture = $Slide.Shapes.AddPicture((Join-Path $assets 'workflow.png'), 0, -1,
+        56 * $scale, 151 * $scale, $fullWidth, $fullHeight)
+    $picture.Name = $Name
+    $crop = $picture.PictureFormat.Crop
+    $crop.PictureWidth = $fullWidth
+    $crop.PictureHeight = $fullHeight
+    $crop.ShapeWidth = ($Right - $Left) / $sourceWidth * $fullWidth
+    $crop.ShapeHeight = $fullHeight
+    $crop.ShapeLeft = (56 + $Left / $sourceWidth * 1168) * $scale
+    $crop.ShapeTop = 151 * $scale
+    $crop.PictureOffsetX = ($sourceWidth / 2 - ($Left + $Right) / 2) / $sourceWidth * $fullWidth
+    $crop.PictureOffsetY = 0
+    $picture.AlternativeText = 'Independent cropped piece of the original workflow illustration. Use Picture Format > Crop to adjust it.'
+    # Export reusable pictures as well as keeping every crop editable in the slide.
+    $partFile = Join-Path $partsPath ($Name + '.png')
+    # Scale relative to the slide so loose exports retain the source resolution.
+    $picture.Export($partFile, 2, 2380, 1339, 1)
+}
+
 $app = New-Object -ComObject PowerPoint.Application
 $existingPresentations = $app.Presentations.Count
 $deck = $null
@@ -61,7 +89,18 @@ try {
     Add-Text $slide 'Title' 'robosapiensIO toolkit' 64 36 1000 62 48 '#12334D' $true
     Add-Text $slide 'Subtitle' 'From RoboChart models to distributed deployment' 66 106 1060 45 27 '#4A6172'
     Add-Picture $slide 'Project mascot' 'robosapiens.png' 1164 32 60 92
-    Add-Picture $slide 'Illustrative engineering workflow' 'workflow.png' 56 151 1168 388
+    $workflowParts = @(
+        @{ Name = '01-concept'; Left = 0; Right = 445 },
+        @{ Name = '02-concept-to-design'; Left = 445; Right = 560 },
+        @{ Name = '03-design'; Left = 560; Right = 970 },
+        @{ Name = '04-design-to-realization'; Left = 970; Right = 1070 },
+        @{ Name = '05-realization'; Left = 1070; Right = 1470 },
+        @{ Name = '06-realization-to-deployment'; Left = 1470; Right = 1560 },
+        @{ Name = '07-deployment'; Left = 1560; Right = 2172 }
+    )
+    foreach ($part in $workflowParts) {
+        Add-Workflow-Part $slide $part.Name $part.Left $part.Right
+    }
 
     $stages = @(
         @{ X = 64; W = 240; Title = 'Concept'; Detail = 'RoboChart models'; Note = 'MAPLE-K behaviour' },
@@ -86,7 +125,11 @@ The content retains the original concept-to-design-to-code workflow, component
 skeleton generation, deployment package generation, distributed deployment,
 and use of the RoboSAPIENS Adaptive Platform (RAP).
 The process illustration was generated for this slide; it is conceptual,
-not a screenshot of RoboChart, AADL, or the toolkit.
+not a screenshot of RoboChart, AADL, or the toolkit. It is preserved as seven
+independent picture crops: four stages and three links. All slide text remains
+editable. Use the Selection Pane to select each named picture. Use Picture
+Format > Crop, recolour, or replace picture to adjust a part. The artwork
+inside each crop is raster, rather than editable vector paths.
 The project mascot is from rpio/assets/robosapiens_icon.png in the supplied
 local RPIO reference project. The EU flag is extracted unchanged from the
 provided screenshot. Funding text and website are retained from that source.
@@ -94,8 +137,11 @@ provided screenshot. Funding text and website are retained from that source.
     $slide.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = $notes
     $deck.SaveAs($slidePath, 24)
     $slide.Export($previewPath, 'PNG', 1920, 1080)
+    $zipPath = Join-Path $outputPath ($FileName + '-parts.zip')
+    Compress-Archive -Path (Join-Path $partsPath '*.png') -DestinationPath $zipPath -Force
     Write-Output $slidePath
     Write-Output $previewPath
+    Write-Output $zipPath
 } finally {
     if ($null -ne $deck) { $deck.Close() }
     if ($existingPresentations -eq 0) { $app.Quit() }
