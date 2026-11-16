@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20.5 14.5 237 318" width="237" height="318">
+  <g stroke="#174C6B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 65 211 18 254 57V287L24 329Z" fill="#F4FAFC" />
+    <path d="M211 18V70L254 57Z" fill="#68C7CD" stroke="#45AEB7" />
+    <g fill="none">
+      <path d="M129 104Q67 99 64 163" />
+      <path d="M152 105Q209 86 218 135" />
+      <path d="M71 184 123 173M164 171 196 159M144 128V148M144 249V198" />
+      <path d="M212 177Q206 245 166 264M124 266Q64 259 64 203" />
+    </g>
+    <g fill="#174C6B" stroke="none">
+      <path d="m64 168-7-13 14 1ZM218 140l-9-12 14-3ZM126 172l-12-5 2 12Z" />
+      <path d="m198 158-12-3 5 12ZM144 151l-7-12h14ZM144 195l-7 12h14Z" />
+      <path d="m165 266 14-1-6-12ZM64 200l-7 12h14Z" />
+    </g>
+    <circle cx="144" cy="105" r="24" fill="#FFF1C6" stroke="#E6A500" />
+    <circle cx="64" cy="184" r="23" fill="#BEDFED" />
+    <circle cx="144" cy="174" r="25" fill="#6CC5CA" />
+    <circle cx="218" cy="156" r="23" fill="#BEDFED" />
+    <circle cx="144" cy="270" r="24" fill="#FFF1C6" stroke="#E6A500" />
+  </g>
+</svg>

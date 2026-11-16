@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13.5 18.5 174 152" width="174" height="152">
+  <g stroke="#174C6B" stroke-width="3" stroke-linejoin="round">
+    <path d="m17 62 79-40 88 39-81 46Z" fill="#FFF0C5" />
+    <path d="m17 62 86 45v60l-86-45Z" fill="#BEDFED" />
+    <path d="m103 107 81-46v61l-81 45Z" fill="#E9F4F8" />
+    <path d="m65 38 87 40-21 12-88-41Z" fill="#FFC736" stroke="#E2A109" />
+    <path d="m131 90 21-12v60l-21 13Z" fill="#FFC736" stroke="#E2A109" />
+    <path d="m17 62 86 45 81-46" fill="none" />
+  </g>
+</svg>
