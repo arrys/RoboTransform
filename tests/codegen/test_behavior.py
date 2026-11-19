@@ -27,8 +27,11 @@ from robotransform.codegen.node import _action_key
 from robotransform.frontend.convert import generate_aadl_model
 
 
-def test_root_package_has_no_dynamic_exports():
-    assert not hasattr(robotransform, '__getattr__')
+def test_root_package_exposes_only_rpio_compatibility_api():
+    assert set(robotransform.__all__) == {
+        'MapleKStore', 'PythonCodegenOptions', 'generate_logical_aadl',
+        'generate_messages_aadl', 'generate_python', 'write_output',
+    }
     assert not hasattr(robotransform, 'generate_aadl_model')
 
 

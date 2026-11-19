@@ -123,23 +123,64 @@ def test_invalid_interchange_is_rejected(change):
         loads_aadl(json.dumps(document))
 
 
-def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path):
+@pytest.mark.parametrize('single_file', [False, True])
+def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path, single_file):
+    from robotransform import write_output
     from robotransform.aadl.model import BehaviorSpecification, BehaviorState, ThreadImplementation
+
+    def write(files):
+        if single_file:
+            for filename, source in files.items():
+                write_output(source, tmp_path / filename)
+        else:
+            write_generated_files(tmp_path, files)
+
     model = AADLPackage('Operations')
     for name in ('A', 'B'):
         model.public_types[name] = ComponentType(name, 'thread', features={'run': SubprogramAccess('run')})
         model.public_implementations[name + '.impl'] = ThreadImplementation(name=name + '.impl', type_name=name,
             behavior=BehaviorSpecification(states=[BehaviorState('Idle', initial=True)]))
     generated = generate_python_from_aadl(model, PythonCodegenOptions(operation_placeholders=True))
-    write_generated_files(tmp_path, generated)
+    write(generated)
     for path in (tmp_path / 'nodes').glob('operations_*.py'):
         source = path.read_text(encoding='utf-8')
         source = '\n'.join('        return 42' if 'raise NotImplementedError' in line else line for line in source.splitlines()) + '\n'
         path.write_text(source, encoding='utf-8')
-    write_generated_files(tmp_path, generated)
+    write(generated)
     assert sum(path.read_text(encoding='utf-8').count('return 42') for path in (tmp_path / 'nodes').glob('operations_*.py')) == 2
     with pytest.raises(ValueError, match='remove operation regions'):
-        write_generated_files(tmp_path, generate_python_from_aadl(model))
+        write(generate_python_from_aadl(model))
+
+
+def test_rpio_workflow_imports_and_writes_current_pipeline_output(tmp_path):
+    from robotransform import (
+        MapleKStore,
+        PythonCodegenOptions,
+        generate_logical_aadl,
+        generate_messages_aadl,
+        generate_python,
+        write_output,
+    )
+
+    paths = []
+    for role in ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute', 'Knowledge', 'Shared'):
+        path = tmp_path / f'{role}.rct'
+        path.write_text(f'package {role}\n', encoding='utf-8')
+        paths.append(path)
+    paths[0].write_text('package Monitor\nstm Worker { initial i state Idle {} '
+                        'transition init { from i to Idle } }\n', encoding='utf-8')
+    store = MapleKStore(*paths[:6], paths[6:])
+    bundle = generate_aadl_bundle(store)
+    messages = write_output(generate_messages_aadl(store), tmp_path / 'Design/messages.aadl')
+    assert messages == bundle['messages.aadl']
+    logical = write_output(generate_logical_aadl(store), tmp_path / 'Design/logical.aadl')
+    assert logical == ''.join(bundle[path.stem + '.aadl'] for path in paths)
+    generated = generate_python(store, options=PythonCodegenOptions(operation_placeholders=True))
+    for filename, source in generated.items():
+        target = tmp_path / 'Realization/Nodes' / filename
+        write_output(source, target)
+        assert target.read_text(encoding='utf-8') == source
+    assert 'nodes/monitor_worker.py' in generated
 
 
 def test_backend_rejects_output_collisions():

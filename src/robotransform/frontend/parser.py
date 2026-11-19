@@ -89,6 +89,22 @@ class Store:
         return visited
 
 
+class MapleKStore(Store):
+    """Load the six MAPLE-K role files and optional shared packages for RPIO."""
+
+    def __init__(
+        self, monitor: Path, analysis: Path, plan: Path, legitimate: Path,
+        execute: Path, knowledge: Path, additional: Iterable[Path] | None = None,
+    ):
+        self.monitor = monitor
+        self.analysis = analysis
+        self.plan = plan
+        self.legitimate = legitimate
+        self.execute = execute
+        self.knowledge = knowledge
+        super().__init__((monitor, analysis, plan, legitimate, execute, knowledge, *(additional or ())))
+
+
 def find_missing_imports(source: Store | Path) -> list[Path]:
     store = source if isinstance(source, Store) else Store((source,))
     store.load()
