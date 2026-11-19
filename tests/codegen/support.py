@@ -8,6 +8,7 @@ import time
 import types
 from collections import deque
 
+from robotransform.aadl.model import Port, Send
 from robotransform.codegen.api import generate_python_from_aadl
 
 
@@ -39,8 +40,10 @@ class FakeNode:
 
     def publish_event(self, event_key, message=None):
         assert self.running
-        if '/output/' in event_key and message and message.get('knowledge') in self.values:
-            self.outputs.append((event_key, pickle.loads(self.values[message['knowledge']]).value))
+        if '/output/' in event_key:
+            key = (message or {}).get('knowledge')
+            value = pickle.loads(self.values[key]).value if key is not None else None
+            self.outputs.append((event_key, value))
         payload = json.dumps({**(message or {}), 'uid': 'test', 'timestamp': 'test'})
         for callback in tuple(self.subscriptions.get(event_key, [])):
             self.events.append((callback, payload))
@@ -139,6 +142,9 @@ def inject(app, target, port_name, value):
     binding = next(item['property'] for item in node.config['eventIn']['properties']
                    if item['property']['targets'] == [port_name]
                    and '/input/' in item['property']['topic'])
+    if binding['payload_optional'] and value is None:
+        node.publish_event(binding['topic'], {})
+        return
     frame = getattr(app.knowledge, binding['class'])(binding['scope'])
     frame.value = value
     node.write_knowledge(frame)
@@ -161,5 +167,34 @@ def check_native_exchange(app):
         # Native rpclpy serialization also preserves sets, tuples and non-string map keys.
         app.nodes['recorder'].var_saved = {(1, 2): [{3, 4}, None]}
         assert app.nodes['recorder'].var_saved == {(1, 2): [{3, 4}, None]}
+    finally:
+        stop(app)
+
+
+def check_native_payload_free_event(tmp_path, monkeypatch, port):
+    from .models import nested_model
+
+    model = nested_model()
+    features = model.public_types['Probe'].features
+    features['go'] = Port('go', 'in', 'event')
+    features['done'] = Port('done', 'out', 'event')
+    behavior = model.public_implementations['Probe.impl'].behavior
+    behavior.transitions[2].guard.condition = 'true'
+    behavior.states[-1].entry_actions.append(Send('done'))
+    app = load_generated(tmp_path, monkeypatch, model=model, real=True, port=port, begin=False)
+    try:
+        probe = app.nodes['Probe']
+        received = []
+        output = next(entry['property']['topic'] for entry in probe.config['eventOut']['properties']
+                      if entry['property']['name'] == 'done')
+        probe.register_event_callback(output, received.append)
+        probe.begin()
+        wait_until(app, lambda: probe.var_counter == 11)
+        topic = probe.config['eventIn']['properties'][0]['property']['topic']
+        probe.publish_event(topic, {})
+        wait_until(app, lambda: bool(received))
+        assert probe._phase == 'Finished'
+        assert probe.var_value is None
+        assert 'knowledge' not in json.loads(received[0])
     finally:
         stop(app)

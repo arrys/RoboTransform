@@ -90,9 +90,11 @@ the client's native object serialization works across processes. Records, tuples
 maps, and sequences retain their Python types through that API. There is no tagged JSON
 representation or bulk variable snapshot.
 
-Outputs write a native knowledge object, then publish a notification with
-``publish_event``, following the DTI example's knowledge-plus-event structure. Input
-callbacks read the source object through ``read_knowledge``. The generated ``eventIn``,
+Plain event ports use ``publish_event(topic, {})``. Their input callbacks record the
+event's arrival, and a receive on such a port yields ``None``.
+Outputs that carry data write a native knowledge object and publish a notification,
+following the DTI example's knowledge-plus-event structure. Their input callbacks
+read the source object through ``read_knowledge``. The generated ``eventIn``,
 ``eventOut``, ``knowledgeIn``, and ``knowledgeOut`` configuration describes the
 interfaces. ``Event_Manager_Config``, ``Message_Manager_Config``, ``Knowledge_Config``,
 and ``Logger_Config`` are passed directly to the client. Edit their Redis host, port and

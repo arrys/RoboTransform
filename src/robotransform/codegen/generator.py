@@ -196,15 +196,18 @@ def generate(packages, options):
                     destinations.append(current[1])
                 pending.extend(edges[current])
             if destinations:
-                source_package, source_type, _ = ports[source]
+                source_package, source_type, source_port = ports[source]
                 bindings.append({"topic": namespace + "/" + source[0] + "/output/" + source[1],
                                  "scope": namespace + "/" + source[0],
                                  "class": _frame(source_package, source_type.name, source[1]),
+                                 "payload_optional": source_port.port_category == "event",
                                  "targets": sorted(set(destinations))})
         for name, feature in compiler.ports.items():
             if feature.direction in {"in", "in out"}:
                 bindings.append({"topic": namespace + "/" + path + "/input/" + name,
-                                 "scope": namespace + "/" + path, "class": compiler.frame(name), "targets": [name]})
+                                 "scope": namespace + "/" + path,
+                                 "class": compiler.frame(name), "payload_optional": feature.port_category == "event",
+                                 "targets": [name]})
         identifier = _id(path.replace(".", "_"))
         module = "nodes." + identifier.lower()
         class_name = _id(classifier.name)

@@ -207,11 +207,16 @@ class NodeCompiler:
             elif isinstance(action, Assignment):
                 body.extend(self.assignment(action.target, self.expression(action.value)))
             elif isinstance(action, Send):
-                cls = self.frame(action.port)
-                value = "None" if action.value is None else self.expression(action.value)
-                body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
-                             "self.write_knowledge(_output)",
-                             f"self.publish_event(self.config['eventOut']['properties'][{list(self.ports).index(action.port)}]['property']['topic'], {{'knowledge': _output.name}})"])
+                index = list(self.ports).index(action.port)
+                topic = f"self.config['eventOut']['properties'][{index}]['property']['topic']"
+                if action.value is None and self.ports[action.port].port_category == "event":
+                    body.append(f"self.publish_event({topic}, {{}})")
+                else:
+                    cls = self.frame(action.port)
+                    value = "None" if action.value is None else self.expression(action.value)
+                    body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
+                                 "self.write_knowledge(_output)",
+                                 f"self.publish_event({topic}, {{'knowledge': _output.name}})"])
             elif isinstance(action, CallOperation):
                 args = ", ".join(self.expression(arg) for arg in action.arguments)
                 body.append(f"self.op_{_id(action.name.replace('::', '__'))}({args})")
@@ -234,6 +239,8 @@ class NodeCompiler:
         output = ["from __future__ import annotations", "", "from functools import partial",
                   "from rpclpy.node import Node", "import rpio_knowledge as knowledge",
                   "from rpio_expressions import _EXPRESSION_FUNCTIONS as _functions, _set_item"]
+        if any(binding["payload_optional"] for binding in bindings):
+            output.insert(2, "import json as _event_json")
         output.extend(f"import {name}" for name in sorted({value.split('.')[0] for value in self.data_names.values()}))
         output.extend(["", f"class {class_name}(Node):", "    def __init__(self, config, operations=None):",
                        "        super().__init__(config=config)", "        self._scope = config['Scope']",
@@ -303,10 +310,14 @@ class NodeCompiler:
                 body.extend([f"if {condition}:", f"    return self.{callbacks[index]}()"])
             self.method("on_continue_" + _id(state.name), body, "self, message")
         for index, binding in enumerate(bindings):
-            body = [f"item = self.read_knowledge(lambda: knowledge.{binding['class']}(scope))"]
+            read_value = f"value = self.read_knowledge(lambda: knowledge.{binding['class']}(scope)).value"
+            if binding["payload_optional"]:
+                body = ["value = None", "if _event_json.loads(message).get('knowledge'):", f"    {read_value}"]
+            else:
+                body = [read_value]
             for target in binding["targets"]:
                 cls = self.frame(target, "Input")
-                body.extend([f"incoming = {self.read(cls)}", "incoming.value = item.value",
+                body.extend([f"incoming = {self.read(cls)}", "incoming.value = value",
                              "incoming.pending = True", "self.write_knowledge(incoming)"])
             body.extend([f"if self._awaiting in {binding['targets']!r}:", "    return self._resume()"])
             body.extend(["if self._begun and self._awaiting is None:", "    self.publish_event(self._scope + '/continue/' + self._phase)"])

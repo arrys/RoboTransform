@@ -307,7 +307,8 @@ def test_rpclpy_is_the_only_generator():
 
 
 @pytest.mark.skipif(not os.environ.get('ROBOTRANSFORM_RPCLPY_PATH'), reason='Requires a real rpclpy checkout and Redis')
-def test_real_rpclpy_redis(tmp_path):
+@pytest.mark.parametrize('scenario', ['exchange', 'payload-free-event'])
+def test_real_rpclpy_redis(tmp_path, scenario):
     env = dict(os.environ)
     env['PYTHONPATH'] = os.pathsep.join([env['ROBOTRANSFORM_RPCLPY_PATH'], str(ROOT),
                                        str(ROOT / 'src')])
@@ -315,13 +316,15 @@ def test_real_rpclpy_redis(tmp_path):
 import sys
 import pytest
 from pathlib import Path
-from tests.codegen.support import load_generated, check_native_exchange
+from tests.codegen.support import check_native_exchange, check_native_payload_free_event, load_generated
+directory, port = Path(sys.argv[1]), int(sys.argv[2])
 with pytest.MonkeyPatch.context() as patch:
-    app = load_generated(Path(sys.argv[1]), patch, real=True, port=int(sys.argv[2]))
-    check_native_exchange(app)
-print('Native rpclpy callbacks and native object knowledge passed against Redis.')
+    if sys.argv[3] == 'exchange':
+        check_native_exchange(load_generated(directory, patch, real=True, port=port))
+    else:
+        check_native_payload_free_event(directory, patch, port)
 '''
-    result = subprocess.run([sys.executable, '-c', code, str(tmp_path), env.get('ROBOTRANSFORM_REDIS_PORT', '6379')],
+    result = subprocess.run([sys.executable, '-c', code, str(tmp_path), env.get('ROBOTRANSFORM_REDIS_PORT', '6379'), scenario],
                             env=env, capture_output=True, text=True, timeout=40)
     assert result.returncode == 0, result.stdout + result.stderr
 
