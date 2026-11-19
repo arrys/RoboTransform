@@ -203,6 +203,28 @@ def test_receive_inside_conditional_resumes_without_replaying_actions(tmp_path, 
     check_native_exchange(load_generated(tmp_path, monkeypatch, model=model))
 
 
+def test_reserved_dispatch_keeps_its_value_while_waiting_for_another_port(tmp_path, monkeypatch):
+    model = nested_model()
+    model.public_types['Probe'].features['release'] = Port('release', 'in', 'event')
+    behavior = model.public_implementations['Probe.impl'].behavior
+    behavior.transitions[0].actions.insert(0, Receive('release', 'released'))
+    behavior.transitions.append(BehaviorTransition(
+        'Finished', 'Finished', ConditionGuard(dispatch_events=['go']),
+        [Receive('go', 'next_value')]))
+    app = load_generated(tmp_path, monkeypatch, model=model)
+    try:
+        probe = app.nodes['Probe']
+        inject(app, 'Probe', 'go', 1)
+        wait_until(app, lambda: probe._awaiting == 'release')
+        inject(app, 'Probe', 'go', 2)
+        inject(app, 'Probe', 'go', 3)
+        inject(app, 'Probe', 'release', None)
+        wait_until(app, lambda: probe.var_next_value == 3)
+        assert probe.var_value == 1
+    finally:
+        stop(app)
+
+
 def test_record_and_indexed_updates_write_back_native_knowledge(tmp_path, monkeypatch):
     model = example_model()
     behavior = model.public_implementations['Recorder.impl'].behavior

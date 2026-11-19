@@ -245,7 +245,8 @@ def generate(packages, options):
     for name in sorted(knowledge_classes):
         knowledge.extend(["", f"class {name}:", f"    name = {name!r}", "",
                           "    def __init__(self, scope=''):", "        self.name = scope + '/' + type(self).name",
-                          "        self.value = None", "        self.pending = False", "        self.reserved = False"])
+                          "        self.value = None", "        self.pending = False",
+                          "        self.reserved = False", "        self.reserved_value = None"])
     output["rpio_knowledge.py"] = "\n".join(knowledge) + "\n"
     output["config.json"] = json.dumps(config, indent=2) + "\n"
     launcher.extend(["", "def main():", "    settings = json.loads(Path(__file__).with_name('config.json').read_text())",

@@ -189,9 +189,16 @@ class NodeCompiler:
                 next_name = self.continuation(remaining, tail)
                 cls = self.frame(action.port, "Input")
                 resume_body = [f"_input = {self.read(cls)}", "if not (_input.pending or _input.reserved):", "    return",
-                               "_input.pending = False", "_input.reserved = False", "self.write_knowledge(_input)",
+                               "if _input.reserved:",
+                               "    value = _input.reserved_value",
+                               "    _input.reserved = False",
+                               "    _input.reserved_value = None",
+                               "else:",
+                               "    value = _input.value",
+                               "    _input.pending = False",
+                               "self.write_knowledge(_input)",
                                "self._awaiting = None", "self._resume = None",
-                               *self.assignment(action.target, "_input.value"), f"return self.{next_name}()"]
+                               *self.assignment(action.target, "value"), f"return self.{next_name}()"]
                 self.method(resume, resume_body)
                 body.extend([f"self._awaiting = {action.port!r}", f"self._resume = self.{resume}", f"return self.{resume}()"])
                 break
@@ -262,7 +269,8 @@ class NodeCompiler:
             events = transition.guard.dispatch_events if transition.guard else []
             for name in events:
                 actions.append(("code", [f"item = {self.read(self.frame(name, 'Input'))}", "item.pending = False",
-                                         "item.reserved = True", "self.write_knowledge(item)"]))
+                                         "item.reserved = True", "item.reserved_value = item.value",
+                                         "self.write_knowledge(item)"]))
             for state in reversed(states):
                 if not (transition.destination == state.name or transition.destination.startswith(state.name + "__")):
                     remaining = [action for action in state.exit_actions if _action_key(action) not in keys]
@@ -277,7 +285,8 @@ class NodeCompiler:
                         actions.append(("branch", "not " + _active("self._previous_phase", state.name), remaining, []))
             tail = []
             for name in events:
-                tail.extend([f"item = {self.read(self.frame(name, 'Input'))}", "item.reserved = False", "self.write_knowledge(item)"])
+                tail.extend([f"item = {self.read(self.frame(name, 'Input'))}", "item.reserved = False",
+                             "item.reserved_value = None", "self.write_knowledge(item)"])
             tail.append(f"self.publish_event(self._scope + '/continue/{transition.destination}')")
             callbacks[index] = self.continuation(actions, tail)
         for state in states:
@@ -297,7 +306,7 @@ class NodeCompiler:
             body = [f"item = self.read_knowledge(lambda: knowledge.{binding['class']}(scope))"]
             for target in binding["targets"]:
                 cls = self.frame(target, "Input")
-                body.extend([f"incoming = knowledge.{cls}(self._scope)", "incoming.value = item.value",
+                body.extend([f"incoming = {self.read(cls)}", "incoming.value = item.value",
                              "incoming.pending = True", "self.write_knowledge(incoming)"])
             body.extend([f"if self._awaiting in {binding['targets']!r}:", "    return self._resume()"])
             body.extend(["if self._begun and self._awaiting is None:", "    self.publish_event(self._scope + '/continue/' + self._phase)"])
