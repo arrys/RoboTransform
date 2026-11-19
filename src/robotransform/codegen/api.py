@@ -15,6 +15,7 @@ from .names import _module_name
 @dataclass(frozen=True)
 class PythonCodegenOptions:
     operation_placeholders: bool = False
+    message_channels: bool = False
 
 
 def generate_python_from_aadl(

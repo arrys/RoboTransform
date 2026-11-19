@@ -225,9 +225,10 @@ def generate(packages, options):
             "Event_Manager_Config": {"protocol": "redis", "host": "127.0.0.1", "port": 6379},
             "Message_Manager_Config": {"protocol": "redis", "host": "127.0.0.1", "port": 6379},
             "Knowledge_Config": {"knowledge_type": "redis", "host": "127.0.0.1", "port": 6379, "db": 0},
-            "eventIn": {"properties": [{"property": {"type": "event", "name": f"input_{index}", **binding}}
+            compiler.port_channel + "In": {"properties": [{"property": {"type": compiler.port_channel,
+                                                                        "name": f"input_{index}", **binding}}
                                        for index, binding in enumerate(bindings)]},
-            "eventOut": {"properties": [{"property": {"type": "event", "name": name,
+            compiler.port_channel + "Out": {"properties": [{"property": {"type": compiler.port_channel, "name": name,
                                          "class": compiler.frame(name),
                                          "topic": namespace + "/" + path + "/output/" + name}}
                                         for name in compiler.ports]},

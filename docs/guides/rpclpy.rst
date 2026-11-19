@@ -100,6 +100,28 @@ interfaces. ``Event_Manager_Config``, ``Message_Manager_Config``, ``Knowledge_Co
 and ``Logger_Config`` are passed directly to the client. Edit their Redis host, port and
 database before launching as necessary.
 
+Separate message channels
+-------------------------
+
+Generate a project with model port traffic on the rpclpy message manager:
+
+.. code-block:: console
+
+   rt to-python generated/aadl/model.aadl.json --output generated/python --message-channels
+
+The Python API accepts ``PythonCodegenOptions(message_channels=True)``.
+With this option, ``messageIn`` and ``messageOut`` list the port topics in
+``config.json``. Set ``Message_Manager_Config`` for the broker that carries port
+traffic and ``Event_Manager_Config`` for workflow events. The generated message
+callback forwards each valid message to a node-local event topic so that workflow
+state and receive continuations run on the event listener.
+
+Use ``publish_message(topic, "{}")`` for a payload-free port. For a port that
+carries data, write the named object with ``write_knowledge`` and send a JSON
+object with its name in the ``knowledge`` field. The input binding identifies the
+expected class and scope. Without the option, model ports use ``publish_event``
+and ``register_event_callback``.
+
 Compiled behavior
 -----------------
 

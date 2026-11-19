@@ -64,6 +64,7 @@ class NodeCompiler:
         self.behavior = implementation.behavior
         self.data_names = data_names
         self.options = options
+        self.port_channel = "message" if options.message_channels else "event"
         self.methods = []
         self.sequence = 0
         context = package.name + '::' + classifier.name
@@ -208,15 +209,19 @@ class NodeCompiler:
                 body.extend(self.assignment(action.target, self.expression(action.value)))
             elif isinstance(action, Send):
                 index = list(self.ports).index(action.port)
-                topic = f"self.config['eventOut']['properties'][{index}]['property']['topic']"
+                topic = f"self.config[{self.port_channel + 'Out'!r}]['properties'][{index}]['property']['topic']"
+                publish = f"self.publish_{self.port_channel}"
                 if action.value is None and self.ports[action.port].port_category == "event":
-                    body.append(f"self.publish_event({topic}, {{}})")
+                    payload = "{}"
                 else:
                     cls = self.frame(action.port)
                     value = "None" if action.value is None else self.expression(action.value)
                     body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
-                                 "self.write_knowledge(_output)",
-                                 f"self.publish_event({topic}, {{'knowledge': _output.name}})"])
+                                 "self.write_knowledge(_output)"])
+                    payload = "{'knowledge': _output.name}"
+                if self.options.message_channels:
+                    payload = f"_event_json.dumps({payload})"
+                body.append(f"{publish}({topic}, {payload})")
             elif isinstance(action, CallOperation):
                 args = ", ".join(self.expression(arg) for arg in action.arguments)
                 body.append(f"self.op_{_id(action.name.replace('::', '__'))}({args})")
@@ -239,7 +244,7 @@ class NodeCompiler:
         output = ["from __future__ import annotations", "", "from functools import partial",
                   "from rpclpy.node import Node", "import rpio_knowledge as knowledge",
                   "from rpio_expressions import _EXPRESSION_FUNCTIONS as _functions, _set_item"]
-        if any(binding["payload_optional"] for binding in bindings):
+        if self.options.message_channels or any(binding["payload_optional"] for binding in bindings):
             output.insert(2, "import json as _event_json")
         output.extend(f"import {name}" for name in sorted({value.split('.')[0] for value in self.data_names.values()}))
         output.extend(["", f"class {class_name}(Node):", "    def __init__(self, config, operations=None):",
@@ -324,8 +329,30 @@ class NodeCompiler:
             self.method(f"on_input_{index}", body, "self, message, scope")
         registrations = ["self.register_event_callback(self._scope + '/begin', self.on_begin)"]
         registrations.extend(f"self.register_event_callback(self._scope + '/continue/{state.name}', self.on_continue_{_id(state.name)})" for state in states)
-        registrations.extend(f"self.register_event_callback(self.config['eventIn']['properties'][{index}]['property']['topic'], partial(self.on_input_{index}, scope=self.config['eventIn']['properties'][{index}]['property']['scope']))"
-                             for index in range(len(bindings)))
+        if self.options.message_channels and bindings:
+            # rpclpy runs the message and event managers on separate listeners.
+            # Process all state changes on the event listener.
+            self.method("_forward_port_message", [
+                "try:",
+                "    payload = _event_json.loads(message)",
+                "except (TypeError, ValueError):",
+                "    self.logger.warning('Ignoring a model message that is not valid JSON')",
+                "    return",
+                "if not isinstance(payload, dict) or (requires_knowledge and not payload.get('knowledge')):",
+                "    self.logger.warning('Ignoring an invalid model message envelope')",
+                "    return",
+                "self.publish_event(topic, payload)",
+            ], "self, message, topic, requires_knowledge")
+        for index, binding in enumerate(bindings):
+            config = f"self.config[{self.port_channel + 'In'!r}]['properties'][{index}]['property']"
+            topic = f"{config}['topic']"
+            callback = f"partial(self.on_input_{index}, scope={config}['scope'])"
+            if self.options.message_channels:
+                relay_topic = f"self._scope + '/message/{index}'"
+                forward = f"partial(self._forward_port_message, topic={relay_topic}, requires_knowledge={not binding['payload_optional']!r})"
+                registrations.append(f"self.register_message_callback({topic}, {forward})")
+                topic = relay_topic
+            registrations.append(f"self.register_event_callback({topic}, {callback})")
         self.method("register_callbacks", registrations)
         for name in self.operations:
             if self.options.operation_placeholders:

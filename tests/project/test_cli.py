@@ -1,3 +1,4 @@
+import json
 import sys
 
 import pytest
@@ -6,17 +7,22 @@ from robotransform.cli import main
 from tests.paths import MODELS
 
 
-def test_cli_emits_native_rpclpy_application(monkeypatch, tmp_path):
+@pytest.mark.parametrize('message_channels', [False, True])
+def test_cli_emits_native_rpclpy_application(monkeypatch, tmp_path, message_channels):
     fixture = MODELS / "artificial" / "04_state_machine_basics.rct"
     aadl = tmp_path / "aadl"
     output = tmp_path / "python"
     monkeypatch.setattr(sys, "argv", ["rt", "to-aadl", str(fixture), "--output", str(aadl)])
     main()
     monkeypatch.setattr(sys, "argv", ["rt", "to-python", str(aadl / "model.aadl.json"),
-                                     "--output", str(output)])
+                                     "--output", str(output),
+                                     *(["--message-channels"] if message_channels else [])])
     main()
     assert (output / "rpio_knowledge.py").is_file()
-    assert (output / "config.json").is_file()
+    settings = json.loads((output / "config.json").read_text(encoding="utf-8"))
+    channel = "message" if message_channels else "event"
+    for entry in settings.values():
+        assert {channel + "In", channel + "Out"} <= entry["config"].keys()
     assert (output / "main.py").is_file()
     assert (output / "nodes").is_dir()
     assert not (output / "runtime").exists()

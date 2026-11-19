@@ -9,7 +9,7 @@ import types
 from collections import deque
 
 from robotransform.aadl.model import Port, Send
-from robotransform.codegen.api import generate_python_from_aadl
+from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
 
 
 class FakeNode:
@@ -59,11 +59,11 @@ class FakeNode:
         return pickle.loads(self.values[cls().name])
 
 
-def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, begin=True):
+def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, begin=True, message_channels=False):
     if model is None:
         from .models import example_model
         model = example_model()
-    output = generate_python_from_aadl(model)
+    output = generate_python_from_aadl(model, PythonCodegenOptions(message_channels=message_channels))
     for name, content in output.items():
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -139,16 +139,21 @@ def stop(app):
 
 def inject(app, target, port_name, value):
     node = app.nodes[target]
-    binding = next(item['property'] for item in node.config['eventIn']['properties']
+    message_channels = 'messageIn' in node.config
+    channel = 'messageIn' if message_channels else 'eventIn'
+    binding = next(item['property'] for item in node.config[channel]['properties']
                    if item['property']['targets'] == [port_name]
                    and '/input/' in item['property']['topic'])
-    if binding['payload_optional'] and value is None:
-        node.publish_event(binding['topic'], {})
-        return
-    frame = getattr(app.knowledge, binding['class'])(binding['scope'])
-    frame.value = value
-    node.write_knowledge(frame)
-    node.publish_event(binding['topic'], {'knowledge': frame.name})
+    payload = {}
+    if value is not None or not binding['payload_optional']:
+        frame = getattr(app.knowledge, binding['class'])(binding['scope'])
+        frame.value = value
+        node.write_knowledge(frame)
+        payload['knowledge'] = frame.name
+    if message_channels:
+        node.publish_message(binding['topic'], json.dumps(payload))
+    else:
+        node.publish_event(binding['topic'], payload)
 
 
 def check_native_exchange(app):
@@ -157,6 +162,16 @@ def check_native_exchange(app):
         assert app.nodes['client'].var_count == 1
         assert app.nodes['client'].var_result == app.nodes['observer1'].var_seen == app.nodes['observer2'].var_seen == 8
         assert app.nodes['knowledge'].var_stored == 7
+        client = app.nodes['client']
+        if 'messageOut' in client.config:
+            request = next(item['property']['topic'] for item in client.config['messageOut']['properties']
+                           if item['property']['name'] == 'request')
+            assert request in client.message_manager.publish_topics
+            assert request not in client.event_manager.publish_topics
+            knowledge_node = app.nodes['knowledge']
+            assert request in knowledge_node.message_manager.subscribe_topics
+            assert request not in knowledge_node.event_manager.subscribe_topics
+            assert client.config['Scope'] + '/begin' in client.event_manager.publish_topics
         inject(app, 'knowledge', 'request', 21)
         wait_until(app, lambda: app.nodes['knowledge'].var_stored == 21)
         data = importlib.import_module('redisexample')
@@ -171,7 +186,7 @@ def check_native_exchange(app):
         stop(app)
 
 
-def check_native_payload_free_event(tmp_path, monkeypatch, port):
+def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channels):
     from .models import nested_model
 
     model = nested_model()
@@ -181,17 +196,23 @@ def check_native_payload_free_event(tmp_path, monkeypatch, port):
     behavior = model.public_implementations['Probe.impl'].behavior
     behavior.transitions[2].guard.condition = 'true'
     behavior.states[-1].entry_actions.append(Send('done'))
-    app = load_generated(tmp_path, monkeypatch, model=model, real=True, port=port, begin=False)
+    app = load_generated(tmp_path, monkeypatch, model=model, real=True, port=port, begin=False,
+                         message_channels=message_channels)
     try:
         probe = app.nodes['Probe']
         received = []
-        output = next(entry['property']['topic'] for entry in probe.config['eventOut']['properties']
+        channel = 'message' if message_channels else 'event'
+        output = next(entry['property']['topic'] for entry in probe.config[channel + 'Out']['properties']
                       if entry['property']['name'] == 'done')
-        probe.register_event_callback(output, received.append)
+        register = probe.register_message_callback if message_channels else probe.register_event_callback
+        register(output, received.append)
         probe.begin()
         wait_until(app, lambda: probe.var_counter == 11)
-        topic = probe.config['eventIn']['properties'][0]['property']['topic']
-        probe.publish_event(topic, {})
+        if message_channels:
+            topic = probe.config['messageIn']['properties'][0]['property']['topic']
+            probe.publish_message(topic, 'null')
+            probe.publish_message(topic, 'invalid JSON')
+        inject(app, 'Probe', 'go', None)
         wait_until(app, lambda: bool(received))
         assert probe._phase == 'Finished'
         assert probe.var_value is None
