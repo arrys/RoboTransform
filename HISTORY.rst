@@ -6,6 +6,9 @@ History
 ------------------
 * Split the expression compiler and the runtime into their own packages.
 * Replace the Jinja runtime template with a copyable ``robotransform.runtime`` package.
+* Later replace that standalone runtime with generated rpclpy nodes. The Python
+  generator reads the saved AADL model, and the generated nodes use rpclpy for
+  events and shared data.
 * Remove the old RPIO helpers. Use ``frontend.parser.Store`` to load model
   files, ``frontend.convert.generate_aadl_bundle`` to generate AADL files, and
   ``output.write_generated_files`` to write them.
