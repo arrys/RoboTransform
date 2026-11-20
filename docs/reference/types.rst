@@ -305,6 +305,6 @@ The Python type mapper handles the structured ``TypeReference`` metadata:
    * - named local type
      - local Python class name
 
-Because Python is generated after AADL lowering, any RoboChart type information that is
-only preserved as AADL comments or approximated AADL field types is not fully executable
-in Python.
+The readable ``.aadl`` files can show a simpler field type. The saved
+``model.aadl.json`` keeps the collection shape, which the Python generator uses
+to tell a sequence, product, vector, and matrix apart.
