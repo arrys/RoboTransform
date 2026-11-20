@@ -56,3 +56,6 @@ environment and Sphinx command. Download its ``public`` artifact to inspect the 
 
 On the default branch, ``deploy-docs`` publishes that artifact to GitLab Pages. Find the site
 URL under Deploy -> Pages in GitLab.
+
+Project tasks are tracked in
+`GitLab issues <https://git.rys.app/phd/robosapiens/robotransform/-/issues>`_.

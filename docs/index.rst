@@ -48,7 +48,6 @@ hardware.
    development/setup
    development/writing
    development/source
-   development/roadmap
    development/benchmarks
 
 .. toctree::

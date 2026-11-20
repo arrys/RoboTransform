@@ -94,9 +94,9 @@ typst:
     paths:
       - main.pdf
   rules:
-    - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
-    - if: '$CI_COMMIT_BRANCH == "main"'
+      allow_failure: true
 
 build-docs:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
