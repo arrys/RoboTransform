@@ -31,9 +31,33 @@ test-package:
       when: manual
       allow_failure: true
 
+build-package:
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
+  stage: build
+  before_script:
+    - python -V
+    - uv --version
+  script:
+    - uv cache prune --ci
+    - uv build
+  artifacts:
+    paths:
+      - dist/
+  cache:
+    - key:
+        files:
+          - uv.lock
+      paths:
+        - .uv-cache
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "push"
+
 release-package:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
   stage: release
+  dependencies:
+    - build-package
   before_script:
     - python -V
     - uv --version
@@ -43,7 +67,6 @@ release-package:
     - uv venv .venv
     - source .venv/bin/activate
     - uv pip install twine
-    - uv build
     - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
   cache:
     - key:
@@ -60,6 +83,8 @@ release-package:
 release-package-pypi:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
   stage: release
+  dependencies:
+    - build-package
   before_script:
     - python -V
     - uv --version
@@ -68,7 +93,6 @@ release-package-pypi:
     - uv venv .venv
     - source .venv/bin/activate
     - uv pip install twine
-    - uv build
     - python -m twine upload dist/*
   cache:
     - key:
