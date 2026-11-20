@@ -8,7 +8,7 @@ Run it from the repository root:
 
 .. code-block:: console
 
-   uv run --locked --no-dev python docs/development/benchmark.py --runs 250 --out-dir bench_results --save-last --save-results
+   uv run --locked --no-dev python docs/development/benchmark.py --runs 250 --out-dir output/benchmarks --save-last --save-results
 
 The output includes the mean, standard deviation, minimum, maximum, and outliers for
 each model. Saved JSON files include individual results and a combined summary.
