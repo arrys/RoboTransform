@@ -37,8 +37,6 @@ Check expression parser coverage with:
    uv run --locked --group dev coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
    uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.ini
 
-Autobots, roll out. After the tests pass.
-
 Build the documentation
 -----------------------
 
@@ -56,5 +54,5 @@ GitLab CI
 ``build-docs`` runs for branches, merge requests, and tags. It uses the same locked uv
 environment and Sphinx command. Download its ``public`` artifact to inspect the HTML.
 
-On the default branch, ``pages`` publishes that artifact to GitLab Pages. Find the site
+On the default branch, ``deploy-docs`` publishes that artifact to GitLab Pages. Find the site
 URL under Deploy -> Pages in GitLab.
