@@ -89,8 +89,7 @@ Core mapping
    * - Variable
      - Behavior Annex local variable or AADL data
    * - Clock / timing constraint
-     - AADL ``Period``, ``Deadline``, latency property, or annex-level timing
-       approximation
+     - Timing details in the saved model. See the timing limits below.
    * - Connection between controllers
      - AADL port connection
 
@@ -176,80 +175,56 @@ AADL thread that represents it.
 Example translation
 -------------------
 
-Given a simple RoboChart state machine:
+This model starts in ``Idle``. A ``start`` event moves it to ``Moving`` if
+the speed is zero. A ``stop`` event sends it back to ``Idle``.
+
+.. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
+   :language: text
+
+Run the first command in :doc:`../guides/quickstart` under “Make the plan and
+the code” to generate ``ArtificialStateMachine.aadl``. The output shows the
+ports, states, and transition guards. It shows the speed changes as comments.
+The saved JSON model keeps the actions that Python generation uses.
 
 .. code-block:: text
 
-   stm Controller {
-     var speed : int
+   package ArtificialStateMachine
+   public
+     with Base_Types;
+     thread DriveLoop
+       features
+         start: in out event port;
+         stop: in out event port;
+     end DriveLoop;
+     thread implementation DriveLoop.impl
+       annex behavior_specification {**
+         variables
+           speed: Base_Types::Integer;
 
-     state Idle initial
-     state Moving
+         states
+           Idle: initial complete state;
+           Moving: complete state;
 
-     transition Idle -> Moving
-       trigger start?
-       action speed := 10
+         transitions
+           -- RoboChart action: speed := 10;
+           t0: Idle -[on dispatch start and (speed == 0)]-> Moving;
+           -- RoboChart action: speed := 0;
+           t1: Moving -[on dispatch stop]-> Idle;
+       **};
+     end DriveLoop.impl;
+   end ArtificialStateMachine;
 
-     transition Moving -> Idle
-       trigger stop?
-       action speed := 0
-   }
+Timing limits
+-------------
 
-The target AADL shape is roughly:
+The saved JSON model keeps timing details such as waits, clocks, and
+deadlines. The readable AADL can show some of those details in comments.
+The converter does not turn them into AADL scheduling properties such as
+``Period`` or ``Deadline``.
 
-.. code-block:: text
-
-   thread Controller
-   features
-     start : in event port;
-     stop  : in event port;
-   end Controller;
-
-   thread implementation Controller.impl
-   annex behavior_specification {**
-   variables
-     speed : Base_Types::Integer;
-
-   states
-     Idle   : initial state;
-     Moving : state;
-
-   transitions
-     Idle -[ on dispatch start ]-> Moving {
-       speed := 10;
-     };
-
-     Moving -[ on dispatch stop ]-> Idle {
-       speed := 0;
-     };
-   **};
-   end Controller.impl;
-
-This is the same architectural shape emitted by the current generator. Some action and
-timing details may be rendered as comments when they cannot yet be translated safely.
-
-Timing semantics
-----------------
-
-Timing is the hardest part of the mapping. RoboChart has explicit timed semantics:
-deadlines, budgets, clocks, time since entering a state, and CSP-style refusal and
-interaction semantics. AADL can model periodic dispatch, deadlines, latency, and
-execution-time properties, but the Behavior Annex is mostly a transition-system notation
-with guards and actions. It does not naturally preserve all CSP/tock-CSP timing
-semantics.
-
-The practical rule is:
-
-- Use AADL properties such as ``Period`` and ``Deadline`` when the RoboChart
-  timing constraint is architectural or dispatch-related.
-
-- Use latency or execution-time properties when the timing constraint describes
-  end-to-end flow or computation budget.
-
-- Use annex-level guards or generated variables only as an approximation for
-  clock-like state-machine constraints.
-
-- Document any timing constraint that cannot be preserved exactly.
+Python generation stops with an error when it finds waits, clock resets
+or readings, timed guards, deadlines, or ``during`` actions. The rpclpy
+interface used by the generator has no scheduler for those features.
 
 Mapping details
 ---------------
