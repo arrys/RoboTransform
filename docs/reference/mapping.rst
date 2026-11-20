@@ -51,10 +51,6 @@ Limitations:
 - RoboChart CSP/tock-CSP refusal and interaction semantics are not fully
   preserved by AADL Behavior Annex syntax.
 
-- Robotic platforms are still emitted conservatively as AADL ``system``
-  components unless the source model gives enough information to classify them
-  as ``device``, ``bus``, or ``data``.
-
 Core mapping
 ------------
 
@@ -114,9 +110,8 @@ behavior.
      - ``process``
    * - State machine
      - ``thread``
-   * - Robotic platform or external interface
-     - ``device``, ``bus``, ``data``, or external ``system``, depending on the
-       modelled resource
+   * - Robotic platform
+     - ``system`` type and implementation
 
 Communication layer
 ~~~~~~~~~~~~~~~~~~~
