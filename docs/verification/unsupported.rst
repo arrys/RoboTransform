@@ -163,6 +163,8 @@ does not alter the original runner classifications.
 
 Grammar evidence is local: ``docs/reference/language/robochart.xtext`` (``BOOLEAN``,
 ``Selection``, ``ArrayExp``, ``RecordExp``, ``Atomic``, ``RangeAndParExp``) and
-``docs/reference/language/robochart.ecore`` (``TupleExp``, ``RecordExp``). Exact original
-RoboTool validation messages are retained in the combined tool project under
-``.tools/combined-testsuite/verification-logs/``.
+``docs/reference/language/robochart.ecore`` (``TupleExp``, ``RecordExp``).
+See the :download:`saved audit results
+<../../tests/evidence/expressions/unsupported/verification-results.csv>`
+and the :download:`saved transpose log
+<../../tests/evidence/expressions/unsupported/verification-logs/0006_expression_audit_transpose_renamed.log>`.
