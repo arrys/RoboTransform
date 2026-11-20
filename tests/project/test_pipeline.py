@@ -7,8 +7,14 @@ import pytest
 from robotransform.aadl.io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
 from robotransform.aadl.model import AADLPackage, ComponentType, SubprogramAccess
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.frontend.convert import generate_aadl_bundle, generate_aadl_model
-from robotransform.output import write_generated_files
+from robotransform.frontend.convert import (
+    generate_aadl_bundle,
+    generate_aadl_model,
+    generate_logical_aadl,
+    generate_messages_aadl,
+)
+from robotransform.frontend.parser import MapleKStore
+from robotransform.output import write_generated_files, write_output
 from robotransform.pipeline import generate_python
 from tests.paths import MODELS, ROOT
 
@@ -46,8 +52,7 @@ def test_lossless_aadl_boundary(fixture, tmp_path):
     path = tmp_path / "model.aadl.json"
     path.write_text(bundle["model.aadl.json"], encoding="utf-8")
     assert load_aadl(path) == model
-    # The AADL boundary supports all source constructs, including ones rpclpy
-    # cannot schedule; both entry points must agree on generation or rejection.
+    # Compare both paths so saving and loading the model cannot change which designs generate Python.
     try:
         generated = generate_python_from_aadl(path)
     except ValueError as error:
@@ -125,7 +130,6 @@ def test_invalid_interchange_is_rejected(change):
 
 @pytest.mark.parametrize('single_file', [False, True])
 def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path, single_file):
-    from robotransform import write_output
     from robotransform.aadl.model import BehaviorSpecification, BehaviorState, ThreadImplementation
 
     def write(files):
@@ -153,15 +157,6 @@ def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path, single_fil
 
 
 def test_rpio_workflow_imports_and_writes_current_pipeline_output(tmp_path):
-    from robotransform import (
-        MapleKStore,
-        PythonCodegenOptions,
-        generate_logical_aadl,
-        generate_messages_aadl,
-        generate_python,
-        write_output,
-    )
-
     paths = []
     for role in ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute', 'Knowledge', 'Shared'):
         path = tmp_path / f'{role}.rct'
