@@ -40,33 +40,7 @@ For example:
      }
    }
 
-The parsed object shape is:
-
-.. code-block:: text
-
-   StateMachineDef Controller
-
-   top node 0: Initial i0
-
-   top node 1: State Parent
-     actions:
-       EntryAction
-
-     nested nodes:
-       Initial inner0
-       State ChildA
-       State ChildB
-
-     nested transitions:
-       innerInit: inner0 -> ChildA
-       childStep: ChildA -> ChildB
-
-   top node 2: State Outside
-
-   top transitions:
-     enterParent: i0 -> Parent
-
-Structurally:
+The parser builds this tree:
 
 .. code-block:: text
 
@@ -92,7 +66,6 @@ The grammar rule responsible is ``State`` in
 - ``nodes+=Node``
 - ``transitions+=Transition``
 - ``actions+=Action``
-- ``body+=BodyContent``
 
 This means nested states are not separate ``StateMachineDef`` objects. They are ordinary
 ``State`` nodes contained by another ``State``.
