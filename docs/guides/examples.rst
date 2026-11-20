@@ -4,11 +4,9 @@ Example robot designs
 Small controller
 ----------------
 
-The :doc:`quickstart` uses this model. It shows how a controller can use an
-input, remember a value, and change what it is doing when a condition is met.
-
-.. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
-   :language: text
+The :doc:`quickstart` uses the :ref:`small controller example
+<small-controller-mapping>`. It changes state when it receives a signal
+and its speed is zero.
 
 Two state machines
 ------------------

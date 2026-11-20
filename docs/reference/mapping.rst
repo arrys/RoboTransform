@@ -43,6 +43,8 @@ The readable AADL uses comments for actions that it cannot express directly.
 The saved model keeps the actions for Python generation. AADL also captures
 only part of RoboChart’s rules for timing and how components interact.
 
+.. _small-controller-mapping:
+
 Example translation
 -------------------
 

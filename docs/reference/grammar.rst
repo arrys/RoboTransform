@@ -17,11 +17,8 @@ a function with rules for its input and result.
 States and events
 -----------------
 
-This package defines a state machine that starts in ``Idle``. The
-``start`` event can move it to ``Moving`` when the speed is zero.
-
-.. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
-   :language: text
+The :ref:`small controller example <small-controller-mapping>` shows how
+to write a state machine with states, events, and transitions.
 
 See :doc:`states` for nested states and :doc:`types` for more type examples.
 For the exact rules RoboTransform accepts, read its
