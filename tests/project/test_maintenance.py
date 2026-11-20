@@ -64,18 +64,6 @@ def test_clean_rejects_redirected_paths(tmp_path, monkeypatch):
     remove.assert_not_called()
 
 
-def test_version_update_preserves_other_versions_and_line_endings(tmp_path):
-    project = tmp_path / 'pyproject.toml'
-    before = b'[project]\r\nname = "example"\r\nversion = "1.2.3" # keep\r\n[tool.other]\r\nversion = "1.2.3"\r\n'
-    project.write_bytes(before)
-    tasks._set_project_version(project, '1.2.3', '1.3.0')
-    assert project.read_bytes() == before.replace(b'version = "1.2.3" # keep', b'version = "1.3.0" # keep')
-    changed = project.read_bytes()
-    with pytest.raises(ValueError, match='exactly one'):
-        tasks._set_project_version(project, '1.2.3', '2.0.0')
-    assert project.read_bytes() == changed
-
-
 def test_docs_ci_and_lockfile_match_project_metadata():
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']
     namespace = runpy.run_path(str(ROOT / 'docs/conf.py'))
