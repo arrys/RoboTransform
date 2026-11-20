@@ -35,16 +35,9 @@ port signals their own channel, pass ``--message-channels`` to ``rt to-python``.
 In ``config.json``, set ``Message_Manager_Config`` for the port channels and
 ``Event_Manager_Config`` for the internal steps.
 
-What to check before using the program
---------------------------------------
+Use a fresh output folder if you have files from an older generator.
+RoboTransform leaves extra files in the folder when you generate again.
 
-- Redis keeps the latest shared value. If a sender writes two values before
-  the reader checks, the reader may only see the second one. Signals sent
-  while a listener is disconnected can be missed.
-- The Python generator stops if the design asks for timed behavior such as
-  waits or deadlines. The AADL plan can still describe that behavior.
-- Use a fresh output folder if you have files from an older generator.
-  RoboTransform leaves extra files in the folder when you generate again.
-
-See the :doc:`conversion reference </reference/pipeline>` for how to call
-the generator from Python.
+See :doc:`limits` before running the generated program. The
+:doc:`conversion reference </reference/pipeline>` shows how to call the
+generator from Python.

@@ -16,7 +16,7 @@ What the tool supports
 - From RoboChart, you can generate readable AADL files, a saved JSON model,
   and files that point back to the source. See :doc:`mapping` for the rules.
 - From the saved model, you can generate Python files that use rpclpy. See
-  :doc:`../guides/rpclpy` for runtime limits.
+  :doc:`../guides/limits` for runtime limits.
 - The tool works in one direction. To change a design, edit the RoboChart
   source and generate it again.
 

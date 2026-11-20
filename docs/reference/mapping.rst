@@ -89,7 +89,7 @@ Core mapping
    * - Variable
      - Behavior Annex local variable or AADL data
    * - Clock / timing constraint
-     - Timing details in the saved model. See the timing limits below.
+     - Timing details in the saved model. See :doc:`/guides/limits`.
    * - Connection between controllers
      - AADL port connection
 
@@ -217,14 +217,9 @@ The saved JSON model keeps the actions that Python generation uses.
 Timing limits
 -------------
 
-The saved JSON model keeps timing details such as waits, clocks, and
-deadlines. The readable AADL can show some of those details in comments.
-The converter does not turn them into AADL scheduling properties such as
-``Period`` or ``Deadline``.
-
-Python generation stops with an error when it finds waits, clock resets
-or readings, timed guards, deadlines, or ``during`` actions. The rpclpy
-interface used by the generator has no scheduler for those features.
+The converter leaves AADL scheduling properties such as ``Period`` and
+``Deadline`` unset. See :doc:`/guides/limits` for what the saved model
+keeps and which designs can generate Python.
 
 Mapping details
 ---------------

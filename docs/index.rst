@@ -28,6 +28,7 @@ hardware.
    guides/quickstart
    guides/examples
    guides/rpclpy
+   guides/limits
 
 .. toctree::
    :maxdepth: 1
