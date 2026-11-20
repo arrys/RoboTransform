@@ -1,10 +1,19 @@
 # Tests
 
-Run everything from the repository root:
+Run the default test suite from the repository root:
 
 ```console
 uv run --locked --group dev pytest tests
 ```
+
+The default command leaves out tests marked `long`. To include them, run:
+
+```console
+uv run --locked --group dev pytest tests -m "long or not long"
+```
+
+The live rpclpy tests skip when `ROBOTRANSFORM_RPCLPY_PATH` is unset.
+To run them, configure the client and start Redis as described below.
 
 Each group keeps related cases, helpers, and exporters together.
 
@@ -34,8 +43,8 @@ uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.
 
 The real-client check in `codegen/test_backend.py` requires a local rpclpy
 checkout and Redis. Set `ROBOTRANSFORM_RPCLPY_PATH` to its import paths (separated
-by the platform path separator) and `ROBOTRANSFORM_REDIS_PORT` to the test server
-port. Without the checkout setting, that integration test is skipped.
+by the platform path separator). If Redis uses a port other than `6379`, set
+`ROBOTRANSFORM_REDIS_PORT` to that port.
 
 ## Export observations
 
