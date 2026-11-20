@@ -35,7 +35,6 @@ hardware.
    :caption: Technical reference
 
    reference/pipeline
-   reference/design
    reference/mapping
    reference/states
    reference/types

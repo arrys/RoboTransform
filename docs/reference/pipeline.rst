@@ -9,6 +9,14 @@ reads that model and writes a Python program.
    rt to-aadl model.rct --output output/aadl
    rt to-python output/aadl/model.aadl.json --output output/python
 
+Why AADL
+--------
+
+AADL gives you a plan you can inspect before generating Python. It shows
+the parts, the data they share, and how they connect. Both the readable
+AADL files and the Python code come from the same model, so we can test
+Python generation separately from the RoboChart parser.
+
 The AADL bundle
 ---------------
 
@@ -24,9 +32,8 @@ without the RoboChart files. The Python generator reads the JSON model or
 AADL objects passed in from Python. To update a version 1 or 2 JSON model,
 run ``rt to-aadl`` again with the original RoboChart source.
 
-See :doc:`mapping` for how RoboChart concepts are translated,
-:doc:`design` for why the tool uses AADL, and :doc:`/development/source`
-for where to find the code.
+See :doc:`mapping` for how RoboChart concepts are translated and
+:doc:`/development/source` for where to find the code.
 
 Traceability sidecars
 ---------------------
