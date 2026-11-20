@@ -1,15 +1,15 @@
 # Expanded statement oracle campaign
 
-This adds 50 translator-backed statement observations to the 28 upstream
+The recorded campaign added 50 translator-backed statement observations to the 28 upstream
 statement cases, for 78 cases across the two suites. The new catalogue is
-`tests/statement_oracle_cases.py`. It covers negative/equal/ascending ranges,
+`tests/statements/oracle_cases.py`. It covers negative/equal/ascending ranges,
 membership endpoints, missing-else and nested conditionals, Boolean updates,
 dependent and grouped assignments, skip, indexed writes, sequence replacement,
 record field updates, conditional events and event order across ports.
 
 Unlike upstream illustrative Python snippets, every new `python` column is
 compiled by this repository's real model parser and production action compiler.
-`python_output` records execution on the production runtime. The adapter supplies
+`python_output` records the observed effects of the generated code. The adapter supplies
 record-shaped fixture values and records output events in order; it does not
 implement assignment, indexing, expression or branch semantics. Independent
 expected states and traces are checked separately by pytest.
@@ -55,24 +55,23 @@ literal-set alternative consumed the first expression before the range
 alternative was tried. The textX grammar now tries a range first, and the
 new statement cases exercise that path end to end.
 
-## Reproduce
+## Export fresh observations
 
 From the repository root, with its Python environment active:
 
 ```sh
-python -m tests.export_statement_oracle --output tests/data/statement_oracle
-python -m pytest -q
+python -m tests.statements.export_oracle --output output/statement-oracle
+python -m pytest -q tests/statements/test_oracle.py
 ```
 
-Then in WSL, using the installed tools:
+To run the external checks, use the tools listed above in WSL:
 
 ```sh
 source .tools/env.sh
-testsuite-generator tests/data/statement_oracle .tools/expanded-statements-final --statements
+testsuite-generator output/statement-oracle .tools/expanded-statements-final --statements
 testsuite-runner verify .tools/expanded-statements-final --jobs 3
 ```
 
-The final command exits nonzero for the two retained domain errors. Read its
-CSV reasons as well as the status column to distinguish complete checks from
-wider-bound timeouts. The CSV is a snapshot of observed translator outputs;
-the exporter never substitutes the independently specified expected states.
+The recorded run had two domain errors. For a new run, check the CSV reasons
+and status to tell completed checks from timeouts. The exporter records what
+the translator produced. The tests check expected states separately.

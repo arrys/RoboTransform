@@ -5,22 +5,22 @@ The CSV handoff contains **548 successfully evaluated rows**; its 28 error rows
 are omitted. Regeneration applies this filter automatically. Python
 code comes from `compile_expression`, the same compiler used for generated guards
 and actions. Outputs use the actual deployment helpers. Independent expected
-results are maintained in `tests/test_expression_conformance.py`; no historical
+results are maintained in `tests/expressions/test_conformance.py`; no historical
 export is needed to run the tests.
 
 ## Generate and replay
 
-From the repository root:
+From the repository root, with the project’s development environment active:
 
 ```console
-python -m tests.export_expressions --output tests/data/expression_conformance
-python tests/data/expression_conformance/run_cases.py
+python -m tests.expressions.export --output output/expression-conformance
+python -I output/expression-conformance/run_cases.py
 ```
 
 Copy the entire exported directory to another machine and run `run_cases.py`
 there. It requires only Python 3.14+ and the supplied files, with no RoboTransform,
 textX, or source model installation. `python -I run_cases.py` also works. The
-`runtime/` files are copied directly from the production runtime package.
+`expression_helpers.py` is copied from the generator’s expression helpers.
 
 Each JSON/CSV row contains `id`, `feature`, `robochart`, `python`, `inputs`, and
 `python_output`. There are no reviewer-status fields. The Python column is a
@@ -76,18 +76,19 @@ encoding for reproducibility, not by a RoboChart ordering relation.
 
 ## Coverage and semantics
 
-Execution uses one-based sequence indices, inclusive ascending or descending
-set ranges, and quantification over explicit membership bounds or supplied type domains. The
+Execution uses one-based sequence indices and includes both endpoints in an
+ascending set range. A descending range gives an empty set. Quantifiers use
+explicit membership bounds or supplied type domains. The
 public expression translator and callable compiler share the same lowering.
 Raw AST/source contracts in `expressions/syntax.py` are tested as compiler
 internals; they are not a separate supported evaluator.
 
 ```console
-python -m coverage run --rcfile=tests/expression.coveragerc -m pytest tests/test_expression_grammar.py tests/test_expressions.py tests/test_actions.py tests/test_expression_conformance.py
-python -m coverage report --rcfile=tests/expression.coveragerc
+python -m coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
+python -m coverage report --rcfile=tests/expressions/coverage.ini
 ```
 
-The 100% statement/branch coverage claim is specifically for
+The recorded 100% statement and branch coverage was for
 `expressions/syntax.py`, including internal AST and error-path tests. It does not
 claim full coverage of the compiler, runtime, all input values, compositions,
 or verified equivalence with RoboChart. Bounded quantifier outputs are also
@@ -95,5 +96,5 @@ checked against explicit independent expected results. Semantic review remains
 an external task.
 
 The original grammar rule inventory and remaining semantic gaps are documented
-in `docs/expression_audit.md`. Grammar witnesses live in
-`tests/test_expression_grammar.py`; they supplement this exported catalogue.
+in [the expression audit](../../../../docs/verification/expressions.rst). Grammar examples live in
+`tests/expressions/test_grammar.py`; they supplement this exported catalogue.
