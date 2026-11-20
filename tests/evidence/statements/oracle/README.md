@@ -64,12 +64,14 @@ python -m tests.statements.export_oracle --output output/statement-oracle
 python -m pytest -q tests/statements/test_oracle.py
 ```
 
-To run the external checks, use the tools listed above in WSL:
+To run the external checks, install [the verification tools described in
+the results page](../../../../docs/verification/results.rst). Set
+`ROBOTOOL_DIR` to the RoboTool folder and `FDR_EXECUTABLE` to FDR’s
+`refines` executable. Then run:
 
 ```sh
-source .tools/env.sh
-testsuite-generator output/statement-oracle .tools/expanded-statements-final --statements
-testsuite-runner verify .tools/expanded-statements-final --jobs 3
+testsuite-generator output/statement-oracle output/statement-check --statements
+testsuite-runner verify output/statement-check --robotool-home "$ROBOTOOL_DIR" --fdr-refines "$FDR_EXECUTABLE" --jobs 3
 ```
 
 The recorded run had two domain errors. For a new run, check the CSV reasons

@@ -162,20 +162,24 @@ established by these statement campaigns. The original upstream statement exampl
 include five intentional mismatches; the new 50 cases record actual translator
 executions with separate independent Python expectations.
 
-To repeat the local statement campaigns in WSL:
+To run fresh checks, install RoboTool and FDR where you plan to run them.
+Put ``testsuite-generator`` and ``testsuite-runner`` on your ``PATH``.
+Use the tool versions listed above to match the recorded runs. Set
+``ROBOTOOL_DIR`` to your RoboTool folder and ``FDR_EXECUTABLE`` to the
+path to FDR’s ``refines`` executable.
+
+From the repository root, run the expanded statement checks using the
+saved observations:
 
 .. code-block:: sh
 
-   bash .tools/check-statements.sh
-   source .tools/env.sh
-   testsuite-generator tests/evidence/statements/oracle .tools/expanded-statements-final --statements
-   testsuite-runner verify .tools/expanded-statements-final --jobs 3
+   testsuite-generator tests/evidence/statements/oracle output/statement-check --statements
+   testsuite-runner verify output/statement-check --robotool-home "$ROBOTOOL_DIR" --fdr-refines "$FDR_EXECUTABLE" --jobs 3
 
-The expanded command exits nonzero for the two retained CSP errors. To repeat the
-corrected expression subset:
+The recorded run had two CSP errors. To check the corrected expression
+subset using the saved observations:
 
 .. code-block:: sh
 
-   source .tools/env.sh
-   testsuite-generator tests/evidence/expressions/conformance/cases.csv .tools/corrected-range-check set_range/004 set_range/008 set_range/009 set_range/012 set_range/013 set_range/014
-   testsuite-runner verify .tools/corrected-range-check --jobs 3
+   testsuite-generator tests/evidence/expressions/conformance/cases.csv output/corrected-range-check set_range/004 set_range/008 set_range/009 set_range/012 set_range/013 set_range/014
+   testsuite-runner verify output/corrected-range-check --robotool-home "$ROBOTOOL_DIR" --fdr-refines "$FDR_EXECUTABLE" --jobs 3

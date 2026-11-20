@@ -1,6 +1,6 @@
 # Statement generator review
 
-The subsequent [expanded campaign](statement_oracle/README.md) adds 50 cases
+The subsequent [expanded campaign](oracle/README.md) adds 50 cases
 whose observations come from executing this translator, with independent
 Python regression expectations and retained local oracle results.
 
@@ -9,19 +9,18 @@ Reviewed on 2026-10-25 using:
 - robochart-python-testsuite commit `f1da437d33bbfc5833c8120a1a9057dacedec07f`
 - robochart-testsuite-generator commit `c3d54db07f06a077ba234e9b2159e11dec245269`
 
-`statement_cases.csv` is an unchanged snapshot of the upstream input (28 cases).
+[The upstream fixture](../../fixtures/statements/upstream.csv) contains all
+28 upstream cases.
 Its Python text includes deliberate faulty translations and is documentation;
 the generator checks the recorded observations, not executable translator output.
 
-Generation was run locally:
+The recorded run generated 28 models with zero generation failures.
 
-```text
-cargo run --release --manifest-path .tmp-testsuite-generator/Cargo.toml --bin testsuite-generator -- .tmp-python-testsuite/data .tmp-statement-project --statements
-Generated 28 models and recorded 0 generation failures
-```
-
-To reproduce with the retained fixtures, put `statement_cases.csv` and the
-expression export's `cases.csv` in a directory and run:
+To run a fresh check, install [the verification tools described in the
+results page](../../../docs/verification/results.rst). Copy the upstream
+fixture to `INPUT_DIR/statement_cases.csv` and the expression export to
+`INPUT_DIR/cases.csv`. Choose a folder for `OUTPUT_DIR` and use your
+RoboTool folder and FDR `refines` executable in the command:
 
 ```text
 testsuite-generator INPUT_DIR OUTPUT_DIR --statements
@@ -44,15 +43,11 @@ were confirmed and five deliberately wrong observations were refuted. Every
 verdict was unchanged in the wider-bounds recheck. There were no unsupported
 cases, translator defects or harness failures in this run.
 
-The installed tools and generated project are retained under `.tools/`.
-Run `bash .tools/check-statements.sh` in WSL to reproduce the checks.
-The generated report, CSV and per-case logs are in
-`.tools/statement-check/verification-results.md`, `verification-results.csv`
-and `verification-logs/`, respectively. These results verify the supplied
-observations against RoboTool semantics; the oracle does not itself execute
-this repository's Python translator.
+The [saved logs](../combined/upstream-statement-logs/) record the
+checks of the supplied observations against RoboTool semantics. The oracle
+does not execute this repository’s Python translator.
 
-`test_upstream_statements.py` replays 17 scalar/sequence cases through this
+`tests/statements/test_upstream.py` replays 17 scalar/sequence cases through this
 repository's parser, production compiler and runtime. Three are deliberately
 wrong observations and must disagree with the translator's result. The other
 11 cases require record, event/driver or helper context and are covered by
