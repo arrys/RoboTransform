@@ -844,7 +844,7 @@ def test_generate_aadl_model_returns_in_memory_packages():
     assert "Adaptation_Execute.impl" in packages[0].public_implementations
 
 
-def test_generate_logical_aadl_returns_output():
+def test_bundle_contains_logical_aadl():
     datapath = MODELS / "parser"
     package = parse_robochart(datapath / "controller.rct")
     output = generate_aadl_bundle(package)["Adaptation.aadl"]
@@ -852,7 +852,7 @@ def test_generate_logical_aadl_returns_output():
     assert "package Adaptation" in output
 
 
-def test_generate_messages_aadl_returns_output():
+def test_bundle_contains_messages_aadl():
     datapath = MODELS / "parser"
     package = parse_robochart(datapath / "controller.rct")
     output = generate_aadl_bundle(package)["messages.aadl"]

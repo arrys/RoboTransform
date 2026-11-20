@@ -6,9 +6,10 @@ History
 ------------------
 * Split the expression compiler and the runtime into their own packages.
 * Replace the Jinja runtime template with a copyable ``robotransform.runtime`` package.
-* Remove imports from the package root. Import generators from
-  ``frontend.convert``, ``codegen.api``, or ``pipeline``. Import ``MapleKStore``
-  from ``frontend.parser`` and ``write_output`` from ``output``.
+* Remove the old RPIO helpers. Use ``frontend.parser.Store`` to load model
+  files, ``frontend.convert.generate_aadl_bundle`` to generate AADL files, and
+  ``output.write_generated_files`` to write them.
+* Import generators from ``frontend.convert``, ``codegen.api``, or ``pipeline``.
 * Preserve ``not`` in negated RoboChart conditions, which was silently dropped.
 * De-duplicate imports by file identity so case-insensitive filesystems do not
   yield duplicate packages.

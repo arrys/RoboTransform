@@ -7,14 +7,9 @@ import pytest
 from robotransform.aadl.io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
 from robotransform.aadl.model import AADLPackage, ComponentType, SubprogramAccess
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.frontend.convert import (
-    generate_aadl_bundle,
-    generate_aadl_model,
-    generate_logical_aadl,
-    generate_messages_aadl,
-)
-from robotransform.frontend.parser import MapleKStore
-from robotransform.output import write_generated_files, write_output
+from robotransform.frontend.convert import generate_aadl_bundle, generate_aadl_model
+from robotransform.frontend.parser import Store
+from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
 from tests.paths import MODELS, ROOT
 
@@ -128,16 +123,8 @@ def test_invalid_interchange_is_rejected(change):
         loads_aadl(json.dumps(document))
 
 
-@pytest.mark.parametrize('single_file', [False, True])
-def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path, single_file):
+def test_regeneration_preserves_operation_bodies(tmp_path):
     from robotransform.aadl.model import BehaviorSpecification, BehaviorState, ThreadImplementation
-
-    def write(files):
-        if single_file:
-            for filename, source in files.items():
-                write_output(source, tmp_path / filename)
-        else:
-            write_generated_files(tmp_path, files)
 
     model = AADLPackage('Operations')
     for name in ('A', 'B'):
@@ -145,18 +132,18 @@ def test_rpio_style_regeneration_preserves_operation_bodies(tmp_path, single_fil
         model.public_implementations[name + '.impl'] = ThreadImplementation(name=name + '.impl', type_name=name,
             behavior=BehaviorSpecification(states=[BehaviorState('Idle', initial=True)]))
     generated = generate_python_from_aadl(model, PythonCodegenOptions(operation_placeholders=True))
-    write(generated)
+    write_generated_files(tmp_path, generated)
     for path in (tmp_path / 'nodes').glob('operations_*.py'):
         source = path.read_text(encoding='utf-8')
         source = '\n'.join('        return 42' if 'raise NotImplementedError' in line else line for line in source.splitlines()) + '\n'
         path.write_text(source, encoding='utf-8')
-    write(generated)
+    write_generated_files(tmp_path, generated)
     assert sum(path.read_text(encoding='utf-8').count('return 42') for path in (tmp_path / 'nodes').glob('operations_*.py')) == 2
     with pytest.raises(ValueError, match='remove operation regions'):
-        write(generate_python_from_aadl(model))
+        write_generated_files(tmp_path, generate_python_from_aadl(model))
 
 
-def test_rpio_workflow_imports_and_writes_current_pipeline_output(tmp_path):
+def test_pipeline_writes_output_for_multiple_model_files(tmp_path):
     paths = []
     for role in ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute', 'Knowledge', 'Shared'):
         path = tmp_path / f'{role}.rct'
@@ -164,18 +151,16 @@ def test_rpio_workflow_imports_and_writes_current_pipeline_output(tmp_path):
         paths.append(path)
     paths[0].write_text('package Monitor\nstm Worker { initial i state Idle {} '
                         'transition init { from i to Idle } }\n', encoding='utf-8')
-    store = MapleKStore(*paths[:6], paths[6:])
-    bundle = generate_aadl_bundle(store)
-    messages = write_output(generate_messages_aadl(store), tmp_path / 'Design/messages.aadl')
-    assert messages == bundle['messages.aadl']
-    logical = write_output(generate_logical_aadl(store), tmp_path / 'Design/logical.aadl')
-    assert logical == ''.join(bundle[path.stem + '.aadl'] for path in paths)
-    generated = generate_python(store, options=PythonCodegenOptions(operation_placeholders=True))
-    for filename, source in generated.items():
-        target = tmp_path / 'Realization/Nodes' / filename
-        write_output(source, target)
-        assert target.read_text(encoding='utf-8') == source
-    assert 'nodes/monitor_worker.py' in generated
+    aadl_dir = tmp_path / 'aadl'
+    write_generated_files(aadl_dir, generate_aadl_bundle(Store(paths)))
+    assert {path.name for path in aadl_dir.glob('*.aadl')} == {
+        'messages.aadl', *(path.stem + '.aadl' for path in paths),
+    }
+
+    python_dir = tmp_path / 'python'
+    generated = generate_python_from_aadl(aadl_dir / 'model.aadl.json')
+    write_generated_files(python_dir, generated)
+    assert (python_dir / 'nodes/monitor_worker.py').is_file()
 
 
 def test_backend_rejects_output_collisions():

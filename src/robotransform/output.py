@@ -4,7 +4,6 @@ from __future__ import annotations
 import ast
 import re
 from pathlib import Path
-from typing import TextIO
 
 _START = re.compile(r"^[ \t]*# <robotransform:operation name=(.+)>[ \t]*$", re.MULTILINE)
 _END = re.compile(r"^[ \t]*# </robotransform:operation>[ \t]*$", re.MULTILINE)
@@ -43,21 +42,6 @@ def preserve_operations(generated: str, existing: str) -> str:
             old_start, old_end = old[name]
             generated = generated[:start] + existing[old_start:old_end] + generated[end:]
     return generated
-
-
-def write_output(data: str, output: str | Path | TextIO | None = None) -> str:
-    """Write one generated artifact using the RPIO workflow's writer API."""
-    if isinstance(output, (str, Path)):
-        target = Path(output)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.suffix == ".py":
-            write_generated_files(target.parent, {target.name: data})
-        else:
-            target.write_text(data, encoding="utf-8")
-    elif output is not None:
-        output.write(data)
-        output.flush()
-    return data
 
 
 def write_generated_files(output: str | Path, files: dict[str, str]) -> None:

@@ -683,18 +683,6 @@ def generate_aadl_model(rc_input: RoboChartInput, *, strict_imports: bool = Fals
     return [*packages, build_messages_package(packages)]
 
 
-def generate_logical_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
-    """Render the logical packages as a single document for RPIO."""
-    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
-    return "".join(package.to_aadl() + "\n" for package in packages[:-1])
-
-
-def generate_messages_aadl(rc_input: RoboChartInput, *, strict_imports: bool = False) -> str:
-    """Render the message package from the same model used for Python generation."""
-    packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
-    return packages[-1].to_aadl() + "\n"
-
-
 def _package_trace(package: AADLPackage) -> dict[str, object]:
     elements: dict[str, object] = {}
     state_machines: dict[str, object] = {}
