@@ -219,8 +219,6 @@ class NodeCompiler:
                     body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
                                  "self.write_knowledge(_output)"])
                     payload = "{'knowledge': _output.name}"
-                if self.options.message_channels:
-                    payload = f"_event_json.dumps({payload})"
                 body.append(f"{publish}({topic}, {payload})")
             elif isinstance(action, CallOperation):
                 args = ", ".join(self.expression(arg) for arg in action.arguments)

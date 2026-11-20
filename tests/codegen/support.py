@@ -151,7 +151,7 @@ def inject(app, target, port_name, value):
         node.write_knowledge(frame)
         payload['knowledge'] = frame.name
     if message_channels:
-        node.publish_message(binding['topic'], json.dumps(payload))
+        node.publish_message(binding['topic'], payload)
     else:
         node.publish_event(binding['topic'], payload)
 
@@ -210,8 +210,8 @@ def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channel
         wait_until(app, lambda: probe.var_counter == 11)
         if message_channels:
             topic = probe.config['messageIn']['properties'][0]['property']['topic']
-            probe.publish_message(topic, 'null')
-            probe.publish_message(topic, 'invalid JSON')
+            probe.message_manager.publish(topic, 'null')
+            probe.message_manager.publish(topic, 'invalid JSON')
         inject(app, 'Probe', 'go', None)
         wait_until(app, lambda: bool(received))
         assert probe._phase == 'Finished'
