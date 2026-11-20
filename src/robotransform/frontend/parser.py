@@ -89,12 +89,6 @@ class Store:
         return visited
 
 
-def find_missing_imports(source: Store | Path) -> list[Path]:
-    store = source if isinstance(source, Store) else Store((source,))
-    store.load()
-    return list(store.missing_imports)
-
-
 @lru_cache(maxsize=1)
 def get_robochart_metamodel(name: str = "robochart.tx"):
     arklog.debug(f"Loading ({name}) metamodel.")

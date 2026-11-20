@@ -8,7 +8,7 @@ from robotransform.frontend.convert import (
     generate_aadl_bundle,
     generate_aadl_model,
 )
-from robotransform.frontend.parser import MissingImportError, Store, find_missing_imports, parse_robochart
+from robotransform.frontend.parser import MissingImportError, Store, parse_robochart
 from tests.paths import MODELS
 
 
@@ -16,7 +16,9 @@ def test_missing_imports_are_available_through_the_public_api():
     fixture = MODELS / "parser" / "functions.rct"
     missing = fixture.parent / "sequence_toolkit.rct"
 
-    assert find_missing_imports(fixture) == [missing]
+    store = Store([fixture])
+    store.load()
+    assert store.missing_imports == [missing]
 
     with pytest.raises(MissingImportError, match="The following RoboChart imports do not exist") as error:
         generate_aadl_model(fixture, strict_imports=True)
