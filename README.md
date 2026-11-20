@@ -1,34 +1,19 @@
 # RoboTransform
 
-RoboTransform translates **RoboChart → AADL → Python rpclpy nodes**.
-Generated applications use rpclpy events and knowledge storage with Redis.
+RoboTransform turns a robot design into Python code. You describe what the robot
+should do in a RoboChart model. RoboTransform makes a plan of the robot's parts
+and how they connect, then uses that plan to write Python code.
 
-## Quick start
+[Start with the guide](docs/guides/quickstart.rst) to turn a small robot model
+into code. The [documentation](docs/index.rst) explains what the tool can do
+and where it needs your help.
 
-Requires Python 3.14+ and uv 0.13.7+.
-
-```console
-uv sync --locked --no-dev
-uv run --no-dev rt to-aadl models/Example.rct --output generated/aadl
-uv run --no-dev rt to-python generated/aadl/model.aadl.json --output generated/python
-```
-
-Install the generated `requirements.txt`, configure Redis in `config.json`,
-and run the generated `main.py`.
-
-## Documentation
-
-The [documentation](docs/index.rst) covers usage, the Python API, rpclpy
-integration, supported behavior, and verification reports.
-
-Build it locally with the same command used by GitLab CI:
+To build the website locally, use Python 3.14 or newer and uv 0.13.7 or newer.
+Run this from the repository root:
 
 ```console
 uv run --locked --no-dev --group doc sphinx-build -b html -W --keep-going docs public
 ```
 
-Open `public/index.html`. GitLab CI builds the documentation for branches,
-merge requests, and tags; the default branch publishes it to GitLab Pages.
-The site URL is available under **Deploy → Pages** in the GitLab project.
-
-For development setup and tests, see [Development](docs/development/setup.rst).
+Open `public/index.html` to read it. GitLab publishes the website from the
+default branch. Find the address under **Deploy → Pages** in GitLab.

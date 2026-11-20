@@ -1,67 +1,51 @@
-Quick start
-===========
+Try RoboTransform
+=================
 
-RoboTransform turns a RoboChart model into native rpclpy nodes in two stages. First
-build the AADL model. Then generate Python from that model.
+Start with the small robot controller included in this project. You can make
+the Python files without a robot or a running Redis server.
 
-Install the generator
----------------------
+Install the tool
+----------------
 
-Use Python 3.14 or newer and uv 0.13.7 or newer. From the repository root, run:
+Install Python 3.14 or newer and uv 0.13.7 or newer. Open a terminal in the
+project folder and run the following command. It installs the project's
+Python packages.
 
 .. code-block:: console
 
    uv sync --locked --no-dev
 
-Generate an application
------------------------
+Make the plan and the code
+--------------------------
 
-Choose a root RoboChart file. The first command loads its sibling imports and writes the
-AADL model. The second command generates the Python application.
-
-.. code-block:: console
-
-   uv run --locked --no-dev rt to-aadl models/Example.rct --output generated/aadl
-   uv run --locked --no-dev rt to-python generated/aadl/model.aadl.json --output generated/python
-
-Use ``--strict-imports`` with ``to-aadl`` to reject missing imports. Both commands
-require an output directory.
-
-The first stage writes three kinds of file:
-
-- ``model.aadl.json`` holds the versioned model used by Python generation.
-- ``<Package>.aadl`` and ``messages.aadl`` show the readable architecture.
-- ``<Package>.trace.json`` links generated elements to their RoboChart source.
-
-Stage two reads ``model.aadl.json``. It can run without the original RoboChart files,
-but it does not parse arbitrary AADL text.
-
-Run the output
---------------
-
-Install the generated ``requirements.txt`` in the application's environment. Set the
-Redis connection details in ``config.json``, then run:
+Run these two commands from the same folder.
 
 .. code-block:: console
 
-   python generated/python/main.py
+   uv run --locked --no-dev rt to-aadl tests/fixtures/models/artificial/04_state_machine_basics.rct --output output/aadl
+   uv run --locked --no-dev rt to-python output/aadl/model.aadl.json --output output/python
 
-The application uses rpclpy for callbacks, events, and knowledge storage. It does not
-need RoboTransform at runtime. See :doc:`/guides/rpclpy` for the generated layout and
-framework limits.
+The first command writes the robot's plan to ``output/aadl``. The
+``.aadl`` files show the parts and their connections. Trace files point back
+to the RoboChart design. Use ``--strict-imports`` if you want the command to
+stop when an imported file is missing.
 
-Add operation bodies
---------------------
+The second command reads ``model.aadl.json`` from that folder and writes a
+Python program to ``output/python``. You can use the JSON file on its own to
+generate the program again.
 
-To generate editable operation methods, use:
+Run the program
+---------------
+
+Install the packages listed in ``output/python/requirements.txt`` in the
+Python environment where you will run the program. Make sure that environment
+can install rpclpy. Start Redis, a service that helps the parts share signals
+and data, and set its address in ``output/python/config.json``.
 
 .. code-block:: console
 
-   uv run --locked --no-dev rt to-python generated/aadl/model.aadl.json --operation-placeholders --output generated/python
+   python -m pip install -r output/python/requirements.txt
+   python output/python/main.py
 
-Fill in the marked operation regions. Regenerating with the same option keeps those
-bodies. Operations can also be supplied as constructor callbacks.
-
-Next, try the :doc:`small controller example </guides/examples>`, read the
-:doc:`pipeline API </reference/pipeline>`, or set up the :doc:`development tools
-</development/setup>`.
+Read :doc:`rpclpy` to learn what the files do and which kinds of robot designs
+the generator supports.

@@ -103,12 +103,9 @@ Python generation
 RPIO reference
 --------------
 
-The reference under ``docs/rpio`` separates AADL model parsing, message generation, and
-process/component generation, and preserves custom-code regions during regeneration.
-RoboTransform uses that workflow: typed AADL is the boundary, message classifiers are
-carried with the architecture, and ``output.write_generated_files`` preserves named
-operation bodies per component. Generated code imports the installed rpclpy client; it
-does not vendor the reference implementation.
+RoboTransform carries message classifiers in the AADL model.
+``output.write_generated_files`` preserves named operation bodies per
+component. Generated code imports the installed rpclpy client.
 
 Nested states
 -------------

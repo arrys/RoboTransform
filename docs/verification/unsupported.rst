@@ -161,8 +161,8 @@ meaningful with appropriate declarations. An unresolved reference inside an expr
 is not, on its own, proof that the source form is invalid in every context. This audit
 does not alter the original runner classifications.
 
-Grammar evidence is local: ``docs/static/models/robochart.xtext`` (``BOOLEAN``,
+Grammar evidence is local: ``docs/reference/language/robochart.xtext`` (``BOOLEAN``,
 ``Selection``, ``ArrayExp``, ``RecordExp``, ``Atomic``, ``RangeAndParExp``) and
-``docs/static/models/robochart.ecore`` (``TupleExp``, ``RecordExp``). Exact original
+``docs/reference/language/robochart.ecore`` (``TupleExp``, ``RecordExp``). Exact original
 RoboTool validation messages are retained in the combined tool project under
 ``.tools/combined-testsuite/verification-logs/``.

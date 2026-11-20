@@ -30,4 +30,4 @@ distinguish these outcomes, especially for timing, synchronization, refusal, and
 collection semantics.
 
 The :download:`completed architecture plan <../archive/architecture-plan.rst>` records
-the earlier migration. Current behavior is described in :doc:`/development/status`.
+the earlier migration. See :doc:`/reference/pipeline` for how the tool works today.
