@@ -104,8 +104,7 @@ def generate(packages, options):
                     lines.extend(_render_data_type(classifier, resolve_field_type, dataclasses_alias + '.dataclass', builtins_alias + '.'))
                 lines.append("")
                 data_names[(package.name, classifier.name)] = f"{module}.{_id(classifier.name)}"
-        # Deferred annotations allow mutually referring records. Import modules
-        # after class definitions so those references do not create class cycles.
+        # Define the classes first so records in different modules can refer to each other.
         imports = [f'import {name} as {alias}' for name, alias in type_imports.items()]
         output[module + ".py"] = "\n".join([*lines, *aliases, *imports]) + "\n"
     contained = set()
@@ -169,8 +168,7 @@ def generate(packages, options):
         if not implementation or implementation.behavior is None:
             raise ValueError(f"rpclpy: missing behavior implementation at {path}.")
         names = {}
-        # Message packages reexport record types. Treat those aliases as the same
-        # constructor rather than incorrectly interpreting them as missing constants.
+        # Resolve message aliases to their records so they can be used as constructors.
         for name in {name for _, name in data_names}:
             canonical = {}
             candidates = known[(name, "data")]

@@ -22,7 +22,6 @@ def add(name, source, inputs, types, expected, **context):
     CASES.append(StatementCase(name, source, inputs, types, expected, **context))
 
 
-# Descending, equal and ascending bounds, including negative endpoints.
 for a in (-3, 0, 2, 7):
     for b in (-3, 0, 2, 7):
         add(f'range_assignment/c{len(CASES):02d}', 'found = a in {a to b}',

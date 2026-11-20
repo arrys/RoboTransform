@@ -105,8 +105,6 @@ def test_condition_negation_survives_conversion():
 
 
 def test_repeated_negation_is_preserved():
-    # ``not not flag`` is boolean true, but the intermediate form must not be
-    # mistaken for a single negation (or dropped back to a bare ``flag``).
     logical = _negation_aadl("not not flag")
 
     assert "Waiting -[not flag]-> Negative;" not in logical
@@ -116,7 +114,6 @@ def test_repeated_negation_is_preserved():
 def test_negation_of_a_conjunction_is_preserved():
     logical = _negation_aadl("not (flag /\\ other)")
 
-    # ``/\\`` is translated to AADL's ``and``; the ``not`` must survive it.
     assert "Waiting -[not (flag  and  other)]-> Negative;" in logical
 
 
@@ -124,8 +121,7 @@ def test_navigation_conversion_preserves_architecture_and_behavior():
     navigation = MODELS / "navigation"
 
     files = {name: text for name, text in generate_aadl_bundle(navigation / "Navigation.rct").items() if name.endswith(".aadl")}
-    # Generated/ignored aadl-gen files are not fixtures and need not exist in a
-    # clean checkout. Assert architecture and nested behavior from the source.
+    # Generate from source so this test also works in a clean checkout.
     assert all(filename.endswith(".aadl") for filename in files)
     assert "PerformVerification__ApplyRotation: initial state;" in files["Adaptation_Legitimate.aadl"]
 

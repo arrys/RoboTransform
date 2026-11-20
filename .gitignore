@@ -5,7 +5,6 @@ __pycache__/
 .vscode
 
 output
-#ecore
 
 *.bkp
 
@@ -13,25 +12,21 @@ docs/ignore/
 
 tests/*.aadl
 
-# Generated documentation
 docs/_build/
 
-# Rendered presentations (the .typ sources are tracked)
+# Track the Typst sources so the PDFs can be rebuilt.
 docs/archive/documents/*.pdf
 
-# Generated model artifacts
 tests/fixtures/models/**/aadl-gen/
 /tests/data/**/aadl-gen/
-# Legacy output from the removed DOT generator.
+# Keep output from old checkouts out of commits.
 tests/fixtures/models/**/dot-gen/
 /tests/data/**/dot-gen/
 .coverage
 
-# Local WSL oracle installations, generated projects, and verification logs.
 /.tools/
 
-# Local paper rendering and build copies.
 /tmp/
 
-# Sphinx HTML output (also used by GitLab Pages).
+# GitLab builds this folder when it publishes the docs.
 /public/

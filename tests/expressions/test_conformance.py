@@ -70,7 +70,7 @@ def test_export_matches_review_baseline():
     assert list(rows()) == json.loads(baseline.read_text(encoding="utf-8"))
 
 
-# Explicit semantic expectations, independent of the exporter and runtime.
+# Use fixed results so a bug shared by the exporter and runtime still fails the test.
 # Columns correspond to [], [-2, -1], [0], [1], [-1, 0, 1, 2].
 BOUNDED_EXPECTED = {
     'forall_False': [True, False, False, True, False],
@@ -177,9 +177,7 @@ def test_aadl_boolean_operator_spellings(source, expected):
 
 
 def test_type_literal_branch_in_isolation():
-    # The normal qualified-name parser consumes all '::' tokens, making this
-    # branch unreachable from source. Isolate its AST contract without claiming
-    # that the source parser supports it (see enum_literal_resolution).
+    # Build the tree by hand because the parser uses '::' for qualified names.
     parser = ex.ExpressionParser("::red")
     with patch.object(parser, "parse_qualified_name", side_effect=["Color", "red"]):
         result = parser.parse_ref_or_record_or_type_literal()

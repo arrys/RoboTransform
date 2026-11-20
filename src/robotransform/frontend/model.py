@@ -130,9 +130,9 @@ class Comp:
     left: DefiniteDescription
 
     parent: Any
-    comp: List[Comparison] = field(default_factory=list)  # TODO Unify these
-    right: List[DefiniteDescription] = field(default_factory=list)  # TODO Unify these
-    set: List[DefiniteDescription] = field(default_factory=list)  # TODO Unify these
+    comp: List[Comparison] = field(default_factory=list)
+    right: List[DefiniteDescription] = field(default_factory=list)
+    set: List[DefiniteDescription] = field(default_factory=list)
 
 
 @dataclass
@@ -231,14 +231,14 @@ class CallExp:
 
 
 @dataclass
-class Atomic:  # TODO Add subs
+class Atomic:
     parent: Any
     value: Optional[Union[str, int, float, bool]] = None
     expression: Any = None
 
 
 @dataclass
-class Node:  # TODO Add subs
+class Node:
     parent: Any
 
 
@@ -375,7 +375,7 @@ class Package:
 
 
 @dataclass
-class ConnectionNode:  # TODO add subs
+class ConnectionNode:
     parent: Any
 
 
@@ -421,7 +421,7 @@ class Transition:
 
 
 @dataclass
-class ConditionExpr:  # TODO
+class ConditionExpr:
     parent: Any
 
 
@@ -432,7 +432,7 @@ class Statement:
 
 
 @dataclass
-class EndStatement:  # TODO
+class EndStatement:
     parent: Any
     deadline: Optional[Expression]
     statement: Any = None
@@ -544,7 +544,7 @@ class TypeRef:
 @dataclass
 class VectorDef:
     base: Type
-    size: int # TODO Add processor to set this to into from Atomic
+    size: int
     parent: Any
 
 

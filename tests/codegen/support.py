@@ -179,7 +179,7 @@ def check_native_exchange(app):
         inject(app, 'recorder', 'packet', packet)
         wait_until(app, lambda: app.nodes['recorder']._phase == 'Finished')
         assert app.nodes['recorder'].var_saved == packet
-        # Native rpclpy serialization also preserves sets, tuples and non-string map keys.
+        # These values catch changes that would lose Python types during storage.
         app.nodes['recorder'].var_saved = {(1, 2): [{3, 4}, None]}
         assert app.nodes['recorder'].var_saved == {(1, 2): [{3, 4}, None]}
     finally:

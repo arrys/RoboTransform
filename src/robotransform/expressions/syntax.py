@@ -698,8 +698,7 @@ class ExpressionParser:
             self.advance()
             while self.match("::"):
                 self.expect("ID")
-            # Type constructors contain nested types and atomic dimensions.
-            # Retain their complete spelling, including extension constructors.
+            # Keep the whole declaration so nested types and sizes survive parsing.
             pairs = {"(": ")", "[": "]", "{": "}"}
             if self.current.kind in pairs:
                 closing = [pairs[self.advance().kind]]

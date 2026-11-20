@@ -1,6 +1,4 @@
-// Python/textX adaptation of docs/static/models/robochart.xtext.
-// The Xtext grammar and its Ecore model are the language reference; Python
-// object assignments here adapt that syntax, not a separate source language.
+// Follow docs/reference/language/robochart.xtext so RoboTool and textX read the same models.
 Package:
   'package' name=QualifiedName? (
     'diagram' ID
@@ -18,7 +16,7 @@ Package:
 
 QualifiedName: parts+=ID['::'];
 
-// Xtext FLOAT requires a decimal point; textX's built-in FLOAT also accepts integers.
+// Require a decimal point so whole numbers keep their integer type.
 FLOAT: /[0-9]+\.[0-9]+/;
 
 Import: 'import' name=QualifiedNameWithWildcard;
@@ -226,7 +224,7 @@ StateClockExp:
 ;
 
 SetExpression:
-  // Try ranges first: a successful expression-list choice consumes the start.
+  // Try ranges first because an expression list can consume the start of a range.
   '{' (start=Expression 'to' end=Expression | values+=Expression[','])? '}'
 ;
 

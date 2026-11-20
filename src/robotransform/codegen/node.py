@@ -150,7 +150,7 @@ class NodeCompiler:
         root = expression
         while isinstance(root, (ast.Attribute, ast.Subscript)):
             root = root.value
-        # Native knowledge returns objects: mutate, then persist the owning value.
+        # Save the whole object so rpclpy stores changes to its fields or items.
         receiver = self.expression(expression.value, owner=root.id)
         if isinstance(expression, ast.Attribute):
             mutation = f"{receiver}.{_id(expression.attr)} = {value}"
@@ -330,8 +330,7 @@ class NodeCompiler:
         registrations = ["self.register_event_callback(self._scope + '/begin', self.on_begin)"]
         registrations.extend(f"self.register_event_callback(self._scope + '/continue/{state.name}', self.on_continue_{_id(state.name)})" for state in states)
         if self.options.message_channels and bindings:
-            # rpclpy runs the message and event managers on separate listeners.
-            # Process all state changes on the event listener.
+            # Forward messages to the event listener so only one listener changes state.
             self.method("_forward_port_message", [
                 "try:",
                 "    payload = _event_json.loads(message)",

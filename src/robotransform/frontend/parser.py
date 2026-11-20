@@ -47,7 +47,6 @@ class Store:
         try:
             return any(os.path.samefile(path, known) for known in visited)
         except OSError:
-            # Path is absent or unreadable: no existing file can match it.
             return False
 
     def parse_imports(self, package: Package, parent_path: Path, visited: dict[Path, Package]):
@@ -68,7 +67,8 @@ class Store:
                     continue
 
                 sub_package = parse_robochart(path)
-                visited[path] = sub_package  # mark visited immediately
+                # Record the file before following its imports so cycles stop.
+                visited[path] = sub_package
                 stack.append(sub_package)
 
         return visited
@@ -80,7 +80,7 @@ class Store:
         for path in self:
             if not self._is_known(path, visited):
                 package = parse_robochart(path)
-                visited[path] = package  # mark visited immediately
+                visited[path] = package
                 if imports:
                     visited |= self.parse_imports(package, path.parent, visited)
 

@@ -40,7 +40,7 @@ def _typed_quantified(kind, declarations, condition, result, bounds, *, domain_p
         bound = bounds[index]
         domain = domain_provider(type_name) if bound is None else bound(*prefix)
         for value in domain:
-            # Python bool is an int subclass; RoboChart keeps these types distinct.
+            # Handle booleans first because Python also treats them as integers.
             if type_name == 'int' and type(value) is not int:
                 continue
             if type_name == 'boolean' and type(value) is not bool:
@@ -136,7 +136,7 @@ def _fold_sequence(function: Callable[[Any, Any], Any], value: Any, initial: Any
 
 
 def _set_range(start: int, end: int) -> set[int]:
-    # RoboChart integer ranges are inclusive and empty when start > end.
+    # Add one because Python range leaves out its last endpoint.
     return set(range(start, end + 1))
 
 

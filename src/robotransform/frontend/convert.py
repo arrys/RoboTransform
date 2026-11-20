@@ -86,7 +86,6 @@ def _package_to_aadl(
     behavior_renderer = BehaviorRenderer()
     interfaces = interfaces or {str(interface.name): interface for interface in rc_pkg.interfaces}
 
-    # ---- registries ----
     def register_type(comp_type: ComponentType) -> ComponentType:
         return aadl_pkg.public_types.setdefault(comp_type.name, comp_type)
 
@@ -95,7 +94,6 @@ def _package_to_aadl(
 
     type_resolver = TypeResolver({str(getattr(t, "name", "")) for t in getattr(rc_pkg, "types", [])})
 
-    # ---- helpers ----
 
     def reference_classifier(reference: object) -> str:
         parts = list(getattr(reference, "parts", []) or [])
@@ -158,7 +156,7 @@ def _package_to_aadl(
         communication = getattr(trigger, "trigger", None) if trigger else None
         events = [aadl_name(communication.event)] if communication else []
         condition = getattr(transition, "condition", None)
-        # textX returns the match-only Else grammar rule as its literal token.
+        # textX gives us the word itself because this rule has no fields.
         if condition == "else":
             return ElseGuard(dispatch_events=events)
         expression = behavior_renderer.condition_to_aadl(condition)
@@ -611,7 +609,6 @@ def _package_to_aadl(
         register_impl(module_impl)
         return module_impl
 
-    # ---- top-level package conversion ----
     for record in getattr(rc_pkg, "types", []):
         data_name = aadl_name(getattr(record, "name", "data"))
         data_fields = [

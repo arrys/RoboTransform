@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def main():
-    # Explicitly allow this bundle even when Python is run in isolated mode.
+    # Python's isolated mode leaves the script folder off its import path.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from expression_fixtures import run_expression
     from expression_helpers import _EXPRESSION_FUNCTIONS

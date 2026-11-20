@@ -121,7 +121,6 @@ def main() -> None:
         dataset_out_dir = out_dir / dataset
 
         def run_convert(ds_path=ds_path, dataset_out_dir=dataset_out_dir) -> None:
-            # If save-last, write to file, otherwise discard
             if args.save_last:
                 last_file = dataset_out_dir / "last_output.aadl"
                 convert(ds_path, out_file=last_file)

@@ -32,5 +32,5 @@ def test_upstream_statement_observation(case):
     assert result['error'] is None
     state = {name: result['state'][name] for name in json.loads(case['observe'])}
     expected = json.loads(case['python_output'])['state']
-    # Deliberately wrong observations are negative controls, not translator bugs.
+    # Include a known wrong result to check that the comparison catches it.
     assert (state == expected) == (case['expected_status'] == 'pass')

@@ -25,5 +25,5 @@ def test_statement_export_records_real_translator_outputs(tmp_path):
         code, observation = observe(case)
         assert row['python'] == code
         assert json.loads(row['python_output']) == observation
-    # Earlier CSVs remain historical evidence for the removed standalone backend.
+    # Read only the reports for the backend under test.
     assert all('class Harness(Node):' in row['python'] for row in exported)

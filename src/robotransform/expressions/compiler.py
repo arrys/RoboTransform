@@ -111,8 +111,7 @@ class _QuantifiedExpressions(ast.NodeTransformer):
     """Retain typed declarations; domain enumeration is an evaluation concern."""
 
     def visit_Call(self, node):
-        # The sequence toolkit filters a sequence by membership in a set.
-        # A predicate-only comprehension can be tested per sequence element.
+        # Testing each item avoids building the whole set just to filter a sequence.
         if (isinstance(node.func, ast.Name) and node.func.id == 'filter'
                 and len(node.args) == 2 and isinstance(node.args[1], ast.Call)
                 and isinstance(node.args[1].func, ast.Name)
@@ -154,7 +153,7 @@ class _QuantifiedExpressions(ast.NodeTransformer):
         bounds = []
         for index, variable in enumerate(names):
             domain = domains.get(variable)
-            # Only extract bounds whose dependencies are already in scope.
+            # A bound can only use values that have already been assigned.
             later = set(names[index:])
             if domain is not None and not any(
                     isinstance(part, ast.Name) and part.id in later for part in ast.walk(domain)):
