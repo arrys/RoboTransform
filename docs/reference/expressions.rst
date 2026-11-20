@@ -22,7 +22,8 @@ Semantics and limits
 
 - Sequence and matrix indexing is one-based.
 - Set ranges include both bounds; descending ranges produce the empty set.
-- Quantifiers require an explicit finite domain for executable evaluation.
+- Boolean quantifiers use ``false`` and ``true`` by default. For other types,
+  give the quantifier a finite set of values to check.
 - Model-specific symbols and compound types need appropriate environment bindings.
 - Successful translation alone does not establish equivalence with RoboChart.
 
