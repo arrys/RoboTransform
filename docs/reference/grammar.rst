@@ -1,118 +1,32 @@
 RoboChart grammar
 =================
 
-The RoboChart grammar used by this project is defined in
-``src/robotransform/frontend/robochart.tx`` and parsed with textX. This document gives a
-focused overview of the main syntactic structures; the ``.tx`` file is the source of
-truth.
+RoboChart files end in ``.rct``. A file starts with a package declaration.
+A package can define types, interfaces, controllers, and state machines.
+Use ``import`` to refer to names in another package.
 
-Entry point
------------
+Types and interfaces
+--------------------
 
-The top-level rule is ``Package``. A file contains a single package with zero or more
-declarations:
+This package defines a record for a goal, events that can carry data, and
+a function with rules for its input and result.
 
-.. code-block:: text
+.. literalinclude:: ../../tests/fixtures/models/artificial/03_interfaces_functions.rct
+   :language: text
 
-   Package:
-     'package' name=QualifiedName?
-       ( imports | interfaces | robots | types | controllers
-       | machines | operations | functions | modules )* ;
+States and events
+-----------------
 
-Imports
--------
+This package defines a state machine that starts in ``Idle``. The
+``start`` event can move it to ``Moving`` when the speed is zero.
 
-Imports allow a package to reference other RoboChart packages by name:
+.. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
+   :language: text
 
-.. code-block:: text
-
-   Import: 'import' name=QualifiedNameWithWildcard ;
-   QualifiedName: parts+=ID['::'] ;
-
-Modules and connections
------------------------
-
-Modules group controllers, state machines, and platforms, and declare explicit
-connections between their events:
-
-.. code-block:: text
-
-   Module:
-     'module' name=ID '{' (connections+=Connection | nodes+=ConnectionNode)* '}'
-   Connection:
-     'connection' source=QualifiedName 'on' event_source=QualifiedName
-       'to' target=QualifiedName 'on' event_target=QualifiedName
-       ('(' asynchronous?='_async' ')')? ('[' bidirectional?='mult' ']')?
-
-Controllers and platforms
--------------------------
-
-Controllers aggregate events, variables, machines, and connections. Robotic platforms
-are similar but provide/require interfaces and operations:
-
-.. code-block:: text
-
-   ControllerDef:
-     'controller' name=ID '{' (uses | provides | requires | events
-       | machines | operations | connections | variables)* '}'
-   RoboticPlatformDef:
-     'robotic' 'platform' name=ID '{' (uses | provides | requires
-       | variables | operations | events)* '}'
-
-State machines, nodes, and transitions
---------------------------------------
-
-State machines contain nodes and transitions. Nodes include states, initial markers,
-junctions, and finals. Transitions may include triggers, conditions, and actions:
-
-.. code-block:: text
-
-   StateMachineDef:
-     'stm' name=ID '{' (uses | provides | requires | variables
-       | events | nodes | transitions | clocks)* '}'
-   Node: State | Initial | Junction | Final | ProbabilisticJunction ;
-   Transition:
-     'transition' name=ID '{'
-       'from' source=QualifiedName 'to' target=QualifiedName
-       (trigger=Trigger)? (reset*=ClockReset '<{' deadline=Expression '}')?
-       ('condition' condition=ConditionExpr)? ('action' action=Statement)?
-     '}'
-
-The ``State`` body can contain nested states and transitions. These are parsed as part
-of the state's body content and are not lifted to the top-level ``StateMachineDef`` node
-list.
-
-Events and operations
----------------------
-
-Events can be typed and may be marked as broadcast. Operations support parameters,
-pre/postconditions, and internal nodes/transitions:
-
-.. code-block:: text
-
-   Event: broadcast?='_broadcast'? 'event' name=ID (':' type=Type)?;
-   OperationDef:
-     'operation' name=ID '(' (parameters+=Parameter[','])? ')' '{' ... '}'
-
-Types and variables
--------------------
-
-The grammar includes primitive, record, and enumeration types, along with composite
-types like sets, sequences, vectors, and matrices:
-
-.. code-block:: text
-
-   Type: source=FunctionType ('<->' target=Type)?;
-   RecordType: ('datatype' | 'record') name=ID '{' fields*=Field '}';
-   Variable: name=ID ':' type=Type ('=' initial=Expression)?;
-
-Expressions
------------
-
-Expressions cover quantifiers, logical connectives, arithmetic, tuples, sets, and
-function calls. See ``robochart.tx`` for the full expression grammar.
-
-The original language definitions are available as downloads:
+See :doc:`states` for nested states and :doc:`types` for more type examples.
+For the exact rules RoboTransform accepts, read its
+:download:`textX grammar <../../src/robotransform/frontend/robochart.tx>`.
+The original language definitions are also available as downloads:
 
 - :download:`Xtext grammar <language/robochart.xtext>`
 - :download:`Ecore metamodel <language/robochart.ecore>`
