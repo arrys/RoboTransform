@@ -10,18 +10,21 @@ input, remember a value, and change what it is doing when a condition is met.
 .. literalinclude:: ../../tests/fixtures/models/artificial/04_state_machine_basics.rct
    :language: text
 
-Navigation
-----------
+Two state machines
+------------------
 
-This example splits a navigation design across several RoboChart files.
-Start with ``Navigation.rct``. RoboTransform loads imports it can find. This
-example reports that ``sequence_toolkit.rct`` is missing, then continues.
+This model has two state machines in one file. The first sends a ``ready``
+signal. The second waits for that signal before it responds. The model
+needs no imports.
+
+.. literalinclude:: ../../tests/fixtures/models/artificial/05_controller_connections.rct
+   :language: text
+
+From the project folder, run:
 
 .. code-block:: console
 
-   uv run --locked --no-dev rt to-aadl tests/fixtures/models/navigation/Navigation.rct --output output/navigation-aadl
-   uv run --locked --no-dev rt to-python output/navigation-aadl/model.aadl.json --operation-placeholders --output output/navigation-python
+   uv run --locked --no-dev rt to-aadl tests/fixtures/models/artificial/05_controller_connections.rct --strict-imports --output output/connected-aadl
+   uv run --locked --no-dev rt to-python output/connected-aadl/model.aadl.json --output output/connected-python
 
-The second command marks places where you can add your own Python code for
-actions from the design. If you run the same command again, RoboTransform
-keeps the code inside those marked sections.
+The generated ``nodes/`` folder holds the Python code for both state machines.
