@@ -37,9 +37,8 @@ cover indentation and line endings.
 Tone
 ----
 
-Keep humor brief and occasional. Ask before adding humor or Transformers references. A
-few subtle references were approved for this documentation pass; keep them in
-introductory or contributor prose, away from semantics and verification results.
+Ask before adding humor or Transformers references. Keep any approved humor
+brief and in introductory or contributor prose.
 
 Build with warnings treated as errors before publishing. The command is in
 :doc:`/development/setup`.
