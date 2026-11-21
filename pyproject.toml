@@ -31,7 +31,6 @@ dev = [
     "pyyaml",
     "coverage",
     "invoke",
-    "vermin",
     {include-group = "doc"},
 ]
 doc = [

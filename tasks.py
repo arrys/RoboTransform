@@ -28,13 +28,6 @@ def clean(_c):
 
 
 @task
-def minimum(c):
-    """Check maintained Python sources without scanning reference checkouts."""
-    with c.cd(str(PROJECT_ROOT)):
-        c.run("uvx vermin --no-parse-comments src tasks.py docs/development/benchmark.py docs/conf.py")
-
-
-@task
 def test(c):
     """Install the declared development group and run the maintained tests."""
     with c.cd(str(PROJECT_ROOT)):
