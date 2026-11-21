@@ -19,7 +19,7 @@ Each group keeps related cases, helpers, and exporters together.
 
 | Group | Contents |
 | --- | --- |
-| `frontend/` | RoboChart parsing, extraction, enums, and AADL conversion |
+| `frontend/` | RoboChart parsing, enums, and AADL conversion |
 | `expressions/` | Syntax, grammar audit, helpers, cases, and export/replay tools |
 | `statements/` | Lowering, native observations, upstream cases, and oracle exports |
 | `codegen/` | rpclpy behavior, imports, launcher, shared AADL models, and client support |
