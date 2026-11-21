@@ -210,7 +210,7 @@ class NodeCompiler:
             elif isinstance(action, Send):
                 index = list(self.ports).index(action.port)
                 topic = f"self.config[{self.port_channel + 'Out'!r}]['properties'][{index}]['property']['topic']"
-                publish = f"self.publish_{self.port_channel}"
+                publish = "self.publish_event"
                 if action.value is None and self.ports[action.port].port_category == "event":
                     payload = "{}"
                 else:
@@ -220,6 +220,8 @@ class NodeCompiler:
                                  "self.write_knowledge(_output)"])
                     payload = "{'knowledge': _output.name}"
                 if self.options.message_channels:
+                    # Publish JSON directly because the node wrapper hands the broker a dict.
+                    publish = "self.message_manager.publish"
                     payload = f"_event_json.dumps({payload})"
                 body.append(f"{publish}({topic}, {payload})")
             elif isinstance(action, CallOperation):
