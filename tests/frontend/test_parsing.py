@@ -140,7 +140,7 @@ def test_record_parsing():
 
 def test_types_parsing():
     datapath = MODELS / "parser"
-    parse_robochart(datapath / "types.rct")
+    parse_robochart(datapath / "Types.rct")
 
 
 def test_module_parsing():
