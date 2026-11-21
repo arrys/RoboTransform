@@ -1,0 +1,45 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "function_toolkit_defs.csp"
+include "relation_toolkit_defs.csp"
+include "core_defs.csp"
+include "mask_functions_defs.csp"
+include "state_timed_defs.csp"
+include "Types_defs.csp"
+include "../instantiations.csp"
+include "set_toolkit_defs.csp"
+include "core_timed_defs.csp"
+include "sequence_toolkit_defs.csp"
+include "Adaptation_Legitimate_defs.csp"
+include "sequence_functions_defs.csp"
+include "robochart_defs.csp"
+include "Adaptation_Legitimate_Adaptation_Legitimate.csp"
+
+transparent wbisim
+channel r__
+-- generate Adaptation_Legitimate_Adaptation_Legitimate
+P_Adaptation_Legitimate_Adaptation_Legitimate = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Legitimate_Adaptation_Legitimate::O__(
+		id__
+	)
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[deadlock-free]	
+assert P_Adaptation_Legitimate_Adaptation_Legitimate;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[deterministic]
+assert P_Adaptation_Legitimate_Adaptation_Legitimate :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Legitimate_Adaptation_Legitimate[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Legitimate_Adaptation_Legitimate

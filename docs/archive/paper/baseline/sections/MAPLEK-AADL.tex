@@ -1,0 +1,361 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The output of the model-to-model transformation from RoboChart to AADL is a MAPLE-K model conforming to the conceptual descriptions in RoboChart, and so, in RoboArch. In this section, we give an overview of AADL in Section~\ref{sec:aadl}, and then describe how we can use AADL to model a robot that adopts the MAPLE-K architecture~(Sections~\ref{section:MAPLEK-ADDL-overview}-\ref{section:MAPLEK-AADL-deployment}). Our model-to-model transformation rules are in  Section \ref{sec:robochart2aadl}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{AADL} % Bert
+\label{sec:aadl}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The Architecture Analysis and Design Language (AADL) is a Society of Automotive Engineers standard for modelling, analysing, and verifying real-time, performance-critical systems~\cite{as5506a2009architecture}.
+AADL models system structure as assemblies of software components mapped onto one or more execution platforms.
+AADL specifications capture both \textit{functional interfaces}, such as data or event inputs and outputs, and \textit{performance-relevant properties}, such as timing  requirements, fault and error behaviours, time and space partitioning, and safety and certification properties.
+The AADL language can also be used to describe how components interact, how data flows between them, how and when components execute, and how application software is allocated to platform resources.
+In addition, AADL supports modelling dynamic runtime behaviour through component operational modes and mode transitions. The language is supported by tools such as OSATE, the Open Source AADL Tool Environment~\cite{feiler2004open}.
+
+As an example, Fig.~\ref{fig:aadl_by_example} shows the AADL model of our obstacle-avoidance robot, similar to that described in RoboArch earlier in Fig. \ref{fig:roboarch-example}. This minimal model illustrates how devices, threads, and processing elements are connected within the system \textit{Obstacle\_Avoidance\_Robot}. The robot includes an \textit{IR proximity sensor} and two \textit{brushless DC (BLDC) motors}, forming a differential drive configuration, all modelled as AADL devices.
+
+The robot’s computing platform comprises a \textit{Robot processor} and associated \textit{memory}, interconnected via the \textit{mem\_bus}~(memory bus). The IR proximity sensor uses an \textit{analog connection} to the processor, while the BLDC motors communicate over a \textit{Controller Area Network (CAN) bus}.
+
+The \textit{Obstacle\_avoidance\_controller} process contains two threads: \textit{Obstacle\_detector} and \textit{Movement\_control}. \textit{Obstacle\_detector} uses \textit{proximity data} to determine whether an obstacle is present, producing \textit{Obstacle\_detected} data. The \textit{Movement\_control} thread consumes this data to adjust the motors \textit{vel\_setpoints}, steering the robot to avoid obstacles if needed. The entire \textit{Obstacle\_avoidance\_controller} process is bound to the \textit{Robot processor} and \textit{memory}, indicating that it is deployed and executed on this hardware platform.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Overview}
+\label{section:MAPLEK-ADDL-overview}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A self-adaptive system can be modelled in AADL by distinguishing the \textit{managed system}, that is, the system subject to adaptation (for instance, an autonomous robot) from the\textit{ managing system}, the system responsible for handling all aspects of the adaptation, from detection of unprecedented situations through monitoring to carrying out the planned adaptation to the managed system. 
+The managed system is represented only through its interaction points with the managing system:~both \textit{probes}, that is, mechanisms that observe the managed system and its environment, and \textit{effectors}, that is,
+mechanisms that influence or modify the managed system’s behaviour. 
+
+The AADL model is organized across three complementary views. The \textit{logical architecture} captures the software components that implement the managing system’s sensing, analysis, planning, and execution functions. The \textit{physical architecture} specifies the execution platform, such as single-board computers and their interfaces. Finally, the \textit{binding model} links logical components to their physical hosts, making explicit where each software component runs. Together, these views enable precise modeling and analysis of self-adaptive systems in AADL. The next three sections describe each of these views.
+
+\subsection{Logical architecture}
+
+The top-level architecture %, the \textit{adaptiveSystem}, 
+comprises both the managed system and the managing system and is captured as an \textit{AADL system} with a corresponding system implementation. We provide an example in Listing ~\ref{lstturtlebotAADL}, where this is realised in the \AADL{package Navigation} by declaring a \AADL{system} named \AADL{adaptiveSystem}~(lines~3–4) and defining its implementation~(lines~6–13). Within that implementation, the architecture is decomposed into two subcomponents, which are themselves systems~(lines~7–9). The first, \AADL{mDs : system managedSystem}, represents the managed part of the system, while \AADL{mGs : system managingSystem} represents the managing (adaptation) part.
+
+The interaction between these two subcomponents is expressed through AADL \AADL{port connections}~(lines~10–12). Connection \AADL{c1} connects the LaserScan port of the managed system to the \AADL{LaserScan} port of the managing system~(as defined by \AADL{mDs.Scan -> mGs.Scan}), modelling the flow of the monitored lidar data from the managed system towards the managing system. Conversely, connection \AADL{c2} connects the spinConfig port of the managing system to the spinConfig port of the managed system (\AADL{mGs.spinConfig -> mDs.spinConfig}), modelling the flow of adaptation or control commands from the managing system back to the managed system.
+
+%The top-level architecture, comprising both the managed and managing system, is modeled as a set of architecture components, modeled as an \textit{AADL system}, interconnected by interfaces, modeled as \textit{AADL connections}, connected using in- and outports, modeled as \textit{AADL ports}. This is illustrated in Listing~\ref{lstturtlebotAADL}.
+
+\begin{lstlisting}[float=t,label=lstturtlebotAADL,style=aadlstyle,caption={Top-level architecture in AADL for our running example}]
+package Navigation
+public
+	system adaptiveSystem
+	end adaptiveSystem;
+	
+	system implementation adaptiveSystem
+		subcomponents
+			mDs: system managedSystem;
+			mGs: system managingSystem;
+		connections
+			c1:port mDs.LaserScan->mGs.LaserScan;
+			c2:port mGs.spinConfig->mDs.spinConfig;
+	end adaptiveSystem;
+end Navigation;
+\end{lstlisting}
+%\todo{events are aligned now, but the naming of managing and managed system is adaptation and control in RoboChart. I did not align as we use managedSystem and managingSystem in AADL, which corresponds to the definition in the deliverables}
+
+The MAPLE-K architecture, defined as part of the managing system, is modelled as a constellation of components that communicate in a message-based manner via the knowledge component. Every component is modelled as an \textit{AADL process}, defining the component's inputs and outputs, and its implementation structure. %Interfaces between processes, 
+
+The messages exchanged between the different MAPLE-K components are modelled using AADL \AADL{data} structures, which precisely define their structure and datatypes. Listing~\ref{lstaadllaserscan} illustrates this approach for the \AADL{laserScan} message within the \AADL{messages} \AADL{package}. The \AADL{laserScan} message~(lines~11--15) is modelled as an AADL \AADL{data} structure composed of an array of \AADL{ranges} of range measurements and an angular resolution \AADL{angle\_increment}. The \AADL{ranges} feature is represented by a custom \AADL{FloatArray} data type~(lines~5--9) to represent a sequence of \AADL{Float\_64} distance values, while the \AADL{angle\_increment} feature is represented by a single \AADL{Float\_64}~(line~14). Both are constructed using the built-in AADL data structures \AADL{Base\_Types} and \AADL{Data\_Model}.
+
+\begin{lstlisting}[float=t,label=lstaadllaserscan,style=aadlstyle,caption={Message definition in AADL}]
+package messages
+public
+	with Base_Types, Data_Model;
+  
+  data FloatArray
+  		properties
+    		Data_Model::Data_Representation => Array;
+    		Data_Model::Base_Type => (classifier (Base_Types::Float_64));
+  end FloatArray;
+  
+  data laserScan
+  	features
+  		ranges: provides data access FloatArray ;
+		angle_increment: provides data access Base_Types::Float_64;	
+  end laserScan;
+end messages;
+\end{lstlisting}
+
+\begin{figure*}[t] % 'htbp' controls the placement of the figure
+    \centering
+    % \vspace{-5ex}
+    \includegraphics[width=1\linewidth]{figures/Legitimate_AADL.png} 
+    \caption{Graphical representation of the Legitimate component in AADL}
+    \label{fig:SWC_AADL} % Label for referencing the figure in the text
+\end{figure*}
+
+To model component behaviour, we use \textit{AADL threads}. A thread represents a specific execution path in the software. Its execution can be \textit{periodic}, following a defined schedule, or \textit{event-driven}, triggered by external inputs. Moreover, multiple threads can coexist in the same process and execute in parallel. The model of a component also contains a state machine, modelled as \textit{AADL modes and mode transitions}. For each element~(that is, threads, subprograms, connections, ports, and so on) it is possible to define in which mode it is active, defining a specific workflow (that is, initialisation procedure and internal function activation).  In AADL each transition has to be triggered by the occurrence of an event (that is, when a new message is received) and guarded by boolean evaluations of its state variables, events, and port data.
+
+\begin{figure*}[t] % 'htbp' controls the placement of the figure
+    \centering
+    \includegraphics[width=1\linewidth]{figures/Turtlebot4_compute.png} 
+    \caption{Graphical representation of compute hardware of the navigation robot.}
+    \label{fig:HW_turtlebot4} % Label for referencing the figure in the text
+\end{figure*}
+
+\cref{fig:SWC_AADL} shows an example:~the graphical representation of the Legitimate component\footnote{Full AADL textual models for this and other components can be found at \url{https://github.com/UoY-RoboStar/navigation-case-study}}. The model contains a state machine, with states and transitions represented as \textit{AADL modes~(hexagons)} and \textit{mode transitions~(arrows)}. Additionally, an \textit{AADL thread~(dotted parallelogram)} is included, which is executed within the corresponding state. For example, in the \AADL{PerformVerification} state, the \AADL{PerformVerification\_impl} thread is executed. The internal and external interface ports of the Legitimate component, whether event- or data-based, are depicted as \textit{AADL event (open arrows)} ports  and \textit{AADL event data (open filled arrows)} ports.
+
+The state machine matches that called \RC{Legitimate} in RoboChart~(Rule~\ref{rule:legitimate-machine}).  It has the same states and transitions. Since every transition needs a label in AADL, even those transitions without a label in RoboChart are given a label in AADL. So, the transition from \RC{Initialise} to \RC{WaitForSignal} is given a label \RC{InitialisationDone}, although there is no such event in RoboChart.  For the transition from \RC{WaitForSignal} to \RC{PerformVerification}, we have the label \RC{verifyPlan}, matching the RoboChart event. Similarly, for the transitions from \RC{PerformVerification}, the labels correspond to the events in RoboChart.
+
+\subsection{Physical architecture}
+
+% hardware modeling and linking for deployment analysis and platform-dependent code generation
+As discussed before, in our work, the primary goal of the AADL models is to automate the deployment and commissioning steps. Therefore, we need to describe the models closer to the implementation level, taking into account all the elements that compose a robotic computational architecture. We model that physical architecture as a constellation of physical devices and hardware. Each physical device, for instance, single-board computer, embedded controller, and so on, is modelled using an \textit{AADL processor}. Each interface between physical devices is modelled using an \textit{AADL bus}, either as \textit{virtual bus}, used to model logical communication channels, like MQTT or ROS topics, or as \textit{physical bus}, used to model physical connections, like Ethernet and USB.
+
+\cref{fig:HW_turtlebot4} shows the physical setup for our running example. At the top level, it shows a TurtleBot~4 robot connected via Wireless LAN~(WLAN) to a companion computer with a mission processor modeled as a single core Intel~Xeon. The TurtleBot 4 contains a Raspberry Pi, modeled as four Cortex-A72 processors~(quad core) and a firmware processor, internally connected via WLAN. The processors, depicted as \textit{AADL processors (cuboids)}, are able to execute software elements (AADL threads) and can communicate.
+In this example, a wireless link is depicted as an \textit{AADL physical bus} (double-sided arrow), representing the physical connectivity between execution-platform components. The \textit{AADL virtual bus}, which captures the logical connectivity, in this case, message-based communication over MQTT, is not shown in this figure.
+
+\subsection{Logical-to-physical architecture binding}
+For elements like processors or memories, it is possible to bind a software component (for instance, process or data) to its physical counterpart~(processor or memory) to specify the deployment hardware. For this binding, we can use \textit{AADL property associations}. They can be  an \textit{Actual\_Processor\_Binding}, giving a fixed processor allocation, or an \textit{Allowed\_Processor\_Binding}, giving a flexible allocation that permits scheduling tools to assign the threads to processors.
+
+Listing~\ref{lstProcessorBinding} shows the \textit{AADL property associations} applied on the running example. The different MAPLE-K components, part of the managing system (\textit{mGs)}), are bound to the \textit{MissionProcessor1}, using the \textit{Actual\_Processor\_Binding} mechanism. The control software of the robot, the managed system (\textit{mDs}) is bound to the \textit{RPI}, the internal controller of the robot.
+
+\begin{lstlisting}[float=h,label=lstProcessorBinding,style=aadlstyle,caption={Logical-to-physical architecture binding, applied on the running example}]
+package Navigation
+public
+  ...
+  properties  
+    Actual_Processor_Binding => (reference(MissionProcessor1)) applies to mGs.m;
+    Actual_Processor_Binding => (reference(MissionProcessor1)) applies to mGs.a;
+    ...
+    Actual_Processor_Binding => (reference(RPI)) applies to mDs.controlSoftware;
+
+end Navigation;
+\end{lstlisting}
+
+These binding properties are added to the implementation model, linking the application model~(for example, that in \cref{fig:SWC_AADL}) and the hardware model (such as that in  \cref{fig:HW_turtlebot4}) as subcomponents. This  enables a range of deployment-specific analyses, such as \textit{resource budget and allocation} or \textit{bus load analysis}, which complement the behavioural analyses using RoboChart.
+
+
+%\todobert{Do we need to mention all the bindings? e.g. memory ad bus binding}
+%\todobert{Add figure of HW model of RPI}
+
+% add the extension points needed for RAP code generation
+%\claudio{Consider introducting the robosapiens architecture in the Preliminaries section. Otherwise maybe not mention it?}
+\subsection{Deployment and commissioning annex}
+\label{section:MAPLEK-AADL-deployment}
+
+As noted, the enriched AADL models are used to automate the deployment and commissioning of self-adaptive systems, built on top of a custom software architecture we have developed, called the \textit{RoboSAPIENS Adaptive Platform (RAP)}, described in Section \ref{sec:tool-implementation}. However, the AADL core language lacks several constructs that we need to express platform-specific configuration details and runtime adaptation parameters. To bridge this gap, we have defined an AADL annex, which adds domain-specific semantics or modelling capabilities to the core language, enabling domain engineers to annotate the deployment and commissioning specific configurations.
+
+
+
+\begin{lstlisting}[float=h,label=lstAnnex,style=aadlstyle,caption={Top-level architecture in AADL for our running example}]
+process monitor
+ features
+ LaserScan: in event data port messages::laserScan
+ {
+    rpio::Port_Protocol => MQTT;
+    rpio::Port_MQTT_Topic =>"/Scan";
+    rpio::Port_Dispatch_Protocol => External;
+ };
+ new_data: out event data port messages::NewData
+ {
+   rpio::Port_Protocol => MQTT;
+   rpio::Port_MQTT_Topic =>"/new_data";
+   rpio::Port_Dispatch_Protocol => Sporadic;
+  };
+ properties
+   rpio::formalism=>Python;
+   rpio::Containerized=>true;
+end monitor;
+\end{lstlisting}
+
+
+
+Listing \ref{lstAnnex} demonstrates the use of the \textit{deployment and commissioning annex} for a slice of the running example. The key features of the custom annex are as follows:
+%\begin{itemize}
+An \textit{implementation language annotation} is a property that specifies the implementation language~(Python, C++, or Rust, for instance). The annotation can be either at top-level, indicating a common implementation language for all MAPLE-K components, or at process level, as shown in Listing~\ref{lstAnnex}~(line 16), meaning that each MAPLE-K component can be implemented using a dedicated implementation language. This enables the generation of language-specific software skeletons. 
+
+A \textit{protocol configuration annotation} is a set of properties used to configure the interface protocols used for the inter- and intra-component communication and for the RAP backend. This enables the generation of RAP-specific component and architecture configurations. In Listing~\ref{lstAnnex}, the interface protocol for the LaserScan input is provided~(lines 5-7), indicating that it uses MQTT, externally triggered when the LaserScan data is received on the MQTT topic \textit{/Scan}.
+
+An \textit{execution method annotation} is a property that defines the preferred execution method for the MAPLE-K components, for example, containerised execution, as illustrated in Listing \ref{lstAnnex}~(line 17), or non-containerised execution. This helps in planning deployment strategies and managing container-specific configurations.    
+%\end{itemize}
+
+\begin{figure*}[t] % 'htbp' controls the placement of the figure
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/RoboChart2AADL.png} 
+    \caption{High-level view of the RoboChart to AADL transformation}
+    \label{fig:RoboChart2AADL} % Label for referencing the figure in the text
+\end{figure*}
+
+\subsection{From RoboChart to AADL}
+\label{sec:robochart2aadl}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% TODO: add specific rules - Bert
+
+We describe our %\textit{RoboChart2AADL} 
+RoboChart to AADL model transformation, which systematically translates a RoboChart model into an equivalent AADL model. The transformation builds on the MAPLE-K encodings defined in RoboChart~(see Section~\ref{sec:roboarch-maple-k}) and AADL (see Section~\ref{sec:aadl-maple-k}). % to ensure preservation of behavioural and structural properties.
+%
+% model transformation rules
+%\subsection{Transformation rules}
+%Model transformation plays a fundamental role in Model-Driven Engineering (MDE), supporting tasks such as system modeling, optimization, and analysis. It involves the systematic generation of a target model by extracting, interpreting, and restructuring information from a given source model.
+%
+The %\textit{RoboChart2AADL} 
+transformation is described by %correspondence 
+rules %between RoboChart and AADL, 
+shown graphically in \cref{fig:RoboChart2AADL}. %By ensuring that each behavioural, structural, and timing construct in the source model is mapped to an AADL element with equivalent operational meaning, the \textit{RoboChart2AADL} transformation can be regarded as semantics preserving.
+
+A RoboChart module or controller is mapped to an AADL system that encapsulates a collection of AADL processes, one for each RoboChart state machine, following the hierarchy rules shown in \cref{fig:RoboChart2AADL}. For each state machine, the behaviour rules from \cref{fig:RoboChart2AADL} are applied. Each RoboChart state is translated into an AADL mode, guided by the connection rules. The internal behavior of a RoboChart state, defined by actions or nested machines in the case of composite states, is represented by an AADL thread executed within the corresponding mode. RoboChart transitions are mapped to AADL mode transitions, while connections between RoboChart components are translated into AADL connections. Furthermore, RoboChart events are represented as AADL ports, and variables are mapped to AADL data components. The following subsections provide a detailed explanation of these mappings.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Hierarchy rules}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This part of the transformation focuses on the core structural elements of RoboChart: \textit{\textbf{modules}}, \textit{\textbf{controllers}}, and \textit{\textbf{state machines}}. The goal is to maintain the hierarchical structure of the original RoboChart model, ensuring that %the system-level architecture, including 
+the component composition and interactions are correctly reflected in the target AADL model.
+
+%In RoboChart, a \textit{module} serves as the top-level construct, encapsulating both the robotic platform and its associated controllers. 
+A \textit{RoboChart module} is mapped to an \textit{AADL system}. Moreover, each controller within the module is translated into a \textit{nested AADL system}, preserving in this way the component composition of the RoboChart model. Within each controller, \textit{RoboChart state machines} are represented as \textit{AADL processes}, which provide the execution environments for the defined behaviours. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Behaviour rules}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This part of the transformation focuses on the behavioural aspect of the RoboChart \textit{\textbf{state}} element, which plays a dual role within RoboChart machines. A state not only defines a structural unit in the state machine, but also encapsulates its associated behaviour. %The goal of this transformation is to maintain a clear correspondence between the structural and behavioural aspects of RoboChart and AADL, ensuring that the semantics of the original state machine are correctly reflected in the target AADL model.
+%
+To preserve the state's duality in the AADL model, our transformation separates these concerns accordingly. The \textit{RoboChart state} directly maps to an \textit{AADL mode}, representing the static aspect of the state and capturing its presence within the component~(process). On the other hand, the dynamic behaviour associated with the \textit{RoboChart state} is mapped to an \textit{AADL thread}. This thread is executed within the corresponding \textit{AADL mode} and defines the %internal 
+behaviour during that mode's execution.
+
+%The behaviour rules concern the RoboChart \textit{state} element. 
+
+%In RoboChart, a state serves a dual role within the state machine. First, it represents a primary component of the state machine, namely the state itself, and second, it encapsulates the behaviour executed by that state. To align with AADL, this dual representation is mapped accordingly.
+
+%The RoboChart state directly maps to an AADL mode,  representing the static aspect of the state and capturing its presence within the component. On the other hand, the dynamic behaviour associated with the RoboChart state is mapped to an AADL thread. This thread is executed within the corresponding AADL mode and defines the internal behaviour during the mode's execution. Thus, we create a clear and accurate representation in the AADL model while preserving the essential semantics of the RoboChart state machine.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Connection rules}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This part of the transformation, focuses on the communication and data aspects of the RoboChart model:~ \textbf{\textit{connections}}, \textit{\textbf{events}} and \textit{\textbf{variables}}. The goal of this transformation is to maintain the communication structure and data flow defined in the original RoboChart model, ensuring that the interactions between components, through events and shared data, are correctly reflected in the target AADL model.
+
+In RoboChart, \textit{events} fulfil two functions:~they trigger transitions between \textit{RoboChart states} and enable data exchange between \textit{RoboChart controllers} and \textit{state machines}. RoboChart connections between events define how components within the system communicate and transition between different operational modes.
+
+%In RoboChart, events serve two primary purposes:~they can be used as triggers for transitions between RoboChart states and they can carry data between RoboChart controllers and state machines. RoboChart connections between events define how components within the system communicate and transition between different operational modes.
+
+In the translation to AADL, the transitions triggered by events in RoboChart are mapped onto \textit{AADL mode transitions}. They facilitate the dynamic switching between \textit{AADL modes}, reflecting the event-driven behaviour of RoboChart state transitions. For RoboChart transitions without event triggers, fresh events are added to trigger the corresponding AADL transitions.
+% On the other hand, the data connections in RoboChart, used to transfer data within the internal behaviour of a state, are mapped onto AADL \textit{connections}. These AADL \textit{connections} manage the flow of data between components, ensuring that the data pathways within the system are preserved.
+
+\textit{RoboChart connections} link state machines and controllers via \textit{RoboChart events}. These connections are mapped to appropriate types of \textit{AADL ports}, depending on the nature of the interaction. When communication involves only event signaling without data, an \textit{AADL event port} is used. For purely data-driven communication, an \textit{AADL data port} is applied. In cases where both an event trigger and data transmission are required, an \textit{AADL event data port} is employed. 
+%
+%\begin{itemize}
+    % \item \textbf{Event port:} Handle event-based communication
+    % \item \textbf{Data port:} Handle data-based communication
+    % \item \textbf{Event data port:} Handle both event signaling and data transmission
+%\end{itemize}
+Lastly, \textit{RoboChart variables} and \textit{types}, which capture the data manipulated within states and transitions, are directly mapped to \textit{AADL data components}
+%The dataflow between components is represented through connections between AADL data ports, as previously described. 
+
+\subsubsection{RoboChart to AADL:~example}
+
+\begin{figure*}[pt]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/AdaptationLayer_AADL.png}
+    \caption{AADL representation of the adaptation layer. Square boxes with rounded corners represent systems, and parallelograms represent processes. Arrows represent mode transitions. }
+    \label{fig:AADL_Adaptation_layer}
+\end{figure*}
+
+\begin{figure*}[pt]
+     \centering
+    \includegraphics[width=\linewidth]{figures/Adaptation_Plan_reduced.png}
+    \caption{RoboChart \RC{Adaptation\_Plan} state machine, enriched with application-specific behaviour}
+    \label{fig:plan-enriched}
+\end{figure*}
+
+\begin{figure*}[pt]
+     \centering
+     \includegraphics[width=1\linewidth]{figures/Plan_AADL.pdf}
+     \caption{AADL representation of Plan component for running example}
+     \label{fig:AADL_Plan}
+\end{figure*}
+
+Figure \ref{fig:AADL_Adaptation_layer} shows the AADL model of the \textit{managing system} of the running example, generated from the adaptation layer presented in Fig.~\ref{fig:maple-k-robochart}~(Section~\ref{sec:roboarch-maple-k-robochart}). The \textit{Adaptation} system consists of the individual MAPLE-K components, each represented as an \textit{AADL system}. The behavior of each component is captured by its corresponding state machine, modeled as an \textit{AADL process}.
+
+To illustrate the \textit{RoboChart to AADL} transformation in depth, we apply the transformation rules to a representative RoboChart state machine from the running example:~\RC{Adaptation\_Plan}, after it has been enriched~(see Step~3 from Fig.~\ref{fig:process}). %and \RC{Plan}. 
+This state machine is presented in Fig.~\ref{fig:plan-enriched}, and has been selected because it contains a composite state.% that exercise the full range of structural mappings defined in the transformation, including hierarchical states, guarded transitions, and event-based communication.
+
+% \begin{figure*}[h]
+%     \centering
+%     \includegraphics[width=1\linewidth]{figures/Analysis_AADL.png}
+%     \caption{AADL representation of Analysis component for running example}
+%     \label{fig:AADL_Analysis}
+% \end{figure*}
+
+% Figure \ref{fig:AADL_Analysis} shows the AADL representation of the Analysis component for the running example. The upper parts of the AADL model show a state machine similar to the one given in the RoboChart model, presented in Rule 3 in Section \ref{sec:roboarch-maple-k-robochart}. In the lower part of the AADL model, each state is linked to a corresponding thread that runs when that state is entered. Thus, entering the \textit{Initialise} or \textit{ProcessData} state results in the execution of the \textit{Initialise} or \textit{ProcessData} thread, respectively. The behavior of the presented Analysis component is similar to the one in RoboChart, namely: after initialization (\textit{Initialise}), it waits for processed data (\textit{WaitForData}) and when received, it triggers the \textit{AnalyseAnomaly} state. This \textit{AnalyseAnomaly} state is now a composite state machine, implementing the desired behavior for the running example, namely: first, the data is added to a sliding window (AddToSlidingWindow), which triggers the computation of a full or partial probability mask for the lidar scan (ComputeProbMaskFullWindow or ComputeProbMaskPartialWindow). The resulting mask is then post-processed (RotateAndWeaken) before the system performs anomaly detection (CheckAnomaly). If no anomaly is detected, the machine simply returns to \textit{WaitForData} state. If an anomaly is found, it signals this, marks that an adaptation is expected, resets its anomaly flag, and then also returns to \textit{WaitForData} state. While waiting, it may receive a notification that adaptation has finished, allowing it to clear this status. %In this way, the machine continually cycles through receiving data, analysing it, signalling anomalies when needed, and coordinating with ongoing adaptations.
+
+Figure \ref{fig:AADL_Plan} shows the AADL representation of the Plan component for the running example. The upper part of the AADL model shows a state machine similar to the one given in the RoboChart model, presented in Rule 4 in Section \ref{sec:roboarch-maple-k-robochart}. The lower part again shows the linked threads for each of the states. The behaviour of the presented Plan component is similar to the one in RoboChart. 
+
+After initialization~(\textsf{Initialise}), it waits for a trigger to begin planning~(\textsf{WaitForSignal}), which may come either from the Analyse component (via \textsf{requestPlan}) or directly from the Monitor~(via \textsf{processedData}). When such a trigger is received, the machine enters the \textsf{MakePlan} state. This \textsf{MakePlan} state is a composite state machine that implements the planning behaviour for the running example:~it first computes the necessary rotation values~(\textsf{CalculateRotations}), and then transitions into one of several rotation-specific planning states (\textsf{PlanEmptyRotation}, \textsf{PlanPositiveRotation}, \textsf{PlanNegativeRotation}, \textsf{PlanFullRotation}, \textsf{PlanPositiveFirstRotation}, or \textsf{PlanNegativeFirstRotation}). Choice of these states is based on transitions with guards translated from the RoboChart model. Once a plan has been determined, the AADL machine enters the \textsf{PlanMade} state, where post-processing may occur before signalling that planning is complete. It then waits in \textsf{WaitForVerification} state for either a rejection of the plan, triggering a replanning (\textsf{Replan}), or a new request to generate a plan for the next adaptation cycle.
+
+
+
+%This mapping ensures that the data structure and flow within RoboChart are accurately reflected in the AADL model.
+
+%\todobert{Check if we can make a difference between data and event connections in robochart}
+
+% \begin{figure}[t!]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{figures/turtlebot-maze-occlusion.pdf}
+%     \caption{The TurtleBot 4 navigating past obstacles with LiDAR occlusion}
+% \end{figure}
+
+\label{sec:aadl-to-code}
+
+The AADL model provides the platform-dependent realization of the RoboChart behaviour.
+We use it as the input to a model-to-code transformation that produces MAPLE-K components and their configuration for the RoboSAPIENS Adaptive Platform (RAP).
+This separates the architecture and deployment from the runtime implementation while preserving the structure and traceability of the MAPLE-K design.
+The tooling that implements these transformations is described separately in Section~\ref{sec:tool-implementation}.
+
+\subsection{RoboSAPIENS Adaptive Platform}
+\label{sec:rap}
+
+RAP is a framework for self-adaptive robotic applications.
+It provides services for the MAPLE-K loop and supports local and distributed deployments.
+The platform separates component behaviour from communication, knowledge management, adaptation coordination, logging, and runtime checks.
+Its interfaces support execution environments and communication middleware, including ROS~2, MQTT, and Redis.
+
+The generated implementation uses RAP to provide infrastructure for the MAPLE-K components.
+The Adaptation Manager coordinates the Monitor, Analyse, Plan, Execute, and legitimisation components.
+The Knowledge Manager provides access to shared knowledge, and the Communication Manager routes typed data and events through the selected middleware.
+Logging and Tracking records adaptation activity, while the Trustworthiness Checker evaluates adaptations against trustworthiness requirements.
+The generated component code implements application behaviour, while RAP supplies the control flow and supporting services.
+
+\subsection{AADL-to-code transformation}
+\label{sec:aadl-code-generation}
+
+The transformation takes as input the AADL model, including its component interfaces, behavioural descriptions, deployment bindings, and RAP configuration properties.
+It serialises this information into an intermediate representation.
+This representation retains structured statements, transition conditions, port connections, data types, and deployment annotations.
+The AADL files are projections of this representation.
+
+At a high level, the transformation collects the packages in the AADL model and resolves the data types referenced by their components.
+For each package, it generates data definitions before systems, processes, and threads so that each generated component can refer to its data types.
+For each component, it generates its interfaces, subcomponents, connections, bindings, and behavioural state machine.
+It then translates each transition and its statements in source order, and adds the runtime support and deployment configuration.
+
+Code generation then proceeds in three steps.
+First, the generator creates a component and deployment structure from the AADL systems, processes, threads, ports, connections, and processor bindings.
+Second, it emits RAP configuration and language-specific component skeletons, including the message and communication definitions required by the AADL interfaces.
+Finally, it translates the statements associated with each component and integrates the generated code into the corresponding RAP component templates.
+
+The behavioural translation focuses on statements such as assignments, conditionals, operation calls, event communication, and waits.
+These statements are translated into code while preserving their order, control flow, deadlines, and effects on component state.
+Conditions and values used by the statements are compiled as part of the enclosing statement rather than treated as an independent generation target.
+Assignment targets are translated separately from their values so that updates to attributes and indexed collections retain the source-model semantics.
+
+The generated code contains component behaviour, communication and deployment configuration, and runtime support.
+Deployed components do not need a model parser or an interpreter for the source model.
+
+%The compiler parses an expression into a syntax tree and constructs a Python abstract syntax tree.
+%This approach makes operator precedence and nested bindings explicit.
+%Arithmetic and comparisons are translated to Python operators.
+%%Boolean conjunction and disjunction use short-circuit evaluation, and a conditional expression evaluates only its selected branch.
+%Constructs requiring additional semantics, including collection indexing, quantified expressions, and matrix operations, are lowered to calls to a supplied runtime library.
+%Python source is then emitted from the resulting tree.
+%Parsing and translation take place during generation so deployed components execute the generated callables without the parser or an interpreter for our model syntax trees.

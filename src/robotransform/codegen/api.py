@@ -1,0 +1,34 @@
+"""Public Python-generation API; accepts only the portable AADL model."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+from robotransform.aadl.io import load_aadl
+from robotransform.aadl.model import AADLPackage
+
+from .generator import generate
+from .names import _module_name
+
+
+@dataclass(frozen=True)
+class PythonCodegenOptions:
+    operation_placeholders: bool = False
+    message_channels: bool = False
+
+
+def generate_python_from_aadl(
+    aadl_input: AADLPackage | Iterable[AADLPackage] | Path | str,
+    options: PythonCodegenOptions | None = None,
+) -> dict[str, str]:
+    if isinstance(aadl_input, (Path, str)):
+        packages = load_aadl(aadl_input)
+    else:
+        packages = [aadl_input] if isinstance(aadl_input, AADLPackage) else list(aadl_input)
+    if not all(isinstance(package, AADLPackage) for package in packages):
+        raise TypeError("Python generation accepts only an AADL model or model.aadl.json path.")
+    names = [_module_name(package.name) for package in packages]
+    if len(set(names)) != len(names):
+        raise ValueError("AADL package names collide in generated Python modules.")
+    return generate(packages, options or PythonCodegenOptions())

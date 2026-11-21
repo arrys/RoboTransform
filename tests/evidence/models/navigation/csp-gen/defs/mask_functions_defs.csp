@@ -1,0 +1,23 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+-- data definitions used by platform:/resource/Navigation-RoboChart/mask_functions.rct
+
+pre_mask_functions_laserScanToMask(param_scan) = true
+pre_mask_functions_combineProbLidarMasks(param_f,param_mask1,param_mask2) = true
+pre_mask_functions_addProbLidarMasks(param_mask1,param_mask2) = true
+pre_mask_functions_subProbLidarMasks(param_mask1,param_mask2) = true
+pre_mask_functions_combineBoolLidarMasks(param_f,param_mask1,param_mask2) = true
+pre_mask_functions_orBoolLidarMasks(param_mask1,param_mask2) = true
+pre_mask_functions_andBoolLidarMasks(param_mask1,param_mask2) = true
+pre_mask_functions_maskRotations(param_n,param_mask) = true
+pre_mask_functions_mapMask(param_f,param_mask) = true
+pre_mask_functions_divProbLidarMask(param_x,param_mask) = true
+pre_mask_functions_maskDist(param_mask1,param_mask2) = true
+	

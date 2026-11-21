@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools", "wheel", "uv_build"]
+requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [project]
 name = "robotransform"
-version = "0.1.1"
+version = "0.1.2"
 description="Perform model transformations for the RoboSapiens project."
 authors = [
     {name = "Arkadiusz Michał Ryś", email = "Arkadiusz.Michal.Rys@gmail.com"},
@@ -21,57 +21,47 @@ license = {file = "LICENSE"}
 keywords = ["transformation"]
 dependencies = [
     "arklog  >= 0.7.0, < 1",
-    "arkfast >= 0.1.0, < 1",
     "textx   >= 4.2.3, < 5",
-    "jinja2  >= 3.1.6, < 4",
-    "pyecore >=0.15.2, < 1",
 ]
 
-[project.optional-dependencies]
-gui = []
 [dependency-groups]
 dev = [
-    "rys",
     "ruff",
     "pytest",
+    "pyyaml",
+    "coverage",
     "invoke",
-    "vermin",
-    "restview",
     {include-group = "doc"},
 ]
 doc = [
     "sphinx",
     "sphinx-rtd-theme",
-    "sphinx-tabs",
-    "sphinx-toolbox",
-    "sphinxext-opengraph",
     "sphinx-notfound-page",
-    "sphinxcontrib-drawio",
-    "readthedocs-sphinx-search",
-    "myst-parser",
 ]
 
 [project.urls]
-source = "https://git.rys.one/phd/robosapiens/robotransform"
+source = "https://git.rys.app/phd/robosapiens/robotransform"
 
 [project.scripts]
-rt = "robotransform.__main__:main"
+rt = "robotransform.cli:main"
 
 [tool.uv]
+required-version = ">=0.13.7"
 extra-index-url = [
-    "https://pip:rys-Rps1D5WhCGDzRDAXyz2b@git.rys.one/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2026-08
-    "https://pip:glpat-aq2VpazxthkoqZ9b3bDz@git.rys.one/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2025-08
+    "https://pip:rys-pjFdlcM99S27SICUGY5WG286MQp1OmgH.01.0w0sp28zf@git.rys.app/api/v4/groups/phd/-/packages/pypi/simple", # Expires 2027-07-01
 ]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["build", "dist", ".venv", "./tasks.py"]
+extend-exclude = ["build", "dist", ".venv", "tests/evidence"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "C4", "SIM", "TID", "ARG", "RUF"]
-ignore = ["E501"] # Ignore line length
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["evidence", "fixtures"]
 markers = [
     "long: marks tests as long-running (deselect with '-m \"not long\"')"
 ]
-addopts = "-m 'not long'" # pytest -m "long or not long" to run all tests
+addopts = "-m 'not long'" # Keep the default test run short.

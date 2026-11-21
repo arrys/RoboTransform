@@ -1,0 +1,4 @@
+include "expression_audit_matrix_index_renamed.csp"
+expected = expression_audit_matrix_index_renamed::mod0::output.out!3 -> (SKIP |~| STOP)
+model = expression_audit_matrix_index_renamed::mod0::D__(0,(1,2).(3,4))
+assert expected [FD= model

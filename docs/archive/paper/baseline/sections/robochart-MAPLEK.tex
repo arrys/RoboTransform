@@ -1,0 +1,890 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A RoboArch model can be automatically translated to a RoboChart model.
+The definition of this translation, via rules, gives a formal behavioural semantics to the structure represented by the metamodel and well-formedness conditions. 
+In this section, we first present RoboChart in Section~\ref{section:robochart}, and the present the RoboChart characterisation of the \RC{MAPLEK} pattern. First, we give an informal overview of our RoboChart modelling approach for MAPLE-K, using our example in \cref{sec:robochart-maple-k-overview}, and then we present model-to-model transformation rules in \cref{sec:robochart-maple-k-translation}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{RoboChart}
+\label{section:robochart}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure*}[t]
+	\centering
+	\begin{minipage}{0.2\textwidth}
+		\includegraphics[width=\textwidth]{figures/Types.jpg}
+		\includegraphics[width=\textwidth]{figures/Platform.jpg}
+	\end{minipage}
+	\begin{minipage}{0.75\textwidth}
+		\includegraphics[width=\textwidth]{figures/ObstacleAvoidance-minimized.jpg}
+	\end{minipage}
+	\caption{RoboChart model generated from the RoboArch architecture in Fig.~\ref{fig:roboarch-example}}
+	\label{fig:roboarch-example-robochart}
+\end{figure*}
+
+RoboChart is a formal diagrammatic domain-specific language to specify behaviour of control software for robots. RoboChart has formal (process algebraic) semantics capturing data, reactive, timed, and probabilistic behaviours. 
+So, verification techniques can be applied once the RoboChart model
+has been completed~(step~(4) of Fig.~\ref{fig:process})~\cite{AYDCWM23,HCMC25}. 
+There is support for use of model checking~(using FDR~\cite{GABR14}
+and PRISM~\cite{KNP04}) and theorem proving~(using
+Isabelle~\cite{NWP02,FYCW21}). 
+
+RoboChart is similar to RoboArch in its type system and declaration of a robotic platform, but is presented in a graphical format.
+The top level of a RoboChart model is a \emph{module} (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/module.eps}}), which contains \emph{controllers} (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/controller.eps}}) and the \emph{robotic platform} (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/robot.eps}}), along with the connections between their events.
+
+The RoboChart module \RC{ObstacleAvoidance} generated from the RoboArch system in \cref{fig:roboarch-example} is shown in \cref{fig:roboarch-example-robochart}, alongside the robotic platform, the \RC{Sense} and \RC{Motors} interfaces and the \RC{Velocities} datatype, which are also generated from the model.
+The \RC{ObstacleAvoidance} module consists of two controllers, \RC{Application} and \RC{MoveAndSense}, which define the behaviour of the layers of the RoboArch model with the same name.
+These, along with the robotic platform, are included in the module by \RC{\it ref}erence, indicated by a grey box.
+
+In general, each layer in RoboArch maps to a controller in RoboChart.
+Each controller contains one or more \emph{state machines} (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/statemachine.eps}}), which can have connections between their events and those of the controller.
+In a RoboChart model generated from a RoboArch architecture definition, if the layer has a pattern, some state machines may be generated automatically to capture the behavioural aspect of architectures that use the pattern. %In our example, the \RA{Application} layer does not have a pattern so its controller is generated with a single state machine that terminates immediately. It needs to be enriched with application-specific behaviour.
+
+The RoboChart state-machine notation is similar to that of UML or SysML, but enriched with constructs to specify time budgets and deadlines, and probabilistic choices.  Moreover, RoboChart machines must declare interfaces, events, variables, constants, and operations required in the definition of triggers and actions.  The action language is simple, but well defined.  Examples are provided later on.
+%
+% As an example of a more complex state machine, we show in \cref{fig:roboarch-stm-example} a state machine for \RC{Application} called \RC{SkillsUse}, which we have  enriched.
+% A state machine has a section at the top where declarations used in them can be made.
+% In \RC{SkillsUse}, we declare  an interface \RC{IMoveAndSense}~(\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/used.eps}}), which collects together the input and output events of the \RA{MoveAndSense} layer.
+% We additionally declare two variables~(\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/variable.pdf}}) and a constant (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/constant.eps}}).%, each of which has a name and a type and optionally an initial value.
+%
+% The body of the state machine consists of states and junctions joined by transitions.
+% The execution of the state machine starts with the initial junction (\raisebox{-0.4ex}{\includegraphics[height=2ex]{icons/initial.eps}}), which must have a transition to a state since the execution cannot wait in a junction.
+% Each state is divided into three sections by horizontal lines.
+% The first section contains the name of the state (e.g.~\RC{InitialiseSkills}).
+% The second section may contain actions that occur in the state, which are of three kinds:
+% \begin{itemize}
+% \item \RC{entry} actions, which occur when the state is entered, before any transitions are made available,
+% \item \RC{during} actions, which occur while the state machine is in the state and waiting for the conditions for a transition out to be satisfied, and
+% \item \RC{exit} actions, which occur after a transition out of the state has been triggered but before it is taken.
+% \end{itemize}
+% Only \RC{entry} actions are used in \cref{fig:roboarch-stm-example}, since they are in states with unconditional transitions that are taken immediately when the action terminates.
+% The actions use a simple language of statements that includes event communications, sequential composition, conditionals and assignments.
+% The third section of a state can contain a nested state machine, which executes while in the state.
+% \Cref{fig:roboarch-stm-example} does not contain such nested state machines, but this feature of RoboChart can be used to add behaviour to a state machine generated from a RoboArch pattern without changing the elements of the pattern.
+%
+% The transitions of a state machine can be labelled with various kinds of behaviour.
+% First, a transition may have a guard, which is a boolean expression written in square brackets.
+% A transition is only available to be taken if its guard is true.
+% As can be seen on the transitions out of \RC{WaitForAllSkills} and \RC{Exploring}, these guards can be timed, depending on properties such as the time since entering a state.
+% Secondly, a transition can have a trigger, which is an event communication that causes the transition to be taken when it occurs.
+% Communications in RoboChart are written in a syntax inspired by the process algebra CSP~\cite{Ros11}: output communications are written in the form \RC{event!parameter}, input communications are written in the form \RC{event?variable} and communications without a parameter are simply written with the name of an  event.
+% Since transition triggers are intended to come from outside the state machine, output communications are forbidden in transition triggers.
+% Thirdly, a transition can have statements, similar to those in actions, which are written following a forward slash and executed when the transition is taken.
+% If the state being exited has an \RC{exit} action, that is executed after any trigger event has occurred but before the statements on the transition are executed.
+%
+%Here, we have presented a brief account of RoboChart sufficient to understand the remainder of the paper.
+Further details are in~\cite{MRLCTW19}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Behavioural semantics of MAPLE-K}
+\label{sec:robochart-maple-k-overview}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%We recall that RoboArch layers are modelled by RoboChart controllers. 
+
+\cref{fig:maple-k-robochart} shows the RoboChart controller for the \RC{MAPLEK} layer \RA{Adaptation} in \cref{fig:maple-k-example}, as an example of how we capture the behaviour of a MAPLE-K architecture, particularly when all components are present.
+As illustrated, each component of the MAPLE-K loop is represented by a state machine, with an additional state machine, \RC{Knowledge}, representing the knowledge base. Each state machine defines the reactive behaviour of the component. For the knowledge base, the state machine identifies and restricts which other components have access to the data. It would be possible to define the knowledge base in RoboChart as variables shared by all machines, but that gives rise to a model that does not capture the access restrictions of MAPLE-K and is less amenable to verification. 
+
+Each of the state machines of a MAPLE-K controller is included by reference.
+Their event connections are either signals that drive the MAPLE-K event loop, or events that communicate with the knowledge base to get or set data.
+The first kind of events can be seen in \cref{fig:maple-k-robochart}, with connections linking the state machines, but we omit the second kind of events in \cref{fig:maple-k-robochart} due to their large number.
+The omitted events are shown later, in \cref{fig:maple-k-robochart-data}, where we hide the first kind of events for clarity of presentation.
+
+\begin{figure*}[!t]
+	\includegraphics[width=\textwidth]{images/Turtlebot-generated/Adaptation_signals.png}
+	\caption{The RoboChart controller generated for the \RA{Adaptation} layer in \cref{fig:maple-k-example}, showing the events driving the MAPLE-K loop}
+	\label{fig:maple-k-robochart}
+\end{figure*}
+
+% To give an overview of how we capture the behaviour of a MAPLE-K architecture, and, in particular, when all components are present, we show in \cref{fig:maple-k-robochart} the controller for the \RC{MAPLEK} layer \RA{Adaptation} in \cref{fig:maple-k-example}. As shown, each \RC{MAPLEK} component is represented by a state machine. The connections between them reflect the control flow of the MAPLE-K loop, with the types of the events based on the types of the \RC{Variable}s, in the pattern definitions. The definitions of the state machine capture the control flow of its associated component. 
+
+
+
+%The six state machines of the \RC{Adaptation} controller all have their names prefixed with \RC{Adaptation\_}, to ensure the names are unique when there are multiple \RC{MAPLEK} layers.
+The state machine named \RC{Adaptation\_Monitor} corresponds to the \RA{monitor} clause in RoboArch.
+A monitor machine receives inputs from the managed system and sends on data via an event \RC{processedData}, which has the type given in the clause \RA{processed\_data\_type}.  %In our example, this type is \RC{LaserScan}.  
+The inputs are those declared in the \RA{monitor} clause. % of the RoboArch model. %:~in this case, \RC{laserScan} of type \RC{LaserScan}. %representing data from a lidar device detecting objects in the surroundings.
+%The \RC{processedData} event also has the type , corresponding to the \RA{processed\_data\_type} provided in \cref{fig:maple-k-example}.
+
+The \RC{Adaptation\_Analyse} state machine is triggered to start analysis by the \RC{processedData} event. % from the \RC{Adaptation\_Monitor} machine.
+When analysis is completed, \RC{Adaptation\_Analyse} signals via an \RC{anomalyFound} event if an anomaly has been found. This event is connected to the \RC{requestPlan} event of the \RC{Adaptation\_Plan} machine.
+
+\RC{Adaptation\_Plan} creates a plan to adapt the managed system to deal with the anomaly after it is signalled by \RC{requestPlan}. In turn, using the \RC{planningCompleted} event,
+\RC{Adaptation\_Plan} signals to the \RC{Adaptation\_Legitimate} state machine when it has finished formulating a new plan.
+
+\begin{figure*}[t]
+	\includegraphics[width=\textwidth]{images/Turtlebot-generated/Adaptation_data.png}
+	\caption{The RoboChart controller generated for the \RA{Adaptation} layer in \cref{fig:maple-k-example}, showing the events communicating data to and from the \RC{Knowledge} component}
+	\label{fig:maple-k-robochart-data}
+\end{figure*}
+
+\RC{Adaptation\_Legitimate} receives the signal from \RC{Adaptation\_Plan} via its 
+\RC{verifyPlan} event, after which \RC{Adaptation\_Legitimate} takes steps to validate and verify the plan. If the plan is rejected, \RC{planRejected} is signalled back to \RC{Adaptation\_Plan} to indicate that it should formulate a revised plan.
+If the plan is accepted, \RC{planAccepted} is signalled to the \RC{Adaptation\_Execute} state machine.
+
+\RC{Adaptation\_Execute} receives \RC{planAccepted} via the \RC{executePlan} event and communicates with the managed system via output events.
+It signals back to \RC{Adaptation\_Analyse} via \RC{adaptationCompleted} when it has finished, so that a new adaptation cycle begins.
+As with the input events, the output events are those listed in the \RA{execute} block. % in the RoboArch model.
+%In the example, the only output event is \RC{spinConfig} of type \RC{SpinConfig}. %, representing instructions for the robot to rotate as it moves to mitigate against occlusions of the lidar.
+
+The knowledge base is represented by the  \RC{Adaptation\_Knowledge} state machine, which has local variables derived from the clauses \RA{recorded\_data}, \RA{analysis\_results}, \RA{plan\_data} and \RA{verification\_info} in the RoboArch model.
+As mentioned earlier, the other components access these variables via events to get and set their values, which are shown in \cref{fig:maple-k-robochart-data} (omitting the events already included in \cref{fig:maple-k-robochart}).
+Each local variable \RC{v} is associated with several events:
+\begin{enumerate}
+    \item \label{getter-events} %an event named by prefixing the variable name with \RC{get\_}, that is, 
+    \RC{get\_v} %is provided 
+    to accept requests for %getting 
+    the value of \RC{v}; %a variable;
+    \item \label{getter-return-events} an event named \RC{v} itself %, with the same type as \RC{v}, 
+    is used to send \RC{v}'s value;
+    \item an event %named by prefixing the variable name with 
+    \RC{set\_} %, with the same type as \RC{v}, 
+    %is provided for 
+    for setting the value of \RC{v};
+    \item for components that use variables declared by other components, events are provided as in (\ref{getter-events}) and (\ref{getter-return-events}) but suffixed with an underscore and the component using the value (for example, events \RC{get\_directions\_Legitimate} and \RC{directions\_Legitimate} are provided to allow \RC{Adaptation\_Legitimate} to use the  variable \RA{directions} declared in \RA{plan\_data} inside the \RA{plan} clause).  We note, however, that the events are used for communication with the knowledge base. All data that needs to be shared is stored there. 
+    %\item for components external to the MAPLE-K controller to get values of variables, events are provided as in (\ref{getter-events}) but suffixed with \RC{\_ext}. Such events are omitted in \cref{fig:maple-k-robochart-data}; they are not used in our example, because the \RA{Adaptation} RoboArch layer declares no inputs or outputs corresponding to those events.
+\end{enumerate}
+Each state machine is connected to the getter and setter events for the variables declared in the corresponding RoboArch block.
+It also uses the getter events for any other variables it should have access to, connected to the component-specific events in the \RC{Knowledge} state machine.
+Only the component that declares a variable in RoboArch can use the setter events to write to it, thus ensuring the knowledge is not subject to arbitrary changes.
+
+The control flow just described embeds a parallel execution of the MAPLE-K components. Therefore, it is possible, for example, to \RC{Analyse} a new anomaly while one is being handled. %The definition of the \RC{Analyse} semantics allows application-specific enrichments~(see (3) in Fig.~\ref{fig:process}) to define what to do with new data that comes from the \RC{Monitor}. \RC{Plan} can also use a new anomaly coming in~(disregarding the \RC{Legitimate} result for any plan already sent for verification). An alternative semantics defines a sequential be\-havioural model. In that version, events of one machine are used to trigger another as already indicated.
+
+% interfaces and shared among the controller's state machines. In RoboChart, controllers and state machines declare the variables that they use. The declarations of the interfaces for \RC{Adaptation} are the top of its block in \cref{fig:maple-k-robochart}, and their definitions are in \cref{fig:maple-k-robochart-interfaces}.
+
+% \begin{figure*}[t]
+%     \centering
+% 	\includegraphics[width=0.85\textwidth]{images/Turtlebot/MAPLE-K-interfaces.png}
+% 	\caption{The RoboChart interfaces and types generated for the example in \cref{fig:maple-k-example}}
+% 	\label{fig:maple-k-robochart-interfaces}
+% \end{figure*}
+
+% The name of each interface is prefixed with the name of the controller, to ensure the names are unique when there is more than one MAPLE-K layer.
+% The first two of interfaces, \RC{Adaptation\_Inputs} and \RC{Adaptation\_Outputs},
+% define the input and output events, \RC{lidarData} and \RC{spinConfig} in our case.
+% The next four interfaces (\RC{RecordedData}, \RC{AnalysisResults}, \RC{PlanData}, \RC{VerificationInfo}) declare variables that form the knowledge
+% base.  The definition of each interface comes from the variables in the
+% components of the RoboArch model. \RC{VerificationInfo} contains no variables, since the \RA{legitimate} block in \cref{fig:maple-k-example} contains no variables. \cref{fig:maple-k-robochart-interfaces} also shows the type definitions on the left. 
+% %, but the interface is still generated to give a common structure to the RoboChart.
+
+% The machine \RC{Knowledge} communicates values from the knowledge base to the managed system.  This supports an enhancement to the MAPLE-K architecture, where the managed system, or an extra layer between the \RC{MAPLEK} layer and the managed system, performs additional validation of the
+% outputs passed to it using data from the knowledge base. This is a trustworthiness checker. The final four interfaces declared in the controller \RC{Adaptation} declare events for each variable. Their simple definitions are omitted here\footnote{The full RoboChart model is available in \url{https://drive.google.com/file/d/1GafWyNsXQt7fX67SVfNrPbNTnvLXY9Tg}}. 
+% % \fixme{Morten: Trustworthiness checker mentioned only here and never elaborated upon. Maybe delete?}
+
+% \begin{figure*}[t]
+%     \centering
+% 	\includegraphics[width=0.9\textwidth]{images/Turtlebot/Legitimate.png}
+% 	\caption{An example of the \RC{Legitimate} state machine generated for \cref{fig:maple-k-example}}
+% 	\label{fig:legitimate-example}
+% \end{figure*}
+
+% As an example of one of the state machines generated for the \RC{MAPLEK} pattern, we present \RC{Legitimate} for our example in \cref{fig:legitimate-example}. At the top, the declarations of interfaces indicate that
+% \RC{Legitimate} requires all variables of the controller. It needs access to the \RC{PlanData} to check if it is safe, the \RC{RecordedData} and \RC{AnalysisResults} as supporting data for its checks, and the \RC{VerificationInfo} to store more details on the outcome of the checks. 
+% \RC{Legitimate} also declares a local boolean variable \RC{planLegitimated} used to indicate whether the checks are successful.
+
+% The body of a state machine automatically generated from a RoboArch model consists of a set of states and transitions between them that give the skeleton of the state machine that the developer can extend with application-specific guards and actions. Each state can contain statements or a nested state machine, so such additions can be made without changing its structure. 
+
+% The initial junction~(black circle with an \RC{i}) indicates \RC{Initialise} as the initial state of \RC{Legitimate}, where any required initialisation can be performed, and then enters a
+% state \RC{WaitForSignal}, where it waits for a \RC{verifyPlan} event. After it occurs, \RC{Legitimate} enters \RC{PerformVerification}, where application-specific verification and validation are performed, with the verdict recorded in \RC{planLegitimated}. 
+
+% This variable is used in the guards of the transitions out of \RC{PerformVerification}. If \RC{planLegitimated} is true, \RC{planAccepted} is output to signal the plan is accepted and can begin being executed.
+% Otherwise, \RC{planRejected} is output, to signal that a new plan should be created to replace it. In either case, \RC{Legitimate} enters \RC{WaitForSignal} 
+% afterwards, waiting for the next request to verify a plan.
+
+
+
+% The RoboArch and even the RoboChart models give a high-level account of MAPLE-K. Next, we describe our realisation model of MAPLE-K in AADL.
+
+Each of the state machines has a definition capturing the behaviour of a MAPLE-K loop. Slight variations arise depending upon the MAPLE-K components present, and hence upon the communications required between them. We describe the state machines as part of presenting the translation rules in the next section.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Translation from RoboArch to RoboChart}
+\label{sec:robochart-maple-k-translation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{transrulestar}{Machines and Connections for a \RA{MAPLEK} layer}{rule:maplek-machines}
+	\meta{MAPLEKPatternToMachinesAndConnections(ammkl : Layer) : (Set(StateMachine), Set(Connection)) =} \\\\
+	% \t1 \meta{MonitorStateMachine(amptn.monitor, amptn)} \\
+	% \t1 \meta{{} \cup ExecuteStateMachine(amptn.monitor, amptn)} \\
+	% \t1 \meta{{} \cup \{ analyse : amptn.analyse @ AnalyseStateMachine(analyse, amptn) \}} \\
+	% \t1 \meta{{} \cup \{ plan : amptn.plan @ PlanStateMachine(plan, amptn) \}} \\
+	% \t1 \meta{{} \cup \{ legitimate : amptn.legitimate @ LegitimateStateMachine(legitimate, amptn) \}} \\
+	% \t1 \meta{{} \cup \left(\begin{array}[c]{l}%
+				\meta{\mathbf{if}~~ ammkl.pattern.legitimate \neq null~~\mathbf{then}} \\
+				\t1 \meta{\mathbf{if}~~ ammkl.pattern.plan = null~~\mathbf{then}} \\
+				\t2 \meta{\mathbf{if}~~ ammkl.pattern.analyse = null~~\mathbf{then}~~MEKMachinesAndConnections(ammkl)} \\
+				\t2 \meta{\mathbf{else}~~MAEKMachinesAndConnections(ammkl)} \\
+				%\t2 \meta{\mathbf{end~~if}} \\
+				\t1 \meta{\mathbf{else}} \\
+				\t2 \meta{\mathbf{if}~~ ammkl.pattern.analyse = null~~\mathbf{then}~~}\meta{MEPKMachinesAndConnections(ammkl)} \\
+				\t2 \meta{\mathbf{else}~~MAPEKMachinesAndConnections(ammkl)} \\
+				%\t2 \meta{\mathbf{end~~if}} \\
+				%\t1 \meta{\mathbf{end~~if}} \\
+				\meta{\mathbf{else}} \\
+				\t1 \meta{\mathbf{if}~~ ammkl.pattern.analyse = null~~\mathbf{then}~~MPLEKMachinesAndConnections(ammkl)} \\
+				\t1 \meta{\mathbf{else}~~MAPLEKMachinesAndConnections(ammkl)} %\\
+				%\t1 \meta{\mathbf{end~~if}} \\
+				%\meta{\mathbf{end~~if}}
+			% \end{array}\right)}
+            
+    \also
+    \meta{\mathbf{provided}} \quad \meta{ammkl.pattern~~\mathbf{instanceof}~~MAPLEK}
+\end{transrulestar}
+
+The translation from RoboArch to RoboChart is defined by a series of compositional translation rules that map elements of the  RoboArch metamodel to RoboChart constructs that define their behavioural semantics.
+Existing rules define the top level of the translation, defining a RoboChart module from a RoboArch system, along with the types, functions and interfaces it uses. We define here the rules for our new \RC{MAPLEK} pattern. 
+
+%The types, functions and interfaces are generated from any defined explicitly in the RoboArch model, and additional types, functions and interfaces are generated from each layer by rules for each pattern. For the \RC{MAPLEK} pattern, there are no additional types or functions defined beyond those explicitly defined in the RoboArch model. 
+
+The interfaces for the \RC{MAPLEK} pattern are defined based on the knowledge-base elements declared in each clause, and the inputs and outputs of the whole layer.
+As these interfaces are all similar in their structure, we omit the rules defining them here and describe the interfaces where they are used in other rules. The full set of rules for the \RC{MAPLEK} pattern can be found in \cite{D1.1}.
+
+%The top rule applies to a RoboArch system and defines a RoboChart module. That rule is specified using further rules, which apply to functions, interfaces, and so on.  The module defined by the top-level rule is named after the RoboArch system, and has the robotic platform of that system,  a controller for each layer, and the same connections. The controller for a layer has its name, and events for each of the inputs and outputs of the layer. A control layer or a generic layer also uses or requires interfaces as specified by the layer.
+
+%The state machines of a controller and the connections between them are defined by rules that apply to a layer. For each pattern, we have a specialised rule. 
+
+Our new rule, specifying the state machines and connections for the controller of a layer that uses our \RC{MAPLEK} pattern, is called $\meta{MAPLEKPatternToMachinesAndConnections}$; it is shown in \cref{rule:maplek-machines}. It is this rule that defines our behavioural semantics for a MAPLE-K loop.
+
+\begin{transrulestar}{\RC{\_Monitor} State Machine}{rule:monitor-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+	\meta{MonitorStateMachine(mon : MonitorComponent, name : String) : StateMachine =} \\\\
+	\begin{tikzpicture}
+		\begin{RCstatemachine}{MonitorStm}{(0,0)}{13cm}{10.7cm}{\meta{name}\_Monitor}{3.7cm}{%
+				\RCuses{\meta{name}\_Inputs} \\
+				\RCuses{\meta{name}\_InputVariables} \\
+				\RCuses{\meta{name}\_InputFlags} \\
+				\RCuses{\meta{name}\_RecordedData\_events} \\
+				\RCuses{\meta{name}\_RecordedData\_set\_events} \\
+				\RCvar{outputData : \meta{mon.processedDataType}} \\
+				\RCvar{dataToSend : boolean} \\
+				\RCevent{processedData : \meta{mon.processedDataType}}
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5cm,0cm)}
+			\RCemptystate{s1}{(-5.65cm,1cm)}{1.3cm}{Initialise}
+			\RCemptystate{s2}{(-2.5cm,1cm)}{1.6cm}{ReadInput}
+			\RCemptystate{s3}{(4.4cm,1cm)}{1.9cm}{ProcessData}
+			\RCemptystate{s4}{(4.4cm,-2.8cm)}{1.9cm}{RecordData}
+			\RCjunction{j0}{(1.7cm,-2.3cm)}
+			\RCemptystate{s5}{(-2.45cm,-2.8cm)}{1.5cm}{SendData}
+
+			% transitions
+			\draw[transition] (i0) -- (s1_south);
+			\draw[transition] (s1_east) -- (s2_west);
+			\draw[transition] (s2_east) -- (s3_west) node[pos=0.5, above, align=left] {
+				\meta{\textbf{for} input \textbf{in} mon.inputs} \\
+				$\t1$ \RC{\meta{input.name}?\meta{input.name}\_data} \\
+				$\t1$ \RC{/\meta{input.name}\_flag = true}\\
+				\meta{\textbf{end for}}
+			};
+			\draw[transition] (s3_south) -- (s4_north);
+			\draw[transition] (s4_west) -- (j0);
+			\draw[transition] (j0) -- ++(0,2) -| ($(s2_south) +(0.3cm, 0)$) node[pos=0.25, above] {\RC{[not dataToSend]}};
+			\draw[transition] (j0) -- (s5_east) node[pos=0.5, above] {\RC{[dataToSend]}};
+			\draw[transition] (s5_north) -- (s2_south) node[pos=0.3,left, align=center] {\RC{/processedData!outputData;}\\\RC{dataToSend = false}};
+			
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture}
+    \end{minipage}}
+\end{transrulestar}
+
+Each rule has a number, a description, and a function declaration; we take the name of that function as the name of the rule.  The function declaration gives a name and a type for the function parameter; in \cref{rule:maplek-machines}, that is $\meta{ammkl: Layer}$. The declaration also gives the type of the result of the application of a function. In \cref{rule:maplek-machines}, the function $\meta{MAPLEKPatternToMachinesAndConnections}$ determines a set of RoboChart state machines and a set of connections.  The types are classes of the RoboArch~(see Fig.~\ref{fig:maple-k-metamodel}) and RoboChart metamodel, which can be found in~\cite{RoboChart}. 
+
+The body of a rule specifies the RoboChart elements determined by the function.  The metanotation used for that is a simple expression language, described as needed, with the RoboChart elements presented in a graphical format. Roughly speaking, the metanotation includes $\meta{\mathbf{if-then-else}}$ expressions and $\meta{\mathbf{for}}$ loops to specify repeated elements. Terms of the metanotation are distinguished in grey and underlined. Abbreviations of model elements are specified in a $\meta{\mathbf{where}}$ clause at the end of the rule for brevity, and conditions restricting the application of the rule are stated in a $\meta{\mathbf{provided}}$ clause.
+
+\Cref{rule:maplek-machines} applies to layers $\meta{ammkl}$ that use the $\meta{pattern}$ $\meta{MAPLEK}$ as defined in the proviso.  The body of \Cref{rule:maplek-machines} is a nested conditional that covers different cases based on the presence or absence of the optional clauses of the pattern, as reflected in the references of $\meta{ammkl.pattern}$. 
+There are six cases that must be considered, and in each case the machines and connections defined by the \Cref{rule:maplek-machines} are specified by the application of a different function, defined by additional rules, to $\meta{ammkl}$. The cases are determined by whether the $\meta{legitimate}$ reference is $\meta{null}$ or not.  If it is not, then $\meta{plan}$ may or may not be $\meta{null}$, and in each case $\meta{analyse}$ may or may not be $\meta{null}$.  If, however, $\meta{legitimate}$ is not $\meta{null}$, then the well-formedness condition \textbf{MK2} guarantees that $\meta{plan}$ is not $\meta{null}$.
+
+% \begin{transrulestar}{Machines and Connections for a \RA{MAPLEK} layer with all components}{rule:maplek-machines-maplek}
+% 	\meta{MAPLEKMachinesAndConnections(amptn : MAPLEK) : (Set(StateMachine), Set(Connection)) =} \\\\
+% 	\begin{tikzpicture}
+% 		\RCstmref{Monitor}{(0cm,0cm)}{3cm}{1.5cm}{\parbox{2cm}{stm\_ref0~$=$\\\meta{monitor}}}
+% 		\path (Monitortl) -- (Monitortr) node[pos=0.5] (Monitor_processedData) {};
+% 		\RCeventbox{Monitor_processedData}{(Monitor_processedData)}
+% 		\node[left, align=center] at (Monitor_processedData_eventbox.north west) {\RC{processedData}\\ : \meta{amptn.monitor.processedDataType}};
+% 		\path (Monitorbl) -- (Monitorbr) node[pos=0.5] (Monitor_inputs) {};
+% 		\RCeventbox{Monitor_inputs}{(Monitor_inputs)}
+% 		\node[below left=-0.3cm, align=left] at (Monitor_inputs_eventbox.south west) {
+% 			\meta{\textbf{for} ev \textbf{in} amptn.monitor.inputs}\\
+% 			$\t1$ \meta{ev.name} : \meta{ev.type} \\
+% 			\meta{\textbf{end for}}
+% 		};
+		
+		
+% 		\RCstmref{Analyse}{(0cm,4cm)}{3cm}{1.5cm}{\parbox{2cm}{stm\_ref1~$=$\\\meta{analyse}}}
+% 		\path (Analysebl) -- (Analysebr) node[pos=0.5] (Analyse_processedData) {};
+% 		\RCeventbox{Analyse_processedData}{(Analyse_processedData)}
+% 		\node[left, align=center] at (Analyse_processedData_eventbox.south west) {\RC{processedData}\\ : \meta{amptn.monitor.processedDataType}};
+% 		\path (Analysetl) -- (Analysetr) node[pos=0.5] (Analyse_anomalyFound) {};
+% 		\RCeventbox{Analyse_anomalyFound}{(Analyse_anomalyFound)}
+% 		\node[left=0.1cm] at (Analyse_anomalyFound.north west) {\RC{anomalyFound}};
+% 		\RCeventbox{Analyse_adaptationCompleted}{(Analysebr)}
+% 		\node[below] at (Analyse_adaptationCompleted_eventbox.south) {\RC{adaptationCompleted}};
+		
+% 		\RCstmref{Plan}{(3cm,6cm)}{3cm}{1.5cm}{\parbox{2cm}{stm\_ref2~$=$\\\meta{plan}}}
+% 		\path (Plantl) -- (Planbl) node[pos=0.5] (Plan_requestPlan) {};
+% 		\RCeventbox{Plan_requestPlan}{(Plan_requestPlan)}
+% 		\node[left=0.1cm] at (Plan_requestPlan.north west) {\RC{requestPlan}};
+% 		\path (Plantr) -- (Planbr) node[pos=0.5] (Plan_planningCompleted) {};
+% 		\RCeventbox{Plan_planningCompleted}{(Plan_planningCompleted)}
+% 		\node[right=0.1cm] at (Plan_planningCompleted.north east) {\RC{planningCompleted}};
+% 		\path (Planbl) -- (Planbr) node[pos=0.5] (Plan_planRejected) {};
+% 		\RCeventbox{Plan_planRejected}{(Plan_planRejected)}
+% 		\node[right, align=center] at (Plan_planRejected_eventbox.south east) {\RC{planRejected}};
+		
+
+% 		\RCstmref{Legitimate}{(6cm,4cm)}{3.5cm}{1.5cm}{\parbox{2.5cm}{stm\_ref3~$=$\\\meta{legitimate}}}
+% 		\path (Legitimatetl) -- (Legitimatetr) node[pos=0.5] (Legitimate_verifyPlan) {};
+% 		\RCeventbox{Legitimate_verifyPlan}{(Legitimate_verifyPlan)}
+% 		\node[right, align=center] at (Legitimate_verifyPlan_eventbox.north east) {\RC{verifyPlan}};
+% 		\path (Legitimatebl) -- (Legitimatebr) node[pos=0.5] (Legitimate_planAccepted) {};
+% 		\RCeventbox{Legitimate_planAccepted}{(Legitimate_planAccepted)}
+% 		\node[right, align=center] at (Legitimate_planAccepted_eventbox.south east) {\RC{planAccepted}};
+% 		\path (Legitimatebl) -- (Legitimatetl) node[pos=0.5] (Legitimate_planRejected) {};
+% 		\RCeventbox{Legitimate_planRejected}{(Legitimate_planRejected)}
+% 		\node[left, align=center] at (Legitimate_planRejected_eventbox.south west) {\RC{planRejected}};
+		
+% 		\RCstmref{Execute}{(6cm,0cm)}{3.5cm}{1.5cm}{\parbox{2cm}{stm\_ref4~$=$\\\meta{execute}}}
+% 		\path (Executetr) -- (Executetl) node[pos=0.5] (Execute_planAccepted) {};
+% 		\RCeventbox{Execute_planAccepted}{(Execute_planAccepted)}
+% 		\node[right, align=center] at (Execute_planAccepted_eventbox.north east) {\RC{planAccepted}};
+% 		\path (Executebr) -- (Executebl) node[pos=0.5] (Execute_outputs) {};
+% 		\RCeventbox{Execute_outputs}{(Execute_outputs)}
+% 		\node[below left=-0.3cm, align=left] at (Execute_outputs_eventbox.south west) {
+% 			\meta{\textbf{for} ev \textbf{in} amptn.execute.outputs}\\
+% 			$\t1$ \meta{ev.name} : \meta{ev.type} \\
+% 			\meta{\textbf{end for}}
+% 		};
+% 		\RCeventbox{Execute_adaptationCompleted}{(Executetl)}
+% 		\node[left] at (Execute_adaptationCompleted_eventbox.west) {\RC{adaptationCompleted}};
+		
+% 		\RCstmref{Knowledge}{(2cm,1.8cm)}{3.5cm}{1.5cm}{\parbox{2.5cm}{stm\_ref5~$=$\\\meta{knowledge}}}
+
+% 		\draw[dashed] (-4.5cm, -3cm) rectangle (10.5cm, 7.6cm);
+% 		\RCeventbox{Controller_inputs}{(Monitor_inputs |- (0cm,-3cm)}
+% 		\node[above left=-0.3cm, align=left] at (Controller_inputs_eventbox.north west) {
+% 			\meta{\textbf{for} ev \textbf{in} amptn.monitor.inputs}\\
+% 			$\t1$ \meta{ev.name} : \meta{ev.type} \\
+% 			\meta{\textbf{end for}}
+% 		};
+% 		\RCeventbox{Controller_outputs}{(Execute_outputs |- (0cm,-3cm)}
+% 		\node[above left=-0.3cm, align=left] at (Controller_outputs_eventbox.north west) {
+% 			\meta{\textbf{for} ev \textbf{in} amptn.execute.outputs}\\
+% 			$\t1$ \meta{ev.name} : \meta{ev.type} \\
+% 			\meta{\textbf{end for}}
+% 		};
+		
+% 		\draw[-latex] (Monitor_processedData_eventbox) -- (Analyse_processedData_eventbox);
+% 		\draw[-latex] (Analyse_anomalyFound_eventbox) |- (Plan_requestPlan_eventbox);
+% 		\draw[-latex] (Plan_planningCompleted_eventbox) -| (Legitimate_verifyPlan_eventbox);
+% 		\draw[-latex] (Legitimate_planRejected_eventbox) -| (Plan_planRejected_eventbox);
+% 		\draw[-latex] (Legitimate_planAccepted_eventbox) -- (Execute_planAccepted_eventbox);
+% 		\draw[-latex] (Execute_adaptationCompleted_eventbox) |- ($(Analyse_adaptationCompleted_eventbox)+(0.25cm,-0.1cm)$);
+
+% 		\draw[-latex] (Controller_inputs_eventbox) -- (Monitor_inputs_eventbox);
+% 		\draw[-latex] (Execute_outputs_eventbox) -- (Controller_outputs_eventbox);
+% 	\end{tikzpicture}\\
+% 	\t1 \meta{{} \cup MAPLEKKnowledgeExternalConnections(amptn)} \\
+% 	\t1 \meta{{} \cup MAPLEKMonitorKnowledgeConnections(amptn)} \\
+% 	\t1 \meta{{} \cup MAPLEKAnalyseKnowledgeConnections(amptn)} \\
+% 	\t1 \meta{{} \cup MAPLEKPlanKnowledgeConnections(amptn)} \\
+% 	\t1 \meta{{} \cup MAPLEKLegitimateKnowledgeConnections(amptn)} \\
+% 	\t1 \meta{{} \cup MAPLEKExecuteKnowledgeConnections(amptn)} \\
+% 	\meta{\mathbf{where}} \\
+% 	\t1 \meta{monitor =  MonitorStateMachine(amlyr.pattern.monitor, amlyr.pattern, amlyr.name)} \\
+% 	\t1 \meta{analyse =  AnalyseStateMachine(amlyr.pattern.analyse, amlyr.pattern, amlyr.name)} \\
+% 	\t1 \meta{plan =  PlanStateMachine(amlyr.pattern.plan, amlyr.pattern, amlyr.name)} \\
+% 	\t1 \meta{legitimate =  LegitimateStateMachine(amlyr.pattern.legitimate, amlyr.pattern, amlyr.name)} \\
+% 	\t1 \meta{execute =  ExecuteStateMachine(amlyr.pattern.execute, amlyr.pattern, amlyr.name)} \\
+% 	\t1 \meta{knowledge =  KnowledgeStateMachine(amlyr.pattern, amlyr.name)}
+% \end{transrulestar}
+
+
+%As an example of one of these six cases, we show in \cref{rule:maplek-machines-maplek} 
+The definitions of the functions used in \Cref{rule:maplek-machines} are similar. For instance, the function $\meta{MAPLEKMachinesAndConnections}$ defines the state machines and connections shown in Fig.~\ref{fig:maple-k-robochart}.  It is the function that applies when all the clauses of the MAPLE-K loop pattern are present.  These functions are fully defined elsewhere~\cite{D1.1}.  Here, we present the functions used in those rules to define the machines that capture the behaviour of each of the components of the MAPLE-K loop. 
+
+%It generates six state machine references, which point to state machine definitions created by further rules, which this rule invokes. The connections between them are defined as we showed in \cref{fig:maple-k-robochart}, with the boundary of the controller (defined outside of the rule) denoted by a dashed line. Additional connections, connecting components to the knowledge base, are added in further rules, joined to the sets with a union operator, corresponding to the connections in \cref{fig:maple-k-robochart-data}.
+% These additional rules are reused for the structure of connections with fewer components in other rules, retaining only those rules relevant for the components included in the controller. Since these rules for connections to the knowledge base are quite large and we have already discussed the connections they generate, we omit them here.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Monitor}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%Each of the rules for generating the state machines takes in the corresponding RoboArch component (except for \RC{KnowledgeStateMachine}, which just uses the previously defined interfaces), the \RC{MAPLEK} pattern itself (to check for the presence of other components), and the name of the layer (to prefix names).
+
+\Cref{rule:monitor-machine} defines the $\meta{MonitorStateMachine}$ function, which specifies the \RC{\_Monitor} machine. Its arguments are an instance $\meta{mon}$ of a \RC{MonitorComponent}, and the $\meta{name}$ of the layer where it occurs so that we can define a unique name for the machine, and name interfaces in its context. (The inherited attribute $\meta{name}$ of a \RC{Layer} is omitted in Fig.~\ref{fig:maple-k-metamodel}.)
+
+The name of the monitor machine is defined using the $\meta{name}$ argument.  The context declares that it
+uses a number of interfaces, which are specified by the rule for the layer as a whole.  Namely, it uses an \RC{\_Inputs} interface, containing the \RA{input} events of the pattern, \RC{\_InputVariables}, containing variables for receiving the values of the \RA{input} events, \RC{\_InputFlags}, containing boolean variables for signalling when an input is received, and \RC{\_RecordedData\_events} and \RC{\_RecordedData\_set\_events}, containing events for getting and setting the values of the \RA{recorded_data} variables.
+% This allows it to use the events from those interfaces and includes local variables from those interfaces for storing values.
+Additionally, the context for $\meta{name}\RC{\_Monitor}$ defines two variables:~\RC{outputData}, which has the type defined by $\meta{processedDataType}$ and is used to store the data to be output, and \RC{dataToSend}, which is a \RC{boolean} variable indicating whether there is data to be output.
+Finally, the \RC{processedData} event is defined with type \RC{processedDataType}.
+
+The body of the state machine contains states and transitions to define its behaviour, with the state actions and transition labels intended to be enriched to capture application-specific behaviour~(see step (3) in Fig.~\ref{fig:process}). In $\meta{name}\RC{\_Monitor}$, the initial state, indicated by the black circle with an \RC{i} is \RC{Initialise}. %, which facilitates the addition of application-specific actions.
+
+A transition goes from \RC{Initialise} to the state \RC{ReadInput}, where $\meta{name}\RC{\_Monitor}$ waits until input is available.
+%An application-specific delay or waiting condition can be added in \RC{ReadInput} to control how frequently the monitoring occurs.
+A collection of transitions out of \RC{ReadInput} are triggered by the input events from the \RC{\_Inputs} interface~(with one transition per input).  This is represented in our metanotation by a $\meta{for}$ label.  Here, it declares the metavariable $\meta{input}$ ranging over the $\meta{inputs}$ in the $\meta{MonitorComponent}$ $\meta{mon}$.  For each such $\meta{input}$, there is a transition triggered by the event named in $\meta{input}$, recording the value input via that event in a corresponding variable named by suffixing the event name with \RC{\_data}. 
+After the transition is triggered, the associated \RC{\_flag} boolean variable is set to true. % to indicate there is new data to be handled. %All these events and variables are declared in the interfaces defined in the $\meta{name}\RC{\_Monitor}$ context. 
+% This allows the state machine to handle multiple inputs, checking which have been received and resetting the \RC{\_InputFlags} variables
+
+\begin{transrulestar}{\RC{\_Analyse} State Machine}{rule:analyse-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+	\meta{AnalyseStateMachine(analyse : AnalyseComponent, name : String) : StateMachine =} \\\\
+	\begin{tikzpicture}
+		\begin{RCstatemachine}{AnalyseStm}{(0,0)}{12.7cm}{11.2cm}{\meta{name}\_Analyse}{4.2cm}{%
+				\RCuses{\meta{name}\_AnalysisResults\_events} \\
+				\RCuses{\meta{name}\_AnalysisResults\_set\_events} \\
+				\RCuses{\meta{name}\_RecordedData\_events} \\
+                \RCvar{data : \meta{amptn.monitor.processedDataType}} \\
+				\RCvar{anomalyDetected : boolean} \\
+				\RCvar{awaitingAdaptation : boolean} \\
+				\RCevent{processedData : \meta{amptn.monitor.processedDataType}} \\
+				\RCevent{anomalyFound} \\
+				\RCevent{adaptationCompleted}
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5cm,0cm)}
+			\RCemptystate{s1}{(-5.65cm,1cm)}{1.3cm}{Initialise}
+			\RCemptystate{s2}{(-1.5cm,1cm)}{2cm}{WaitForData}
+			\RCemptystate{s3}{(3.6cm,-2.8cm)}{2.5cm}{AnalyseAnomaly}
+			\RCemptystate{s4}{(-1.9cm,-2.8cm)}{2.8cm}{AnalysisComplete}
+			
+			% transitions
+			\draw[transition] (i0) -- (s1_south);
+			\draw[transition] (s1_east) -- (s2_west);
+			\draw[transition] (s2_east) -| (s3_north) node[pos=0.2, above, align=left] {\RC{processedData?data}};
+			\draw[transition] (s3_west) -- (s4_east);
+			\draw[transition] ($(s4_north)+(0.2cm,0)$) -- ($(s2_south)+(0.2cm,0)$) node[pos=0.5, right] {\RC{[not anomalyDetected]}};
+			\draw[transition] ($(s4_north)+(-0.2cm,0)$) -- ($(s2_south)+(-0.2cm,0)$) node[pos=0.5,left, align=center] {
+				\RC{[anomalyDetected]}\\
+				\RC{/anomalyFound;}\\
+				\RC{awaitingAdaptation = true;}\\
+				\RC{anomalyDetected = false}};
+			\draw[transition] ($(s2_north)+(-0.4cm,0)$) -- ++(0,0.3cm) -| ($(s2_north)+(0.4cm,0)$) node[pos=0.5, above, align=center] {
+				\RC{adaptationCompleted}\\
+				\RC{/awaitingAdaptation = false}
+			};
+
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture}
+    \end{minipage}}
+\end{transrulestar}
+
+When one of the input transitions is triggered, $\meta{name}\RC{\_Monitor}$ enters the \RC{ProcessData} state, where application-specific processing of the input data may be performed. After that, $\meta{name}\RC{\_Monitor}$ transitions to the  \RC{RecordData} state, where data can be written to the knowledge base.
+%Allowing for these functions to be separated across two states means they can be presented more clearly.
+During the processing or recording of the data, it should be determined whether data should be sent on to the \RC{\_Analyse} state machine. We recall that this should be recorded in the \RC{dataToSend} variable, with the data placed into \RC{outputData} variable.
+%This determination could be based on factors such as whether there has been enough data already communicated for an error correction technique to be applied.
+
+A transition out of \RC{RecordData} goes to a junction~(represented by a black circle) where transitions are based on the value of \RC{dataToSend}.
+If \RC{dataToSend} is false, then a transition back to \RC{ReadInput} is taken to allow more data to be obtained.
+If \RC{dataToSend} is true, then a transition is taken to \RC{SendData}, where further preparation for sending the data may be made (including calculating \RC{outputData}, if not calculated earlier), before a transition back to \RC{ReadInput} is taken.
+The transition communicates the \RC{outputData} to \RC{\_Analyse} via the \RC{processedData} event and then sets \RC{dataToSend} to \RC{false} to ensure the same data it not mistakenly re-sent in the next monitor iteration.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Analyse}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The \RC{\_Analyse} state machine is defined by the $\meta{AnalyseStateMachine}$ function specified in \cref{rule:analyse-machine}. The signature of that function is similar to that of the function in \Cref{rule:monitor-machine}, but the main argument is an instance $\meta{analyse}$ of the metamodel class \RC{AnalyseComponent}~(see Fig.~\ref{fig:maple-k-metamodel}).
+The machine $\meta{name}\RC{\_Analyse}$ that \cref{rule:analyse-machine} specifies uses interfaces \RC{\_AnalysisResults\_events} and \RC{\_AnalysisResults\_set\_events}, which contain events for getting and setting the \RA{analysis_results} variables.
+It also uses the interface \RC{\_RecordedData\_events}, declaring events that can be used to read~(but not write) data in the knowledge base by a \RC{\_Monitor} machine.  %Our behavioural model for a MAPLE-K loop uses the variable-access control of RoboChart to enforce disciplined use of data, always via the knowledge base.
+
+Additionally, $\meta{name}\RC{\_Analyse}$ declares local variables:~\RC{data}, to record the \RC{processedData} from the \RC{\_Monitor} state machine, \RC{anomalyDetected}, to record whether the analysis detected an anomaly that needs to be signalled, and \RC{awaitingAdaptation}, to record whether an anomaly has been signalled and adaptation is being awaited.
+The $\meta{name}\RC{\_Analyse}$ machine uses three other events to communicate with  other MAPLE-K machines:~\RC{processedData}, to communicate with the knowledge base, \RC{anomalyFound}, to trigger the \RC{\_Plan} state machine (or the \RC{\_Execute} machine if a \RA{plan} clause is not present in the pattern), and \RC{adaptationCompleted}, an input from \RC{\_Execute} received when the adaptation has been performed.
+
+Like for a \RC{\_Monitor} state machine, there   is an \RC{Initialise} state.
+After transitioning out of that state, \RC{\_Analyse} enters the \RC{WaitForData} state, where it waits for data to be sent 
+% from the \RC{\_Monitor} state machine
+via the \RC{processedData} event and stored in the \RC{data} variable.
+When the data has been received, $\meta{name}\RC{\_Analyse}$ enters the \RC{AnalyseAnomaly} state, where application-specific analysis can be performed, and then the \RC{AnalysisComplete} state, from which an anomaly may be signalled.
+During the analysis, the presence of an anomaly is recorded via the \RC{anomalyDetected} variable, and \RC{AnalysisComplete} has two transitions out of it depending on its value.
+
+When \RC{anomalyDetected} is false, the state machine transitions back to \RC{WaitForData}. %without any signalling or updates of variables.
+When \RC{anomalyDetected} is true, the anomaly is signalled via the \RC{anomalyFound} event,  \RC{awaitingAdaptation} is set to \RC{true} to signal that adaptation is in progress,
+\RC{anomalyDetected} is reset to \RC{false} so that the anomaly is not signalled a second time.
+
+Use of \RC{awaitingAdaptation} is application specific; it can be used to ignore anomalies when an adaptation is in progress, or set higher thresholds for subsequent anomalies. An application can also ignore \RC{awaitingAdaptation} to handle new anomalies as they come in. So, there is the possibility, but not the imposition, of pausing analysis when adaptation is in progress.  Monitoring, however, is not paused, as historical data may be important, for example, for the trustworthiness checker. 
+
+Whether or not \RC{anomalyDetected} is true, $\meta{name}\RC{\_Analyse}$ returns to \RC{WaitForData}.
+While there, $\meta{name}\RC{\_Analyse}$ if \RC{adaptationCompleted} is received, % from an \RC{\_Execute} machine, signalling that the adaptation has finished.
+ \RC{awaitingAdaptation} is set to \RC{false}. %, so that a new adaptation can begin.
+
+\begin{transrulestar}{\RC{\_Plan} State Machine}{rule:plan-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+    \vspace{-0.5cm}
+    \begin{displaymath}
+	\meta{PlanStateMachine(plan : PlanComponent, amptn : MAPLEK, name : String) : StateMachine =} \\\\
+	\meta{\textbf{if}~~amptn.legitimate = null~~\textbf{then}} \\
+    \t1 \cdots \\
+	% \t1 \begin{tikzpicture}
+	% 	\begin{RCstatemachine}{PlanStm}{(0,0)}{12.7cm}{8.8cm}{\meta{name}\_Plan}{4.5cm}{%
+	% 			\RCuses{\meta{name}\_PlanData\_events} \\
+	% 			\RCuses{\meta{name}\_PlanData\_set\_events} \\
+	% 			\RCuses{\meta{name}\_RecordedData\_events} \\
+	% 			\RCevent{planningCompleted} \\
+	% 			\meta{\textbf{if} $\# amptn.analyse \neq 0$ \textbf{then}} \\
+	% 			$\t1$ \RCuses{\meta{name}\_AnalysisResults\_events} \\
+	% 			$\t1$ \RCevent{requestPlan} \\
+	% 			\meta{\textbf{else}} \\
+	% 			$\t1$ \RCvar{data :} \meta{amptn.monitor.processedDataType} \\
+	% 			$\t1$ \RCevent{processedData :} \meta{amptn.monitor.processedDataType} \\
+	% 			\meta{\textbf{end if}} \\
+				
+	% 		}
+	% 		% states and junctions
+	% 		\RCinitial{i0}{(-5cm,1.3cm)}
+	% 		\RCemptystate{s1}{(-5.65cm,-0.4cm)}{1.3cm}{Initialise}
+	% 		\RCemptystate{s2}{(-6.1cm,-1.7cm)}{2.2cm}{WaitForSignal}
+	% 		\RCemptystate{s3}{(3.35cm,-1.7cm)}{2.5cm}{MakePlan}
+	% 		\RCemptystate{s4}{(3.2cm,0.6cm)}{2.8cm}{PlanMade}
+			
+	% 		% transitions
+	% 		\draw[transition] (i0) -- (s1_north);
+	% 		\draw[transition] (s1_south) -- (s2_north);
+	% 		\draw[transition] ($(s2_east) + (0,-0.25cm)$) -- ($(s3_west) + (0,-0.25cm)$) node[pos=0.5, above, align=left] {%
+	% 			\meta{\textbf{if} $\# amptn.analyse \neq 0$ \textbf{then}} \\
+	% 			$\t1$ \RC{requestPlan} \\
+	% 			\meta{\textbf{else}} \\
+	% 			$\t1$ \RC{processedData?data} \\
+	% 			\meta{\textbf{end if}}
+	% 		};
+	% 		\draw[transition] (s3_north) -- (s4_south);
+	% 		\draw[transition] (s4_west) -| ($(s2_north) + (0.8cm,0)$) node[pos=0.2, above] {\RC{planningCompleted}};
+
+	% 		% omit event boxes on exterior
+			
+	% 	\end{RCstatemachine}
+	% \end{tikzpicture} \\
+	\meta{\textbf{else}} \\
+	\t1 \begin{tikzpicture}
+		\begin{RCstatemachine}{PlanStm}{(0,0)}{12.7cm}{11.5cm}{\meta{name}\_Plan}{5.2cm}{%
+				\RCuses{\meta{name}\_PlanData\_events} \\
+				\RCuses{\meta{name}\_PlanData\_set\_events} \\
+				\RCuses{\meta{name}\_RecordedData\_events} \\
+				\RCuses{\meta{name}\_VerificationInfo\_events} \\
+				\RCevent{planningCompleted} \\
+				\RCevent{planRejected} \\
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \\
+				$\t1$ \RCuses{\meta{name}\_AnalysisResults\_events} \\
+				$\t1$ \RCevent{requestPlan} \\
+				\meta{\textbf{else}} \\
+				$\t1$ \RCvar{data :} \meta{amptn.monitor.processedDataType} \\
+				$\t1$ \RCevent{processedData :} \meta{amptn.monitor.processedDataType} \\
+				\meta{\textbf{end if}} \\
+				
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5cm,2cm)}
+			\RCemptystate{s1}{(-5.65cm,0cm)}{1.3cm}{Initialise}
+			\RCemptystate{s2}{(-6.1cm,-2.7cm)}{2.2cm}{WaitForSignal}
+			\RCemptystate{s3}{(1cm,-2.7cm)}{2.5cm}{MakePlan}
+			\RCemptystate{s4}{(3.2cm,-1.2cm)}{2.8cm}{PlanMade}
+			\RCemptystate{s5}{(-4cm,1.5cm)}{3cm}{WaitForVerification}
+			\RCemptystate{s6}{(2.5cm,0.3cm)}{2.6cm}{Replan}
+			
+			% transitions
+			\draw[transition] (i0) -- (s1_north);
+			\draw[transition] (s1_south) -- (s2_north);
+			\draw[transition] ($(s2_east) + (0,-0.25cm)$) -- ($(s3_west) + (0,-0.25cm)$) node[pos=0.5, above, align=left] {%
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \\
+				$\t1$ \RC{requestPlan} \\
+				\meta{\textbf{else}} \\
+				$\t1$ \RC{processedData?data} \\
+				\meta{\textbf{end if}}
+			};
+			\draw[transition] (s3_east) -| (s4_south);
+			\draw[transition] ($(s4_north) + (0.8cm,0)$) |- ($(s5_east) + (0,0.2cm)$) node[pos=0.8, above] {\RC{/planningCompleted}};
+			\draw[transition] ($(s5_east) + (0,-0.4cm)$) -| (s6_north) node[pos=0.2, above, align=center] {\RC{planRejected}};
+			\draw[transition] (s6_south) -- (s4_north -| current subpath start);
+			\draw[transition] ($(s5_south) + (-1.3cm, 0cm)$) |- ($(s3_north) + (-0.5cm, 1.3cm)$) node[pos=0.27, right, align=left] {%
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \\
+				$\t1$ \RC{requestPlan} \\
+				\meta{\textbf{else}} \\
+				$\t1$ \RC{processedData?data} \\
+				\meta{\textbf{end if}}
+			} -- ++(0cm,-1.3cm);
+
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture} %\\
+	%\meta{\textbf{end if}}
+    \end{displaymath}
+    \end{minipage}}
+\end{transrulestar}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Plan}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\Cref{rule:plan-machine} defines the \RC{\_Plan} state machine, based on an instance $\meta{plan}$ of \RC{PlanComponent}~(see Fig.~\ref{fig:maple-k-metamodel}). The function it defines takes an extra argument $\meta{amptn}$, the actual pattern of the layer that uses the $\meta{plan}$.  The body of \Cref{rule:plan-machine} uses $\meta{amptn}$ to identify whether that pattern has a non-$\meta{null}$ $\meta{legitimate}$. We show here the $\meta{name}\RC{\_Plan}$ state machine specified when $\meta{legitimate}$ is present, in which case the possibility of a plan being rejected must be handled.
+The machine for the case where $\meta{legitimate}$ is $\meta{null}$ is similar, and we note in our explanation where it differs from the $\meta{name}\RC{\_Plan}$ machine shown.
+
+The $\meta{name}\RC{\_Plan}$ machine uses interfaces \RC{\_PlanData\_events} and \RC{\_PlanData\_set\_events}, with events for getting and setting the \RA{plan_data} variables, \RC{\_RecordedData\_events}, to record input for planning, and \RC{\_VerificationInfo\_events}, to record input for replanning after a plan is rejected.
+The event \RC{planningCompleted} signals when a plan has been formulated, and \RC{planRejected} is an input that signals that the last plan has been rejected. If $\meta{legitimate}$ is $\meta{null}$, then \RC{\_VerificationInfo\_events} and \RC{planRejected} are not included. %, since they are for communication with a \RC{\_Legitimate} machine.
+
+The event used to initiate planning depends on whether or not $\meta{amptn}$ has a non-$\meta{null}$ $\meta{analyse}$.
+If it does, then the context of $\meta{name}\RC{\_Plan}$ includes  in addition the \RC{\_AnalysisResults\_events} interface, which declares events that  provide input for the planning, and the \RC{requestPlan} event, which is used to accept a trigger from the \RC{\_Analyse} state machine.
+If $\meta{analyse}$ is $\meta{null}$, then the signal to begin planning is \RC{processedData}, sent directly by the \RC{\_Monitor} machine. In that case, the context of $\meta{name}\RC{\_Plan}$ declares that event, and an associated variable \RC{data} to record the input value. 
+
+The initial state of $\meta{name}\RC{\_Plan}$ is \RC{Initialise}, as for the state machines previously presented.
+It then transitions to \RC{WaitForSignal} state, where it waits for a signal on \RC{requestPlan} or \RC{processedData}, %depending on whether the $\meta{analyse}$ is $\meta{null}$ or not, 
+before entering the \RC{MakePlan} state. The label for that transition is specified by a conditional.
+
+\begin{transrulestar}{\RC{\_Legitimate} State Machine}{rule:legitimate-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+    \vspace{-0.5cm}
+    \begin{displaymath}
+	\meta{LegitimateStateMachine(l : LegitimateComponent, amptn : MAPLEK, name : String) : StateMachine =} \\\\
+	\begin{tikzpicture}
+		\begin{RCstatemachine}{LegitimateStm}{(0,0)}{12.7cm}{7.8cm}{\meta{name}\_Legitimate}{3.8cm}{%
+				\RCuses{\meta{name}\_VerificationInfo\_events} \\
+				\RCuses{\meta{name}\_VerificationInfo\_set\_events} \\
+				\RCuses{\meta{name}\_RecordedData\_events} \\
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \RCuses{\meta{name}\_AnalysisResults\_events} \meta{\textbf{end if}} \\
+				\RCuses{\meta{name}\_PlanData\_events} \\
+                \RCvar{planLegitimated : boolean} \\
+				\RCevent{verifyPlan} \\
+				\RCevent{planAccepted} \\
+				\RCevent{planRejected}
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5.5cm,0cm)}
+			\RCemptystate{s1}{(-4.5cm,-0.5cm)}{1.3cm}{Initialise}
+			\RCemptystate{s2}{(-2.3cm,-0.5cm)}{2.2cm}{WaitForSignal}
+			\RCemptystate{s3}{(3.2cm,-0.5cm)}{3cm}{PerformVerification}
+			
+			% transitions
+			\draw[transition] (i0) -- (s1_west);
+			\draw[transition] (s1_east) -- (s2_west);
+			\draw[transition] (s2_east) -- (s3_west)
+			node[above, pos=0.5] {\RC{verifyPlan}};
+			\draw[transition] (s3_north) -- ++(0, 0.5cm) -| (s2_north)
+			node[pos=0.25, above] {\RC{[planLegitimated]/planAccepted}};
+			\draw[transition] (s3_south) -- ++(0,-0.5cm) -| (s2_south)
+			node[pos=0.25, below] {\RC{[not planLegitimated]/planRejected}};
+
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture}
+    \end{displaymath}
+    \end{minipage}}
+\end{transrulestar}
+
+Implementation-specific planning is performed in the \RC{MakePlan} state, before transitioning to the \RC{PlanMade} state, where any post-processing of the plan can be performed.
+%In particular, \RC{PlanMade} is entered after both planning and replanning, so it can include post-processing common to both.
+When the plan is ready, that is signalled via \RC{planningCompleted}, an action of the transition out of \RC{PlanMade} to the state \RC{WaitForVerification}.
+There, $\meta{name}\RC{\_Plan}$ waits for either a signal that replanning is needed via \RC{planRejected}, whereupon it enters \RC{Replan} and then \RC{PlanMade} again, or a signal that a plan should be made in a new adaptation loop via \RC{requestPlan} or \RC{processedData}, whereupon it enters \RC{MakePlan} again.
+If $\meta{legitimate}$ is $\meta{null}$, the \RC{WaitForVerification} and \RC{Replan} states are omitted, and the transition from \RC{PlanMade} instead goes to \RC{WaitForSignal}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Legitimate}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The \RC{\_Legitimate} state machine is defined by \cref{rule:legitimate-machine}.
+It uses the \RC{\_VerificationInfo\_events} and \RC{\_VerificationInfo\_set\_events} interfaces, with events for getting and and setting the \RC{verification\_info} variables.
+% to allow information about the verdict given by the legitimation to be recorded in the knowledge base.
+The machine $\meta{name}\RC{\_Legitimate}$ also uses the interfaces \RC{\_RecordedData\_events}, \RC{\_AnalysisResults\_events}, if the $\meta{analyse}$ component is present, and \RC{\_PlanData\_events}. (We recall that $\meta{plan}$ must be present per the well-formedness conditions).
+A \RC{boolean} variable, \RC{planLegitimated}, records the outcome of the legitimation.
+Three extra events are declared:~\RC{verifyPlan}, used to accept a signal that legitimation should begin, as well as \RC{planAccepted} and \RC{planRejected}.
+
+As with the other state machines, $\meta{name}\RC{\_Legitimate}$ begins in an \RC{Initialise} state and transitions to a \RC{WaitForSignal} state.
+In \RC{WaitForSignal}, $\meta{name}\RC{\_Legitimate}$ waits for a signal via \RC{verifyPlan}, then transitions to the state \RC{PerformVerification}, where application-specific verification and validation can be performed, with the result recorded in \RC{planLegitimated}.
+There are two transitions out of \RC{PerformVerification} whose guards are based on \RC{planLegitimated}:~if it is true, then \RC{planAccepted} is signalled, and if it is false, \RC{planRejected} is signalled.
+Both transitions lead back to \RC{WaitForSignal} to wait for the next request.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Execute}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{transrulestar}{\RC{Execute} State Machine}{rule:execute-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+    \vspace{-0.5cm}
+    \begin{displaymath}
+	\meta{ExecuteStateMachine(e : ExecuteComponent, amptn : MAPLEK, name : String) : StateMachine =} \\\\
+	\begin{tikzpicture}
+		\begin{RCstatemachine}{ExecuteStm}{(0,0)}{12.7cm}{8.6cm}{\meta{name}\_Execute}{4cm}{%
+				\meta{\textbf{if} amptn.plan $\neq$ null \textbf{then}} \RCuses{\meta{name}\_PlanData\_events} \meta{\textbf{end if}} \\
+				\RCuses{\meta{name}\_Outputs\_events} \\
+				\meta{\textbf{if} amptn.analyse = null \textbf{and} amptn.plan = null \textbf{then}} \\
+                $\t1$ \RCvar{data :} \meta{amptn.monitor.processedDataType} \\
+				$\t1$ \RCevent{processedData :} \meta{amptn.monitor.processedDataType} \\
+                \meta{\textbf{else}} \\
+                $\t1$ \RCevent{executePlan} \\
+                \meta{\textbf{end if}} \\
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \RCevent{adaptationCompleted} \meta{\textbf{end if}}
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5.5cm,1.5cm)}
+			\RCemptystate{s1}{(-6.15cm,-0.3cm)}{1.3cm}{Initialise}
+			\RCemptystate{s2}{(-6.15cm,-1.8cm)}{2.2cm}{WaitForSignal}
+			\RCemptystate{s3}{(3.9cm,-1.8cm)}{2cm}{SendOutputs}
+			\RCemptystate{s4}{(3.6cm,0.6cm)}{2.6cm}{FinishAdaptation}
+			
+			% transitions
+			\draw[transition] (i0) -- (s1_north);
+			\draw[transition] (s1_south) -- (s2_north -| current subpath start);
+			\draw[transition] (s2_east) -- (s3_west)
+			node[above, pos=0.55, align=left] {%
+                \meta{\textbf{if} amptn.analyse = null \textbf{and} amptn.plan = null \textbf{then}}\\
+                $\t1$ \RC{processedData?data} \\
+                \meta{\textbf{else}} \\
+                $\t1$ \RC{executePlan} \\
+                \meta{\textbf{end if}}};
+			\draw[transition] (s3_north) -- (s4_south);
+			\draw[transition] ($(s4_west) + (0,-0.35cm)$) -| ($(s2_north) + (0.5cm,0)$)
+			node[pos=0.25, above, align=left] {%
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \\
+				$\t1$ \RC{adaptationCompleted} \\
+				\meta{\textbf{end if}}
+			};
+
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture}
+    \end{displaymath}
+    \end{minipage}}
+\end{transrulestar}
+
+\begin{transrulestar}{\RC{\_Knowledge} State Machine}{rule:knowledge-machine}
+    \scalebox{0.9}{
+    \begin{minipage}{\textwidth}
+    \vspace{-0.5cm}
+    \begin{displaymath}
+	\meta{KnowledgeStateMachine(amptn : MAPLEK, name : String) : Set(StateMachine) =} \\\\
+	\begin{tikzpicture}
+		\begin{RCstatemachine}{KnowledgeStm}{(0,0)}{13.9cm}{8.3cm}{\meta{name}\_Knowledge}{3.7cm}{%
+				\RCuses{\meta{name}\_RecordedData} \\
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \RCuses{\meta{name}\_AnalysisResults} \meta{\textbf{end if}} \\
+				\meta{\textbf{if} amptn.plan $\neq$ null \textbf{then}} \RCuses{\meta{name}\_PlanData} \meta{\textbf{end if}} \\
+				\meta{\textbf{if} amptn.legitimate $\neq$ null \textbf{then}} \RCuses{\meta{name}\_VerificationInfo} \meta{\textbf{end if}} \\
+				\RCuses{\meta{name}\_RecordedData\_events} \\
+				\RCuses{\meta{name}\_RecordedData\_set\_events} \\
+				
+				\meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then}} \RCuses{\meta{name}\_RecordedData\_Analyse\_events} \meta{\textbf{end if}} \\[0.1cm]
+                $\cdots$ \\[0.1cm]
+				% \meta{\textbf{if} $\# amptn.plan \neq 0$ \textbf{then}} \RCuses{\meta{name}\_RecordedData\_Plan\_events} \meta{\textbf{end if}} \\
+				% \meta{\textbf{if} $\# amptn.legitimate \neq 0$ \textbf{then}} \RCuses{\meta{name}\_RecordedData\_Legitimate\_events} \meta{\textbf{end if}} \\
+				% \meta{\textbf{if} $\# amptn.analyse \neq 0$ \textbf{then}} \\
+				% $\t1$ \RCuses{\meta{name}\_AnalysisResults\_events} \\[0.1cm]
+				% $\t1 \cdots$ \\[0.1cm]
+				% \meta{\textbf{end if}} \\
+				% \meta{\textbf{if} $\# amptn.plan \neq 0$ \textbf{then}} \\[0.1cm]
+				% $\t1 \cdots$ \\[0.1cm]
+				% \meta{\textbf{end if}} \\
+				% \meta{\textbf{if} $\# amptn.legitimate \neq 0$ \textbf{then}} \\[0.1cm]
+				% $\t1 \cdots$ \\[0.1cm]
+				% \meta{\textbf{end if}}
+			}
+			% states and junctions
+			\RCinitial{i0}{(-5cm,1.2cm)}
+			\RCemptystate{s1}{(-6cm,-0.7cm)}{2cm}{Knowledge}
+
+			% start points for transitions
+			\path (s1tl) -- (s1tr) coordinate[pos=0.8] (topstart);
+			\path (s1tr) -- (s1br)
+			coordinate[pos=0.2] (rightend)
+			coordinate[pos=0.5] (rightstart);
+			\path (s1bl) -- (s1br) coordinate[pos=0.8] (bottomend);
+			
+			% transitions
+			\draw[transition] (i0) -- (s1_north);
+			\draw[transition] (topstart) -- ++(0cm,1.1cm) -- ++(10cm,0cm) |- (rightend)
+			node[pos=0.84, align=left, above] {
+				\meta{\textbf{for} v \textbf{in} amptn.monitor.recordedData} \\
+				$\t1$ \RC{get\_\meta{v.name}/\meta{v.name}!\meta{v.name}} \\
+				\meta{\textbf{end for}}
+			};
+			\draw[transition] (rightstart) -- ++(10cm,0cm) -- ++ (0cm,-1.25cm) -| (bottomend)
+			node[pos=0.34, anchor=southwest, align=left, above] {
+				\meta{\textbf{for} v \textbf{in} amptn.monitor.recordedData} \\
+				$\t1$ \RC{set\_\meta{v.name}?\meta{v.name}} \\
+				\meta{\textbf{end for}}
+			};
+            \path (rightstart) ++(0cm,-1.5cm) node {$\cdots$};
+			% \draw[transition] (rightstart) -- ++(10cm,0cm) -- ++ (0cm,-2.5cm) -| (bottomend)
+			% node[pos=0.32, anchor=southwest, align=left, above] {
+			% 	\meta{\textbf{for} v \textbf{in} amptn.monitor.recordedData} \\
+			% 	$\t1$ \RC{get\_\meta{v.name}\_ext/\meta{v.name}\_ext!\meta{v.name}} \\
+			% 	\meta{\textbf{end for}}
+			% };
+			% \draw[transition] (rightstart) -- ++(10cm,0cm) -- ++ (0cm,-3.75cm) -| (bottomend)
+			% node[pos=0.26, anchor=southwest, align=left, above] {
+			% 	\meta{\textbf{for} v \textbf{in} $\bigcup \{$ p: amptn.plan @ amptn.monitor.recordedData \}} \\
+			% 	$\t1$ \RC{get\_\meta{v.name}\_Plan/\meta{v.name}\_Plan!\meta{v.name}} \\
+			% 	\meta{\textbf{end for}}
+			% };
+			% \draw[transition] (rightstart) -- ++(10cm,0cm) -- ++ (0cm,-5cm) -| (bottomend)
+			% node[pos=0.24, anchor=southwest, align=left, above] {
+			% 	\meta{\textbf{for} v \textbf{in} $\bigcup \{$ l: amptn.legitimate @ amptn.monitor.recordedData \}} \\
+			% 	$\t1$ \RC{get\_\meta{v.name}\_Legitimate/\meta{v.name}\_Legitimate!\meta{v.name}} \\
+			% 	\meta{\textbf{end for}}
+			% };
+			% \draw[transition] (rightstart) -- ++(10cm,0cm) -- ++ (0cm,-6.25cm) -| (bottomend)
+			% node[pos=0.25, anchor=southwest, align=left, above] {
+			% 	\meta{\textbf{for} v \textbf{in} $\bigcup \{$ a: amptn.analyse @ amptn.monitor.recordedData \}} \\
+			% 	$\t1$ \RC{get\_\meta{v.name}\_Analyse/\meta{v.name}\_Analyse!\meta{v.name}} \\
+			% 	\meta{\textbf{end for}}
+			% };
+
+			%\node[align=left] at (0cm,-1.8cm) {
+				% \meta{\textbf{if} amptn.analyse $\neq$ null \textbf{then} KnowledgeAnalysisResultsTransitions(amptn, name) \textbf{end if}} \\
+				% \meta{\textbf{if} amptn.plan $\neq$ null \textbf{then} KnowledgePlanDataTransitions(amptn, name) \textbf{end if}} \\
+				% \meta{\textbf{if} amptn.legitimate $\neq$ null \textbf{then} KnowledgeVerificationInfoTransitions(amptn, name) \textbf{end if}} \\
+			%};
+
+			% omit event boxes on exterior
+			
+		\end{RCstatemachine}
+	\end{tikzpicture}
+    \end{displaymath}
+    \end{minipage}}
+\end{transrulestar}
+
+The \RC{\_Execute} state machine is defined by \cref{rule:execute-machine}. It uses the \RC{\_PlanData\_events} interface to declare events to read the plan, if $\meta{plan}$ is not $\meta{null}$, and the \RC{\_Outputs\_events} interface, declaring outputs to the managed system. (In the absence of a $\meta{plan}$, $\meta{name}\RC{\_Execute}$ may perform a standard adaptation, or perform some simple planning.) If no other machines are present to deal with the output of the \RC{\_Monitor} machine, that is, there is no $\meta{analyse}$ and no $\meta{plan}$, $\meta{name}\RC{\_Execute}$ declares an event, namely, \RC{processedData}, to receive the signal from the \RC{\_Monitor} machine to start, and a \RC{data} variable to record the input provided. Otherwise, $\meta{name}\RC{\_Execute}$ declares the event \RC{executePlan} used by an \RC{\_Analyse} or \RC{\_Plan} machine. If $\meta{analyse}$ is present, when adaptation is completed, this must be signalled, so that the \RC{\_Analyse} machine can allow other adaptations to begin:~an \RC{adaptationCompleted} event is declared for this purpose.
+
+As with other state machines, $\meta{name}\RC{\_Execute}$ starts in the state \RC{Initialise} and transits to the \RC{WaitForSignal} state. In \RC{WaitForSignal}, $\meta{name}\RC{\_Execute}$ waits for a signal to begin execution, either via \RC{processedData}~(storing its parameter in \RC{data}) or via \RC{executePlan}. After such a signal has been received, $\meta{name}\RC{\_Execute}$ enters the \RC{SendOutputs} state, where the application-specific outputs are used to realise the plan, before transitioning to the \RC{FinishAdaptation} state, where any application-specific finalisation of the execution can be added. Afterwards, $\meta{name}\RC{\_Execute}$ transitions back to \RC{WaitForSignal}, signalling \RC{adaptationCompleted} if  $\meta{analyse}$ is present.
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.72\linewidth]{figures/AADL_by_example.png}
+	\caption{AADL model of a simple obstacle avoidance robot}
+	\label{fig:aadl_by_example}
+\end{figure*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Knowledge}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The \RC{\_Knowledge} state machine stores the knowledge base; it is defined by \cref{rule:knowledge-machine}.
+This machine uses the interfaces that declare the knowledge-base variables~(namely, the interfaces \RC{\_RecordedData}, \RC{\_AnalysisResults}, \RC{\_PlanData} and \RC{\_VerificationInfo}), with those related to the optional $\meta{analyse}$, $\meta{plan}$, and $\meta{legitimate}$ included depending on whether they are $\meta{null}$ or not. The $\meta{name}\RC{\_Knowledge}$ machine also uses the interfaces declaring the events to access these variables:~\RC{\_RecordedData\_events} and \RC{\_RecordedData\_set\_events}.
+The interfaces declaring events for communicating the values of the variables to  other specific state machines are also used, if those machines are present.
+For example, \RC{RecordedData\_Analyse\_events} is included when $\meta{analyse}$ is not $\meta{null}$.
+Due to the large number of interfaces used by $\meta{name}\RC{\_Knowledge}$, in \cref{rule:knowledge-machine}, we elide most of them as indicated by ``\RC{...}''.
+
+The $\meta{name}\RC{\_Knowledge}$ machine has a single state, \RC{Knowledge}, with self-transitions for getting and setting each variable.
+The transitions for getting the value of a variable $\meta{v}$ are triggered by the event named \RC{get\_}$\meta{v}$, after which $\meta{name}\RC{\_Knowledge}$ outputs the value of $\meta{v}$ via the event named $\meta{v}$ itself. The transitions for setting the value of a variable $\meta{v}$ are triggered by an event named \RC{set\_}$\meta{v}$, with the input stored into $\meta{v}$. This asymmetry is because RoboChart does not allow a transition to be triggered by an output. Separate transitions are provided for other components getting the value of a variable, where those components are present, but we omit those in  \cref{rule:knowledge-machine} as they are similar to the other getter transitions.
+% but note that those for optional components are included by iteration over a flattened set comprehension, so they are not included when the corresponding component is not present.
+%In \cref{rule:knowledge-machine}, we  include the transitions for the \RC{recordedData} variables, and the transitions for other variables are included via functions defined in other rules, which receive the same parameters as for this rule.
+%We omit these other rules as the transitions defined are similar to those for \RC{recordedData}.
+
+Next, we discuss how MAPLE-K is represented in AADL and how the RoboChart models presented here are mapped onto AADL.
+

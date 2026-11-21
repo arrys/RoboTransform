@@ -1,0 +1,4 @@
+include "expression_audit_postfix_parenthesized.csp"
+expected = expression_audit_postfix_parenthesized::mod0::output.out!1 -> (SKIP |~| STOP)
+model = expression_audit_postfix_parenthesized::mod0::D__(0)
+assert expected [FD= model

@@ -1,0 +1,12 @@
+def execute(state, operations=None):
+    variables = state["variables"]
+    ports = state["ports"]
+    operations = {} if operations is None else operations
+    _v1 = variables['x']
+    _v2 = 1
+    _v3 = _v1 + _v2
+    variables['x'] = _v3
+    _v4 = variables['x']
+    _v5 = 1
+    _v6 = _v4 + _v5
+    variables['y'] = _v6

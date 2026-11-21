@@ -1,0 +1,7 @@
+include "expression_audit_since_entry_renamed.csp"
+ready_event = expression_audit_since_entry_renamed::mod0::ready.out
+sample_event = expression_audit_since_entry_renamed::mod0::sample.in
+driver = ready_event -> tock -> tock -> tock -> sample_event -> expression_audit_since_entry_renamed::mod0::output.out?value -> STOP
+model = (expression_audit_since_entry_renamed::mod0::D__(0) [|{|expression_audit_since_entry_renamed::mod0::ready, expression_audit_since_entry_renamed::mod0::sample, expression_audit_since_entry_renamed::mod0::output, tock|}|] driver) \ {|expression_audit_since_entry_renamed::mod0::ready, expression_audit_since_entry_renamed::mod0::sample, tock|}
+expected = expression_audit_since_entry_renamed::mod0::output.out!3 -> STOP
+assert expected [FD= model

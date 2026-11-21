@@ -1,0 +1,44 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:27
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "Adaptation_Monitor_defs.csp"
+include "function_toolkit_defs.csp"
+include "relation_toolkit_defs.csp"
+include "core_defs.csp"
+include "state_timed_defs.csp"
+include "Types_defs.csp"
+include "Adaptation_Monitor_Adaptation_Monitor.csp"
+include "../instantiations.csp"
+include "set_toolkit_defs.csp"
+include "core_timed_defs.csp"
+include "sequence_toolkit_defs.csp"
+include "sequence_functions_defs.csp"
+include "robochart_defs.csp"
+
+transparent wbisim
+channel r__
+-- generate Adaptation_Monitor_Adaptation_Monitor
+P_Adaptation_Monitor_Adaptation_Monitor = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Monitor_Adaptation_Monitor::O__(
+		id__
+	)
+assert P_Adaptation_Monitor_Adaptation_Monitor :[deadlock-free]	
+assert P_Adaptation_Monitor_Adaptation_Monitor;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Monitor_Adaptation_Monitor :[deterministic]
+assert P_Adaptation_Monitor_Adaptation_Monitor :[divergence-free]
+-- timed deadlock free
+assert prioritise(P_Adaptation_Monitor_Adaptation_Monitor[[tock<-tock,tock<-tock']],<diff(Events,{tock',tock}),{tock}>)\{tock} :[divergence free [FD]]
+
+-- timelock free
+assert RUN({tock}) ||| CHAOS(diff(Events,{|tock|})) [F= P_Adaptation_Monitor_Adaptation_Monitor

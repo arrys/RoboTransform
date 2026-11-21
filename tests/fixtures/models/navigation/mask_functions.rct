@@ -1,0 +1,52 @@
+package mask_functions
+
+import Types::*
+import sequence_functions::*
+import sequence_toolkit::*
+
+function laserScanToMask(scan : LaserScan) : ProbLidarMask {
+	postcondition result == ProbLidarMask (| values = mapSeq((lambda range : real @ if (range < 0 /\ range > 12) then 1 else 0 end), scan.ranges), baseAngle = scan.angleIncrement |)
+}
+
+function combineProbLidarMasks(f : (real*real -> real), mask1 : ProbLidarMask, mask2 : ProbLidarMask) : ProbLidarMask {
+	postcondition result ==	ProbLidarMask(| values = mapSeq(f, zipSeqs(mask1.values, mask2.values)), baseAngle = mask1.baseAngle |)
+}
+
+function addProbLidarMasks(mask1 : ProbLidarMask, mask2 : ProbLidarMask) : ProbLidarMask {
+	postcondition result == combineProbLidarMasks(lambda m : real, n : real @ m + n, mask1, mask2)
+}
+
+function subProbLidarMasks(mask1 : ProbLidarMask, mask2 : ProbLidarMask) : ProbLidarMask {
+	postcondition result == combineProbLidarMasks(lambda m : real, n : real @ m - n, mask1, mask2)
+}
+
+function combineBoolLidarMasks(f : boolean*boolean -> boolean, mask1 : BoolLidarMask, mask2 : BoolLidarMask) : BoolLidarMask {
+	postcondition result == BoolLidarMask(| values = mapSeq(f, zipSeqs(mask1.values, mask2.values)), baseAngle = mask1.baseAngle |)
+}
+
+function orBoolLidarMasks (mask1 : BoolLidarMask, mask2 : BoolLidarMask) : BoolLidarMask {
+	 postcondition result == combineBoolLidarMasks(lambda a : boolean, b : boolean @ a \/ b, mask1, mask2)
+}
+
+function andBoolLidarMasks (mask1 : BoolLidarMask, mask2 : BoolLidarMask) : BoolLidarMask {
+	 postcondition result == combineBoolLidarMasks(lambda a : boolean, b : boolean @ a /\ b, mask1, mask2)
+}
+
+function maskRotations(n : int, mask : BoolLidarMask) : Seq(BoolLidarMask) {
+	postcondition result ==
+		mapSeq(lambda m : int @ BoolLidarMask(| values = rotateSeq(mask.values, m), baseAngle = mask.baseAngle |),
+			if n >= 0 then range(1, n) else range(-1, -n) end)
+}
+
+function mapMask(f : real -> boolean, mask : ProbLidarMask) : BoolLidarMask {
+	postcondition result == BoolLidarMask (| values = mapSeq(f, mask.values), baseAngle = mask.baseAngle |)
+}
+
+function divProbLidarMask(x : real, mask : ProbLidarMask) : ProbLidarMask {
+	postcondition result == ProbLidarMask (| values = mapSeq(lambda y : real @ y/x, mask.values), baseAngle = mask.baseAngle |)
+}
+
+function maskDist(mask1 : BoolLidarMask, mask2 : BoolLidarMask) : real {
+	postcondition result == foldSeq(lambda x : real, y : real @ x + y,
+		mapSeq(lambda a : boolean, b : boolean @ if a != b then 1 else 0 end, zipSeqs(mask1.values, mask2.values)), 0)
+}

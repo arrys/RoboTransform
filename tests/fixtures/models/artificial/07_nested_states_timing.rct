@@ -1,0 +1,51 @@
+package ArtificialNestedTiming
+
+stm RecoveryLoop {
+  event fault
+  event recovered
+  clock retryClock
+  var retries : nat
+  initial i0
+  state Nominal {}
+  state Recovering {
+    entry retries = 0
+    exit recovered
+    initial inner0
+    state Attempt {
+      entry retries = retries + 1
+    }
+    state Backoff {
+      entry wait(5)
+    }
+    transition enterAttempt {
+      from inner0
+      to Attempt
+    }
+    transition needBackoff {
+      from Attempt
+      to Backoff
+      #retryClock
+      <{ 10 }
+      condition retries < 3
+    }
+    transition retry {
+      from Backoff
+      to Attempt
+      condition since(retryClock) >= 5
+    }
+  }
+  transition initialize {
+    from i0
+    to Nominal
+  }
+  transition faultDetected {
+    from Nominal
+    to Recovering
+    trigger fault
+  }
+  transition recoveryComplete {
+    from Recovering
+    to Nominal
+    trigger recovered
+  }
+}

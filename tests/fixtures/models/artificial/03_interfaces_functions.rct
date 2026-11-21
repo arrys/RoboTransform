@@ -1,0 +1,22 @@
+package ArtificialInterfaces
+
+record Goal {
+  x : real
+  y : real
+}
+
+interface Sensors {
+  event scan : Seq(real)
+  event ready
+}
+
+interface Motion {
+  event goal : Goal
+  moveTo(target : Goal) [terminates]
+}
+
+function clamp(value : real, lower : real, upper : real) : real {
+  precondition lower <= upper
+  postcondition result >= lower
+  postcondition result <= upper
+}

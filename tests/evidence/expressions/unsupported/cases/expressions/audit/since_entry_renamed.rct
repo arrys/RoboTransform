@@ -1,0 +1,74 @@
+// Timed clock observation; setup is independent of expected output.
+package expression_audit_since_entry_renamed
+module mod0 {
+  connection ctrl0 on ready to rp0 on ready
+  connection rp0 on sample to ctrl0 on sample
+  connection ctrl0 on output to rp0 on output
+  robotic platform rp0 {
+    event ready
+    event sample
+    event output : int
+  }
+  controller ctrl0 {
+    event ready
+    event sample
+    event output : int
+    stm stm0 {
+      event ready
+      event sample
+      event output : int
+      initial i0
+      final f0
+      state Ready { entry ready }
+      transition enter {
+        from i0
+        to Ready
+      }
+      transition observe0 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 0
+        action output ! 0
+      }
+      transition observe1 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 1
+        action output ! 1
+      }
+      transition observe2 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 2
+        action output ! 2
+      }
+      transition observe3 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 3
+        action output ! 3
+      }
+      transition observe4 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 4
+        action output ! 4
+      }
+      transition observe5 {
+        from Ready
+        to f0
+        trigger sample
+        condition sinceEntry(Ready) == 5
+        action output ! 5
+      }
+    }
+    connection stm0 on ready to ctrl0 on ready
+    connection ctrl0 on sample to stm0 on sample
+    connection stm0 on output to ctrl0 on output
+  }
+}

@@ -1,0 +1,195 @@
+-- generate Types_ProbLidarMask_init
+Types_ProbLidarMask_init() = (<>,0)
+
+-- generate Types_LaserScan_init
+Types_LaserScan_init() = (0,<>)
+
+-- generate sequence_functions_length
+sequence_functions_length(seq) = 0
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity
+const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity = 0
+
+-- generate sequence_functions_rotateSeq
+sequence_functions_rotateSeq(s,n) = <>
+
+-- generate const_Adaptation_Adaptation_stm_ref1_slidingWindowSize
+const_Adaptation_Adaptation_stm_ref1_slidingWindowSize = 0
+
+-- generate sequence_functions_foldSeq
+sequence_functions_foldSeq(f,seq,init) = 0
+
+-- generate sequence_functions_rangeStep
+sequence_functions_rangeStep(x,y,step) = <>
+
+-- generate Plus
+Plus(e1,e2,T) = if member(e1+e2,T) then e1+e2 else e1
+
+-- generate sequence_functions_hasMinReal
+sequence_functions_hasMinReal(a) = true
+
+-- generate --
+
+-- MODULE CONSTANTS
+
+-- CONTROLLER CONSTANTS
+
+-- STATEMACHINE CONSTANTS
+
+-- generate nat
+nametype core_nat = union({0..2},{calc_type_min(Union(
+			{{1},{Plus(i, 1, {0..2})|i <- {0..2}},{Plus(i, 1, {0..2})|i <- {0..2}},{Plus(i, 1, {0..2})|i <- {0..2}},{1},{Plus(i, 1, {0..2})|i <- {0..2}},{0..2},{0..2},{0..2},Object,{0..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{},{0},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{init|init <- Object},{1}}))..calc_type_max(Union({{1},{Plus(i, 1, {0..2})|i <- {0..2}},{Plus(i, 1, {0..2})|i <- {0..2}},{Plus(i, 1, {0..2})|i <- {0..2}},{1},{Plus(i, 1, {0..2})|i <- {0..2}},{0..2},{0..2},{0..2},Object,{0..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{},{0},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{init|init <- Object},{1}}))})
+
+-- generate core_clock_type
+nametype core_clock_type = {0..10}
+
+-- BASIC FUNCTIONS
+
+-- generate sequence_functions_round
+sequence_functions_round(x) = 0
+
+-- generate Types_SpinConfig_init
+Types_SpinConfig_init() = (<>,0)
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize
+const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize = 0
+
+-- generate const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity
+const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity = 0
+
+-- generate real
+nametype core_real = union({ -2..2},{calc_type_min(Union(
+			{{currentAngle|currentAngle <- { -2..2}},{currentAngle|currentAngle <- { -2..2}},{0},{1},{0},{Plus(currentAngle, Types_BoolLidarMask_baseAngle(plannedLidarMask_var), { -2..2})|plannedLidarMask_var <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}},currentAngle <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{Neg(PI, { -2..2})|PI <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{0},{Plus(currentAngle, Types_BoolLidarMask_baseAngle(plannedLidarMask_var), { -2..2})|plannedLidarMask_var <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}},currentAngle <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{1},{Plus(i, 1, core_nat)|i <- {0..2}},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},Object,{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{sequence_functions_round(Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Plus(n, 1, core_int)|n <- { -2..2}},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Neg(1, core_int)},{1},{Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{n|n <- { -2..2}},{Div((Mult(omega, duration, { -2..2})), no_zero_div(baseAngle), { -2..2})},{sequence_functions_real(length(slidingProbLidarMasks))|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{sequence_functions_round(Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{0},{Minus(n, 1, core_int)|n <- { -2..2}},{},{Neg(n, core_int)|n <- { -2..2}},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{m|m <- { -2..2}},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{rotationAmount},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_functions_real(length(slidingProbLidarMasks))|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{init|init <- Object}}))..calc_type_max(Union({{currentAngle|currentAngle <- { -2..2}},{currentAngle|currentAngle <- { -2..2}},{0},{1},{0},{Plus(currentAngle, Types_BoolLidarMask_baseAngle(plannedLidarMask_var), { -2..2})|plannedLidarMask_var <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}},currentAngle <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{Neg(PI, { -2..2})|PI <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{0},{Plus(currentAngle, Types_BoolLidarMask_baseAngle(plannedLidarMask_var), { -2..2})|plannedLidarMask_var <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}},currentAngle <- { -2..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{1},{Plus(i, 1, core_nat)|i <- {0..2}},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},Object,{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{sequence_functions_round(Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Plus(n, 1, core_int)|n <- { -2..2}},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Neg(1, core_int)},{1},{Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{n|n <- { -2..2}},{Div((Mult(omega, duration, { -2..2})), no_zero_div(baseAngle), { -2..2})},{sequence_functions_real(length(slidingProbLidarMasks))|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{sequence_functions_round(Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{0},{Minus(n, 1, core_int)|n <- { -2..2}},{},{Neg(n, core_int)|n <- { -2..2}},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(Neg(occlusionSensitivity, { -2..2}), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{m|m <- { -2..2}},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2}))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{rotationAmount},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{sequence_functions_real(length(slidingProbLidarMasks))|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), { -2..2})|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{init|init <- Object}}))}) 
+
+-- VECTOR TYPES AND OPERATIONS
+
+
+-- CLOCKS
+
+-- generate mask_functions_combineProbLidarMasks
+mask_functions_combineProbLidarMasks(f,mask1,mask2) = (<>,0)
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_PI
+const_Adaptation_Analyse_Adaptation_Analyse_PI = 0
+
+-- generate sequence_functions_real
+sequence_functions_real(x) = 0
+
+-- generate mask_functions_orBoolLidarMasks
+mask_functions_orBoolLidarMasks(mask1,mask2) = (<>,0)
+
+-- generate Modulus
+Modulus(e1,e2,T) = if member(e1%e2,T) then e1%e2 else e1
+
+-- generate mask_functions_divProbLidarMask
+mask_functions_divProbLidarMask(x,mask) = (<>,0)
+
+-- generate Minus
+Minus(e1,e2,T) = if member(e1-e2,T) then e1-e2 else e1
+
+-- generate mask_functions_laserScanToMask
+mask_functions_laserScanToMask(scan) = (<>,0)
+
+-- generate mask_functions_maskRotations
+mask_functions_maskRotations(n,mask) = <>
+
+-- generate sequence_functions_hasMaxReal
+sequence_functions_hasMaxReal(a) = true
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity
+const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity = 0
+
+-- generate string
+nametype core_string = LSeq(Char,2)
+
+-- generate mask_functions_addProbLidarMasks
+mask_functions_addProbLidarMasks(mask1,mask2) = (<>,0)
+
+-- generate mask_functions_mapMask
+mask_functions_mapMask(f,mask) = (<>,0)
+
+-- generate const_Adaptation_Adaptation_stm_ref1_PI
+const_Adaptation_Adaptation_stm_ref1_PI = 0
+
+-- generate sequence_functions_zipSeqs
+sequence_functions_zipSeqs(seq1,seq2) = <>
+
+-- generate Types_BoolLidarMask_init
+Types_BoolLidarMask_init() = (<>,0)
+
+-- generate const_Adaptation_Adaptation_stm_ref1_behindRobotMask
+const_Adaptation_Adaptation_stm_ref1_behindRobotMask = (<>,0)
+
+-- OPERATION CONSTANTS
+
+-- BASIC TYPES
+
+-- generate -- OPERATION BOUNDS
+
+-- MODULE CONSTANTS
+
+-- CONTROLLER CONSTANTS
+
+-- STATEMACHINE CONSTANTS
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask
+const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask = (<>,0)
+
+-- generate sequence_functions_bconcat
+sequence_functions_bconcat(seq1,seq2) = <>
+
+-- generate const_Adaptation_Adaptation_stm_ref1_replanningSensitivity
+const_Adaptation_Adaptation_stm_ref1_replanningSensitivity = 0
+
+-- generate mask_functions_subProbLidarMasks
+mask_functions_subProbLidarMasks(mask1,mask2) = (<>,0)
+
+-- generate mask_functions_andBoolLidarMasks
+mask_functions_andBoolLidarMasks(mask1,mask2) = (<>,0)
+
+-- generate sequence_functions_zipWithSeqsReal
+sequence_functions_zipWithSeqsReal(f,seq1,seq2) = <>
+
+-- generate mask_functions_combineBoolLidarMasks
+mask_functions_combineBoolLidarMasks(f,mask1,mask2) = (<>,0)
+
+-- generate const_Adaptation_Plan_Adaptation_Plan_PI
+const_Adaptation_Plan_Adaptation_Plan_PI = 0
+
+-- generate const_Adaptation_Adaptation_stm_ref2_PI
+const_Adaptation_Adaptation_stm_ref2_PI = 0
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold
+const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold = 0
+
+-- generate sequence_functions_minReal
+sequence_functions_minReal(a) = 0
+
+-- generate sequence_functions_maxReal
+sequence_functions_maxReal(a) = 0
+
+-- generate int
+nametype core_int = union({ -2..2},{calc_type_min(Union(
+			{{1},{Plus(i, 1, core_nat)|i <- {0..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{1},{Plus(i, 1, core_nat)|i <- {0..2}},{0..2},{0..2},{ -2..2},{ -2..2},{0..2},Object,{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{},{Neg(n, { -2..2})|n <- { -2..2}},{sequence_functions_round(Div(Neg(occlusionSensitivity, core_real), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Plus(n, 1, { -2..2})|n <- { -2..2}},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{m|m <- { -2..2}},{Neg(1, { -2..2})},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{rotationAmount},{1},{n|n <- { -2..2}},{sequence_functions_round(Div(Neg(occlusionSensitivity, core_real), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{0},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{init|init <- Object},{Minus(n, 1, { -2..2})|n <- { -2..2}}}))..calc_type_max(Union({{1},{Plus(i, 1, core_nat)|i <- {0..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{Plus(i, 1, core_nat)|i <- {0..2}},{1},{Plus(i, 1, core_nat)|i <- {0..2}},{0..2},{0..2},{ -2..2},{ -2..2},{0..2},Object,{ -2..2},{ -2..2},{ -2..2},{ -2..2},{0..2},{0..2},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{},{Neg(n, { -2..2})|n <- { -2..2}},{sequence_functions_round(Div(Neg(occlusionSensitivity, core_real), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{Plus(n, 1, { -2..2})|n <- { -2..2}},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{length(slidingProbLidarMasks)|slidingProbLidarMasks <- LSeq(Types_ProbLidarMask,2)},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{m|m <- { -2..2}},{Neg(1, { -2..2})},{sequence_functions_round(Div(occlusionSensitivity, no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{rotationAmount},{1},{n|n <- { -2..2}},{sequence_functions_round(Div(Neg(occlusionSensitivity, core_real), no_zero_div(Types_BoolLidarMask_baseAngle(lidarMask)), core_real))|occlusionSensitivity <- { -2..2},lidarMask <- {(f_values,f_baseAngle)|f_values <- LSeq(core_boolean,2),f_baseAngle <- { -2..2}}},{0},{sequence_toolkit_head(seq)|seq <- LSeq(Object,2)},{init|init <- Object},{Minus(n, 1, { -2..2})|n <- { -2..2}}}))})
+
+-- generate const_Adaptation_Adaptation_stm_ref1_occlusionThreshold
+const_Adaptation_Adaptation_stm_ref1_occlusionThreshold = 0
+
+-- generate Div
+Div(e1,e2,T) = if member(e1/e2,T) then e1/e2 else e1
+
+-- generate Neg
+Neg(e1,T) = if member(-e1,T) then -e1 else e1
+
+-- generate boolean
+nametype core_boolean = Bool
+
+-- generate Mult
+Mult(e1,e2,T) = if member(e1*e2,T) then e1*e2 else e1
+
+-- generate sequence_functions_mapSeq
+sequence_functions_mapSeq(f,seq) = <>
+
+-- generate mask_functions_maskDist
+mask_functions_maskDist(mask1,mask2) = 0
+

@@ -1,0 +1,8891 @@
+[
+  {
+    "feature": "integer",
+    "id": "integer/000",
+    "inputs": {},
+    "python": "lambda _env: 42",
+    "python_output": {
+      "value": 42
+    },
+    "robochart": "42"
+  },
+  {
+    "feature": "decimal",
+    "id": "decimal/000",
+    "inputs": {},
+    "python": "lambda _env: 2.5",
+    "python_output": {
+      "value": 2.5
+    },
+    "robochart": "2.5"
+  },
+  {
+    "feature": "string",
+    "id": "string/000",
+    "inputs": {},
+    "python": "lambda _env: 'hello\\nworld'",
+    "python_output": {
+      "value": "hello\nworld"
+    },
+    "robochart": "\"hello\\nworld\""
+  },
+  {
+    "feature": "true",
+    "id": "true/000",
+    "inputs": {},
+    "python": "lambda _env: True",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "true"
+  },
+  {
+    "feature": "false",
+    "id": "false/000",
+    "inputs": {},
+    "python": "lambda _env: False",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "false"
+  },
+  {
+    "feature": "boolean_case",
+    "id": "boolean_case/000",
+    "inputs": {},
+    "python": "lambda _env: True",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "TRUE"
+  },
+  {
+    "feature": "whitespace",
+    "id": "whitespace/000",
+    "inputs": {},
+    "python": "lambda _env: 1 + 2",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "  1 \n + 2 "
+  },
+  {
+    "feature": "empty_sequence",
+    "id": "empty_sequence/000",
+    "inputs": {},
+    "python": "lambda _env: []",
+    "python_output": {
+      "value": []
+    },
+    "robochart": "<>"
+  },
+  {
+    "feature": "spaced_empty_sequence",
+    "id": "spaced_empty_sequence/000",
+    "inputs": {},
+    "python": "lambda _env: []",
+    "python_output": {
+      "value": []
+    },
+    "robochart": "< >"
+  },
+  {
+    "feature": "sequence",
+    "id": "sequence/000",
+    "inputs": {},
+    "python": "lambda _env: [1, 2, 3]",
+    "python_output": {
+      "value": [
+        1,
+        2,
+        3
+      ]
+    },
+    "robochart": "<1, 2, 3>"
+  },
+  {
+    "feature": "tuple_empty",
+    "id": "tuple_empty/000",
+    "inputs": {},
+    "python": "lambda _env: ()",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "tuple"
+      }
+    },
+    "robochart": "(| |)"
+  },
+  {
+    "feature": "tuple_single",
+    "id": "tuple_single/000",
+    "inputs": {},
+    "python": "lambda _env: (1,)",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "tuple"
+      }
+    },
+    "robochart": "(| 1 |)"
+  },
+  {
+    "feature": "tuple",
+    "id": "tuple/000",
+    "inputs": {},
+    "python": "lambda _env: (1, True)",
+    "python_output": {
+      "value": {
+        "items": [
+          1,
+          true
+        ],
+        "type": "tuple"
+      }
+    },
+    "robochart": "(| 1, true |)"
+  },
+  {
+    "feature": "set_empty",
+    "id": "set_empty/000",
+    "inputs": {},
+    "python": "lambda _env: {*()}",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{}"
+  },
+  {
+    "feature": "set_duplicates",
+    "id": "set_duplicates/000",
+    "inputs": {},
+    "python": "lambda _env: {1, 2, 1}",
+    "python_output": {
+      "value": {
+        "items": [
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{1, 2, 1}"
+  },
+  {
+    "feature": "vector",
+    "id": "vector/000",
+    "inputs": {},
+    "python": "lambda _env: [1, 2]",
+    "python_output": {
+      "value": [
+        1,
+        2
+      ]
+    },
+    "robochart": "[|1, 2|]"
+  },
+  {
+    "feature": "matrix",
+    "id": "matrix/000",
+    "inputs": {},
+    "python": "lambda _env: [[1, 2], [3, 4]]",
+    "python_output": {
+      "value": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "robochart": "[|1, 2; 3, 4|]"
+  },
+  {
+    "feature": "precedence",
+    "id": "precedence/000",
+    "inputs": {},
+    "python": "lambda _env: 1 + 2 * 3",
+    "python_output": {
+      "value": 7
+    },
+    "robochart": "1 + 2 * 3"
+  },
+  {
+    "feature": "parentheses",
+    "id": "parentheses/000",
+    "inputs": {},
+    "python": "lambda _env: (1 + 2) * 3",
+    "python_output": {
+      "value": 9
+    },
+    "robochart": "(1 + 2) * 3"
+  },
+  {
+    "feature": "associativity",
+    "id": "associativity/000",
+    "inputs": {},
+    "python": "lambda _env: 8 - 3 - 1",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "8 - 3 - 1"
+  },
+  {
+    "feature": "double_negative",
+    "id": "double_negative/000",
+    "inputs": {},
+    "python": "lambda _env: --2",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "--2"
+  },
+  {
+    "feature": "qualified",
+    "id": "qualified/000",
+    "inputs": {},
+    "python": "lambda _env: _env['pkg__value']",
+    "python_output": {
+      "value": 7
+    },
+    "robochart": "pkg::value"
+  },
+  {
+    "feature": "record_empty",
+    "id": "record_empty/000",
+    "inputs": {},
+    "python": "lambda _env: _env['R']()",
+    "python_output": {
+      "value": {
+        "fields": {},
+        "type": "record"
+      }
+    },
+    "robochart": "R(| |)"
+  },
+  {
+    "feature": "record",
+    "id": "record/000",
+    "inputs": {},
+    "python": "lambda _env: _env['R'](x=1, y=2)",
+    "python_output": {
+      "value": {
+        "fields": {
+          "x": 1,
+          "y": 2
+        },
+        "type": "record"
+      }
+    },
+    "robochart": "R(| x = 1, y = 2 |)"
+  },
+  {
+    "feature": "attribute",
+    "id": "attribute/000",
+    "inputs": {},
+    "python": "lambda _env: _env['obj'].value",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "obj.value"
+  },
+  {
+    "feature": "qualified_attribute",
+    "id": "qualified_attribute/000",
+    "inputs": {},
+    "python": "lambda _env: _env['obj'].child.value",
+    "python_output": {
+      "value": 5
+    },
+    "robochart": "obj.child::value"
+  },
+  {
+    "feature": "index",
+    "id": "index/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['items'], 0)",
+    "python_output": {
+      "error": "IndexError"
+    },
+    "robochart": "items[0]"
+  },
+  {
+    "feature": "multi_index",
+    "id": "multi_index/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['grid'], (0, 1))",
+    "python_output": {
+      "error": "KeyError"
+    },
+    "robochart": "grid[0, 1]"
+  },
+  {
+    "feature": "call_empty",
+    "id": "call_empty/000",
+    "inputs": {},
+    "python": "lambda _env: _env['answer']()",
+    "python_output": {
+      "value": 42
+    },
+    "robochart": "answer()"
+  },
+  {
+    "feature": "call_args",
+    "id": "call_args/000",
+    "inputs": {},
+    "python": "lambda _env: _env['add'](1, 2)",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "add(1, 2)"
+  },
+  {
+    "feature": "postfix_chain",
+    "id": "postfix_chain/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['R'](x=[1, 2]).x, 1)",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "R(| x = <1, 2> |).x[1]"
+  },
+  {
+    "feature": "since",
+    "id": "since/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_since']('timer')",
+    "python_output": {
+      "value": 7.5
+    },
+    "robochart": "since(timer)"
+  },
+  {
+    "feature": "since_entry",
+    "id": "since_entry/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_since_entry']('pkg::state')",
+    "python_output": {
+      "value": 3.0
+    },
+    "robochart": "sinceEntry(pkg::state)"
+  },
+  {
+    "feature": "transpose",
+    "id": "transpose/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_transpose'](_env['matrix'])",
+    "python_output": {
+      "value": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    "robochart": "transpose(matrix)"
+  },
+  {
+    "feature": "inverse",
+    "id": "inverse/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_inverse'](_env['matrix'])",
+    "python_output": {
+      "value": [
+        [
+          -1.9999999999999996,
+          0.9999999999999998
+        ],
+        [
+          1.4999999999999998,
+          -0.49999999999999994
+        ]
+      ]
+    },
+    "robochart": "inverse(matrix)"
+  },
+  {
+    "feature": "special_result",
+    "id": "special_result/000",
+    "inputs": {},
+    "python": "lambda _env: _env['result']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "result"
+  },
+  {
+    "feature": "special_to",
+    "id": "special_to/000",
+    "inputs": {},
+    "python": "lambda _env: _env['to']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "to"
+  },
+  {
+    "feature": "special_from",
+    "id": "special_from/000",
+    "inputs": {},
+    "python": "lambda _env: _env['from']",
+    "python_output": {
+      "value": 5
+    },
+    "robochart": "from"
+  },
+  {
+    "feature": "special_real",
+    "id": "special_real/000",
+    "inputs": {},
+    "python": "lambda _env: _env['real']",
+    "python_output": {
+      "value": {
+        "name": "float",
+        "type": "type"
+      }
+    },
+    "robochart": "real"
+  },
+  {
+    "feature": "add",
+    "id": "add/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": -6
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": -3
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": -1
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": -3
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 7
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": -1
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 9
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 7
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 9
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "add",
+    "id": "add/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": 14
+    },
+    "robochart": "a + b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -3
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -5
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -10
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -7
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 5
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": -5
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 10
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 7
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 5
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "subtract",
+    "id": "subtract/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] - _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a - b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 9
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": -6
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": -21
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": -6
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 14
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": -21
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 14
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "multiply",
+    "id": "multiply/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] * _env['b']",
+    "python_output": {
+      "value": 49
+    },
+    "robochart": "a * b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 1.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": -1.5
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": -0.42857142857142855
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": -0.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 0.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 0.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": -0.6666666666666666
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 1.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 0.2857142857142857
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": -2.3333333333333335
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 3.5
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "divide",
+    "id": "divide/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] / _env['b']",
+    "python_output": {
+      "value": 1.0
+    },
+    "robochart": "a / b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 4
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": -1
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "error": "ZeroDivisionError"
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "modulo",
+    "id": "modulo/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] % _env['b']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "a % b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "equal",
+    "id": "equal/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a == b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "unequal",
+    "id": "unequal/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] != _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a != b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater",
+    "id": "greater/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] > _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a > b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "greater_equal",
+    "id": "greater_equal/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] >= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a >= b"
+  },
+  {
+    "feature": "less",
+    "id": "less/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less",
+    "id": "less/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] < _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a < b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "less_equal",
+    "id": "less_equal/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['a'] <= _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a <= b"
+  },
+  {
+    "feature": "and",
+    "id": "and/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] and _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a /\\ b"
+  },
+  {
+    "feature": "and",
+    "id": "and/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] and _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a /\\ b"
+  },
+  {
+    "feature": "and",
+    "id": "and/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] and _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a /\\ b"
+  },
+  {
+    "feature": "and",
+    "id": "and/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] and _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a /\\ b"
+  },
+  {
+    "feature": "or",
+    "id": "or/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] or _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a \\/ b"
+  },
+  {
+    "feature": "or",
+    "id": "or/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a \\/ b"
+  },
+  {
+    "feature": "or",
+    "id": "or/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a \\/ b"
+  },
+  {
+    "feature": "or",
+    "id": "or/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a \\/ b"
+  },
+  {
+    "feature": "implies",
+    "id": "implies/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: not _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a => b"
+  },
+  {
+    "feature": "implies",
+    "id": "implies/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: not _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a => b"
+  },
+  {
+    "feature": "implies",
+    "id": "implies/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: not _env['a'] or _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a => b"
+  },
+  {
+    "feature": "implies",
+    "id": "implies/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: not _env['a'] or _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a => b"
+  },
+  {
+    "feature": "iff",
+    "id": "iff/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a iff b"
+  },
+  {
+    "feature": "iff",
+    "id": "iff/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a iff b"
+  },
+  {
+    "feature": "iff",
+    "id": "iff/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a iff b"
+  },
+  {
+    "feature": "iff",
+    "id": "iff/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: _env['a'] == _env['b']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a iff b"
+  },
+  {
+    "feature": "not",
+    "id": "not/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: not _env['a']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "not a"
+  },
+  {
+    "feature": "not",
+    "id": "not/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: not _env['a']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "not a"
+  },
+  {
+    "feature": "not",
+    "id": "not/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: not _env['a']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "not a"
+  },
+  {
+    "feature": "not",
+    "id": "not/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: not _env['a']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "not a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -2
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -7
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -7
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -7
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "negate",
+    "id": "negate/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: -_env['a']",
+    "python_output": {
+      "value": -7
+    },
+    "robochart": "-a"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/000",
+    "inputs": {
+      "a": [],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": []
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/001",
+    "inputs": {
+      "a": [],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/002",
+    "inputs": {
+      "a": [],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/003",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/004",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1,
+        1
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/005",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1,
+        2,
+        3
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/006",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/007",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3,
+        1
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "concat",
+    "id": "concat/008",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    "robochart": "a cat b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/000",
+    "inputs": {
+      "a": [],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": []
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/001",
+    "inputs": {
+      "a": [],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/002",
+    "inputs": {
+      "a": [],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/003",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/004",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1,
+        1
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/005",
+    "inputs": {
+      "a": [
+        1
+      ],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        1,
+        2,
+        3
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/006",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": []
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/007",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3,
+        1
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "caret_concat",
+    "id": "caret_concat/008",
+    "inputs": {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "python": "lambda _env: _env['a'] + _env['b']",
+    "python_output": {
+      "value": [
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    "robochart": "a ^ b"
+  },
+  {
+    "feature": "membership",
+    "id": "membership/000",
+    "inputs": {
+      "a": -1
+    },
+    "python": "lambda _env: _env['a'] in _env['items']",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a in items"
+  },
+  {
+    "feature": "membership",
+    "id": "membership/001",
+    "inputs": {
+      "a": 0
+    },
+    "python": "lambda _env: _env['a'] in _env['items']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a in items"
+  },
+  {
+    "feature": "membership",
+    "id": "membership/002",
+    "inputs": {
+      "a": 1
+    },
+    "python": "lambda _env: _env['a'] in _env['items']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a in items"
+  },
+  {
+    "feature": "membership",
+    "id": "membership/003",
+    "inputs": {
+      "a": 2
+    },
+    "python": "lambda _env: _env['a'] in _env['items']",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a in items"
+  },
+  {
+    "feature": "conditional",
+    "id": "conditional/000",
+    "inputs": {
+      "a": false,
+      "b": false
+    },
+    "python": "lambda _env: 1 if _env['a'] else 2",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "if a then 1 else 2 end"
+  },
+  {
+    "feature": "conditional",
+    "id": "conditional/001",
+    "inputs": {
+      "a": false,
+      "b": true
+    },
+    "python": "lambda _env: 1 if _env['a'] else 2",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "if a then 1 else 2 end"
+  },
+  {
+    "feature": "conditional",
+    "id": "conditional/002",
+    "inputs": {
+      "a": true,
+      "b": false
+    },
+    "python": "lambda _env: 1 if _env['a'] else 2",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "if a then 1 else 2 end"
+  },
+  {
+    "feature": "conditional",
+    "id": "conditional/003",
+    "inputs": {
+      "a": true,
+      "b": true
+    },
+    "python": "lambda _env: 1 if _env['a'] else 2",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "if a then 1 else 2 end"
+  },
+  {
+    "feature": "short_circuit_and",
+    "id": "short_circuit_and/000",
+    "inputs": {},
+    "python": "lambda _env: False and 1 / 0 > 0",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "false /\\ (1 / 0 > 0)"
+  },
+  {
+    "feature": "short_circuit_or",
+    "id": "short_circuit_or/000",
+    "inputs": {},
+    "python": "lambda _env: True or 1 / 0 > 0",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "true \\/ (1 / 0 > 0)"
+  },
+  {
+    "feature": "conditional_lazy",
+    "id": "conditional_lazy/000",
+    "inputs": {},
+    "python": "lambda _env: 1 if True else 1 / 0",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "if true then 1 else 1 / 0 end"
+  },
+  {
+    "feature": "let",
+    "id": "let/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_let']({'x': 1, 'y': 2}, lambda x, y: x + y)",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "let x == 1, y == 2 @ x + y"
+  },
+  {
+    "feature": "cast",
+    "id": "cast/000",
+    "inputs": {
+      "a": 2.5
+    },
+    "python": "lambda _env: _env['robo_as'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "a as int"
+  },
+  {
+    "feature": "cast",
+    "id": "cast/001",
+    "inputs": {
+      "a": "3"
+    },
+    "python": "lambda _env: _env['robo_as'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "a as int"
+  },
+  {
+    "feature": "cast",
+    "id": "cast/002",
+    "inputs": {
+      "a": "bad"
+    },
+    "python": "lambda _env: _env['robo_as'](_env['a'], _env['int'])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "a as int"
+  },
+  {
+    "feature": "type_check",
+    "id": "type_check/000",
+    "inputs": {
+      "a": 1
+    },
+    "python": "lambda _env: _env['isinstance'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a is int"
+  },
+  {
+    "feature": "type_check",
+    "id": "type_check/001",
+    "inputs": {
+      "a": 1.5
+    },
+    "python": "lambda _env: _env['isinstance'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a is int"
+  },
+  {
+    "feature": "type_check",
+    "id": "type_check/002",
+    "inputs": {
+      "a": "a"
+    },
+    "python": "lambda _env: _env['isinstance'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "a is int"
+  },
+  {
+    "feature": "qualified_type",
+    "id": "qualified_type/000",
+    "inputs": {
+      "a": 1
+    },
+    "python": "lambda _env: _env['isinstance'](_env['a'], _env['pkg__Type'])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "a is pkg::Type"
+  },
+  {
+    "feature": "parenthesized_type",
+    "id": "parenthesized_type/000",
+    "inputs": {
+      "a": 1
+    },
+    "python": "lambda _env: _env['isinstance'](_env['a'], _env['int'])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "(a is int)"
+  },
+  {
+    "feature": "enum_literal_resolution",
+    "id": "enum_literal_resolution/000",
+    "inputs": {},
+    "python": "lambda _env: _env['Color__red']",
+    "python_output": {
+      "value": "red"
+    },
+    "robochart": "Color::red"
+  },
+  {
+    "feature": "forall_False",
+    "id": "forall_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int @ x == 1"
+  },
+  {
+    "feature": "forall_False",
+    "id": "forall_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int @ x == 1"
+  },
+  {
+    "feature": "forall_False",
+    "id": "forall_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int @ x == 1"
+  },
+  {
+    "feature": "forall_False",
+    "id": "forall_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int @ x == 1"
+  },
+  {
+    "feature": "forall_False",
+    "id": "forall_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int @ x == 1"
+  },
+  {
+    "feature": "forall_False_bounded",
+    "id": "forall_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "forall_False_bounded",
+    "id": "forall_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "forall_False_bounded",
+    "id": "forall_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "forall_False_bounded",
+    "id": "forall_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "forall_False_bounded",
+    "id": "forall_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "forall_True",
+    "id": "forall_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "forall_True",
+    "id": "forall_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "forall_True",
+    "id": "forall_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "forall_True",
+    "id": "forall_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "forall_True",
+    "id": "forall_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "forall_True_bounded",
+    "id": "forall_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "forall_True_bounded",
+    "id": "forall_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "forall_True_bounded",
+    "id": "forall_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "forall_True_bounded",
+    "id": "forall_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "forall_True_bounded",
+    "id": "forall_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists_False",
+    "id": "exists_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int @ x == 1"
+  },
+  {
+    "feature": "exists_False",
+    "id": "exists_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int @ x == 1"
+  },
+  {
+    "feature": "exists_False",
+    "id": "exists_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int @ x == 1"
+  },
+  {
+    "feature": "exists_False",
+    "id": "exists_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int @ x == 1"
+  },
+  {
+    "feature": "exists_False",
+    "id": "exists_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int @ x == 1"
+  },
+  {
+    "feature": "exists_False_bounded",
+    "id": "exists_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists_False_bounded",
+    "id": "exists_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists_False_bounded",
+    "id": "exists_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists_False_bounded",
+    "id": "exists_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists_False_bounded",
+    "id": "exists_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists_True",
+    "id": "exists_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists_True",
+    "id": "exists_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists_True",
+    "id": "exists_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists_True",
+    "id": "exists_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists_True",
+    "id": "exists_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists_True_bounded",
+    "id": "exists_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists_True_bounded",
+    "id": "exists_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists_True_bounded",
+    "id": "exists_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists_True_bounded",
+    "id": "exists_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists_True_bounded",
+    "id": "exists_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists1_False",
+    "id": "exists1_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int @ x == 1"
+  },
+  {
+    "feature": "exists1_False",
+    "id": "exists1_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int @ x == 1"
+  },
+  {
+    "feature": "exists1_False",
+    "id": "exists1_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int @ x == 1"
+  },
+  {
+    "feature": "exists1_False",
+    "id": "exists1_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int @ x == 1"
+  },
+  {
+    "feature": "exists1_False",
+    "id": "exists1_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], None, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int @ x == 1"
+  },
+  {
+    "feature": "exists1_False_bounded",
+    "id": "exists1_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists1_False_bounded",
+    "id": "exists1_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists1_False_bounded",
+    "id": "exists1_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists1_False_bounded",
+    "id": "exists1_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists1_False_bounded",
+    "id": "exists1_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x in domain @ x == 1"
+  },
+  {
+    "feature": "exists1_True",
+    "id": "exists1_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists1_True",
+    "id": "exists1_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists1_True",
+    "id": "exists1_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists1_True",
+    "id": "exists1_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists1_True",
+    "id": "exists1_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x > 0, lambda x: x == 1, [None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x > 0 @ x == 1"
+  },
+  {
+    "feature": "exists1_True_bounded",
+    "id": "exists1_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists1_True_bounded",
+    "id": "exists1_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists1_True_bounded",
+    "id": "exists1_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "exists1 x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists1_True_bounded",
+    "id": "exists1_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "exists1_True_bounded",
+    "id": "exists1_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('exists1', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x == 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "exists1 x: int | x in domain /\\ (x > 0) @ x == 1"
+  },
+  {
+    "feature": "multiple_variables",
+    "id": "multiple_variables/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], None, lambda x, y: x == y, [None, None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int @ x == y"
+  },
+  {
+    "feature": "multiple_variables",
+    "id": "multiple_variables/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], None, lambda x, y: x == y, [None, None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int, y: int @ x == y"
+  },
+  {
+    "feature": "multiple_variables",
+    "id": "multiple_variables/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], None, lambda x, y: x == y, [None, None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int @ x == y"
+  },
+  {
+    "feature": "multiple_variables",
+    "id": "multiple_variables/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], None, lambda x, y: x == y, [None, None])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int @ x == y"
+  },
+  {
+    "feature": "multiple_variables",
+    "id": "multiple_variables/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], None, lambda x, y: x == y, [None, None])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int, y: int @ x == y"
+  },
+  {
+    "feature": "multiple_variables_bounded",
+    "id": "multiple_variables_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], lambda x, y: x in _env['domain'] and y in _env['domain'], lambda x, y: x == y, [lambda: _env['domain'], lambda x: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int | x in domain /\\ y in domain @ x == y"
+  },
+  {
+    "feature": "multiple_variables_bounded",
+    "id": "multiple_variables_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], lambda x, y: x in _env['domain'] and y in _env['domain'], lambda x, y: x == y, [lambda: _env['domain'], lambda x: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int, y: int | x in domain /\\ y in domain @ x == y"
+  },
+  {
+    "feature": "multiple_variables_bounded",
+    "id": "multiple_variables_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], lambda x, y: x in _env['domain'] and y in _env['domain'], lambda x, y: x == y, [lambda: _env['domain'], lambda x: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int | x in domain /\\ y in domain @ x == y"
+  },
+  {
+    "feature": "multiple_variables_bounded",
+    "id": "multiple_variables_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], lambda x, y: x in _env['domain'] and y in _env['domain'], lambda x, y: x == y, [lambda: _env['domain'], lambda x: _env['domain']])",
+    "python_output": {
+      "value": true
+    },
+    "robochart": "forall x: int, y: int | x in domain /\\ y in domain @ x == y"
+  },
+  {
+    "feature": "multiple_variables_bounded",
+    "id": "multiple_variables_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('forall', [('x', 'int'), ('y', 'int')], lambda x, y: x in _env['domain'] and y in _env['domain'], lambda x, y: x == y, [lambda: _env['domain'], lambda x: _env['domain']])",
+    "python_output": {
+      "value": false
+    },
+    "robochart": "forall x: int, y: int | x in domain /\\ y in domain @ x == y"
+  },
+  {
+    "feature": "lambda_False",
+    "id": "lambda_False/000",
+    "inputs": {
+      "apply": [
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], None, lambda x: x + 1)",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "lambda x: int @ x + 1"
+  },
+  {
+    "feature": "lambda_False",
+    "id": "lambda_False/001",
+    "inputs": {
+      "apply": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], None, lambda x: x + 1)",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "lambda x: int @ x + 1"
+  },
+  {
+    "feature": "lambda_False",
+    "id": "lambda_False/002",
+    "inputs": {
+      "apply": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], None, lambda x: x + 1)",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "lambda x: int @ x + 1"
+  },
+  {
+    "feature": "lambda_False",
+    "id": "lambda_False/003",
+    "inputs": {
+      "apply": [
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], None, lambda x: x + 1)",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "lambda x: int @ x + 1"
+  },
+  {
+    "feature": "the_False",
+    "id": "the_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int @ x"
+  },
+  {
+    "feature": "the_False",
+    "id": "the_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int @ x"
+  },
+  {
+    "feature": "the_False",
+    "id": "the_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "the x: int @ x"
+  },
+  {
+    "feature": "the_False",
+    "id": "the_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "the x: int @ x"
+  },
+  {
+    "feature": "the_False",
+    "id": "the_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int @ x"
+  },
+  {
+    "feature": "the_False_bounded",
+    "id": "the_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain @ x"
+  },
+  {
+    "feature": "the_False_bounded",
+    "id": "the_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain @ x"
+  },
+  {
+    "feature": "the_False_bounded",
+    "id": "the_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "the x: int | x in domain @ x"
+  },
+  {
+    "feature": "the_False_bounded",
+    "id": "the_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "the x: int | x in domain @ x"
+  },
+  {
+    "feature": "the_False_bounded",
+    "id": "the_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain @ x"
+  },
+  {
+    "feature": "lambda_True",
+    "id": "lambda_True/000",
+    "inputs": {
+      "apply": [
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], lambda x: x > 0, lambda x: x + 1)",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "lambda x: int | x > 0 @ x + 1"
+  },
+  {
+    "feature": "lambda_True",
+    "id": "lambda_True/001",
+    "inputs": {
+      "apply": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], lambda x: x > 0, lambda x: x + 1)",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "lambda x: int | x > 0 @ x + 1"
+  },
+  {
+    "feature": "lambda_True",
+    "id": "lambda_True/002",
+    "inputs": {
+      "apply": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], lambda x: x > 0, lambda x: x + 1)",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "lambda x: int | x > 0 @ x + 1"
+  },
+  {
+    "feature": "lambda_True",
+    "id": "lambda_True/003",
+    "inputs": {
+      "apply": [
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_lambda']([('x', 'int')], lambda x: x > 0, lambda x: x + 1)",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "lambda x: int | x > 0 @ x + 1"
+  },
+  {
+    "feature": "the_True",
+    "id": "the_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x > 0 @ x"
+  },
+  {
+    "feature": "the_True",
+    "id": "the_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x > 0 @ x"
+  },
+  {
+    "feature": "the_True",
+    "id": "the_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x > 0 @ x"
+  },
+  {
+    "feature": "the_True",
+    "id": "the_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "the x: int | x > 0 @ x"
+  },
+  {
+    "feature": "the_True",
+    "id": "the_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x > 0 @ x"
+  },
+  {
+    "feature": "the_True_bounded",
+    "id": "the_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain /\\ (x > 0) @ x"
+  },
+  {
+    "feature": "the_True_bounded",
+    "id": "the_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain /\\ (x > 0) @ x"
+  },
+  {
+    "feature": "the_True_bounded",
+    "id": "the_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain /\\ (x > 0) @ x"
+  },
+  {
+    "feature": "the_True_bounded",
+    "id": "the_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": 1
+    },
+    "robochart": "the x: int | x in domain /\\ (x > 0) @ x"
+  },
+  {
+    "feature": "the_True_bounded",
+    "id": "the_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('the', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "error": "ValueError"
+    },
+    "robochart": "the x: int | x in domain /\\ (x > 0) @ x"
+  },
+  {
+    "feature": "comprehension_False_False",
+    "id": "comprehension_False_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int}"
+  },
+  {
+    "feature": "comprehension_False_False",
+    "id": "comprehension_False_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          -2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int}"
+  },
+  {
+    "feature": "comprehension_False_False",
+    "id": "comprehension_False_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int}"
+  },
+  {
+    "feature": "comprehension_False_False",
+    "id": "comprehension_False_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int}"
+  },
+  {
+    "feature": "comprehension_False_False",
+    "id": "comprehension_False_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int}"
+  },
+  {
+    "feature": "comprehension_False_False_bounded",
+    "id": "comprehension_False_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain}"
+  },
+  {
+    "feature": "comprehension_False_False_bounded",
+    "id": "comprehension_False_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          -2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain}"
+  },
+  {
+    "feature": "comprehension_False_False_bounded",
+    "id": "comprehension_False_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain}"
+  },
+  {
+    "feature": "comprehension_False_False_bounded",
+    "id": "comprehension_False_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain}"
+  },
+  {
+    "feature": "comprehension_False_False_bounded",
+    "id": "comprehension_False_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain}"
+  },
+  {
+    "feature": "comprehension_False_True",
+    "id": "comprehension_False_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True",
+    "id": "comprehension_False_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True",
+    "id": "comprehension_False_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True",
+    "id": "comprehension_False_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True",
+    "id": "comprehension_False_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], None, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True_bounded",
+    "id": "comprehension_False_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True_bounded",
+    "id": "comprehension_False_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True_bounded",
+    "id": "comprehension_False_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True_bounded",
+    "id": "comprehension_False_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain @ x + 1}"
+  },
+  {
+    "feature": "comprehension_False_True_bounded",
+    "id": "comprehension_False_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'], lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_False",
+    "id": "comprehension_True_False/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0}"
+  },
+  {
+    "feature": "comprehension_True_False",
+    "id": "comprehension_True_False/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0}"
+  },
+  {
+    "feature": "comprehension_True_False",
+    "id": "comprehension_True_False/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0}"
+  },
+  {
+    "feature": "comprehension_True_False",
+    "id": "comprehension_True_False/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0}"
+  },
+  {
+    "feature": "comprehension_True_False",
+    "id": "comprehension_True_False/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0}"
+  },
+  {
+    "feature": "comprehension_True_False_bounded",
+    "id": "comprehension_True_False_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0)}"
+  },
+  {
+    "feature": "comprehension_True_False_bounded",
+    "id": "comprehension_True_False_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0)}"
+  },
+  {
+    "feature": "comprehension_True_False_bounded",
+    "id": "comprehension_True_False_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0)}"
+  },
+  {
+    "feature": "comprehension_True_False_bounded",
+    "id": "comprehension_True_False_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          1
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0)}"
+  },
+  {
+    "feature": "comprehension_True_False_bounded",
+    "id": "comprehension_True_False_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0)}"
+  },
+  {
+    "feature": "comprehension_True_True",
+    "id": "comprehension_True_True/000",
+    "inputs": {
+      "domains": {
+        "int": []
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0 @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True",
+    "id": "comprehension_True_True/001",
+    "inputs": {
+      "domains": {
+        "int": [
+          -2,
+          -1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0 @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True",
+    "id": "comprehension_True_True/002",
+    "inputs": {
+      "domains": {
+        "int": [
+          0
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0 @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True",
+    "id": "comprehension_True_True/003",
+    "inputs": {
+      "domains": {
+        "int": [
+          1
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0 @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True",
+    "id": "comprehension_True_True/004",
+    "inputs": {
+      "domains": {
+        "int": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x > 0, lambda x: x + 1, [None])",
+    "python_output": {
+      "value": {
+        "items": [
+          2,
+          3
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x > 0 @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True_bounded",
+    "id": "comprehension_True_True_bounded/000",
+    "inputs": {
+      "domain": []
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0) @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True_bounded",
+    "id": "comprehension_True_True_bounded/001",
+    "inputs": {
+      "domain": [
+        -2,
+        -1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0) @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True_bounded",
+    "id": "comprehension_True_True_bounded/002",
+    "inputs": {
+      "domain": [
+        0
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0) @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True_bounded",
+    "id": "comprehension_True_True_bounded/003",
+    "inputs": {
+      "domain": [
+        1
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0) @ x + 1}"
+  },
+  {
+    "feature": "comprehension_True_True_bounded",
+    "id": "comprehension_True_True_bounded/004",
+    "inputs": {
+      "domain": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    "python": "lambda _env: _env['robo_quantified']('set_comprehension', [('x', 'int')], lambda x: x in _env['domain'] and x > 0, lambda x: x + 1, [lambda: _env['domain']])",
+    "python_output": {
+      "value": {
+        "items": [
+          2,
+          3
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{x: int | x in domain /\\ (x > 0) @ x + 1}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          -3
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          -2,
+          -3,
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          -2,
+          -3,
+          0,
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          -1,
+          -2,
+          -3,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          0
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          0,
+          1,
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          2
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "set_range",
+    "id": "set_range/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_set_range'](_env['a'], _env['b'])",
+    "python_output": {
+      "value": {
+        "items": [
+          7
+        ],
+        "type": "set"
+      }
+    },
+    "robochart": "{a to b}"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_False",
+    "id": "range_True_True_False/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_True_True",
+    "id": "range_True_True_True/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, ]"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_False",
+    "id": "range_True_False_False/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], True, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, b)"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_True_False_True",
+    "id": "range_True_False_True/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, True, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": true,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "[a, )"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_False",
+    "id": "range_False_True_False/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, True)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_True_True",
+    "id": "range_False_True_True/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, True)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": true,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, ]"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": -3,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 0,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 2,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_False",
+    "id": "range_False_False_False/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], _env['b'], False, False)",
+    "python_output": {
+      "value": {
+        "end": 7,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, b)"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/000",
+    "inputs": {
+      "a": -3,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/001",
+    "inputs": {
+      "a": -3,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/002",
+    "inputs": {
+      "a": -3,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/003",
+    "inputs": {
+      "a": -3,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": -3,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/004",
+    "inputs": {
+      "a": 0,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/005",
+    "inputs": {
+      "a": 0,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/006",
+    "inputs": {
+      "a": 0,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/007",
+    "inputs": {
+      "a": 0,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 0,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/008",
+    "inputs": {
+      "a": 2,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/009",
+    "inputs": {
+      "a": 2,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/010",
+    "inputs": {
+      "a": 2,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/011",
+    "inputs": {
+      "a": 2,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 2,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/012",
+    "inputs": {
+      "a": 7,
+      "b": -3
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/013",
+    "inputs": {
+      "a": 7,
+      "b": 0
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/014",
+    "inputs": {
+      "a": 7,
+      "b": 2
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "range_False_False_True",
+    "id": "range_False_False_True/015",
+    "inputs": {
+      "a": 7,
+      "b": 7
+    },
+    "python": "lambda _env: _env['robo_range'](_env['a'], None, False, False)",
+    "python_output": {
+      "value": {
+        "end": null,
+        "left_closed": false,
+        "right_closed": false,
+        "start": 7,
+        "type": "interval"
+      }
+    },
+    "robochart": "(a, )"
+  },
+  {
+    "feature": "index_first",
+    "id": "index_first/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['items'], 1)",
+    "python_output": {
+      "value": 0
+    },
+    "robochart": "items[1]"
+  },
+  {
+    "feature": "index_last",
+    "id": "index_last/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['items'], _env['size'](_env['items']))",
+    "python_output": {
+      "value": 2
+    },
+    "robochart": "items[size(items)]"
+  },
+  {
+    "feature": "matrix_index",
+    "id": "matrix_index/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['matrix'], (2, 1))",
+    "python_output": {
+      "value": 3
+    },
+    "robochart": "matrix[2, 1]"
+  },
+  {
+    "feature": "index_out_of_range",
+    "id": "index_out_of_range/000",
+    "inputs": {},
+    "python": "lambda _env: _env['robo_get_item'](_env['items'], 4)",
+    "python_output": {
+      "error": "IndexError"
+    },
+    "robochart": "items[4]"
+  }
+]

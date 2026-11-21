@@ -5,10 +5,28 @@ __pycache__/
 .vscode
 
 output
-#ecore
 
 *.bkp
 
-tests/*logical.aadl
-tests/*messages.aadl
-tests/*aadl.aadl
+docs/ignore/
+
+tests/*.aadl
+
+docs/_build/
+
+# Track the Typst sources so the PDFs can be rebuilt.
+docs/archive/documents/*.pdf
+
+tests/fixtures/models/**/aadl-gen/
+/tests/data/**/aadl-gen/
+# Keep output from old checkouts out of commits.
+tests/fixtures/models/**/dot-gen/
+/tests/data/**/dot-gen/
+.coverage
+
+/.tools/
+
+/tmp/
+
+# GitLab builds this folder when it publishes the docs.
+/public/

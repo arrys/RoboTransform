@@ -1,0 +1,27 @@
+package ArtificialStateMachine
+
+stm DriveLoop {
+  event start
+  event stop
+  var speed : int
+  initial i0
+  state Idle {}
+  state Moving {}
+  transition initialize {
+    from i0
+    to Idle
+  }
+  transition startMoving {
+    from Idle
+    to Moving
+    trigger start
+    condition speed == 0
+    action speed = 10
+  }
+  transition stopMoving {
+    from Moving
+    to Idle
+    trigger stop
+    action speed = 0
+  }
+}

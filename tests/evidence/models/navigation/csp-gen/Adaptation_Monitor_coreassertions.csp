@@ -1,0 +1,28 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:27
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "Adaptation_Monitorcsp"
+
+-- generate Adaptation_Monitor_Adaptation_Monitor
+P_Adaptation_Monitor_Adaptation_Monitor = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Monitor::Adaptation_Monitor::O__(
+		id__
+	)
+assert P_Adaptation_Monitor_Adaptation_Monitor :[deadlock-free]	
+assert P_Adaptation_Monitor_Adaptation_Monitor;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Monitor_Adaptation_Monitor :[deterministic]
+assert P_Adaptation_Monitor_Adaptation_Monitor :[divergence-free]
+
+
+

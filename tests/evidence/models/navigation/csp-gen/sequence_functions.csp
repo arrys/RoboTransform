@@ -1,0 +1,22 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:25
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+
+include "defs/core_defs.csp"
+include "defs/function_toolkit_defs.csp"
+include "defs/relation_toolkit_defs.csp"
+include "defs/robochart_defs.csp"
+include "defs/sequence_functions.csp"
+include "defs/sequence_functions_defs.csp"
+include "defs/sequence_toolkit_defs.csp"
+include "defs/set_toolkit_defs.csp"
+include "defs/state_defs.csp"
+include "instantiations.csp"
+
+channel r__

@@ -1,0 +1,343 @@
+id,robochart,python,inputs,python_output,python_plain,python_plain_output
+skip,skip,"def execute(_ctx):
+    pass
+",{},"{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    pass
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+assignment,awaitingAdaptation = false,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('awaitingAdaptation', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))
+","{""variables"": {""awaitingAdaptation"": true}}","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""awaitingAdaptation"": false}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = False
+    variables['awaitingAdaptation'] = _v1
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""awaitingAdaptation"": false}}"
+sequence_order,x = x + 1; y = x + 1,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('y', _value))(_ctx, (lambda _env: _env['x'] + 1)(_ctx._expression_names()))
+","{""variables"": {""x"": 1, ""y"": 0}}","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""x"": 2, ""y"": 3}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['x']
+    _v2 = 1
+    _v3 = _v1 + _v2
+    variables['x'] = _v3
+    _v4 = variables['x']
+    _v5 = 1
+    _v6 = _v4 + _v5
+    variables['y'] = _v6
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""x"": 2, ""y"": 3}}"
+indexed_assignment,modelScore[model] = modelScore[model] + 1,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['modelScore'])(_ctx._expression_names()), (lambda _env: _env['model'])(_ctx._expression_names()), _value))(_ctx, (lambda _env: _env['robo_get_item'](_env['modelScore'], _env['model']) + 1)(_ctx._expression_names()))
+","{""variables"": {""model"": 2, ""modelScore"": [4, 8]}}","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""model"": 2, ""modelScore"": [4, 9]}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['modelScore']
+    _v2 = variables['model']
+    if isinstance(_v1, (list, tuple, str)):
+        if isinstance(_v2, int) and not isinstance(_v2, bool):
+            if _v2 < 1:
+                raise IndexError('The sequence index must be greater than zero.')
+            _v2 -= 1
+    _v3 = _v1[_v2]
+    _v4 = 1
+    _v5 = _v3 + _v4
+    _v6 = variables['modelScore']
+    _v7 = variables['model']
+    if isinstance(_v6, (list, tuple, str)):
+        if isinstance(_v7, int) and not isinstance(_v7, bool):
+            if _v7 < 1:
+                raise IndexError('The sequence index must be greater than zero.')
+            _v7 -= 1
+    _v6[_v7] = _v5
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""model"": 2, ""modelScore"": [4, 9]}}"
+invalid_index,items[0] = 9,"def execute(_ctx):
+    (lambda _ctx, _value: _ctx._set_item((lambda _env: _env['items'])(_ctx._expression_names()), (lambda _env: 0)(_ctx._expression_names()), _value))(_ctx, (lambda _env: 9)(_ctx._expression_names()))
+","{""variables"": {""items"": [1]}}","{""calls"": [], ""error"": ""IndexError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""items"": [1]}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 9
+    _v2 = variables['items']
+    _v3 = 0
+    if isinstance(_v2, (list, tuple, str)):
+        if isinstance(_v3, int) and not isinstance(_v3, bool):
+            if _v3 < 1:
+                raise IndexError('The sequence index must be greater than zero.')
+            _v3 -= 1
+    _v2[_v3] = _v1
+","{""calls"": [], ""error"": ""IndexError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""items"": [1]}}"
+completion_event,adaptationCompleted,"def execute(_ctx):
+    _ctx._send('adaptationCompleted', None)
+","{""ports"": {""adaptationCompleted"": []}}","{""calls"": [], ""error"": null, ""ports"": {""adaptationCompleted"": [null]}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    if 'adaptationCompleted' not in ports:
+        raise ValueError(""The event port 'adaptationCompleted' does not exist."")
+    ports['adaptationCompleted'].append(None)
+","{""calls"": [], ""error"": null, ""ports"": {""adaptationCompleted"": [null]}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+send_keyword,send adaptationCompleted,"def execute(_ctx):
+    _ctx._send('adaptationCompleted', None)
+","{""ports"": {""adaptationCompleted"": []}}","{""calls"": [], ""error"": null, ""ports"": {""adaptationCompleted"": [null]}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    if 'adaptationCompleted' not in ports:
+        raise ValueError(""The event port 'adaptationCompleted' does not exist."")
+    ports['adaptationCompleted'].append(None)
+","{""calls"": [], ""error"": null, ""ports"": {""adaptationCompleted"": [null]}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+navigation_output,processedData ! outputData; dataToSend = false,"def execute(_ctx):
+    _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))
+    (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))
+","{""ports"": {""processedData"": []}, ""variables"": {""dataToSend"": true, ""outputData"": [1, 2]}}","{""calls"": [], ""error"": null, ""ports"": {""processedData"": [[1, 2]]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": [1, 2]}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['outputData']
+    if 'processedData' not in ports:
+        raise ValueError(""The event port 'processedData' does not exist."")
+    ports['processedData'].append(_v1)
+    _v2 = False
+    variables['dataToSend'] = _v2
+","{""calls"": [], ""error"": null, ""ports"": {""processedData"": [[1, 2]]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": [1, 2]}}"
+navigation_receive_send,get_directions; directions?directions_var; spinConfig!directions_var,"def execute(_ctx):
+    _ctx._send('get_directions', None)
+    _ctx._receive('directions', lambda _ctx, _value: _ctx._set_variable('directions_var', _value))
+    _ctx._send('spinConfig', (lambda _env: _env['directions_var'])(_ctx._expression_names()))
+","{""ports"": {""directions"": [[2, 8], [3, 9]], ""get_directions"": [], ""spinConfig"": []}, ""variables"": {""directions_var"": null}}","{""calls"": [], ""error"": null, ""ports"": {""directions"": [[3, 9]], ""get_directions"": [null], ""spinConfig"": [[2, 8]]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""directions_var"": [2, 8]}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    if 'get_directions' not in ports:
+        raise ValueError(""The event port 'get_directions' does not exist."")
+    ports['get_directions'].append(None)
+    if 'directions' not in ports:
+        raise ValueError(""The event port 'directions' does not exist."")
+    _v1 = ports['directions'].pop(0) if ports['directions'] else None
+    variables['directions_var'] = _v1
+    _v2 = variables['directions_var']
+    if 'spinConfig' not in ports:
+        raise ValueError(""The event port 'spinConfig' does not exist."")
+    ports['spinConfig'].append(_v2)
+","{""calls"": [], ""error"": null, ""ports"": {""directions"": [[3, 9]], ""get_directions"": [null], ""spinConfig"": [[2, 8]]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""directions_var"": [2, 8]}}"
+operation,switchModel(newModel_var),"def execute(_ctx):
+    _ctx._invoke('switchModel', [(lambda _env: _env['newModel_var'])(_ctx._expression_names())])
+","{""operations"": [""switchModel""], ""variables"": {""newModel_var"": 2}}","{""calls"": [[""switchModel"", [2]]], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""newModel_var"": 2}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['newModel_var']
+    _v2 = operations.get('switchModel')
+    if not callable(_v2):
+        raise ValueError('The operation is not bound.')
+    _v2(_v1)
+","{""calls"": [[""switchModel"", [2]]], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""newModel_var"": 2}}"
+unbound_operation,switchModel(2),"def execute(_ctx):
+    _ctx._invoke('switchModel', [(lambda _env: 2)(_ctx._expression_names())])
+",{},"{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 2
+    _v2 = operations.get('switchModel')
+    if not callable(_v2):
+        raise ValueError('The operation is not bound.')
+    _v2(_v1)
+","{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+missing_port,missing,"def execute(_ctx):
+    _ctx._send('missing', None)
+",{},"{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    if 'missing' not in ports:
+        raise ValueError(""The event port 'missing' does not exist."")
+    ports['missing'].append(None)
+","{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+wait,wait(2),"def execute(_ctx):
+    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))
+",{},"{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 2.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 2
+    _v2 = float(_v1)
+    if _v2 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v2
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 2.0, ""variables"": {}}"
+negative_wait,wait(-1),"def execute(_ctx):
+    _ctx.clock.sleep(float((lambda _env: -1)(_ctx._expression_names())))
+",{},"{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 1
+    _v2 = -_v1
+    _v3 = float(_v2)
+    if _v3 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v3
+","{""calls"": [], ""error"": ""ValueError"", ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+reset_clock,wait(2); #timer; wait(3),"def execute(_ctx):
+    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))
+    _ctx._reset_clock('timer')
+    _ctx.clock.sleep(float((lambda _env: 3)(_ctx._expression_names())))
+",{},"{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {""timer"": 2.0}, ""time"": 5.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 2
+    _v2 = float(_v1)
+    if _v2 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v2
+    state[""resets""]['timer'] = state[""time""]
+    _v3 = 3
+    _v4 = float(_v3)
+    if _v4 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v4
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {""timer"": 2.0}, ""time"": 5.0, ""variables"": {}}"
+deadline_boundary,(wait(1); wait(1)) <{2},"def execute(_ctx):
+    _deadline_0 = float((lambda _env: 2)(_ctx._expression_names()))
+    _started_0 = _ctx.clock.now()
+    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))
+    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))
+    if _ctx.clock.now() - _started_0 > _deadline_0:
+        raise TimeoutError('The action exceeded its deadline.')
+",{},"{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 2.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 2
+    _v2 = float(_v1)
+    _v3 = state[""time""]
+    _v4 = 1
+    _v5 = float(_v4)
+    if _v5 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v5
+    _v6 = 1
+    _v7 = float(_v6)
+    if _v7 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v7
+    if state[""time""] - _v3 > _v2:
+        raise TimeoutError('The action exceeded its deadline.')
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 2.0, ""variables"": {}}"
+deadline_exceeded,(wait(1); wait(2)) <{2},"def execute(_ctx):
+    _deadline_0 = float((lambda _env: 2)(_ctx._expression_names()))
+    _started_0 = _ctx.clock.now()
+    _ctx.clock.sleep(float((lambda _env: 1)(_ctx._expression_names())))
+    _ctx.clock.sleep(float((lambda _env: 2)(_ctx._expression_names())))
+    if _ctx.clock.now() - _started_0 > _deadline_0:
+        raise TimeoutError('The action exceeded its deadline.')
+",{},"{""calls"": [], ""error"": ""TimeoutError"", ""ports"": {}, ""resets"": {}, ""time"": 3.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = 2
+    _v2 = float(_v1)
+    _v3 = state[""time""]
+    _v4 = 1
+    _v5 = float(_v4)
+    if _v5 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v5
+    _v6 = 2
+    _v7 = float(_v6)
+    if _v7 < 0:
+        raise ValueError('The duration must not be negative.')
+    state[""time""] += _v7
+    if state[""time""] - _v3 > _v2:
+        raise TimeoutError('The action exceeded its deadline.')
+","{""calls"": [], ""error"": ""TimeoutError"", ""ports"": {}, ""resets"": {}, ""time"": 3.0, ""variables"": {}}"
+untaken_branch,if false then missingOperation() end,"def execute(_ctx):
+    if (lambda _env: False)(_ctx._expression_names()):
+        _ctx._invoke('missingOperation', [])
+",{},"{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = False
+    if _v1:
+        _v2 = operations.get('missingOperation')
+        if not callable(_v2):
+            raise ValueError('The operation is not bound.')
+        _v2()
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {}}"
+nested_branch,if true then if false then x = 1 else x = 2 end else x = 3 end,"def execute(_ctx):
+    if (lambda _env: True)(_ctx._expression_names()):
+        if (lambda _env: False)(_ctx._expression_names()):
+            (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 1)(_ctx._expression_names()))
+        else:
+            (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 2)(_ctx._expression_names()))
+    else:
+        (lambda _ctx, _value: _ctx._set_variable('x', _value))(_ctx, (lambda _env: 3)(_ctx._expression_names()))
+","{""variables"": {""x"": 0}}","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""x"": 2}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = True
+    if _v1:
+        _v2 = False
+        if _v2:
+            _v3 = 1
+            variables['x'] = _v3
+        else:
+            _v4 = 2
+            variables['x'] = _v4
+    else:
+        _v5 = 3
+        variables['x'] = _v5
+","{""calls"": [], ""error"": null, ""ports"": {}, ""resets"": {}, ""time"": 0.0, ""variables"": {""x"": 2}}"
+navigation_conditional_False,if dataToSend then processedData ! outputData; dataToSend = false else skip end,"def execute(_ctx):
+    if (lambda _env: _env['dataToSend'])(_ctx._expression_names()):
+        _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))
+        (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))
+    else:
+        pass
+","{""ports"": {""processedData"": []}, ""variables"": {""dataToSend"": false, ""outputData"": 7}}","{""calls"": [], ""error"": null, ""ports"": {""processedData"": []}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": 7}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['dataToSend']
+    if _v1:
+        _v2 = variables['outputData']
+        if 'processedData' not in ports:
+            raise ValueError(""The event port 'processedData' does not exist."")
+        ports['processedData'].append(_v2)
+        _v3 = False
+        variables['dataToSend'] = _v3
+    else:
+        pass
+","{""calls"": [], ""error"": null, ""ports"": {""processedData"": []}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": 7}}"
+navigation_conditional_True,if dataToSend then processedData ! outputData; dataToSend = false else skip end,"def execute(_ctx):
+    if (lambda _env: _env['dataToSend'])(_ctx._expression_names()):
+        _ctx._send('processedData', (lambda _env: _env['outputData'])(_ctx._expression_names()))
+        (lambda _ctx, _value: _ctx._set_variable('dataToSend', _value))(_ctx, (lambda _env: False)(_ctx._expression_names()))
+    else:
+        pass
+","{""ports"": {""processedData"": []}, ""variables"": {""dataToSend"": true, ""outputData"": 7}}","{""calls"": [], ""error"": null, ""ports"": {""processedData"": [7]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": 7}}","def execute(state, operations=None):
+    variables = state[""variables""]
+    ports = state[""ports""]
+    operations = {} if operations is None else operations
+    _v1 = variables['dataToSend']
+    if _v1:
+        _v2 = variables['outputData']
+        if 'processedData' not in ports:
+            raise ValueError(""The event port 'processedData' does not exist."")
+        ports['processedData'].append(_v2)
+        _v3 = False
+        variables['dataToSend'] = _v3
+    else:
+        pass
+","{""calls"": [], ""error"": null, ""ports"": {""processedData"": [7]}, ""resets"": {}, ""time"": 0.0, ""variables"": {""dataToSend"": false, ""outputData"": 7}}"

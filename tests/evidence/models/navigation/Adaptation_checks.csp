@@ -1,0 +1,677 @@
+-- checks with small instantiations
+
+include "csp-gen/defs/state_defs.csp"
+include "csp-gen/defs/core_defs.csp"
+include "csp-gen/defs/sequence_toolkit_defs.csp"
+-- include "csp-gen/defs/Types_defs.csp" -- replace the types defs to control type sizes
+include "csp-gen/defs/Control_defs.csp"
+include "csp-gen/defs/sequence_functions_defs.csp"
+include "csp-gen/defs/Adaptation.csp"
+include "csp-gen/defs/function_toolkit_defs.csp"
+include "csp-gen/defs/robochart_defs.csp"
+include "csp-gen/defs/Adaptation_defs.csp"
+include "csp-gen/defs/Adaptation_Knowledge_defs.csp"
+include "csp-gen/defs/Adaptation_Plan_defs.csp"
+include "csp-gen/defs/set_toolkit_defs.csp"
+include "csp-gen/defs/Adaptation_Analyse_defs.csp"
+include "csp-gen/defs/mask_functions_defs.csp"
+-- include "csp-gen/instantiations.csp" -- add custom instantiations
+include "csp-gen/defs/Adaptation_Monitor_defs.csp"
+include "csp-gen/defs/relation_toolkit_defs.csp"
+include "csp-gen/defs/Adaptation_Legitimate_defs.csp"
+-- include "csp-gen/defs/Turtlebot_defs.csp"
+include "csp-gen/defs/Adaptation_Execute_defs.csp"
+channel r__
+
+-- ASSERTIONS
+
+Monitor_spec =
+	Adaptation::Adaptation::stm_ref0::laserScan.in?l
+	 -> Adaptation::Adaptation::stm_ref0::get_laserScans.out
+	 -> Adaptation::Adaptation::stm_ref0::laserScans.in?ls
+	 -> Adaptation::Adaptation::stm_ref0::set_laserScans.out!(if #ls > 1 then tail(ls)^<l> else ls^<l>)
+	 -> Adaptation::Adaptation::stm_ref0::processedData.out!l
+	 -> Monitor_spec
+	 
+assert Adaptation::Adaptation::stm_ref0::O__(0)
+	[FD= Monitor_spec
+
+
+Analyse_spec(slidingWindow, awaitingAdaptation) =
+	Adaptation::Adaptation::stm_ref1::processedData.in?scan -> CalculateProbMask(slidingWindow ^ <mask_functions_laserScanToMask(scan)>, awaitingAdaptation)
+	 []
+	Adaptation::Adaptation::stm_ref1::adaptationCompleted.in -> Analyse_spec(slidingWindow, false)
+CalculateProbMask(slidingWindow, awaitingAdaptation) =
+	(#slidingWindow > const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize) & ComputeProbMaskFullWindow(slidingWindow, awaitingAdaptation)
+	 []
+	(#slidingWindow <= const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize) & ComputeProbMaskPartialWindow(slidingWindow, awaitingAdaptation)
+ComputeProbMaskFullWindow(slidingWindow, awaitingAdaptation) = 
+	let diff = mask_functions_subProbLidarMasks(head(slidingWindow), sequence_toolkit_last(slidingWindow))
+	    probLidarMask = mask_functions_divProbLidarMask(sequence_functions_real(#slidingWindow), diff)
+	within RotateAndWeaken(sequence_toolkit_front(slidingWindow), awaitingAdaptation, probLidarMask)
+ComputeProbMaskPartialWindow(slidingWindow, awaitingAdaptation) = 
+	let sum = sequence_functions_foldSeq(funcToSet(\(a,b) @ mask_functions_addProbLidarMasks(a,b), {(x,y) | x <- Types_ProbLidarMask, y <- Types_ProbLidarMask} ), tail(slidingWindow), head(slidingWindow))
+	    probLidarMask = mask_functions_divProbLidarMask(sequence_functions_real(#slidingWindow), sum)
+	within RotateAndWeaken(slidingWindow, awaitingAdaptation, probLidarMask)
+RotateAndWeaken(slidingWindow, awaitingAdaptation, probLidarMask) =
+	let lidarMask1 = mask_functions_mapMask(funcToSet(\x @ x > const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold, {0..4}), probLidarMask)
+	    -- rotate and weaken based on the occlusion sensitivity
+	    baseAngle = Types_BoolLidarMask_baseAngle(lidarMask1)
+	    rotationAmount = sequence_functions_round(const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity/baseAngle)
+	    lidarMask2 = sequence_functions_foldSeq(funcToSet(\(x,y) @ mask_functions_orBoolLidarMasks(x, y), {(x,y) | x <- Types_BoolLidarMask, y <- Types_BoolLidarMask}), mask_functions_maskRotations(rotationAmount, lidarMask1), lidarMask1)
+	    lidarMask3 = sequence_functions_foldSeq(funcToSet(\(x,y) @ mask_functions_orBoolLidarMasks(x, y), {(x,y) | x <- Types_BoolLidarMask, y <- Types_BoolLidarMask}), mask_functions_maskRotations(-rotationAmount, lidarMask2), lidarMask2)
+	    lidarMask4 = sequence_functions_foldSeq(funcToSet(\(x,y) @ mask_functions_andBoolLidarMasks(x, y), {(x,y) | x <- Types_BoolLidarMask, y <- Types_BoolLidarMask}), mask_functions_maskRotations(rotationAmount, lidarMask3), lidarMask3)
+	    lidarMask5 = sequence_functions_foldSeq(funcToSet(\(x,y) @ mask_functions_andBoolLidarMasks(x, y), {(x,y) | x <- Types_BoolLidarMask, y <- Types_BoolLidarMask}), mask_functions_maskRotations(-rotationAmount, lidarMask4), lidarMask4)
+	    -- mask out area behind robot
+	    lidarMask6 = mask_functions_orBoolLidarMasks(lidarMask5, const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask)
+	within Adaptation::Adaptation::stm_ref1::get_lidarMasks.out
+	        -> Adaptation::Adaptation::stm_ref1::lidarMasks.in?lms 
+	        -> Adaptation::Adaptation::stm_ref1::set_lidarMasks.out!sequence_functions_bconcat(lms, <lidarMask6>)
+	        -> CheckForAnomaly(slidingWindow, awaitingAdaptation, lidarMask6)
+CheckForAnomaly(slidingWindow, awaitingAdaptation, lidarMask6) =
+	Adaptation::Adaptation::stm_ref1::get_plannedLidarMask.out
+	 -> Adaptation::Adaptation::stm_ref1::plannedLidarMask.in?plm
+	 -> let anomalyDetected = mask_functions_maskDist(lidarMask6, plm) > const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity and not awaitingAdaptation
+	    within 
+		((not anomalyDetected) & Analyse_spec(slidingWindow, awaitingAdaptation)
+		 []
+		(anomalyDetected) & Adaptation::Adaptation::stm_ref1::set_plannedLidarMask.out!lidarMask6 -> Adaptation::Adaptation::stm_ref1::anomalyFound.out -> Analyse_spec(slidingWindow, true))
+			
+assert Adaptation::Adaptation::stm_ref1::O__(0, const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize, const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold, const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity, const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity, const_Adaptation_Analyse_Adaptation_Analyse_PI, const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask)
+	[FD= Analyse_spec(<>, false)
+
+Plan_spec = Adaptation::Adaptation::stm_ref2::requestPlan.in -> MakePlan
+MakePlan =
+	Adaptation::Adaptation::stm_ref2::get_plannedLidarMask.out
+	 -> Adaptation::Adaptation::stm_ref2::plannedLidarMask.in?plm
+	 -> CalculateRotationsPos(Types_BoolLidarMask_values(plm), 0, 0)
+CalculateRotationsPos(<x>^xs, currentAngle, maxRotation) =
+	let newMaxRot = if x and currentAngle > maxRotation then currentAngle else maxRotation
+	within if currentAngle+1 < const_Adaptation_Plan_Adaptation_Plan_PI then
+		CalculateRotationsPos(xs, currentAngle+1, newMaxRot)
+	else
+		CalculateRotationsNeg(xs, -const_Adaptation_Plan_Adaptation_Plan_PI, newMaxRot, 0)
+CalculateRotationsNeg(<x>^xs, currentAngle, maxRotation, minRotation) =
+	let newMinRot = if x and currentAngle < minRotation then currentAngle else minRotation
+	within if currentAngle+1 < 0 then
+		CalculateRotationsNeg(xs, currentAngle+1, maxRotation, newMinRot)
+	else
+		RotationsCalculated(maxRotation, newMinRot)
+RotationsCalculated(maxRotation, minRotation) =
+	(minRotation == maxRotation) & PlanMade(<>)
+	 []
+	(minRotation >= 0 and minRotation < maxRotation) &
+		PlanMade(<(1, maxRotation), (-1, maxRotation)>)
+	 []
+	(minRotation < maxRotation and maxRotation <= 0) &
+		PlanMade(<(-1, -minRotation), (1, -minRotation)>)
+	 []
+	(minRotation < 0 and maxRotation > 0 and maxRotation - minRotation > const_Adaptation_Plan_Adaptation_Plan_PI) &
+		PlanMade(<(1, 2*const_Adaptation_Plan_Adaptation_Plan_PI)>)
+	 []
+	(minRotation < 0 and maxRotation > 0 and minRotation - maxRotation <= 1 and -minRotation <= maxRotation) &
+		PlanMade(<(1, maxRotation), (-1, maxRotation - minRotation), (1, -minRotation)>)
+	 []
+	(minRotation < 0 and maxRotation > 0 and minRotation - maxRotation <= const_Adaptation_Plan_Adaptation_Plan_PI and -minRotation > maxRotation) &
+		PlanMade(<(-1, -minRotation), (1, maxRotation - minRotation), (-1, maxRotation)>)
+PlanMade(directions) = Adaptation::Adaptation::stm_ref2::set_directions.out!(directions, 8) -> Adaptation::Adaptation::stm_ref2::planningCompleted.out -> WaitForVerification
+WaitForVerification = Plan_spec [] Adaptation::Adaptation::stm_ref2::planRejected.in -> PlanMade(<(1, 2*const_Adaptation_Plan_Adaptation_Plan_PI)>)
+
+assert Adaptation::Adaptation::stm_ref2::O__(0, const_Adaptation_Plan_Adaptation_Plan_PI)
+	[FD= Plan_spec
+	
+Legitimate_spec =
+	Adaptation::Adaptation::stm_ref3::verifyPlan.in
+	 -> Adaptation::Adaptation::stm_ref3::get_lidarMasks.out
+	 -> Adaptation::Adaptation::stm_ref3::lidarMasks.in?lms : { s | s <- LSeq(Types_BoolLidarMask,2), s != <>}
+	 -> Adaptation::Adaptation::stm_ref3::get_directions.out
+	 -> Adaptation::Adaptation::stm_ref3::directions.in?(rots, x)
+	 -> ApplyRotations(rots, Types_BoolLidarMask_values(sequence_toolkit_last(lms)))
+ApplyRotations(<>, vals) =
+	if update_Types_BoolLidarMask_values(noOcclusion, vals) == noOcclusion then
+		Adaptation::Adaptation::stm_ref3::planAccepted.out -> Legitimate_spec
+	else
+		Adaptation::Adaptation::stm_ref3::planRejected.out -> Legitimate_spec
+ApplyRotations(<(a, b)> ^ rots, vals) =
+	let n = a*b
+	    mapSeq(f,<>) = <>
+	    mapSeq(f,<x>^xs) = <f(x)>^mapSeq(f,xs)
+	    rotations = mapSeq(\m @ sequence_functions_rotateSeq(vals, m), if n >= 0 then sequence_functions_rangeStep(1,n,1) else sequence_functions_rangeStep(n,-1,1))
+	    andFunc = funcToSet(\(a,b) @ a and b, {(a,b) | a <- core_boolean, b <- core_boolean})
+	    andSeqs(seq1, seq2) = sequence_functions_mapSeq(andFunc, sequence_functions_zipSeqs(seq1, seq2))
+	    fold(<>, y) = y
+	    fold(<x>^xs, y) = fold(xs, andSeqs(x, y))
+	    rotation = fold(rotations, vals)
+	within ApplyRotations(rots, rotation)
+
+assert Adaptation::Adaptation::stm_ref3::O__(0)
+	[FD= Legitimate_spec
+	
+Execute_spec =
+	Adaptation::Adaptation::stm_ref4::executePlan.in
+	 -> Adaptation::Adaptation::stm_ref4::get_directions.out
+	 -> Adaptation::Adaptation::stm_ref4::directions.in?dirs
+	 -> Adaptation::Adaptation::stm_ref4::spinConfig.out!dirs
+	 -> Adaptation::Adaptation::stm_ref4::adaptationCompleted.out
+	 -> Execute_spec
+	 
+assert Adaptation::Adaptation::stm_ref4::O__(0)
+	[FD= Execute_spec
+	
+Adaptation_inst = Adaptation::Adaptation::O__(0, const_Adaptation_Adaptation_stm_ref2_PI, const_Adaptation_Adaptation_stm_ref1_slidingWindowSize, const_Adaptation_Adaptation_stm_ref1_occlusionThreshold, const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity, const_Adaptation_Adaptation_stm_ref1_replanningSensitivity, const_Adaptation_Adaptation_stm_ref1_PI, const_Adaptation_Adaptation_stm_ref1_behindRobotMask)
+
+assert Adaptation_inst :[deadlock-free]
+assert Adaptation_inst :[livelock-free]
+
+adaptationChans = {| Adaptation::Adaptation::laserScan, Adaptation::Adaptation::spinConfig |}
+
+NoOcclusionTest = Adaptation::Adaptation::laserScan.in!emptyScan -> NoOcclusionTest
+assert (Adaptation_inst [| adaptationChans |] NoOcclusionTest) :[deadlock-free]
+
+-- TYPE INSTANTIATIONS AND ACCESS FUNCTIONS
+
+Lidar_set(T) = union({(step, vals) | step <- {1}, vals <- LSeq(T, 3)}, {(0,<>)})
+Mask_set(T) = union({(vals, step) | step <- {1}, vals <- LSeq(T, 3)}, {(<>,0)})
+
+datatype Types_LaserScan = emptyScan | occlusion60Scan | occlusion120Scan | occlusionNeg60Scan
+Types_LaserScan_angleIncrement(x) = 1
+update_Types_LaserScan_angleIncrement(x,v__) = x
+Types_LaserScan_ranges(emptyScan) =          <3,3,3, 3,3,3, 3,3,3, 3,3,3>
+Types_LaserScan_ranges(occlusion60Scan) =    <2,2,0, 2,2,2, 2,2,2, 2,2,2>
+Types_LaserScan_ranges(occlusion120Scan) =   <2,2,2, 2,0,2, 2,2,2, 2,2,2>
+Types_LaserScan_ranges(occlusionNeg60Scan) = <2,2,2, 2,2,2, 2,2,2, 2,0,2>
+update_Types_LaserScan_ranges(scan,<x0,x30,0>^xs) = occlusion60Scan
+update_Types_LaserScan_ranges(scan,<x0,x30,x60,x90,0>^xs) = occlusion120Scan
+update_Types_LaserScan_ranges(scan,<x0,x30,x60,x90,x120,x150,x180,xN150,xN120,xN90,0>^xs) = occlusionNeg60Scan
+update_Types_LaserScan_ranges(scan,values) =
+	let checkValues(<>, val) = val
+	    checkValues(<x>^xs, val) = checkValues(xs, if x > 2 then val else false)
+	within if checkValues(values, true) then emptyScan else scan
+-- nametype Types_LaserScan = Lidar_set({0..1})
+-- Types_LaserScan_angleIncrement((angleIncrement,ranges)) = angleIncrement
+-- update_Types_LaserScan_angleIncrement((angleIncrement,ranges),v__) = (v__,ranges)
+-- Types_LaserScan_ranges((angleIncrement,ranges)) = ranges
+-- update_Types_LaserScan_ranges((angleIncrement,ranges),v__) = (angleIncrement,v__)
+
+datatype Types_ProbLidarMask = zeroProb | prob1occlusion60 | prob1occlusion120 | prob1occlusionNeg60 | halfProb60and120  | halfProb60andNeg60 | halfProb120andNeg60
+Types_ProbLidarMask_values(zeroProb) =            <0,0,0, 0,0,0, 0,0,0, 0,0,0>
+Types_ProbLidarMask_values(prob1occlusion60) =    <0,0,4, 0,0,0, 0,0,0, 0,0,0>
+Types_ProbLidarMask_values(prob1occlusion120) =   <0,0,0, 0,4,0, 0,0,0, 0,0,0>
+Types_ProbLidarMask_values(prob1occlusionNeg60) = <0,0,0, 0,0,0, 0,0,0, 0,4,0>
+Types_ProbLidarMask_values(halfProb60and120) =    <0,0,2, 0,2,0, 0,0,0, 0,0,0>
+Types_ProbLidarMask_values(halfProb60andNeg60) =  <0,0,2, 0,0,0, 0,0,0, 0,2,0>
+Types_ProbLidarMask_values(halfProb120andNeg60) = <0,0,0, 0,2,0, 0,0,0, 0,2,0>
+update_Types_ProbLidarMask_values(mask, <x0,x30,x60, x90,x120,x150, x180,xN150,xN120, xN90,xN60,xN30> ^ xs) =
+	if x60 > 2 then
+		prob1occlusion60
+	else if x120 > 2 then
+		prob1occlusion120
+	else if xN60 > 2 then
+		prob1occlusionNeg60
+	else if x60 > 0 then
+		if x120 > 0 then
+			halfProb60and120
+		else if xN60 > 0 then
+			halfProb60andNeg60
+		else
+			prob1occlusion60
+	else if x120 > 0 then
+		if xN60 > 0 then
+			halfProb120andNeg60
+		else
+			prob1occlusion120
+	else if xN60 > 0 then
+		prob1occlusionNeg60
+	else
+		zeroProb
+Types_ProbLidarMask_baseAngle(mask) = 1
+update_Types_ProbLidarMask_baseAngle(mask,v__) = mask
+-- nametype Types_ProbLidarMask = Mask_set({0..4})
+-- Types_ProbLidarMask_values((values,baseAngle)) = values
+-- update_Types_ProbLidarMask_values((values,baseAngle),v__) = (v__,baseAngle)
+-- Types_ProbLidarMask_baseAngle((values,baseAngle)) = baseAngle
+-- update_Types_ProbLidarMask_baseAngle((values,baseAngle),v__) = (values,v__)
+
+datatype Types_BoolLidarMask = noOcclusion | occlusion60 | occlusion120 | occlusionNeg60 | rotOcclusion60 | rotOcclusion120 | rotOcclusionNeg60
+Types_BoolLidarMask_values(noOcclusion) =       <false,false,false, false,false,false, false,false,false, false,false,false>
+Types_BoolLidarMask_values(occlusion60) =       <false,false,true,  false,false,false, false,false,false, false,false,false>
+Types_BoolLidarMask_values(rotOcclusion60) =    <false,false,false, true,false,false,  false,false,false, false,false,false>
+Types_BoolLidarMask_values(occlusion120) =      <false,false,false, false,true,false,  false,false,false, false,false,false>
+Types_BoolLidarMask_values(rotOcclusion120) =   <false,false,false, false,false,true,  false,false,false, false,false,false>
+Types_BoolLidarMask_values(occlusionNeg60) =    <false,false,false, false,false,false, false,false,false, false,true,false>
+Types_BoolLidarMask_values(rotOcclusionNeg60) = <false,false,false, false,false,false, false,false,false, false,false,true>
+update_Types_BoolLidarMask_values(mask, <x0,x30,x60, x90,x120,x150, x180,xN150,xN120, xN90,xN60,xN30> ^ xs) =
+	if x60 then
+		occlusion60
+	else if x120 then
+		occlusion120
+	else if xN60 then
+		occlusionNeg60
+	else if x90 then
+		rotOcclusion60
+	else if x150 then
+		rotOcclusion120
+	else if xN30 then
+		rotOcclusionNeg60
+	else
+		noOcclusion
+Types_BoolLidarMask_baseAngle(mask) = 1
+update_Types_BoolLidarMask_baseAngle(mask,v__) = mask
+
+nametype Types_Direction = ({ -1, 1},{0,2,4,6,12})
+Types_Direction_omega((omega,duration)) = omega
+update_Types_Direction_omega((omega,duration),v__) = (v__,duration)
+Types_Direction_duration((omega,duration)) = duration
+update_Types_Direction_duration((omega,duration),v__) = (omega,v__)
+
+nametype Seq_Types_Direction =
+	Union({
+		{<>, <(1, 12)>}, -- emptyRotation, fullRotation
+		{<(1, n), (-1, n)> | n <- {0, 2, 3, 4, 5}}, -- positiveRotation
+		{<(-1, n), (1, n)> | n <- {0, 1, 2}}, -- negativeRotation
+		{<(1,m), (-1, m+n), (1, n)> | m <- {0, 2, 3, 4, 5}, n <- {0, 1, 2}}, -- positiveFirstRotation
+		{<(-1,m), (1, m+n), (-1, n)> | m <- {0, 1, 2}, n <- {0, 2, 3, 4, 5}} -- negativeFirstRotation
+	})
+	
+nametype Possible_Seq_Types_Direction = {<>, <(1,12)>, <(1,2), (-1,2)>, <(1,3), (-1,3)>, <(1,4), (-1,4)>, <(1,5), (-1,5)>, <(-1,1), (1,1)>, <(-1,2), (1,2)>}
+
+-- nametype Types_SpinConfig = union({(xs, 8) | xs <- Seq_Types_Direction}, {(<>, 0)})
+nametype Types_SpinConfig = {
+	(<>, 0),              -- init
+	(<>, 8),              -- noOcclusion
+	(<(1,12)>, 8),        -- fullRotation
+	(<(1,2), (-1,2)>, 8), -- occlusion60
+	(<(1,3), (-1,3)>, 8), -- rotOcclusion60
+	(<(1,4), (-1,4)>, 8), -- occlusion120
+	(<(1,5), (-1,5)>, 8), -- rotOcclusion120
+	(<(-1,1), (1,1)>, 8), -- rotOcclusionNeg60
+	(<(-1,2), (1,2)>, 8)  -- occlusionNeg60
+}
+Types_SpinConfig_commands((commands,period)) = commands
+update_Types_SpinConfig_commands((commands,period),v__) = (v__,period)
+Types_SpinConfig_period((commands,period)) = period
+update_Types_SpinConfig_period((commands,period),v__) = (commands,v__)
+
+-- INITIAL VARIABLE VALUES
+
+-- generate Types_LaserScan_init
+Types_LaserScan_init() = emptyScan
+
+-- generate Types_ProbLidarMask_init
+Types_ProbLidarMask_init() = zeroProb
+
+-- generate Types_BoolLidarMask_init
+Types_BoolLidarMask_init() = noOcclusion
+
+-- generate Types_SpinConfig_init
+Types_SpinConfig_init() = (<>,0)
+
+
+-- CORE TYPES
+
+-- generate nat not
+nametype core_nat = {0..12}
+
+-- generate real not
+nametype core_real = { -6..12}
+
+-- generate int not
+nametype core_int = { -6..6}
+
+-- generate core_clock_type
+nametype core_clock_type = {0..10}
+
+-- generate string
+nametype core_string = LSeq(Char,2)
+
+-- generate boolean
+nametype core_boolean = Bool
+
+normalise(x, T) =
+	if x >= sequence_toolkit_max(T) then normalise(sequence_toolkit_min(T)+x-sequence_toolkit_max(T), T)
+	else if x <= sequence_toolkit_min(T) then normalise(-sequence_toolkit_min(T)+x+sequence_toolkit_max(T), T)
+	else x
+
+-- generate Plus not
+Plus(e1,e2,T) =
+	let val = e1+e2
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+		
+-- generate Modulus not
+Modulus(e1,e2,T) =
+	let val = e1%e2
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+
+-- generate Minus not
+Minus(e1,e2,T) =
+	let val = e1-e2
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+
+-- generate Div not
+Div(e1,e2,T) = 
+	let val = e1/e2
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+
+-- generate Neg not
+Neg(e1,T) = 
+	let val = -e1
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+
+-- generate Mult not
+Mult(e1,e2,T) = 
+	let val = e1*e2
+	within if member(val,T) then val else if member(normalise(val, T), T) then normalise(val, T) else e1
+
+
+-- SEQUENCE FUNCTIONS
+
+-- generate sequence_functions_hasMaxReal not
+sequence_functions_hasMaxReal(a) = sequence_toolkit_hasMax(a)
+
+-- generate sequence_functions_rotateSeq not
+sequence_functions_rotateSeq(s,n) =
+	if s == <> then <>
+	else if n == 0 then s 
+	else if n > 0 then sequence_functions_rotateSeq(<sequence_toolkit_last(s)> ^ sequence_toolkit_front(s), n-1)
+	else sequence_functions_rotateSeq(sequence_toolkit_tail(s) ^ <sequence_toolkit_head(s)>, n+1)
+
+-- generate sequence_functions_zipSeqs not
+sequence_functions_zipSeqs(<>,<>) = <>
+sequence_functions_zipSeqs(<>,xs) = <>
+sequence_functions_zipSeqs(xs, <>) = <>
+sequence_functions_zipSeqs(<x>^xs,<y>^ys) = <(x,y)>^sequence_functions_zipSeqs(xs, ys)
+
+-- generate sequence_functions_foldSeq not
+sequence_functions_foldSeq(f,<>,init) = init
+sequence_functions_foldSeq(f,<x>^xs,init) = callFunc(f, (x, sequence_functions_foldSeq(f, xs, init)))
+
+mapSeq(f,<>) = <>
+mapSeq(f,<x>^xs) = <f(x)>^mapSeq(f,xs)
+
+-- generate sequence_functions_mapSeq not
+sequence_functions_mapSeq(f,xs) = mapSeq(\x @ callFunc(f, x), xs)
+sequence_functions_mapSeq(f,<x>^xs) = <callFunc(f, x)>^sequence_functions_mapSeq(f,xs)
+
+-- generate sequence_functions_rangeStep not
+sequence_functions_rangeStep(x,y,step) = if x > y then <> else <x>^sequence_functions_rangeStep(x+step,y,step)
+
+-- generate sequence_functions_hasMinReal not
+sequence_functions_hasMinReal(a) = sequence_toolkit_hasMin(a)
+
+-- generate sequence_functions_round not
+sequence_functions_round(x) = x
+
+-- generate sequence_functions_real not
+sequence_functions_real(x) = normalise(x, core_real)
+
+-- generate sequence_functions_zipWithSeqsReal not
+sequence_functions_zipWithSeqsReal(f,seq1,seq2) = sequence_functions_mapSeq(f, sequence_functions_zipSeqs(seq1, seq2))
+
+-- generate sequence_functions_minReal not
+sequence_functions_minReal(a) = sequence_toolkit_min(a)
+
+-- generate sequence_functions_maxReal not
+sequence_functions_maxReal(a) = sequence_toolkit_max(a)
+
+-- generate sequence_functions_bconcat not
+sequence_functions_bconcat(<>,seq2) = if #seq2 > 2 then sequence_functions_bconcat(<>,tail(seq2)) else seq2
+sequence_functions_bconcat((<x>^xs),seq2) = if #(<x>^xs^seq2) > 2 then sequence_functions_bconcat(xs,seq2) else <x>^xs^seq2
+
+
+-- MASK FUNCTIONS
+
+-- Types_LaserScan = emptyScan | occlusion60Scan | occlusion120Scan | occlusionNeg60Scan
+
+-- generate mask_functions_laserScanToMask
+mask_functions_laserScanToMask(emptyScan) = zeroProb
+mask_functions_laserScanToMask(occlusion60Scan) = prob1occlusion60
+mask_functions_laserScanToMask(occlusion120Scan) = prob1occlusion120
+mask_functions_laserScanToMask(occlusionNeg60Scan) = prob1occlusionNeg60
+
+-- generate mask_functions_scaleProbLidarMask not
+-- mask_functions_scaleProbLidarMask(x,(vals, baseAngle)) = (sequence_functions_mapSeq(funcToSet(\y @ Mult(x, y, core_real), core_real), vals), baseAngle)
+mask_functions_scaleProbLidarMask(x, mask) = mask
+
+-- generate mask_functions_divProbLidarMask not
+-- mask_functions_divProbLidarMask(x,(vals, baseAngle)) = (sequence_functions_mapSeq(funcToSet(\y @ Div(x, y, core_real), core_real), vals), baseAngle)
+mask_functions_divProbLidarMask(x, mask) = mask
+
+-- generate mask_functions_combineProbLidarMasks not
+-- mask_functions_combineProbLidarMasks(f,(vals1, ba1),(vals2, ba2)) = (sequence_functions_zipWithSeqsReal(f, vals1, vals2), ba1)
+mask_functions_combineProbLidarMasks(f,mask1,mask2) =
+	let vals1 = Types_ProbLidarMask_values(mask1)
+	    vals2 = Types_ProbLidarMask_values(mask2)
+	    newVals = sequence_functions_zipWithSeqsReal(f, vals1, vals2)
+	within update_Types_ProbLidarMask_values(zeroProb, newVals)
+
+-- generate mask_functions_subProbLidarMasks not
+-- mask_functions_subProbLidarMasks(mask1,mask2) = mask_functions_combineProbLidarMasks(funcToSet(\(x,y) @ Minus(x, y, core_real), {(a,b) | a <- core_real, b <- core_real}), mask1, mask2)
+mask_functions_subProbLidarMasks(zeroProb, mask2) = zeroProb
+mask_functions_subProbLidarMasks(mask1, zeroProb) = mask1
+mask_functions_subProbLidarMasks(prob1occlusion60, prob1occlusion60) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusion60, prob1occlusion120) = prob1occlusion60
+mask_functions_subProbLidarMasks(prob1occlusion60, prob1occlusionNeg60) = prob1occlusion60
+mask_functions_subProbLidarMasks(prob1occlusion60, halfProb60and120) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusion60, halfProb60andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusion60, halfProb120andNeg60) = prob1occlusion60
+mask_functions_subProbLidarMasks(prob1occlusion120, prob1occlusion60) = prob1occlusion120
+mask_functions_subProbLidarMasks(prob1occlusion120, prob1occlusion120) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusion120, prob1occlusionNeg60) = prob1occlusion120
+mask_functions_subProbLidarMasks(prob1occlusion120, halfProb60and120) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusion120, halfProb60andNeg60) = prob1occlusion120
+mask_functions_subProbLidarMasks(prob1occlusion120, halfProb120andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, prob1occlusion60) = prob1occlusionNeg60
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, prob1occlusion120) = prob1occlusionNeg60
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, prob1occlusionNeg60) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, halfProb60and120) = prob1occlusionNeg60
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, halfProb60andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(prob1occlusionNeg60, halfProb120andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60and120, prob1occlusion60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60and120, prob1occlusion120) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60and120, prob1occlusionNeg60) = halfProb60and120
+mask_functions_subProbLidarMasks(halfProb60and120, halfProb60and120) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60and120, halfProb60andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60and120, halfProb120andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60andNeg60, prob1occlusion60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60andNeg60, prob1occlusion120) = halfProb60andNeg60
+mask_functions_subProbLidarMasks(halfProb60andNeg60, prob1occlusionNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60andNeg60, halfProb60and120) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60andNeg60, halfProb60andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb60andNeg60, halfProb120andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb120andNeg60, prob1occlusion60) = halfProb120andNeg60
+mask_functions_subProbLidarMasks(halfProb120andNeg60, prob1occlusion120) = zeroProb
+mask_functions_subProbLidarMasks(halfProb120andNeg60, prob1occlusionNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb120andNeg60, halfProb60and120) = zeroProb
+mask_functions_subProbLidarMasks(halfProb120andNeg60, halfProb60andNeg60) = zeroProb
+mask_functions_subProbLidarMasks(halfProb120andNeg60, halfProb120andNeg60) = zeroProb
+
+-- Types_ProbLidarMask = zeroProb | prob1occlusion60 | prob1occlusion120 | prob1occlusionNeg60 | halfProb60and120  | halfProb60andNeg60 | halfProb120andNeg60
+
+-- generate mask_functions_addProbLidarMasks not
+-- mask_functions_addProbLidarMasks(mask1,mask2) = mask_functions_combineProbLidarMasks(funcToSet(\(x,y) @ Plus(x, y, core_real), {(a,b) | a <- core_real, b <- core_real}), mask1, mask2)
+mask_functions_addProbLidarMasks(zeroProb, mask2) = mask2
+mask_functions_addProbLidarMasks(mask1, zeroProb) = mask1
+mask_functions_addProbLidarMasks(prob1occlusion60, prob1occlusion60) = prob1occlusion60
+mask_functions_addProbLidarMasks(prob1occlusion60, prob1occlusion120) = halfProb60and120
+mask_functions_addProbLidarMasks(prob1occlusion60, prob1occlusionNeg60) = halfProb60andNeg60
+mask_functions_addProbLidarMasks(prob1occlusion60, halfProb60and120) = prob1occlusion60
+mask_functions_addProbLidarMasks(prob1occlusion60, halfProb60andNeg60) = prob1occlusion60
+mask_functions_addProbLidarMasks(prob1occlusion60, halfProb120andNeg60) = prob1occlusion60
+mask_functions_addProbLidarMasks(prob1occlusion120, prob1occlusion60) = halfProb60and120
+mask_functions_addProbLidarMasks(prob1occlusion120, prob1occlusion120) = prob1occlusion120
+mask_functions_addProbLidarMasks(prob1occlusion120, prob1occlusionNeg60) = halfProb120andNeg60
+mask_functions_addProbLidarMasks(prob1occlusion120, halfProb60and120) = prob1occlusion120
+mask_functions_addProbLidarMasks(prob1occlusion120, halfProb60andNeg60) = prob1occlusion120
+mask_functions_addProbLidarMasks(prob1occlusion120, halfProb120andNeg60) = prob1occlusion120
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, prob1occlusion60) = halfProb60andNeg60
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, prob1occlusion120) = halfProb120andNeg60
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, prob1occlusionNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, halfProb60and120) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, halfProb60andNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(prob1occlusionNeg60, halfProb120andNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb60and120, prob1occlusion60) = prob1occlusion60
+mask_functions_addProbLidarMasks(halfProb60and120, prob1occlusion120) = prob1occlusion120
+mask_functions_addProbLidarMasks(halfProb60and120, prob1occlusionNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb60and120, halfProb60and120) = halfProb60and120
+mask_functions_addProbLidarMasks(halfProb60and120, halfProb60andNeg60) = prob1occlusion60
+mask_functions_addProbLidarMasks(halfProb60and120, halfProb120andNeg60) = prob1occlusion120
+mask_functions_addProbLidarMasks(halfProb60andNeg60, prob1occlusion60) = prob1occlusion60
+mask_functions_addProbLidarMasks(halfProb60andNeg60, prob1occlusion120) = prob1occlusion120
+mask_functions_addProbLidarMasks(halfProb60andNeg60, prob1occlusionNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb60andNeg60, halfProb60and120) = prob1occlusion60
+mask_functions_addProbLidarMasks(halfProb60andNeg60, halfProb60andNeg60) = halfProb60andNeg60
+mask_functions_addProbLidarMasks(halfProb60andNeg60, halfProb120andNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb120andNeg60, prob1occlusion60) = prob1occlusion60
+mask_functions_addProbLidarMasks(halfProb120andNeg60, prob1occlusion120) = prob1occlusion120
+mask_functions_addProbLidarMasks(halfProb120andNeg60, prob1occlusionNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb120andNeg60, halfProb60and120) = prob1occlusion120
+mask_functions_addProbLidarMasks(halfProb120andNeg60, halfProb60andNeg60) = prob1occlusionNeg60
+mask_functions_addProbLidarMasks(halfProb120andNeg60, halfProb120andNeg60) = halfProb120andNeg60
+
+-- generate mask_functions_combineBoolLidarMasks not
+-- mask_functions_combineBoolLidarMasks(f,(vals1, ba1),(vals2, ba2)) = (sequence_functions_mapSeq(f, sequence_functions_zipSeqs(vals1, vals2)), ba1)
+mask_functions_combineBoolLidarMasks(f,mask1,mask2) = 
+	let vals1 = Types_BoolLidarMask_values(mask1)
+	    vals2 = Types_BoolLidarMask_values(mask2)
+	    newVals = sequence_functions_mapSeq(f, sequence_functions_zipSeqs(vals1, vals2))
+	within update_Types_BoolLidarMask_values(zeroProb, newVals)
+
+-- generate mask_functions_orBoolLidarMasks not
+-- mask_functions_orBoolLidarMasks(mask1,mask2) = mask_functions_combineBoolLidarMasks(funcToSet(\(x,y) @ x or y, {(a,b) | a <- core_boolean, b <- core_boolean}), mask1, mask2)
+mask_functions_orBoolLidarMasks(noOcclusion, mask2) = mask2
+mask_functions_orBoolLidarMasks(mask1, noOcclusion) = mask1
+mask_functions_orBoolLidarMasks(occlusion60, rotOcclusion60) = rotOcclusion60
+mask_functions_orBoolLidarMasks(occlusion60, mask2) = occlusion60
+mask_functions_orBoolLidarMasks(occlusion120, rotOcclusion120) = rotOcclusion120
+mask_functions_orBoolLidarMasks(occlusion120, mask2) = occlusion120
+mask_functions_orBoolLidarMasks(occlusionNeg60, rotOcclusionNeg60) = rotOcclusionNeg60
+mask_functions_orBoolLidarMasks(occlusionNeg60, mask2) = occlusionNeg60
+mask_functions_orBoolLidarMasks(rotOcclusion60, mask2) = rotOcclusion60
+mask_functions_orBoolLidarMasks(rotOcclusion120, mask2) = rotOcclusion120
+mask_functions_orBoolLidarMasks(rotOcclusionNeg60, mask2) = rotOcclusionNeg60
+
+-- generate mask_functions_andBoolLidarMasks not
+-- mask_functions_andBoolLidarMasks(mask1,mask2) = mask_functions_combineBoolLidarMasks(funcToSet(\(x,y) @ x and y, {(a,b) | a <- core_boolean, b <- core_boolean}), mask1, mask2)
+mask_functions_andBoolLidarMasks(noOcclusion, mask2) = noOcclusion
+mask_functions_andBoolLidarMasks(mask1, noOcclusion) = noOcclusion
+mask_functions_andBoolLidarMasks(occlusion60, mask2) = occlusion60
+mask_functions_andBoolLidarMasks(occlusion120, mask2) = occlusion120
+mask_functions_andBoolLidarMasks(occlusionNeg60, mask2) = occlusionNeg60
+mask_functions_andBoolLidarMasks(rotOcclusion60, occlusion60) = occlusion60
+mask_functions_andBoolLidarMasks(rotOcclusion60, mask2) = rotOcclusion60
+mask_functions_andBoolLidarMasks(rotOcclusion120, occlusion120) = occlusion120
+mask_functions_andBoolLidarMasks(rotOcclusion120, mask2) = rotOcclusion120
+mask_functions_andBoolLidarMasks(rotOcclusionNeg60, occlusionNeg60) = occlusionNeg60
+mask_functions_andBoolLidarMasks(rotOcclusionNeg60, mask2) = rotOcclusionNeg60
+
+-- generate mask_functions_maskRotations not
+-- mask_functions_maskRotations(n, (vals, baseAngle)) = 
+--	sequence_functions_mapSeq(funcToSet(\m @ (sequence_functions_rotateSeq(vals, m), baseAngle), core_int), if n >= 0 then sequence_toolkit_range(1, n) else sequence_toolkit_range(-1, -n))
+mask_functions_maskRotations(n, mask) =
+	if n == const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity then
+		-- mock rotation for RotateAndWeaken
+		let occlusionRotations(noOcclusion) = <noOcclusion>
+		    occlusionRotations(occlusion60) = if n > 0 then <rotOcclusion60> else if n == 0 then <> else <occlusion60>
+		    occlusionRotations(occlusion120) = if n > 0 then <rotOcclusion120> else if n == 0 then <> else <occlusion120>
+		    occlusionRotations(occlusionNeg60) = if n > 0 then <rotOcclusionNeg60> else if n == 0 then <> else <occlusionNeg60>
+		    occlusionRotations(rotOcclusion60) = if n > 0 then <rotOcclusion60> else if n == 0 then <> else <occlusion60>
+		    occlusionRotations(rotOcclusion120) = if n > 0 then <rotOcclusion120> else if n == 0 then <> else <occlusion120>
+		    occlusionRotations(rotOcclusionNeg60) = if n > 0 then <rotOcclusionNeg60> else if n == 0 then <> else <occlusionNeg60>
+		within occlusionRotations(mask)
+	else
+		-- assume we are in legitimate and try to compute that more exactly
+		let vals = Types_BoolLidarMask_values(mask)
+		    rotations = mapSeq(\m @ sequence_functions_rotateSeq(vals, m), if n >= 0 then sequence_functions_rangeStep(1,n,1) else sequence_functions_rangeStep(n,-1,1))
+		    andSeqs(seq1, seq2) = mapSeq(\(a,b) @ a and b, sequence_functions_zipSeqs(seq1, seq2))
+		    fold(<>, y) = y
+		    fold(<x>^xs, y) = fold(xs, andSeqs(x, y))
+		    rotation = fold(rotations, vals)
+		within <update_Types_BoolLidarMask_values(noOcclusion, rotation)>
+
+-- generate mask_functions_mapMask not
+-- mask_functions_mapMask(f, (vals, baseAngle)) = (sequence_functions_mapSeq(f, vals), baseAngle)
+mask_functions_mapMask(f, probMask) =
+	let probVals = Types_ProbLidarMask_values(probMask)
+	    boolVals = sequence_functions_mapSeq(f, probVals)
+	within update_Types_BoolLidarMask_values(noOcclusion, boolVals)
+
+-- generate mask_functions_maskDist not
+mask_functions_maskDist(mask1, mask2) =
+	let vals1 = Types_BoolLidarMask_values(mask1)
+	    vals2 = Types_BoolLidarMask_values(mask2)
+	within sequence_functions_foldSeq(funcToSet(\(x, y) @ x + y, {(a,b) | a <- {0..3}, b <- {0..3}}),
+		sequence_functions_mapSeq(funcToSet((\(x,y) @ if x != y then 1 else 0), {(a,b) | a <- core_boolean, b <- core_boolean}),
+			sequence_functions_zipSeqs(vals1, vals2)), 0)
+
+
+-- STATE MACHINE CONSTANTS
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity not
+const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity = 1
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_minRange not
+const_Adaptation_Analyse_Adaptation_Analyse_minRange = 0
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize not
+const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize = 2
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_PI not
+const_Adaptation_Analyse_Adaptation_Analyse_PI = 6
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_maxRange not
+const_Adaptation_Analyse_Adaptation_Analyse_maxRange = 4
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity
+const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity = 1
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold not
+const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold = 2
+
+-- generate const_Adaptation_Plan_Adaptation_Plan_PI not
+const_Adaptation_Plan_Adaptation_Plan_PI = const_Adaptation_Analyse_Adaptation_Analyse_PI
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_behindRobotStart not
+const_Adaptation_Analyse_Adaptation_Analyse_behindRobotStart = 2
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_behindRobotEnd not
+const_Adaptation_Analyse_Adaptation_Analyse_behindRobotEnd = 2
+
+-- generate const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask
+const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask = noOcclusion
+
+
+-- REFERENCE CONSTANTS
+
+-- generate const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity not
+const_Adaptation_Adaptation_stm_ref1_occlusionSensitivity = const_Adaptation_Analyse_Adaptation_Analyse_occlusionSensitivity
+
+-- generate const_Adaptation_Adaptation_stm_ref1_slidingWindowSize not
+const_Adaptation_Adaptation_stm_ref1_slidingWindowSize = const_Adaptation_Analyse_Adaptation_Analyse_slidingWindowSize
+
+-- generate const_Adaptation_Adaptation_stm_ref1_PI not
+const_Adaptation_Adaptation_stm_ref1_PI = const_Adaptation_Analyse_Adaptation_Analyse_PI
+
+-- generate const_Adaptation_Adaptation_stm_ref1_maxRange not
+const_Adaptation_Adaptation_stm_ref1_maxRange = const_Adaptation_Analyse_Adaptation_Analyse_maxRange
+
+-- generate const_Adaptation_Adaptation_stm_ref1_minRange not
+const_Adaptation_Adaptation_stm_ref1_minRange = const_Adaptation_Analyse_Adaptation_Analyse_minRange
+
+-- generate const_Adaptation_Adaptation_stm_ref1_replanningSensitivity not
+const_Adaptation_Adaptation_stm_ref1_replanningSensitivity = const_Adaptation_Analyse_Adaptation_Analyse_replanningSensitivity
+
+-- generate const_Adaptation_Adaptation_stm_ref1_occlusionThreshold not
+const_Adaptation_Adaptation_stm_ref1_occlusionThreshold = const_Adaptation_Analyse_Adaptation_Analyse_occlusionThreshold
+
+-- generate const_Adaptation_Adaptation_stm_ref1_behindRobotMask
+const_Adaptation_Adaptation_stm_ref1_behindRobotMask = const_Adaptation_Analyse_Adaptation_Analyse_behindRobotMask
+
+-- generate const_Adaptation_Adaptation_stm_ref2_PI not
+const_Adaptation_Adaptation_stm_ref2_PI = const_Adaptation_Plan_Adaptation_Plan_PI
+
+-- generate const_Adaptation_Adaptation_stm_ref1_behindRobotStart not
+const_Adaptation_Adaptation_stm_ref1_behindRobotStart = const_Adaptation_Analyse_Adaptation_Analyse_behindRobotStart
+
+-- generate const_Adaptation_Adaptation_stm_ref1_behindRobotEnd not
+const_Adaptation_Adaptation_stm_ref1_behindRobotEnd = const_Adaptation_Analyse_Adaptation_Analyse_behindRobotEnd
+

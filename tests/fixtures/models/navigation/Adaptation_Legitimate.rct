@@ -1,0 +1,110 @@
+package Adaptation_Legitimate
+
+import Types::*
+import sequence_toolkit::*
+//import sequence_toolkit::last
+//import sequence_toolkit::size
+import sequence_functions::*
+import mask_functions::*
+
+stm Adaptation_Legitimate {
+	uses Adaptation_VerificationInfo_events
+	uses Adaptation_VerificationInfo_set_events
+	uses Adaptation_RecordedData_events
+	uses Adaptation_AnalysisResults_events
+	uses Adaptation_PlanData_events
+	
+	uses Adaptation_AnalysisResults
+	uses Adaptation_PlanData
+	uses Adaptation_VerificationInfo
+	
+	var planLegitimated : boolean
+	
+	event verifyPlan
+	event planAccepted
+	event planRejected
+	
+	var combinedMask : BoolLidarMask = BoolLidarMask_init()
+	var i : nat
+	var verificationCompleted : boolean
+	
+	initial i0
+	
+	state Initialise {
+	}
+	
+	state WaitForSignal {
+	}
+	
+	state PerformVerification {
+		entry get_lidarMasks; lidarMasks?lidarMasks_var;
+			get_directions; directions?directions_var;
+			verificationCompleted = false
+		
+		initial i0
+		
+		state ApplyRotation {
+		}
+		
+		final f0
+		
+		transition initalise {
+			from i0
+			to ApplyRotation
+			
+			action i = 1; combinedMask = last(lidarMasks_var)
+		}
+		
+		transition anotherRotationToApply {
+			from ApplyRotation
+			to ApplyRotation
+			
+			condition i <= size(directions_var.commands)
+			
+			action combinedMask = 
+					let currentRotation == (directions_var.commands)[i],
+						omega == currentRotation.omega,
+						duration == currentRotation.duration,
+						baseAngle == combinedMask.baseAngle,
+						rotationAmount == round((omega * duration) / baseAngle),
+						rotations == maskRotations(rotationAmount, combinedMask) @
+					foldSeq(andBoolLidarMasks, rotations, combinedMask);
+				i = i + 1
+		}
+		
+		transition allRotationsApplied {
+			from ApplyRotation
+			to f0
+			
+			condition i > size(directions_var.commands)
+			action planLegitimated = not foldSeq(lambda x : boolean, y : boolean @ x \/ y, combinedMask.values, false); verificationCompleted = true
+		}
+	}
+	transition t0 {
+		from i0
+		to Initialise
+	}
+	
+	transition t1 {
+		from Initialise
+		to WaitForSignal
+	}
+	transition t2 {
+		from WaitForSignal
+		to PerformVerification
+		trigger verifyPlan
+	}
+	transition t3 {
+		from PerformVerification
+		to WaitForSignal
+		condition planLegitimated /\ verificationCompleted
+		action planAccepted
+	}
+	transition t4 {
+		from PerformVerification
+		to WaitForSignal
+		condition not planLegitimated /\ verificationCompleted
+		action planRejected
+	}
+}
+

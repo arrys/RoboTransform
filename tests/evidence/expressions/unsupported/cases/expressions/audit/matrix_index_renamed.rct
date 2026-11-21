@@ -1,0 +1,25 @@
+package expression_audit_matrix_index_renamed
+import sequence_toolkit::*
+module mod0 {
+  connection ctrl0 on output to rp0 on output ( _async )
+  robotic platform rp0 {
+    event output : int
+  }
+  controller ctrl0 {
+    event output : int
+    stm stm0 {
+      // context rule: declared_inputs
+      const m : matrix(int,2,2) = [|1,2;3,4|]
+      // context rule: declared_output_type
+      event output : int
+      initial i0
+      final f0
+      transition t0 {
+        from i0
+        to f0
+        action output ! (m[2, 1])
+      }
+    }
+    connection stm0 on output to ctrl0 on output
+  }
+}

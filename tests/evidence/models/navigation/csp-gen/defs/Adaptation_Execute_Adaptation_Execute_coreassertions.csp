@@ -1,0 +1,36 @@
+
+--
+-- RoboChart generator version 3.1.0.202607201256
+-- Automatically generated on 31-07-2026 12:37:26
+--
+-- Iterated compression status: true
+-- Assertions compression status: false
+--
+
+include "function_toolkit_defs.csp"
+include "relation_toolkit_defs.csp"
+include "set_toolkit_defs.csp"
+include "sequence_toolkit_defs.csp"
+include "Adaptation_Execute_defs.csp"
+include "core_defs.csp"
+include "sequence_functions_defs.csp"
+include "state_defs.csp"
+include "Adaptation_Execute_Adaptation_Execute.csp"
+include "Types_defs.csp"
+include "robochart_defs.csp"
+include "../instantiations.csp"
+channel r__
+-- generate Adaptation_Execute_Adaptation_Execute
+P_Adaptation_Execute_Adaptation_Execute = let
+	id__ = 0
+	
+	
+	
+within
+	Adaptation_Execute_Adaptation_Execute::O__(
+		id__
+	)
+assert P_Adaptation_Execute_Adaptation_Execute :[deadlock-free]	
+assert P_Adaptation_Execute_Adaptation_Execute;RUN({r__}) :[deadlock-free]
+assert P_Adaptation_Execute_Adaptation_Execute :[deterministic]
+assert P_Adaptation_Execute_Adaptation_Execute :[divergence-free]

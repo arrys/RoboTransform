@@ -2,6 +2,21 @@
 History
 =======
 
+0.1.2 (2026-10-01)
+------------------
+* Split the expression compiler and the runtime into their own packages.
+* Replace the Jinja runtime template with a copyable ``robotransform.runtime`` package.
+* Later replace that standalone runtime with generated rpclpy nodes. The Python
+  generator reads the saved AADL model, and the generated nodes use rpclpy for
+  events and shared data.
+* Remove the old RPIO helpers. Use ``frontend.parser.Store`` to load model
+  files, ``frontend.convert.generate_aadl_bundle`` to generate AADL files, and
+  ``output.write_generated_files`` to write them.
+* Import generators from ``frontend.convert``, ``codegen.api``, or ``pipeline``.
+* Preserve ``not`` in negated RoboChart conditions, which was silently dropped.
+* De-duplicate imports by file identity so case-insensitive filesystems do not
+  yield duplicate packages.
+
 0.1.1 (2026-02-06)
 ------------------
 * Split up generation stages.

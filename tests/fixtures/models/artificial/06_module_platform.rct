@@ -1,0 +1,46 @@
+package ArtificialModule
+
+interface Sensors {
+  event scan : Seq(real)
+}
+
+interface Actuators {
+  event command : real
+}
+
+module RobotSystem {
+  controller Control {
+    event scan : Seq(real)
+    event command : real
+    uses Sensors
+    provides Actuators
+    stm ControlLoop {
+      event scan : Seq(real)
+      event command : real
+      initial i0
+      state WaitForScan {}
+      state SendCommand {
+        entry command!1.0
+      }
+      transition initialize {
+        from i0
+        to WaitForScan
+      }
+      transition process {
+        from WaitForScan
+        to SendCommand
+        trigger scan?scanData
+      }
+    }
+  }
+
+  robotic platform Base {
+    provides Sensors
+    requires Actuators
+    event scan : Seq(real)
+    event command : real
+  }
+
+  connection Base on scan to Control on scan ( _async )
+  connection Control on command to Base on command ( _async )
+}

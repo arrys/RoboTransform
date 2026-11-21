@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title">
+    <title id="title">RoboTransform two-node transformation logo</title>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 12h7.5" stroke="#004C99" stroke-width="2.2"/>
+        <path d="M13.25 8.75 16.5 12l-3.25 3.25" stroke="#004C99" stroke-width="2.2"/>
+        <circle cx="5" cy="12" r="3" fill="#6D9656"/>
+        <circle cx="19" cy="12" r="3" fill="#004C99"/>
+    </g>
+</svg>

@@ -1,0 +1,50 @@
+/* Use the same readable type across navigation and content. */
+body,
+.wy-body-for-nav {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.rst-content h1,
+.rst-content h2,
+.rst-content h3 {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.25;
+}
+
+.rst-content p {
+  max-width: 78ch;
+}
+
+/* Keep prose readable and let technical tables wrap on smaller screens. */
+.wy-nav-content {
+  max-width: 74rem;
+}
+
+.rst-content p,
+.rst-content li {
+  line-height: 1.65;
+}
+
+.rst-content h2,
+.rst-content h3 {
+  margin-top: 1.6rem;
+}
+
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.rst-content code.literal {
+  overflow-wrap: anywhere;
+}
+
+.rst-content pre {
+  overflow-x: auto;
+}
+
+.wy-side-nav-search a img.logo {
+  max-height: 4rem;
+  width: auto;
+}

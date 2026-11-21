@@ -1,0 +1,8 @@
+kind,feature,id,model,diagram,expected_status,timed
+expression,audit,audit/attribute_dots,cases/expressions/audit/attribute_dots.rct,expression_audit_attribute_dots,pass,false
+expression,audit,audit/boolean_lowercase,cases/expressions/audit/boolean_lowercase.rct,expression_audit_boolean_lowercase,pass,false
+expression,audit,audit/matrix_index_renamed,cases/expressions/audit/matrix_index_renamed.rct,expression_audit_matrix_index_renamed,pass,false
+expression,audit,audit/postfix_parenthesized,cases/expressions/audit/postfix_parenthesized.rct,expression_audit_postfix_parenthesized,pass,false
+expression,audit,audit/since_entry_renamed,cases/expressions/audit/since_entry_renamed.rct,expression_audit_since_entry_renamed,pass,true
+expression,audit,audit/transpose_renamed,cases/expressions/audit/transpose_renamed.rct,expression_audit_transpose_renamed,pass,false
+expression,audit,audit/type_primitive,cases/expressions/audit/type_primitive.rct,expression_audit_type_primitive,pass,false

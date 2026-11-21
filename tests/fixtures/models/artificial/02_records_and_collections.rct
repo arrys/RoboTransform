@@ -1,0 +1,14 @@
+package ArtificialRecords
+
+record Pose {
+  x : real
+  y : real
+  valid : boolean
+}
+
+record ScanWindow {
+  readings : Seq(real)
+  bounds : real * real
+  direction : vector(real, 3)
+  transform : matrix(real, 3, 3)
+}

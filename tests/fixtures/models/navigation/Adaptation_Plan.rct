@@ -1,0 +1,256 @@
+package Adaptation_Plan
+
+import Types::*
+import sequence_functions::*
+import sequence_toolkit::*
+
+stm Adaptation_Plan {
+	uses Adaptation_PlanData_events
+	uses Adaptation_PlanData_set_events
+	uses Adaptation_RecordedData_events
+	uses Adaptation_VerificationInfo_events
+	uses Adaptation_AnalysisResults_events
+	
+	uses Adaptation_AnalysisResults
+	
+	event planningCompleted
+	event planRejected
+	event requestPlan
+	
+	var minRotation : real, maxRotation : real
+	const PI : real
+	var commands : Seq(Direction) = <>
+	
+	var planningComplete : boolean
+	
+	var currentAngle : real
+	var i : nat
+	
+	
+	initial i0
+	state Initialise {
+	}
+	state WaitForSignal {
+	}
+	state MakePlan {
+		entry planningComplete = false
+		initial i0
+		
+	 	state GetPlannedLidarMask {
+			entry get_plannedLidarMask; plannedLidarMask?plannedLidarMask_var
+//				minMaxRotation = let maskAngles == rangeStep(0, 1, plannedLidarMask_var.baseAngle) ^ rangeStep(-1, 0, plannedLidarMask_var.baseAngle),
+//							rotationValues == mapSeq(lambda b : boolean, x : real @ if b then real(0) else x end, zipSeqs(plannedLidarMask_var.values, maskAngles)) @
+//						(|minReal(rotationValues), maxReal(rotationValues)|)
+	 	}
+	 	
+	 	transition init {
+	 		from i0
+	 		to GetPlannedLidarMask
+	 	}
+	 	
+	 	transition startCalc {
+	 		from GetPlannedLidarMask
+	 		to CalculateRotationsPos
+	 		action currentAngle = 0; i = 1; maxRotation = 0
+	 	}
+	 	
+	 	state CalculateRotationsPos {
+			entry if (plannedLidarMask_var.values)[i] then 
+				if currentAngle > maxRotation then maxRotation = currentAngle end end
+//				minMaxRotation = let maskAngles == rangeStep(0, 1, plannedLidarMask_var.baseAngle) ^ rangeStep(-1, 0, plannedLidarMask_var.baseAngle),
+//							rotationValues == mapSeq(lambda b : boolean, x : real @ if b then real(0) else x end, zipSeqs(plannedLidarMask_var.values, maskAngles)) @
+//						(|minReal(rotationValues), maxReal(rotationValues)|)
+	 	}
+	 	
+	 	transition nextPosCalc {
+	 		from CalculateRotationsPos
+	 		to CalculateRotationsPos
+	 		condition currentAngle + plannedLidarMask_var.baseAngle < PI
+	 		action currentAngle = currentAngle + plannedLidarMask_var.baseAngle; i = i + 1
+	 	}
+	 	
+	 	transition finishPosCalc {
+	 		from CalculateRotationsPos
+	 		to CalculateRotationsNeg
+	 		condition currentAngle + plannedLidarMask_var.baseAngle >= PI
+	 		action currentAngle = -PI; i = i + 1; minRotation = 0
+	 	}
+	 	
+	 	state CalculateRotationsNeg {
+			entry if (plannedLidarMask_var.values)[i] then if currentAngle < minRotation then minRotation = currentAngle end end
+//				minMaxRotation = let maskAngles == rangeStep(0, 1, plannedLidarMask_var.baseAngle) ^ rangeStep(-1, 0, plannedLidarMask_var.baseAngle),
+//							rotationValues == mapSeq(lambda b : boolean, x : real @ if b then real(0) else x end, zipSeqs(plannedLidarMask_var.values, maskAngles)) @
+//						(|minReal(rotationValues), maxReal(rotationValues)|)
+	 	}
+	 	
+	 	transition nextNegCalc {
+	 		from CalculateRotationsNeg
+	 		to CalculateRotationsNeg
+	 		condition currentAngle + plannedLidarMask_var.baseAngle < 0
+	 		action currentAngle = currentAngle + plannedLidarMask_var.baseAngle; i = i + 1
+	 	}
+	 	
+	 	transition finishNegCalc {
+	 		from CalculateRotationsNeg
+	 		to RotationsCalculated
+	 		condition currentAngle + plannedLidarMask_var.baseAngle >= 0
+	 	}
+	 	
+	 	
+	 	junction RotationsCalculated
+	 	
+	 	transition emptyRotation {
+	 		from RotationsCalculated
+	 		to PlanEmptyRotation
+	 		condition minRotation == maxRotation
+	 	}
+	 	// `x == y` -  return `[]` - only one segment, nothing to do
+	 	state PlanEmptyRotation {
+	 		entry commands = <>
+	 	}
+	 	
+	 	transition positiveRotation {
+	 		from RotationsCalculated
+	 		to PlanPositiveRotation
+	 		condition minRotation >= 0 /\ minRotation < maxRotation
+	 	}
+	 	// `x` and `y` positive - return `[y, -y]` - spin by the higher amount and then back
+	 	state PlanPositiveRotation {
+	 		entry commands = <Direction (| omega = 1, duration = maxRotation |), Direction (| omega = -1, duration = maxRotation |)>
+	 		
+	 	}
+	 	
+	 	transition negativeRotation {
+	 		from RotationsCalculated
+	 		to PlanNegativeRotation
+	 		condition minRotation < maxRotation /\ maxRotation <= 0
+	 	}
+	 	// `x` and `y` negative - return `[x, -x]` - spin by the more negative amount and then back
+	 	state PlanNegativeRotation {
+	 		entry commands = <Direction (| omega = -1, duration = -minRotation |), Direction (| omega = 1, duration = -minRotation |)>
+	 	}
+	 	
+	 	transition fullRotation {
+	 		from RotationsCalculated
+	 		to PlanFullRotation
+	 		condition minRotation < 0 /\ maxRotation > 0 /\ maxRotation - minRotation > PI
+	 	}
+	 	// `y - x > 1` - return `[Fraction(2)]` - spin by a full circle (2 pi radians), since they lie on opposite sides
+	 	state PlanFullRotation {
+	 		entry commands = <Direction (| omega = 1, duration = 2*PI |)>
+	 	}
+	 	
+	 	transition positiveFirstRotation {
+	 		from RotationsCalculated
+	 		to PlanPositiveFirstRotation
+	 		condition minRotation < 0 /\ maxRotation > 0 /\ maxRotation - minRotation <= PI /\ -minRotation <= maxRotation
+	 	}
+	 	// `abs(y) > abs(x)` - return `[y, -y + x, -x]` - turn toward `y` first since that is larger
+	 	state PlanPositiveFirstRotation {
+	 		entry commands = <Direction (| omega = 1, duration = maxRotation |), Direction (| omega = -1, duration = maxRotation-minRotation |), Direction (| omega = 1, duration = -minRotation |)>
+	 	}
+	 	
+	 	transition negativeFirstRotation {
+	 		from RotationsCalculated
+	 		to PlanNegativeFirstRotation
+	 		condition minRotation < 0 /\ maxRotation > 0 /\ maxRotation - minRotation <= PI /\ -minRotation > maxRotation
+	 	}
+	 	// `abs(x) > abs(y)` - return `[x, -x + y, -y]`
+		//	* `x` is of greater magnitude (but not on the same side as y)
+		//	* turn toward `x` first, then back and toward `y` (`-x + y`), then back to original position
+	 	state PlanNegativeFirstRotation {
+	 		entry commands = <Direction (| omega = -1, duration = -minRotation |), Direction (| omega = 1, duration = maxRotation-minRotation |), Direction (| omega = -1, duration = maxRotation |)>
+	 	}
+	 	
+	 	transition t7 {
+	 		from PlanEmptyRotation
+	 		to j0
+	 	}
+	 	
+	 	transition t8 {
+	 		from PlanPositiveRotation
+	 		to j0
+	 	}
+	 	
+	 	transition t9 {
+	 		from PlanNegativeRotation
+	 		to j0
+	 	}
+	 	
+	 	transition t10 {
+	 		from PlanFullRotation
+	 		to j0
+	 	}
+	 	
+	 	transition t11 {
+	 		from PlanPositiveFirstRotation
+	 		to j0
+	 	}
+	 	
+	 	transition t12 {
+	 		from PlanNegativeFirstRotation
+	 		to j0
+	 	}
+	 	
+	 	junction j0
+	 	
+	 	transition SetCompleted {
+	 		from j0
+	 		to f0
+	 		action planningComplete = true
+	 	}
+	 	
+	 	final f0
+	}
+	
+	state PlanMade {
+		entry set_directions!(SpinConfig (| commands = commands, period = 8 |))
+	}
+	
+	state WaitForVerification {
+	}
+	
+	state Replan {
+		// unconditionally do a full spin to ensure we check everything
+		entry commands = <Direction (| omega = 1, duration = 2*PI |)>
+	}
+	
+	transition t0 {
+		from i0
+		to Initialise
+	}
+	transition t1 {
+		from Initialise
+		to WaitForSignal
+	}
+	transition t2 {
+		from WaitForSignal
+		to MakePlan
+		trigger requestPlan
+	}
+	transition t3 {
+		from MakePlan
+		to PlanMade
+		condition planningComplete
+	}
+	transition t4 {
+		from PlanMade
+		to WaitForVerification
+		action planningCompleted
+	}
+	transition t5 {
+		from WaitForVerification
+		to MakePlan
+		trigger requestPlan
+	}
+	transition t6 {
+		from WaitForVerification
+		to Replan
+		trigger planRejected
+	}
+	transition t7 {
+		from Replan
+		to PlanMade
+	}
+}
+

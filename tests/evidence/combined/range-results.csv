@@ -1,0 +1,7 @@
+id,status,category,reason/log
+set_range/004,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..3}; log=verification-logs/0001_expression_set_range_004.log"
+set_range/008,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..3}; log=verification-logs/0002_expression_set_range_008.log"
+set_range/009,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-3..3}; log=verification-logs/0003_expression_set_range_009.log"
+set_range/012,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-4..8}; log=verification-logs/0004_expression_set_range_012.log"
+set_range/013,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-3..8}; log=verification-logs/0005_expression_set_range_013.log"
+set_range/014,pass,verified,"FDR reported pass, expected pass; same verdict with core_int {-3..8}; log=verification-logs/0006_expression_set_range_014.log"
