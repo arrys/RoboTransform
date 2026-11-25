@@ -2,10 +2,14 @@
 History
 =======
 
-Unreleased
-----------
+0.1.3 (2026-11-26)
+------------------
 
 * Rename the RoboChart parser and converter package to ``robotransform.robochart``.
+* Reject broken RoboChart transition references and invalid state references
+  in saved AADL models.
+* Use absolute imports throughout the source and tests.
+* Simplify the guides and link to the navigation and laptop refurbishing case studies.
 
 0.1.2 (2026-10-01)
 ------------------
