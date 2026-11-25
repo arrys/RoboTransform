@@ -47,3 +47,8 @@ This RoboSAPIENS case study includes a robot design for finding screws
 in laptops. It has RoboArch and RoboChart models, an AADL design, and
 implementation code. Find them in the
 `Laptop Refurbishing Case Study repository <https://github.com/UoY-RoboStar/laptop-refurbishing-case-study>`_.
+
+The separate `RPIO screw detection repository <https://github.com/saharnn96/rpio-ScrewDetection>`_
+contains Python code that uses rpclpy to find screws and adjust how it
+takes pictures. The repo includes a simulation you can run without a
+camera or robot.
