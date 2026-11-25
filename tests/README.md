@@ -27,6 +27,10 @@ Each group keeps related cases, helpers, and exporters together.
 | `fixtures/` | Input models and upstream statement inputs used by current tests |
 | `evidence/` | Frozen comparison bundles, oracle results, logs, and historical observations |
 
+The connected-controller test checks that the AADL still has the same
+parts, signal path, and state changes as the RoboChart example. It checks
+both the readable AADL and the saved JSON model.
+
 `paths.py` defines repository, model, fixture, and evidence paths. Shared code
 belongs in the group's helpers rather than a test module. The codegen
 `run_python` fixture checks generated imports in an isolated process. Temporary

@@ -5,7 +5,15 @@ import sys
 import pytest
 
 from robotransform.aadl.io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
-from robotransform.aadl.model import AADLPackage, ComponentType, SubprogramAccess
+from robotransform.aadl.model import (
+    AADLPackage,
+    BehaviorSpecification,
+    BehaviorState,
+    BehaviorTransition,
+    ComponentType,
+    SubprogramAccess,
+    ThreadImplementation,
+)
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
 from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
@@ -123,8 +131,28 @@ def test_invalid_interchange_is_rejected(change):
         loads_aadl(json.dumps(document))
 
 
+@pytest.mark.parametrize(
+    ("behavior", "error"),
+    [
+        (BehaviorSpecification(states=[BehaviorState("Idle"), BehaviorState("Idle")]), "duplicate state names"),
+        (BehaviorSpecification(states=[BehaviorState("Idle")], initial_state="Missing"), "unknown initial state Missing"),
+        (
+            BehaviorSpecification(states=[BehaviorState("Idle")], transitions=[BehaviorTransition("Idle", "Missing")]),
+            "transition Idle -> Missing references an unknown state",
+        ),
+    ],
+)
+def test_load_aadl_rejects_invalid_state_references(behavior, error):
+    package = AADLPackage("Example")
+    package.private_implementations["Worker.impl"] = ThreadImplementation(
+        name="Worker.impl", type_name="Worker", behavior=behavior,
+    )
+
+    with pytest.raises(AADLModelError, match=f"Example::Worker.impl: {error}"):
+        loads_aadl(dumps_aadl([package]))
+
+
 def test_regeneration_preserves_operation_bodies(tmp_path):
-    from robotransform.aadl.model import BehaviorSpecification, BehaviorState, ThreadImplementation
 
     model = AADLPackage('Operations')
     for name in ('A', 'B'):

@@ -30,6 +30,8 @@ The bundle contains three kinds of files.
 You can move the JSON file to another machine and generate Python there
 without the RoboChart files. The Python generator reads the JSON model or
 AADL objects passed in from Python.
+When it reads the saved file, it checks that each transition points to
+states that exist and that the starting state exists too.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.
