@@ -7,9 +7,8 @@ the Python files without a robot or a running Redis server.
 Install the tool
 ----------------
 
-Install Python 3.14 or newer and uv 0.13.7 or newer. Open a terminal in the
-project folder and run the following command. It installs the project's
-Python packages.
+Install Python 3.14 or newer and uv 0.13.7 or newer. uv installs the Python
+packages this project needs. Open a terminal in the project folder and run:
 
 .. code-block:: console
 
@@ -25,27 +24,27 @@ Run these two commands from the same folder.
    uv run --locked --no-dev rt to-aadl tests/fixtures/models/artificial/04_state_machine_basics.rct --output output/aadl
    uv run --locked --no-dev rt to-python output/aadl/model.aadl.json --output output/python
 
-The first command writes the robot's plan to ``output/aadl``. The
-``.aadl`` files show the parts and their connections. Trace files point back
-to the RoboChart design. Use ``--strict-imports`` if you want the command to
-stop when an imported file is missing.
+The first command saves the plan in ``output/aadl``. You can read the
+``.aadl`` files to see how the parts connect. The trace files tell you
+where each part of the plan came from in the RoboChart design.
+If a transition names a state that does not exist, the command reports
+the transition and stops. Add ``--strict-imports`` to also stop when an
+imported file is missing.
 
-The second command reads ``model.aadl.json`` from that folder and writes a
-Python program to ``output/python``. You can use the JSON file on its own to
-generate the program again.
+The second command reads the saved plan, ``model.aadl.json``, and puts the
+Python program in ``output/python``.
 
 Run the program
 ---------------
 
-Install the packages listed in ``output/python/requirements.txt`` in the
-Python environment where you will run the program. Make sure that environment
-can install rpclpy. Start Redis, a service that helps the parts share signals
-and data, and set its address in ``output/python/config.json``.
+Start Redis so the parts of the program can share signals and data. Put
+the Redis address in ``output/python/config.json``. Use the same Python
+installation for these two commands:
 
 .. code-block:: console
 
    python -m pip install -r output/python/requirements.txt
    python output/python/main.py
 
-Read :doc:`rpclpy` to learn what the files do and which kinds of robot designs
-the generator supports.
+See :doc:`rpclpy` to learn what the files do and :doc:`limits` to see
+which features the tool supports.

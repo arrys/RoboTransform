@@ -36,6 +36,33 @@ def test_cli_strict_imports_reports_missing_file(monkeypatch, capsys):
         main()
 
     assert "The following RoboChart imports do not exist" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "error"),
+    [
+        ("Misspelled", "Waiting", "invalid source Misspelled"),
+        ("Waiting", "Misspelled", "unknown target Misspelled"),
+        ("start", "Misspelled", "unknown target Misspelled"),
+    ],
+)
+def test_to_aadl_reports_invalid_transition(monkeypatch, capsys, tmp_path, source, target, error):
+    model = tmp_path / "Example.rct"
+    model.write_text(
+        f"package Example stm Example {{ initial start state Waiting {{}} "
+        f"transition broken {{ from {source} to {target} }} }}",
+        encoding="utf-8",
+    )
+    output = tmp_path / "aadl"
+    monkeypatch.setattr(sys, "argv", ["rt", "to-aadl", str(model), "--output", str(output)])
+
+    with pytest.raises(SystemExit, match="2"):
+        main()
+
+    assert f"Example: transition broken has an {error}" in capsys.readouterr().err
+    assert not output.exists()
+
+
 def test_cli_rejects_removed_positional_interface(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["rt", "model.rct", "--python", "--output", "unused"])
     with pytest.raises(SystemExit, match="2"):

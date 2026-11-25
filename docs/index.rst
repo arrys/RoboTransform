@@ -1,25 +1,25 @@
 RoboTransform
 =============
 
-RoboTransform turns a robot design into Python code. Imagine a small robot
-that drives until it sees a wall. A design can say when the robot should stop
-and which part should send the stop signal.
+RoboTransform turns a robot design into Python code. For example, a design
+can say that a robot should stop when a sensor spots a wall.
+
+Try the :doc:`small robot example <guides/quickstart>`. You only need a
+computer to make the files.
 
 How it works
 ------------
 
 1. You write the design in RoboChart, a language for describing how robots
    behave.
-2. RoboTransform turns the design into AADL, a plan that shows the parts and
-   how they connect. It saves a copy of the plan in a file called
-   ``model.aadl.json``.
+2. RoboTransform makes a plan of the parts and how they connect. It uses a
+   format called AADL and saves the plan in ``model.aadl.json``.
 3. RoboTransform reads that file and writes Python code for the parts.
    The code uses a Python library called rpclpy to pass signals and share
    information.
 
-You supply any actions that depend on your robot, such as how to turn its
-motors. You can generate the code on your computer before connecting any
-hardware.
+You write the code that controls your own robot's hardware, such as the
+code that turns its motors.
 
 .. toctree::
    :maxdepth: 1
@@ -49,11 +49,3 @@ hardware.
    development/writing
    development/source
    development/benchmarks
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Research and test results
-
-   verification/expressions
-   verification/results
-   verification/unsupported

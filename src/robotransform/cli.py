@@ -17,10 +17,10 @@ def _python_options(parser):
 def main() -> None:
     parser = argparse.ArgumentParser(description="RoboChart -> AADL model -> Python.")
     commands = parser.add_subparsers(dest="stage", required=True)
-    frontend = commands.add_parser("to-aadl", help="Convert RoboChart into an independently usable AADL bundle.")
-    frontend.add_argument("path", type=Path)
-    frontend.add_argument("--output", type=Path, required=True)
-    frontend.add_argument("--strict-imports", action="store_true")
+    to_aadl = commands.add_parser("to-aadl", help="Convert RoboChart into an independently usable AADL bundle.")
+    to_aadl.add_argument("path", type=Path)
+    to_aadl.add_argument("--output", type=Path, required=True)
+    to_aadl.add_argument("--strict-imports", action="store_true")
     backend = commands.add_parser("to-python", help="Generate Python from model.aadl.json; no RoboChart source needed.")
     backend.add_argument("path", type=Path)
     backend.add_argument("--output", type=Path, required=True)
@@ -38,7 +38,7 @@ def main() -> None:
             generated = generate_python_from_aadl(args.path, PythonCodegenOptions(
                 operation_placeholders=args.operation_placeholders, message_channels=args.message_channels))
         else:
-            from robotransform.frontend.convert import generate_aadl_bundle
+            from robotransform.robochart.convert import generate_aadl_bundle
 
             generated = generate_aadl_bundle(args.path, strict_imports=args.strict_imports)
         write_generated_files(args.output, generated)

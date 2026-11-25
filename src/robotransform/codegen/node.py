@@ -22,12 +22,11 @@ from robotransform.aadl.model import (
     SubprogramAccess,
     Wait,
 )
+from robotransform.codegen.names import _frame, _validate_identifiers
+from robotransform.codegen.names import _python_identifier as _id
+from robotransform.codegen.types import _default_value
 from robotransform.expressions.compiler import compile_expression, parse_assignment_target
 from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
-
-from .names import _frame, _validate_identifiers
-from .names import _python_identifier as _id
-from .types import _default_value
 
 
 def _action_key(action: Action) -> str:

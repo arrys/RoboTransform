@@ -1,8 +1,8 @@
-"""Parse statements through the frontend used by native rpclpy generation."""
+"""Parse statements through the RoboChart parser."""
 import pytest
 from textx.exceptions import TextXSyntaxError
 
-from .native import statement_actions
+from tests.statements.native import statement_actions
 
 
 @pytest.mark.parametrize('source, expected', [

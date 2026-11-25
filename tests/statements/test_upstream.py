@@ -6,8 +6,7 @@ import json
 import pytest
 
 from tests.paths import FIXTURES
-
-from .native import observe_statement
+from tests.statements.native import observe_statement
 
 with (FIXTURES / 'statements' / 'upstream.csv').open(newline='', encoding='utf-8') as stream:
     CASES = [row for row in csv.DictReader(stream)

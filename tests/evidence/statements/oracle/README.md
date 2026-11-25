@@ -64,8 +64,8 @@ python -m tests.statements.export_oracle --output output/statement-oracle
 python -m pytest -q tests/statements/test_oracle.py
 ```
 
-To run the external checks, install [the verification tools described in
-the results page](../../../../docs/verification/results.rst). Set
+To run the external checks, install the RoboTool and FDR versions listed
+above. Put `testsuite-generator` and `testsuite-runner` on your `PATH`. Set
 `ROBOTOOL_DIR` to the RoboTool folder and `FDR_EXECUTABLE` to FDR’s
 `refines` executable. Then run:
 

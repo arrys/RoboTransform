@@ -8,10 +8,9 @@ import pytest
 
 from robotransform.expressions import compile_expression, evaluate_expression, expression_to_python_source
 from robotransform.expressions import syntax as ex
+from tests.expressions.cases import CASES, PRODUCTION_CASES
+from tests.expressions.support import evaluate
 from tests.paths import EVIDENCE
-
-from .cases import CASES, PRODUCTION_CASES
-from .support import evaluate
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
@@ -64,7 +63,7 @@ def test_public_source_translation_uses_production_indexing():
 
 
 def test_export_matches_review_baseline():
-    from .export import rows
+    from tests.expressions.export import rows
 
     baseline = EVIDENCE / "expressions" / "conformance" / "cases.json"
     assert list(rows()) == json.loads(baseline.read_text(encoding="utf-8"))

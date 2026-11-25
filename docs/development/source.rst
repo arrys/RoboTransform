@@ -4,7 +4,7 @@ Source layout
 .. code-block:: text
 
    src/robotransform/
-     frontend/       Reads RoboChart and builds the AADL model
+     robochart/      Reads RoboChart and builds the AADL model
      aadl/           Defines the AADL model and reads and writes its JSON file
      codegen/        Turns the AADL model into Python for rpclpy
      expressions/    Parses, compiles, and evaluates expressions

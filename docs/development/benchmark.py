@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Callable
 
-from robotransform.frontend.convert import generate_aadl_bundle
-from robotransform.frontend.parser import Store
+from robotransform.robochart.convert import generate_aadl_bundle
+from robotransform.robochart.parser import Store
 
 
 def convert(path: Path, out_file: Path | None = None) -> str:

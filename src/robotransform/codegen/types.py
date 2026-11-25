@@ -2,8 +2,7 @@
 from __future__ import annotations
 
 from robotransform.aadl.model import AADLPackage, ComponentType, TypeReference
-
-from .names import _python_identifier
+from robotransform.codegen.names import _python_identifier
 
 TypeRegistry = dict[tuple[str, str], list[tuple[AADLPackage, ComponentType]]]
 

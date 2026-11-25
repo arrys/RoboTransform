@@ -17,8 +17,8 @@ from robotransform.aadl.model import (
     SubprogramAccess,
     ThreadImplementation,
 )
-from robotransform.frontend.behavior import BehaviorRenderer
-from robotransform.frontend.parser import parse_robochart
+from robotransform.robochart.behavior import BehaviorRenderer
+from robotransform.robochart.parser import parse_robochart
 from tests.codegen.support import FakeNode, drain, inject, load_generated, stop
 
 

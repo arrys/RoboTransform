@@ -1,6 +1,6 @@
 from collections import Counter
 
-from robotransform.frontend.parser import parse_robochart
+from robotransform.robochart.parser import parse_robochart
 from tests.paths import MODELS
 
 

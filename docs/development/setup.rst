@@ -26,12 +26,12 @@ The default run leaves out tests marked ``long`` and skips the live rpclpy
 checks unless you configure the client. See the :download:`test guide
 <../../tests/README.md>` for the full command and Redis setup.
 
-The tests are grouped into frontend, expressions, statements, codegen, and project
+The tests are grouped into RoboChart, expressions, statements, codegen, and project
 checks. Run a group by giving its directory to pytest:
 
 .. code-block:: console
 
-   uv run --locked --group dev pytest tests/frontend
+   uv run --locked --group dev pytest tests/robochart
    uv run --locked --group dev pytest tests/codegen
 
 Check expression parser coverage with:

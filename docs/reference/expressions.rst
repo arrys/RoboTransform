@@ -31,12 +31,5 @@ Generated rpclpy callbacks contain compiled expressions. They do not depend on a
 deployed parser or AST interpreter. Statements follow the model parser and structured
 AADL action path described in :doc:`/reference/pipeline`.
 
-Verification
-------------
-
-See :doc:`/verification/expressions` for grammar coverage, :doc:`/verification/results`
-for the recorded expression and statement campaign, and :doc:`/verification/unsupported`
-for the analysis of unsupported oracle cases. These reports describe their recorded
-campaign and tool versions.
-
-The current regression and coverage commands are in :doc:`/development/setup`.
+See :doc:`/development/setup` for how to run the tests and check which
+parts of the expression parser they cover.

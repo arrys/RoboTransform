@@ -1,9 +1,9 @@
 """Action expectations exercised through generated rpclpy nodes only."""
 import pytest
 
-from .cases import CASES
-from .export import export
-from .native import observe_statement
+from tests.statements.cases import CASES
+from tests.statements.export import export
+from tests.statements.native import observe_statement
 
 SUPPORTED = [case for case in CASES if case.id not in {
     'navigation_receive_send', 'unbound_operation', 'missing_port', 'wait', 'negative_wait',

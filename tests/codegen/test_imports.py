@@ -15,8 +15,8 @@ from robotransform.aadl.model import (
     TypeReference,
 )
 from robotransform.codegen.api import generate_python_from_aadl
-from robotransform.frontend.convert import generate_aadl_bundle
 from robotransform.output import write_generated_files
+from robotransform.robochart.convert import generate_aadl_bundle
 
 
 def test_message_reexports_can_import_local_data_without_a_cycle(tmp_path, run_python):

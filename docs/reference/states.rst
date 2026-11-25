@@ -61,7 +61,7 @@ The parser builds this tree:
       └─ enterParent: i0 -> Parent
 
 The grammar rule responsible is ``State`` in
-``src/robotransform/frontend/robochart.tx``. A state body can contain:
+``src/robotransform/robochart/robochart.tx``. A state body can contain:
 
 - ``nodes+=Node``
 - ``transitions+=Transition``

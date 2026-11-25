@@ -28,10 +28,9 @@ from robotransform.aadl.model import (
     Wait,
 )
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
+from tests.codegen.models import example_model, implementation_selection_model, nested_model
+from tests.codegen.support import check_native_exchange, inject, load_generated, stop, wait_until
 from tests.paths import ROOT
-
-from .models import example_model, implementation_selection_model, nested_model
-from .support import check_native_exchange, inject, load_generated, stop, wait_until
 
 
 def test_native_event_and_knowledge_exchange(tmp_path, monkeypatch):

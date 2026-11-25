@@ -12,7 +12,7 @@ from robotransform.aadl.model import (
     Skip,
     Wait,
 )
-from robotransform.frontend.names import aadl_name, aadl_qualified_name, source_slice
+from robotransform.robochart.names import aadl_name, aadl_qualified_name, source_slice
 
 
 class BehaviorRenderer:

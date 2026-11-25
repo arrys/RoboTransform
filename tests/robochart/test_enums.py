@@ -1,8 +1,8 @@
 import pytest
 
 from robotransform.expressions import evaluate_expression
-from robotransform.frontend.behavior import BehaviorRenderer
-from robotransform.frontend.parser import parse_robochart
+from robotransform.robochart.behavior import BehaviorRenderer
+from robotransform.robochart.parser import parse_robochart
 
 
 @pytest.mark.parametrize('type_name, source, expected', [

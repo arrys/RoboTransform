@@ -111,6 +111,22 @@ def loads_aadl(source: str) -> list[aadl.AADLPackage]:
         raise AADLModelError("Expected a list of AADL packages.")
     if len({package.name for package in packages}) != len(packages):
         raise AADLModelError("Duplicate AADL package names.")
+    for package in packages:
+        for implementation in (*package.public_implementations.values(), *package.private_implementations.values()):
+            behavior = implementation.behavior
+            if behavior is None:
+                continue
+            location = f"{package.name}::{implementation.name}"
+            states = {state.name for state in behavior.states}
+            if len(states) != len(behavior.states):
+                raise AADLModelError(f"{location}: duplicate state names")
+            if behavior.initial_state is not None and behavior.initial_state not in states:
+                raise AADLModelError(f"{location}: unknown initial state {behavior.initial_state}")
+            for transition in behavior.transitions:
+                if transition.source not in states or transition.destination not in states:
+                    raise AADLModelError(
+                        f"{location}: transition {transition.source} -> {transition.destination} references an unknown state"
+                    )
     return packages
 
 

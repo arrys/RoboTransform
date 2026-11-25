@@ -95,6 +95,5 @@ or verified equivalence with RoboChart. Bounded quantifier outputs are also
 checked against explicit independent expected results. Semantic review remains
 an external task.
 
-The original grammar rule inventory and remaining semantic gaps are documented
-in [the expression audit](../../../../docs/verification/expressions.rst). Grammar examples live in
-`tests/expressions/test_grammar.py`; they supplement this exported catalogue.
+The [grammar tests](../../../expressions/test_grammar.py) cover the original
+rules and supplement this exported catalogue.

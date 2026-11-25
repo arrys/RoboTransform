@@ -17,6 +17,5 @@ What RoboTransform can’t do
   ``model.aadl.json`` or pass AADL objects from Python. The readable
   ``.aadl`` files show the parts of the design and how they connect.
 
-The :doc:`verification reports </verification/results>` cover specific test
-cases. How closely the generated program follows your design depends on
-which features the design uses.
+The tests cover specific examples. How closely the generated program
+follows your design depends on which features the design uses.

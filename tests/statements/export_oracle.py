@@ -4,8 +4,8 @@ import csv
 import json
 from pathlib import Path
 
-from .native import observe_oracle as observe
-from .oracle_cases import CASES
+from tests.statements.native import observe_oracle as observe
+from tests.statements.oracle_cases import CASES
 
 
 def rows():

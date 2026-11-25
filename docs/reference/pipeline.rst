@@ -29,25 +29,20 @@ The bundle contains three kinds of files.
 
 You can move the JSON file to another machine and generate Python there
 without the RoboChart files. The Python generator reads the JSON model or
-AADL objects passed in from Python. To update a version 1 or 2 JSON model,
-run ``rt to-aadl`` again with the original RoboChart source.
+AADL objects passed in from Python.
+When it reads the saved file, it checks that each transition points to
+states that exist and that the starting state exists too.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.
 
-Traceability sidecars
----------------------
+Find where a state came from
+----------------------------
 
-``generate_aadl_bundle`` produces ``model.aadl.json``, the split AADL files, and one
-``<Package>.trace.json`` sidecar for every package containing Behavior Annex state
-machines. The sidecar keeps source metadata separate from the readable AADL. It maps flattened states
-and generated transition identifiers back to their RoboChart source.
-
-Each state entry records its source file, line, column and source offsets, its AADL
-name, original hierarchical path, complete ancestor chain, parent path, and zero-based
-nesting depth. Each transition entry records the same source location together with its
-local scope, original source and target state paths, source and target depths, depth
-change, common ancestor, and the exact state paths exited and entered. For example::
+``generate_aadl_bundle`` writes one ``<Package>.trace.json`` file for each
+package with a state machine. Open that file to find the RoboChart line
+that produced a state or a move between states. For example, this entry
+points to the ``Attempt`` state inside ``Recovering``::
 
    {
      "ArtificialNestedTiming::RecoveryLoop.impl.Recovering__Attempt": {
@@ -64,25 +59,20 @@ change, common ancestor, and the exact state paths exited and entered. For examp
      }
    }
 
-The sidecar also contains a ``state_machines`` summary for every Behavior Annex
-implementation. It reports state and transition counts, maximum nesting depth, and the
-number of states at each depth. This makes unexpectedly deep or heavily flattened state
-machines visible without walking every element.
-
-Filter the named files returned by ``generate_aadl_bundle`` when only AADL text or trace
-sidecars are needed.
+The ``state_machines`` summary counts the states and the moves between them.
+It also shows how many states are inside other states and how deep they go.
 
 Entry points
 ------------
 
 Import APIs from the modules that define them.
 
-- ``robotransform.frontend.convert.generate_aadl_model`` returns AADL packages.
-- ``robotransform.frontend.convert.generate_aadl_bundle`` returns named files.
+- ``robotransform.robochart.convert.generate_aadl_model`` returns AADL packages.
+- ``robotransform.robochart.convert.generate_aadl_bundle`` returns named files.
 - ``robotransform.codegen.api.generate_python_from_aadl`` accepts packages
   or a path to ``model.aadl.json`` and returns named Python files.
 
 - ``robotransform.pipeline.generate_python`` composes both stages.
-- ``robotransform.frontend.parser.Store`` loads multiple input files and their imports.
+- ``robotransform.robochart.parser.Store`` loads multiple input files and their imports.
 - ``robotransform.output.write_generated_files`` writes a bundle, preserving
   operation implementations.

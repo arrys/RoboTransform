@@ -19,13 +19,17 @@ Each group keeps related cases, helpers, and exporters together.
 
 | Group | Contents |
 | --- | --- |
-| `frontend/` | RoboChart parsing, enums, and AADL conversion |
+| `robochart/` | RoboChart parsing, enums, and AADL conversion |
 | `expressions/` | Syntax, grammar audit, helpers, cases, and export/replay tools |
 | `statements/` | Lowering, native observations, upstream cases, and oracle exports |
 | `codegen/` | rpclpy behavior, imports, launcher, shared AADL models, and client support |
 | `project/` | CLI, complete pipeline, and development-tool checks |
 | `fixtures/` | Input models and upstream statement inputs used by current tests |
 | `evidence/` | Frozen comparison bundles, oracle results, logs, and historical observations |
+
+The connected-controller test checks that the AADL still has the same
+parts, signal path, and state changes as the RoboChart example. It checks
+both the readable AADL and the saved JSON model.
 
 `paths.py` defines repository, model, fixture, and evidence paths. Shared code
 belongs in the group's helpers rather than a test module. The codegen
@@ -35,7 +39,7 @@ test output uses pytest's `tmp_path`.
 ## Run a group
 
 ```console
-uv run --locked --group dev pytest tests/frontend
+uv run --locked --group dev pytest tests/robochart
 uv run --locked --group dev pytest tests/codegen
 uv run --locked --group dev coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
 uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.ini

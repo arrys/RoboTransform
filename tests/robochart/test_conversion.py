@@ -2,13 +2,14 @@ import json
 
 import pytest
 
+from robotransform.aadl.io import loads_aadl
 from robotransform.aadl.model import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
-from robotransform.frontend.convert import (
+from robotransform.robochart.convert import (
     _aadl_packages_from_input,
     generate_aadl_bundle,
     generate_aadl_model,
 )
-from robotransform.frontend.parser import MissingImportError, Store, parse_robochart
+from robotransform.robochart.parser import MissingImportError, Store, parse_robochart
 from tests.paths import MODELS
 
 
@@ -214,6 +215,46 @@ def test_generate_aadl_model_preserves_structured_connection_endpoints():
     assert connection.to_aadl("    ") == (
         "    Adaptation_laserScan_to_stm_ref0_laserScan: port laserScan -> stm_ref0.laserScan;"
     )
+
+
+def test_connected_controller_preserves_signal_path_in_aadl():
+    fixture = MODELS / "artificial" / "05_controller_connections.rct"
+    bundle = generate_aadl_bundle(fixture, strict_imports=True)
+    package, = [item for item in loads_aadl(bundle["model.aadl.json"]) if item.name == "ArtificialController"]
+    controller = package.public_implementations["Coordination.impl"]
+    expected_connections = [
+        ((None, "request"), ("Producer", "request")),
+        (("Producer", "ready"), ("Consumer", "ready")),
+        (("Consumer", "response"), (None, "response")),
+    ]
+    assert [
+        ((link.source.component, link.source.feature), (link.destination.component, link.destination.feature))
+        for link in controller.connections
+    ] == expected_connections
+    assert {name: (part.category, part.component_type, part.component_implementation)
+            for name, part in controller.subcomponents.items()} == {
+        "Producer": ("thread", "Producer", "impl"),
+        "Consumer": ("thread", "Consumer", "impl"),
+    }
+
+    aadl = bundle["ArtificialController.aadl"]
+    assert "port request -> Producer.request;" in aadl
+    assert "port Producer.ready -> Consumer.ready;" in aadl
+    assert "port Consumer.response -> response;" in aadl
+    for component, trigger, destination, signal in (
+        ("Producer", "request", "Produced", "ready"),
+        ("Consumer", "ready", "Consumed", "response"),
+    ):
+        behavior = package.public_implementations[f"{component}.impl"].behavior
+        assert behavior.initial_state == "Waiting"
+        transition, = behavior.transitions
+        assert (transition.source, transition.destination) == ("Waiting", destination)
+        assert transition.guard == ConditionGuard(dispatch_events=[trigger])
+        entry, = transition.actions
+        assert isinstance(entry, Sequence) and entry.role == "entry"
+        send, = entry.actions
+        assert isinstance(send, Send) and send.port == signal and send.value is None
+        assert f"Waiting -[on dispatch {trigger}]-> {destination};" in aadl
 
 
 def test_record_types_to_data_components():

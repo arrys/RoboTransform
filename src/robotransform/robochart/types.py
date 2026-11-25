@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from robotransform.aadl.model import TypeReference
-from robotransform.frontend.names import aadl_id
+from robotransform.robochart.names import aadl_id
 
 
 def type_to_aadl_type(_type) -> str:
-    """Resolve scalar classifiers; collection shapes are handled by the frontend."""
+    """Resolve scalar classifiers; TypeResolver handles collection shapes."""
     typename = str(_type)
     if typename.startswith('Set(') and typename.endswith(')'):
         return f"messages::SetOf_{aadl_id(typename[4:-1])}"
