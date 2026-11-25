@@ -1,14 +1,14 @@
 Expression grammar audit
 ========================
 
-The authority for this audit is ``docs/reference/language/robochart.xtext``, including
-its inherited Xtext terminals. The executable inventory is
-``tests/expressions/test_grammar.py`` (``RULE_CASES`` and ``TYPE_FORMS``).
+An expression is a piece of a design that gives a value. For example,
+``speed > 0`` gives true or false. These tests check that RoboTransform
+can read and translate examples of each expression and type rule. Some
+tests also check the value the Python code gives.
 
-This inventory covers each expression production and each type constructor. It checks
-parsing and Python compilation, plus selected independently specified evaluation
-results. It is not a proof over arbitrary compositions or a complete RoboChart type
-checker. A grammar alone does not specify all evaluation semantics.
+The rules come from the :doc:`RoboChart grammar </reference/grammar>`.
+The examples are in ``tests/expressions/test_grammar.py``, under
+``RULE_CASES`` and ``TYPE_FORMS``.
 
 .. list-table::
    :header-rows: 1
@@ -63,44 +63,18 @@ checker. A grammar alone does not specify all evaluation semantics.
      - Preserve vector, matrix, Set, Seq, qualified, variable, and
        parenthesized types
 
-Gaps fixed by this audit
+What these tests tell us
 ------------------------
 
-- A type consumed following expression operators (``x is int and true``). Type parsing
-  now stops at the end of the type expression.
+- A successful translation shows that the tool could write Python for
+  that example. Checking the answer is a separate step.
+- To test a single expression, supply any names, types, or functions it
+  gets from the model. For example, checking ``Seq(int)`` needs a rule
+  that checks that every item is an integer.
+- Some values work differently in Python. For example, an ordinary
+  Python set cannot hold another ordinary set.
+- Trying a few numbers can find mistakes. It cannot show that the answer
+  is right for every number.
 
-- Relation type spelling was corrupted by replacing ``->`` inside ``<->``.
-- Compound cast/check types were converted to guessed Python identifiers. They now call
-  ``robo_type`` with the actual type spelling. A model may provide that resolver; the
-  default raises ``TypeResolutionError`` at evaluation.
-
-- Python keywords in binder names produced invalid lambda source. Compilation now
-  renames those binders without capturing surrounding variables.
-
-- Keyword member names and record fields produced invalid Python syntax.
-- Inherited line/block comments and escaped identifiers were not accepted.
-
-Remaining semantic work
------------------------
-
-Translation witnesses now exist for all original expression rules. This does not justify
-claiming every well-typed model expression has equivalent executable semantics. In
-particular:
-
-- The expression-only API has no model symbol table: reference/enum resolution,
-  user-defined types, and operation signatures depend on supplied model bindings.
-
-- Compound type resolution is explicit, but the default expression helpers do not implement a
-  structural RoboChart type system. A resolver must enforce the requested type; mapping
-  ``Seq(int)`` to Python ``list`` alone does not check its element type.
-
-- Native Python collection/arithmetic semantics still need a separate semantic audit.
-  For example, a set containing another set translates but native mutable Python sets
-  cannot serve as its elements. Translation success is insufficient.
-
-- Infinite domains require an evaluation strategy. Finite test-domain results do not
-  establish universal integer/real results.
-
-The conformance export fails on translation errors. Runtime error rows must still be
-reviewed to distinguish intentionally undefined expressions from runtime implementation
-gaps; they are not evidence of semantic equivalence.
+If an exported example gives an error, check whether the expression was
+meant to give an error or whether the generated code has a bug.

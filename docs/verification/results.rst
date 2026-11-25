@@ -1,6 +1,11 @@
 Expression and statement verification report
 ============================================
 
+These checks compare examples of generated Python with rules for
+RoboChart. An expression gives a value, such as a number. A statement
+does something, such as changing a number. Each check uses a small
+example with specific inputs.
+
 Follow-up: the :doc:`unsupported-case audit </verification/unsupported>` explains all 76
 unsupported expressions, verifies six repaired diagnostic forms, and exposes a RoboTool
 transpose defect. These new probes are separate from the 626 cases summarized below; the
