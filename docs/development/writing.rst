@@ -12,7 +12,7 @@ Structure
 - Put definitions, mappings, and API details in ``reference/``.
 - Put contributor instructions and project status in ``development/``.
 - Put recorded checks and their limits in ``verification/``.
-- Keep superseded plans and paper sources in ``archive/``.
+- Keep paper and presentation sources in ``archive/``.
 
 Link to the page that owns a topic instead of repeating its explanation. Distinguish
 current behavior from historical results. Preserve report counts, tool versions, dates,

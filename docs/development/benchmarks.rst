@@ -14,6 +14,4 @@ The output includes the mean, standard deviation, minimum, maximum, and outliers
 each model. Saved JSON files include individual results and a combined summary.
 ``--save-last`` also writes the final AADL output.
 
-Compare runs on the same machine with the same inputs and tool versions. The
-:download:`0.0.7-dev results <../archive/benchmarks-0.0.7.rst>` are a historical record,
-not a measurement of the current generator.
+Compare runs on the same machine with the same inputs and tool versions.

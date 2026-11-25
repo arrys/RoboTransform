@@ -29,8 +29,7 @@ The bundle contains three kinds of files.
 
 You can move the JSON file to another machine and generate Python there
 without the RoboChart files. The Python generator reads the JSON model or
-AADL objects passed in from Python. To update a version 1 or 2 JSON model,
-run ``rt to-aadl`` again with the original RoboChart source.
+AADL objects passed in from Python.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.

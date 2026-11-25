@@ -35,9 +35,6 @@ port signals their own channel, pass ``--message-channels`` to ``rt to-python``.
 In ``config.json``, set ``Message_Manager_Config`` for the port channels and
 ``Event_Manager_Config`` for the internal steps.
 
-Use a fresh output folder if you have files from an older generator.
-RoboTransform leaves extra files in the folder when you generate again.
-
 See :doc:`limits` before running the generated program. The
 :doc:`conversion reference </reference/pipeline>` shows how to call the
 generator from Python.
