@@ -27,13 +27,14 @@ pass in the functions that carry out those actions.
 How parts share data
 --------------------
 
-Parts can send a signal by itself or send a signal tied to a stored value.
-A part can wait for a signal while other parts keep working.
+Each part can send a signal on its own or send one with a link to a stored
+value. One part can wait for a signal while the others keep working.
 
-By default, both port signals and internal steps use rpclpy events. To give
-port signals their own channel, pass ``--message-channels`` to ``rt to-python``.
-In ``config.json``, set ``Message_Manager_Config`` for the port channels and
-``Event_Manager_Config`` for the internal steps.
+By default, the program sends all signals on the same kind of channel.
+To use a separate channel for signals between parts, add
+``--message-channels`` to ``rt to-python``. In ``config.json``, use
+``Message_Manager_Config`` for signals between parts and
+``Event_Manager_Config`` for signals within a part.
 
 See :doc:`limits` before running the generated program. The
 :doc:`conversion reference </reference/pipeline>` shows how to call the
