@@ -34,3 +34,8 @@ This RoboSAPIENS case study shows how a robot can avoid obstacles and
 adapt when a sensor stops working or its view is blocked. The project
 includes RoboChart models, AADL files, and source code. Find them in the
 `Navigation Case Study repository <https://github.com/UoY-RoboStar/navigation-case-study>`_.
+
+The case study also includes tests for FDR, a tool for checking how a
+model behaves. Open the
+`CSP test file <https://github.com/UoY-RoboStar/navigation-case-study/blob/main/Concept/RoboChart/Adaptation_checks.csp>`_
+in FDR to run the checks.
