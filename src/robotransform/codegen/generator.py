@@ -8,11 +8,10 @@ from importlib.resources import files
 from robotransform.aadl.model import (
     Port,
 )
-
-from .names import _frame, _module_name, _validate_identifiers
-from .names import _python_identifier as _id
-from .node import NodeCompiler
-from .types import _PRIMITIVE_TYPES, _render_data_type, _resolve_external_type
+from robotransform.codegen.names import _frame, _module_name, _validate_identifiers
+from robotransform.codegen.names import _python_identifier as _id
+from robotransform.codegen.node import NodeCompiler
+from robotransform.codegen.types import _PRIMITIVE_TYPES, _render_data_type, _resolve_external_type
 
 
 def _implementation(package, classifier, selection=None):

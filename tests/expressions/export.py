@@ -8,9 +8,8 @@ from pathlib import Path
 
 from robotransform.expressions import compile_expression
 from robotransform.output import write_generated_files
-
-from .cases import PRODUCTION_CASES
-from .support import evaluate
+from tests.expressions.cases import PRODUCTION_CASES
+from tests.expressions.support import evaluate
 
 
 def rows():

@@ -61,7 +61,7 @@ class FakeNode:
 
 def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, begin=True, message_channels=False):
     if model is None:
-        from .models import example_model
+        from tests.codegen.models import example_model
         model = example_model()
     output = generate_python_from_aadl(model, PythonCodegenOptions(message_channels=message_channels))
     for name, content in output.items():
@@ -187,7 +187,7 @@ def check_native_exchange(app):
 
 
 def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channels):
-    from .models import nested_model
+    from tests.codegen.models import nested_model
 
     model = nested_model()
     features = model.public_types['Probe'].features

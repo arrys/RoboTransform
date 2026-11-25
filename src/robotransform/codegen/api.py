@@ -7,9 +7,8 @@ from typing import Iterable
 
 from robotransform.aadl.io import load_aadl
 from robotransform.aadl.model import AADLPackage
-
-from .generator import generate
-from .names import _module_name
+from robotransform.codegen.generator import generate
+from robotransform.codegen.names import _module_name
 
 
 @dataclass(frozen=True)

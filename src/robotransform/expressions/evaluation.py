@@ -4,9 +4,8 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
+from robotransform.expressions.compiler import compile_expression
 from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
-
-from .compiler import compile_expression
 
 
 @lru_cache(maxsize=256)

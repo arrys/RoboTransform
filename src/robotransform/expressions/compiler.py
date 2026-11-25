@@ -5,7 +5,7 @@ import ast
 import keyword
 from copy import deepcopy
 
-from .syntax import expression_to_python_ast as syntax_to_python_ast
+from robotransform.expressions.syntax import expression_to_python_ast as syntax_to_python_ast
 
 
 class _RuntimeIndexing(ast.NodeTransformer):

@@ -1,7 +1,6 @@
 """Run the production compiler output with deterministic data fixtures."""
 from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
-
-from .fixtures import run_expression
+from tests.expressions.fixtures import run_expression
 
 
 def evaluate(code, inputs):

@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from .export_oracle import export
-from .native import observe_oracle as observe
-from .oracle_cases import CASES
+from tests.statements.export_oracle import export
+from tests.statements.native import observe_oracle as observe
+from tests.statements.oracle_cases import CASES
 
 
 @pytest.mark.parametrize('case', CASES, ids=lambda case: case.id)

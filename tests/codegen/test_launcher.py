@@ -6,8 +6,7 @@ import types
 import pytest
 
 from robotransform.codegen.api import generate_python_from_aadl
-
-from .models import example_model
+from tests.codegen.models import example_model
 
 
 @pytest.mark.parametrize('failure', ['construct', 'register', 'initialize', 'start', 'begin', 'sleep'])

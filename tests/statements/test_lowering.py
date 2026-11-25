@@ -2,7 +2,7 @@
 import pytest
 from textx.exceptions import TextXSyntaxError
 
-from .native import statement_actions
+from tests.statements.native import statement_actions
 
 
 @pytest.mark.parametrize('source, expected', [
