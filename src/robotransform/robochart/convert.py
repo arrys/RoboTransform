@@ -281,10 +281,19 @@ def _package_to_aadl(
         transitions: list[BehaviorTransition] = []
 
         for transition, context in all_transitions:
-            raw_source = local_name(getattr(transition, "source", ""))
-            if raw_source not in initial_names_by_context.get(context, set()):
+            source = local_name(transition.source)
+            destination = resolve_transition_endpoint(transition.target, context)
+            from_initial = source in initial_names_by_context.get(context, set())
+            if destination not in terminal_state_name_set:
+                raise ValueError(
+                    f"{sm.name}: transition {transition.name} has an unknown target {transition.target}"
+                )
+            if not from_initial:
+                if resolve_transition_endpoint(transition.source, context) not in behavior_state_name_set:
+                    raise ValueError(
+                        f"{sm.name}: transition {transition.name} has an invalid source {transition.source}"
+                    )
                 continue
-            destination = resolve_transition_endpoint(getattr(transition, "target", ""), context)
             initial_targets.add(destination)
             if context:
                 nested_initial_targets[scoped_name(context)] = destination
