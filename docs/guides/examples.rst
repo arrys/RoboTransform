@@ -26,3 +26,11 @@ From the project folder, run:
    uv run --locked --no-dev rt to-python output/connected-aadl/model.aadl.json --output output/connected-python
 
 The generated ``nodes/`` folder holds the Python code for both state machines.
+
+Navigation case study
+---------------------
+
+This RoboSAPIENS case study shows how a robot can avoid obstacles and
+adapt when a sensor stops working or its view is blocked. The project
+includes RoboChart models, AADL files, and source code. Find them in the
+`Navigation Case Study repository <https://github.com/UoY-RoboStar/navigation-case-study>`_.
