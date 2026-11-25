@@ -22,7 +22,7 @@ to write a state machine with states, events, and transitions.
 
 See :doc:`states` for nested states and :doc:`types` for more type examples.
 For the exact rules RoboTransform accepts, read its
-:download:`textX grammar <../../src/robotransform/frontend/robochart.tx>`.
+:download:`textX grammar <../../src/robotransform/robochart/robochart.tx>`.
 The original language definitions are also available as downloads:
 
 - :download:`Xtext grammar <language/robochart.xtext>`

@@ -19,7 +19,7 @@ Each group keeps related cases, helpers, and exporters together.
 
 | Group | Contents |
 | --- | --- |
-| `frontend/` | RoboChart parsing, enums, and AADL conversion |
+| `robochart/` | RoboChart parsing, enums, and AADL conversion |
 | `expressions/` | Syntax, grammar audit, helpers, cases, and export/replay tools |
 | `statements/` | Lowering, native observations, upstream cases, and oracle exports |
 | `codegen/` | rpclpy behavior, imports, launcher, shared AADL models, and client support |
@@ -35,7 +35,7 @@ test output uses pytest's `tmp_path`.
 ## Run a group
 
 ```console
-uv run --locked --group dev pytest tests/frontend
+uv run --locked --group dev pytest tests/robochart
 uv run --locked --group dev pytest tests/codegen
 uv run --locked --group dev coverage run --rcfile=tests/expressions/coverage.ini -m pytest tests/expressions
 uv run --locked --group dev coverage report --rcfile=tests/expressions/coverage.ini

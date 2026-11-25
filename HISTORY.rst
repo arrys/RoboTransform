@@ -2,6 +2,11 @@
 History
 =======
 
+Unreleased
+----------
+
+* Rename the RoboChart parser and converter package to ``robotransform.robochart``.
+
 0.1.2 (2026-10-01)
 ------------------
 * Split the expression compiler and the runtime into their own packages.

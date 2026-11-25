@@ -1,4 +1,4 @@
-"""Parse statements through the frontend used by native rpclpy generation."""
+"""Parse statements through the RoboChart parser."""
 import pytest
 from textx.exceptions import TextXSyntaxError
 

@@ -65,12 +65,12 @@ Entry points
 
 Import APIs from the modules that define them.
 
-- ``robotransform.frontend.convert.generate_aadl_model`` returns AADL packages.
-- ``robotransform.frontend.convert.generate_aadl_bundle`` returns named files.
+- ``robotransform.robochart.convert.generate_aadl_model`` returns AADL packages.
+- ``robotransform.robochart.convert.generate_aadl_bundle`` returns named files.
 - ``robotransform.codegen.api.generate_python_from_aadl`` accepts packages
   or a path to ``model.aadl.json`` and returns named Python files.
 
 - ``robotransform.pipeline.generate_python`` composes both stages.
-- ``robotransform.frontend.parser.Store`` loads multiple input files and their imports.
+- ``robotransform.robochart.parser.Store`` loads multiple input files and their imports.
 - ``robotransform.output.write_generated_files`` writes a bundle, preserving
   operation implementations.

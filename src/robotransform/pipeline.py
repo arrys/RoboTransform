@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.frontend.convert import RoboChartInput, generate_aadl_model
+from robotransform.robochart.convert import RoboChartInput, generate_aadl_model
 
 
 def generate_python(

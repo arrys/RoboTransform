@@ -7,10 +7,10 @@ import pytest
 from robotransform.aadl.io import AADLModelError, dumps_aadl, load_aadl, loads_aadl
 from robotransform.aadl.model import AADLPackage, ComponentType, SubprogramAccess
 from robotransform.codegen.api import PythonCodegenOptions, generate_python_from_aadl
-from robotransform.frontend.convert import generate_aadl_bundle, generate_aadl_model
-from robotransform.frontend.parser import Store
 from robotransform.output import write_generated_files
 from robotransform.pipeline import generate_python
+from robotransform.robochart.convert import generate_aadl_bundle, generate_aadl_model
+from robotransform.robochart.parser import Store
 from tests.paths import MODELS, ROOT
 
 
@@ -82,7 +82,7 @@ stm Counter {
     assert not (python / 'runtime').exists()
 
 
-def test_backend_and_expressions_do_not_import_frontend():
+def test_backend_and_expressions_do_not_import_robochart():
     source = ROOT / "src"
     script = f"""import sys
 sys.path.insert(0, {str(source)!r})
@@ -90,7 +90,7 @@ import builtins
 original_import = builtins.__import__
 def isolated_import(name, *args, **kwargs):
     assert name.split('.')[0] not in ('textx', 'jinja2', 'arklog')
-    assert not name.startswith('robotransform.frontend')
+    assert not name.startswith('robotransform.robochart')
     return original_import(name, *args, **kwargs)
 builtins.__import__ = isolated_import
 from robotransform.expressions import evaluate_expression
@@ -170,17 +170,17 @@ def test_backend_rejects_output_collisions():
         generate_python_from_aadl(AADLPackage("main"))
 
 
-def test_frontend_rejects_opaque_state_bodies():
+def test_robochart_rejects_opaque_state_bodies():
     from textx.exceptions import TextXSyntaxError
 
-    from robotransform.frontend.parser import parse_robochart
+    from robotransform.robochart.parser import parse_robochart
 
     with pytest.raises(TextXSyntaxError):
         parse_robochart("package Invalid stm Machine { state Idle { nonsense unsupported syntax } }")
 
 
-def test_frontend_rereads_changed_source(tmp_path):
-    from robotransform.frontend.parser import parse_robochart
+def test_robochart_rereads_changed_source(tmp_path):
+    from robotransform.robochart.parser import parse_robochart
 
     path = tmp_path / "Changing.rct"
     path.write_text("package Before", encoding="utf-8")

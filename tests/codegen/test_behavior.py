@@ -24,7 +24,7 @@ from robotransform.aadl.model import (
     Wait,
 )
 from robotransform.codegen.node import _action_key
-from robotransform.frontend.convert import generate_aadl_model
+from robotransform.robochart.convert import generate_aadl_model
 
 
 def test_root_package_does_not_export_generator_api():
@@ -66,7 +66,7 @@ def test_previous_model_version_is_rejected():
         loads_aadl(json.dumps(document))
 
 
-def test_frontend_builds_else_guard_with_explicit_trigger():
+def test_robochart_builds_else_guard_with_explicit_trigger():
     model = generate_aadl_model('''package Choice
 stm Choice {
   event cancel

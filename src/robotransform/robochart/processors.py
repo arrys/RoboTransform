@@ -1,4 +1,4 @@
-from robotransform.frontend.model import Variable
+from robotransform.robochart.model import Variable
 
 
 def flatten_variable_list(var_list_obj):

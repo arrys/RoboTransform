@@ -32,8 +32,8 @@ from robotransform.aadl.model import (
 from robotransform.aadl.model import (
     Connection as AADLConnection,
 )
-from robotransform.frontend.behavior import BehaviorRenderer
-from robotransform.frontend.model import (
+from robotransform.robochart.behavior import BehaviorRenderer
+from robotransform.robochart.model import (
     ControllerDef,
     Event,
     Interface,
@@ -43,9 +43,9 @@ from robotransform.frontend.model import (
     StateMachineDef,
     Variable,
 )
-from robotransform.frontend.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
-from robotransform.frontend.parser import Store, parse_robochart
-from robotransform.frontend.types import TypeResolver
+from robotransform.robochart.names import aadl_id, aadl_name, aadl_qualified_name, unique_name
+from robotransform.robochart.parser import Store, parse_robochart
+from robotransform.robochart.types import TypeResolver
 
 RoboChartInput: TypeAlias = Package | Store | Path | str
 

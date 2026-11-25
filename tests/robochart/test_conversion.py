@@ -3,12 +3,12 @@ import json
 import pytest
 
 from robotransform.aadl.model import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
-from robotransform.frontend.convert import (
+from robotransform.robochart.convert import (
     _aadl_packages_from_input,
     generate_aadl_bundle,
     generate_aadl_model,
 )
-from robotransform.frontend.parser import MissingImportError, Store, parse_robochart
+from robotransform.robochart.parser import MissingImportError, Store, parse_robochart
 from tests.paths import MODELS
 
 
