@@ -16,8 +16,8 @@ the generator checks the recorded observations, not executable translator output
 
 The recorded run generated 28 models with zero generation failures.
 
-To run a fresh check, install [the verification tools described in the
-results page](../../../docs/verification/results.rst). Copy the upstream
+To run a fresh check, install the [verification tools](oracle/README.md#export-fresh-observations).
+Copy the upstream
 fixture to `INPUT_DIR/statement_cases.csv` and the expression export to
 `INPUT_DIR/cases.csv`. Choose a folder for `OUTPUT_DIR` and use your
 RoboTool folder and FDR `refines` executable in the command:

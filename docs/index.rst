@@ -49,11 +49,3 @@ code that turns its motors.
    development/writing
    development/source
    development/benchmarks
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Research and test results
-
-   verification/expressions
-   verification/results
-   verification/unsupported

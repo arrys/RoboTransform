@@ -11,12 +11,10 @@ Structure
 - Put task instructions in ``guides/``.
 - Put definitions, mappings, and API details in ``reference/``.
 - Put contributor instructions and project status in ``development/``.
-- Put recorded checks and their limits in ``verification/``.
 - Keep paper and presentation sources in ``archive/``.
 
-Link to the page that owns a topic instead of repeating its explanation. Distinguish
-current behavior from historical results. Preserve report counts, tool versions, dates,
-and links to the original evidence.
+Link to the page that owns a topic instead of repeating its explanation.
+Describe how the project works today.
 
 Formatting
 ----------
