@@ -27,9 +27,10 @@ Each group keeps related cases, helpers, and exporters together.
 | `fixtures/` | Input models and upstream statement inputs used by current tests |
 | `evidence/` | Frozen comparison bundles, oracle results, logs, and historical observations |
 
-The connected-controller test checks that the AADL still has the same
-parts, signal path, and state changes as the RoboChart example. It checks
-both the readable AADL and the saved JSON model.
+The connected-controller tests check the parts and signal path in readable
+AADL and saved JSON. They execute the Python generated from RoboChart and
+from saved AADL with the in-process client double. Each run must match the
+expected state changes, event order, and integer payload.
 
 `paths.py` defines repository, model, fixture, and evidence paths. Shared code
 belongs in the group's helpers rather than a test module. The codegen
@@ -49,6 +50,18 @@ The real-client check in `codegen/test_backend.py` requires a local rpclpy
 checkout and Redis. Set `ROBOTRANSFORM_RPCLPY_PATH` to its import paths (separated
 by the platform path separator). If Redis uses a port other than `6379`, set
 `ROBOTRANSFORM_REDIS_PORT` to that port.
+
+The required GitLab merge request job `test-connected-controller-redis` runs
+both connected-controller generation paths and the navigation accept and
+reject-then-replan paths against real rpclpy and Redis. With Redis running
+locally, reproduce the job's tests from a POSIX shell with:
+
+```console
+ROBOTRANSFORM_SMOKE_REDIS_HOST=127.0.0.1 uv run --locked --group dev --with rpclpy==1.0.4 pytest -q \
+  tests/codegen/test_behavior.py::test_connected_controller_redis_smoke \
+  'tests/codegen/test_navigation.py::test_navigation_scan_to_spin[redis-accept]' \
+  'tests/codegen/test_navigation.py::test_navigation_scan_to_spin[redis-reject-then-replan]'
+```
 
 ## Export observations
 

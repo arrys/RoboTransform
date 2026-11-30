@@ -40,6 +40,31 @@ model behaves. Open the
 `CSP test file <https://github.com/UoY-RoboStar/navigation-case-study/blob/main/Concept/RoboChart/Adaptation_checks.csp>`_
 in FDR to run the checks.
 
+The navigation fixture can also run through the native rpclpy backend:
+
+.. code-block:: console
+
+   rt to-aadl tests/fixtures/models/navigation/Navigation.rct --output output/navigation-aadl
+   rt to-python output/navigation-aadl/model.aadl.json --output output/navigation-python
+   python output/navigation-python/main.py
+
+For the recognised navigation machines, generation includes Python implementations
+of the scan, mask, and rotation subprograms. The JSON configuration supplies the
+scan range limit, window length, thresholds, and optional mask behind the robot.
+A range outside the configured interval, including a non-finite reading, is marked
+as blocked. The default configuration is used by the simulated navigation tests.
+
+The live tests publish scans on the Control interface topic through rpclpy and
+check the commands produced by Execute. They cover direct acceptance and rejection
+followed by a full-spin replan. Run them with Redis and rpclpy available:
+
+.. code-block:: console
+
+   python -m pytest tests/codegen/test_navigation.py
+
+Set ``ROBOTRANSFORM_SMOKE_REDIS_HOST`` to enable the Redis cases. The test
+environment must be able to import ``rpclpy`` and ``redis``.
+
 Laptop refurbishing case study
 ------------------------------
 
