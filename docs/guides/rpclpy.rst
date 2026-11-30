@@ -24,6 +24,26 @@ sections for those actions. Add your code inside the marks so a later run can
 keep it. If you create the nodes from your own Python code, you can also
 pass in the functions that carry out those actions.
 
+Generate model-defined operations
+---------------------------------
+
+Run ``rt to-python model.aadl.json --output app --fully-generated`` to
+compile called RoboChart operations and resolve operation references from the
+saved model. The Python API exposes the same mode through
+``PythonCodegenOptions(fully_generated=True)``. Regenerate older AADL bundles
+from their RoboChart source to include operation bodies.
+
+This mode supports synchronous operations with flat, acyclic control flow
+that reaches a final state. Operation methods can use parameters and local
+variables, branch, send on the caller's output ports, and call other
+model-defined operations. Generation reports unresolved calls, invalid
+argument counts, recursion, and unsupported operation features such as waits,
+receives, and timed or event-triggered transitions.
+
+Install the generated requirements, start Redis, and run ``python main.py``
+from the output directory. The generated program needs no operation callbacks
+or edits to its source files.
+
 How parts share data
 --------------------
 

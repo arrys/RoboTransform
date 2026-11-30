@@ -352,11 +352,12 @@ class OperationDef:
     postconditions: List[Expression]
     uses: List[QualifiedName]
     provides: List[QualifiedName]
+    requires: List[QualifiedName]
     variables: List[Variable]
     events: List[Event]
     nodes: List[Node]
     transitions: List[Transition]
-    clock: List[Transition]
+    clocks: List[Clock]
     parent: Any
 
 

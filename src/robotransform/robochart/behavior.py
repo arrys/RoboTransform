@@ -225,7 +225,7 @@ class BehaviorRenderer:
         if cls_name == "CommunicationStmt":
             return [self.communication_action(getattr(statement, "communication", None))]
         if cls_name == "Call":
-            operation = aadl_name(getattr(statement, "operation", "operation"))
+            operation = aadl_qualified_name(getattr(statement, "operation", "operation"))
             arguments = [self.expression_to_aadl(arg) for arg in getattr(statement, "args", []) or []]
             return [CallOperation(operation, arguments)]
         if cls_name == "Skip":

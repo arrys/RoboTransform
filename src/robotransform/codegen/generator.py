@@ -32,6 +32,8 @@ def _implementation(package, classifier, selection=None):
 
 
 def generate(packages, options):
+    operation_catalog = {f"{package.name}::{name}": body for package in packages
+                         for name, body in package.operations.items()}
     known = defaultdict(list)
     classifiers = {}
     for package in packages:
@@ -189,7 +191,10 @@ def generate(packages, options):
         if package.name in navigation and classifier.name == package.name:
             behaviour, routines = navigation[package.name]
             implementation = replace(implementation, behavior=behaviour)
-        compiler = NodeCompiler(package, classifier, implementation, names, options, routines)
+        parent = instances.get(path.rpartition(".")[0])
+        operation_scope = f"{parent[0].name}::{parent[1].name}" if parent and parent[1].category == "process" else package.name
+        compiler = NodeCompiler(package, classifier, implementation, names, options, routines,
+                                operation_catalog=operation_catalog, operation_scope=operation_scope)
         bindings = []
         targets = {endpoint for endpoint in ports if endpoint[0] == path}
         for source in ports:

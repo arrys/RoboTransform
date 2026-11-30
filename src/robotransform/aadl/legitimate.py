@@ -73,6 +73,7 @@ def _matches_navigation(behaviour) -> bool:
     }
     return (
         behaviour.initial_state == "Initialise"
+        and not behaviour.initial_actions
         and {state.name for state in behaviour.states} == {"Initialise", "WaitForSignal", "PerformVerification", _APPLY, _DONE}
         and all(not state.during_actions and (state.name != "Initialise" or not state.entry_actions)
                 for state in behaviour.states)

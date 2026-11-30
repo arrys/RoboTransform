@@ -25,6 +25,7 @@ from robotransform.aadl.model import (
 )
 from robotransform.codegen.names import _frame, _validate_identifiers
 from robotransform.codegen.names import _python_identifier as _id
+from robotransform.codegen.operations import OperationCompiler
 from robotransform.codegen.types import _default_value
 from robotransform.expressions.compiler import compile_expression, parse_assignment_target
 from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
@@ -58,7 +59,8 @@ def _active(phase, state):
 
 
 class NodeCompiler:
-    def __init__(self, package, classifier, implementation, data_names, options, navigation_routines=()):
+    def __init__(self, package, classifier, implementation, data_names, options, navigation_routines=(), *,
+                 operation_catalog=None, operation_scope=None):
         self.package = package
         self.classifier = classifier
         self.behavior = implementation.behavior
@@ -74,8 +76,11 @@ class NodeCompiler:
         self.variables = {var.name: var.data_type for var in self.behavior.variables}
         self.ports = {name: port for name, port in classifier.features.items() if isinstance(port, Port)}
         self.operations = {name: feature for name, feature in classifier.features.items() if isinstance(feature, SubprogramAccess)}
-        all_actions = [action for state in self.behavior.states
-                       for action in (*state.entry_actions, *state.exit_actions, *state.during_actions)]
+        self.generated_operations = (OperationCompiler(self, operation_catalog or {}, operation_scope or package.name)
+                                     if options.fully_generated else None)
+        all_actions = list(self.behavior.initial_actions)
+        all_actions.extend(action for state in self.behavior.states
+                           for action in (*state.entry_actions, *state.exit_actions, *state.during_actions))
         all_actions.extend(action for transition in self.behavior.transitions for action in transition.actions)
         for action in _walk(all_actions):
             if isinstance(action, (Assignment, Receive)):
@@ -121,18 +126,33 @@ class NodeCompiler:
     def read(self, cls):
         return f"self.read_knowledge(lambda: knowledge.{cls}(self._scope))"
 
-    def expression(self, source, owner=None):
+    def expression(self, source, owner=None, local_names=None):
         compiler = self
+        local_names = local_names or {}
         compiled = ast.parse(compile_expression(source), mode="eval").body
         environment = compiled.args.args[0].arg
 
         class Names(ast.NodeTransformer):
+            def visit_Call(self, node):
+                func = node.func
+                if (compiler.generated_operations is not None and isinstance(func, ast.Subscript)
+                        and isinstance(func.value, ast.Name) and func.value.id == environment
+                        and isinstance(func.slice, ast.Constant)):
+                    name = func.slice.value
+                    if name not in compiler.data_names and name not in _EXPRESSION_FUNCTIONS and name not in {
+                        "boolean", "int", "real", "string", *(binding for binding, _ in compiler.navigation_routines),
+                    }:
+                        compiler.unsupported(f"unresolved function {name!r} in expression")
+                return self.generic_visit(node)
+
             def visit_Subscript(self, node):
                 if isinstance(node.value, ast.Name) and node.value.id == environment and isinstance(node.slice, ast.Constant):
                     name = node.slice.value
                     if name in {"since", "sinceEntry", "robo_since", "robo_since_entry"}:
                         compiler.unsupported("clock expressions require an rpclpy timer API")
-                    if name in compiler.variables:
+                    if name in local_names:
+                        replacement = local_names[name]
+                    elif name in compiler.variables:
                         replacement = "_owner" if name == owner else f"self.var_{_id(name)}"
                     elif name in compiler.data_names:
                         replacement = compiler.data_names[name]
@@ -149,21 +169,44 @@ class NodeCompiler:
 
         return ast.unparse(ast.fix_missing_locations(Names().visit(compiled.body)))
 
-    def assignment(self, target, value):
+    def assignment(self, target, value, local_names=None):
+        local_names = local_names or {}
         expression = parse_assignment_target(target)
         if isinstance(expression, ast.Name):
-            return [f"self.var_{_id(expression.id)} = {value}"]
+            variable = local_names.get(expression.id, f"self.var_{_id(expression.id)}")
+            return [f"{variable} = {value}"]
         root = expression
         while isinstance(root, (ast.Attribute, ast.Subscript)):
             root = root.value
         # Save the whole object so rpclpy stores changes to its fields or items.
-        receiver = self.expression(expression.value, owner=root.id)
+        local = root.id in local_names
+        receiver = self.expression(expression.value, owner=None if local else root.id, local_names=local_names)
         if isinstance(expression, ast.Attribute):
             mutation = f"{receiver}.{_id(expression.attr)} = {value}"
         else:
-            index = self.expression(expression.slice)
+            index = self.expression(expression.slice, local_names=local_names)
             mutation = f"_set_item({receiver}, {index}, {value})"
+        if local:
+            return [mutation]
         return [f"_owner = self.var_{_id(root.id)}", mutation, f"self.var_{_id(root.id)} = _owner"]
+
+    def send(self, action, local_names=None):
+        self.require_port(action.port, "send")
+        index = list(self.ports).index(action.port)
+        topic = f"self.config[{self.port_channel + 'Out'!r}]['properties'][{index}]['property']['topic']"
+        body = []
+        payload = "{}"
+        if action.value is not None or self.ports[action.port].port_category != "event":
+            cls = self.frame(action.port)
+            value = "None" if action.value is None else self.expression(action.value, local_names=local_names)
+            body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
+                         "self.write_knowledge(_output)"])
+            payload = "{'knowledge': _output.name}"
+        if self.options.message_channels:
+            body.append(f"self.message_manager.publish({topic}, _event_json.dumps({payload}))")
+        else:
+            body.append(f"self.publish_event({topic}, {payload})")
+        return body
 
     def method(self, name, body, arguments="self"):
         self.methods.extend(["", f"    def {name}({arguments}):", *["        " + line for line in (body or ["pass"])]])
@@ -214,25 +257,15 @@ class NodeCompiler:
             elif isinstance(action, Assignment):
                 body.extend(self.assignment(action.target, self.expression(action.value)))
             elif isinstance(action, Send):
-                index = list(self.ports).index(action.port)
-                topic = f"self.config[{self.port_channel + 'Out'!r}]['properties'][{index}]['property']['topic']"
-                publish = "self.publish_event"
-                if action.value is None and self.ports[action.port].port_category == "event":
-                    payload = "{}"
-                else:
-                    cls = self.frame(action.port)
-                    value = "None" if action.value is None else self.expression(action.value)
-                    body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
-                                 "self.write_knowledge(_output)"])
-                    payload = "{'knowledge': _output.name}"
-                if self.options.message_channels:
-                    # Publish JSON directly because the node wrapper hands the broker a dict.
-                    publish = "self.message_manager.publish"
-                    payload = f"_event_json.dumps({payload})"
-                body.append(f"{publish}({topic}, {payload})")
+                body.extend(self.send(action))
             elif isinstance(action, CallOperation):
-                args = ", ".join(self.expression(arg) for arg in action.arguments)
-                body.append(f"self.op_{_id(action.name.replace('::', '__'))}({args})")
+                if self.generated_operations is not None:
+                    body.append(self.generated_operations.call(action))
+                else:
+                    args = ", ".join(self.expression(arg) for arg in action.arguments)
+                    local_name = action.name.rsplit("::", 1)[-1]
+                    name = local_name if local_name in self.operations else action.name.replace("::", "__")
+                    body.append(f"self.op_{_id(name)}({args})")
             elif not isinstance(action, Skip):
                 self.unsupported(f"unsupported action {type(action).__name__}")
         else:
@@ -257,10 +290,12 @@ class NodeCompiler:
         output.extend(f"import {name}" for name in sorted({value.split('.')[0] for value in self.data_names.values()}))
         if self.navigation_routines:
             output.extend(["import messages as _navigation_types", "from rpio_navigation import NavigationSubprograms"])
-        output.extend(["", f"class {class_name}(Node):", "    def __init__(self, config, operations=None):",
+        arguments = "self, config" if self.options.fully_generated else "self, config, operations=None"
+        output.extend(["", f"class {class_name}(Node):", f"    def __init__({arguments}):",
                        "        super().__init__(config=config)", "        self._scope = config['Scope']",
-                       "        self._operations = operations or {}",
                        "        self._awaiting = None", "        self._resume = None", "        self._begun = False"])
+        if not self.options.fully_generated:
+            output.append("        self._operations = operations or {}")
         if self.navigation_routines:
             output.extend([
                 "        navigation = NavigationSubprograms(_navigation_types, config['Navigation_Config'])",
@@ -283,8 +318,9 @@ class NodeCompiler:
         init.extend(f"self.write_knowledge(knowledge.{self.frame(name, 'Input')}(self._scope))" for name in self.ports)
         init.extend([f"item = knowledge.{phase_class}(self._scope)", f"item.value = {initial!r}", "self.write_knowledge(item)"])
         self.method("initialize", init)
-        initial_actions = [action for state in states if state.name == initial or initial.startswith(state.name + "__")
-                           for action in state.entry_actions]
+        initial_actions = [*behavior.initial_actions, *(action for state in states
+                           if state.name == initial or initial.startswith(state.name + "__")
+                           for action in state.entry_actions)]
         initial_method = self.continuation(initial_actions, [f"self.publish_event(self._scope + '/continue/{initial}')"])
         self.method("begin", ["self.publish_event(self._scope + '/begin')"])
         self.method("on_begin", ["if self._begun:", "    return", "self._begun = True",
@@ -370,6 +406,9 @@ class NodeCompiler:
             registrations.append(f"self.register_event_callback({topic}, {callback})")
         self.method("register_callbacks", registrations)
         for name in self.operations:
+            if self.generated_operations is not None:
+                self.generated_operations.resolve(name)
+                continue
             if self.options.operation_placeholders:
                 body = [f"# <robotransform:operation name={name!r}>",
                         f"raise NotImplementedError({('Implement operation ' + name)!r})",
