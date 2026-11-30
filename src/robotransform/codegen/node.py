@@ -20,6 +20,7 @@ from robotransform.aadl.model import (
     Sequence,
     Skip,
     SubprogramAccess,
+    TypeReference,
     Wait,
 )
 from robotransform.codegen.names import _frame, _validate_identifiers
@@ -57,12 +58,13 @@ def _active(phase, state):
 
 
 class NodeCompiler:
-    def __init__(self, package, classifier, implementation, data_names, options):
+    def __init__(self, package, classifier, implementation, data_names, options, navigation_routines=()):
         self.package = package
         self.classifier = classifier
         self.behavior = implementation.behavior
         self.data_names = data_names
         self.options = options
+        self.navigation_routines = navigation_routines
         self.port_channel = "message" if options.message_channels else "event"
         self.methods = []
         self.sequence = 0
@@ -80,6 +82,11 @@ class NodeCompiler:
                 target = parse_assignment_target(action.target)
                 if isinstance(target, ast.Name):
                     self.variables.setdefault(target.id, None)
+                    if isinstance(action, Receive) and self.variables[target.id] is None:
+                        port = self.ports.get(action.port)
+                        data_type = port.data_type if port else None
+                        if isinstance(data_type, TypeReference) and data_type.collection_kind == "sequence":
+                            self.variables[target.id] = data_type
         _validate_identifiers(self.variables, context + ' variables')
         for state in self.behavior.states:
             if state.during_actions:
@@ -248,10 +255,18 @@ class NodeCompiler:
         if self.options.message_channels or any(binding["payload_optional"] for binding in bindings):
             output.insert(2, "import json as _event_json")
         output.extend(f"import {name}" for name in sorted({value.split('.')[0] for value in self.data_names.values()}))
+        if self.navigation_routines:
+            output.extend(["import messages as _navigation_types", "from rpio_navigation import NavigationSubprograms"])
         output.extend(["", f"class {class_name}(Node):", "    def __init__(self, config, operations=None):",
                        "        super().__init__(config=config)", "        self._scope = config['Scope']",
                        "        self._operations = operations or {}",
                        "        self._awaiting = None", "        self._resume = None", "        self._begun = False"])
+        if self.navigation_routines:
+            output.extend([
+                "        navigation = NavigationSubprograms(_navigation_types, config['Navigation_Config'])",
+                f"        for name, method in {self.navigation_routines!r}:",
+                "            self.config['Constants'].setdefault(name, getattr(navigation, method))",
+            ])
         for name in self.variables:
             cls = self.frame(name, "Variable")
             output.extend(["", "    @property", f"    def var_{_id(name)}(self):",
