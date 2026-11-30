@@ -8,6 +8,7 @@ from importlib.resources import files
 
 from robotransform.aadl.model import (
     Port,
+    TypeReference,
 )
 from robotransform.codegen.names import _frame, _module_name, _validate_identifiers
 from robotransform.codegen.names import _python_identifier as _id
@@ -29,6 +30,22 @@ def _implementation(package, classifier, selection=None):
         raise ValueError(f"rpclpy: ambiguous implementation for {package.name}::{classifier.name}; "
                          "select an implementation explicitly.")
     return candidates[0] if candidates else None
+
+
+def _payload_type(known, package, reference):
+    if isinstance(reference, TypeReference) and reference.collection_kind:
+        elements = reference.element_types or [reference.element_type or reference.name]
+        return (reference.collection_kind, tuple(reference.dimensions or ()),
+                tuple(_payload_type(known, package, item) for item in elements))
+    if reference is None:
+        return None
+    resolved = _resolve_external_type(known, reference, "data", package)
+    if resolved:
+        owner, classifier = resolved
+        if classifier.extends in _PRIMITIVE_TYPES:
+            return classifier.extends
+        return f"{owner.name}::{classifier.name}"
+    return str(reference)
 
 
 def generate(packages, options):
@@ -152,15 +169,28 @@ def generate(packages, options):
                         return path, value
                     return (path + "." + value.component if value.component else path, value.feature)
                 source, target = endpoint(connection.source), endpoint(connection.destination)
+                context = f"{path}.{connection.name} ({source[0]}.{source[1]} -> {target[0]}.{target[1]})"
+                if source not in ports or target not in ports:
+                    raise ValueError(f"rpclpy: unresolved connection endpoint at {context}.")
+                source_package, _, source_port = ports[source]
+                target_package, _, target_port = ports[target]
+                source_direction = "in" if source[0] == path else "out"
+                target_direction = "out" if target[0] == path else "in"
+                if (source_port.direction not in {source_direction, "in out"}
+                        or target_port.direction not in {target_direction, "in out"}
+                        or (connection.bidirectional and (source_port.direction != "in out"
+                                                          or target_port.direction != "in out"))):
+                    raise ValueError(f"rpclpy: incompatible port directions at {context}.")
+                if (source_port.port_category != target_port.port_category
+                        or _payload_type(known, source_package, source_port.data_type)
+                        != _payload_type(known, target_package, target_port.data_type)):
+                    raise ValueError(f"rpclpy: incompatible port payloads at {context}.")
                 edges[source].add(target)
                 if connection.bidirectional:
                     edges[target].add(source)
 
     for package, classifier in roots:
         visit(package, classifier, _module_name(package.name) + "." + _id(classifier.name), [])
-    for source, destinations in edges.items():
-        if source not in ports or any(target not in ports for target in destinations):
-            raise ValueError(f"rpclpy: unresolved connection endpoint at {source}.")
     namespace = "robotransform"
     config = {}
     knowledge_classes = set()

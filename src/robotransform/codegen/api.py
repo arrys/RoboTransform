@@ -9,6 +9,7 @@ from robotransform.aadl.io import load_aadl
 from robotransform.aadl.model import AADLPackage
 from robotransform.codegen.generator import generate
 from robotransform.codegen.names import _module_name
+from robotransform.codegen.validation import validate_python_bundle
 
 
 @dataclass(frozen=True)
@@ -35,4 +36,6 @@ def generate_python_from_aadl(
     names = [_module_name(package.name) for package in packages]
     if len(set(names)) != len(names):
         raise ValueError("AADL package names collide in generated Python modules.")
-    return generate(packages, options or PythonCodegenOptions())
+    output = generate(packages, options or PythonCodegenOptions())
+    validate_python_bundle(output)
+    return output
