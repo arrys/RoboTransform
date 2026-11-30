@@ -26,10 +26,29 @@ test-package:
       paths:
         - .uv-cache
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push"
       when: manual
       allow_failure: true
+
+test-connected-controller-redis:
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
+  stage: test
+  services:
+    - name: redis:7.4-alpine
+      alias: smoke-redis
+  variables:
+    ROBOTRANSFORM_SMOKE_REDIS_HOST: smoke-redis
+  script:
+    - uv sync --locked --group dev
+    - >-
+      uv run --locked --group dev --with rpclpy==1.0.4 pytest -v
+      tests/codegen/test_behavior.py::test_connected_controller_redis_smoke
+      'tests/codegen/test_navigation.py::test_navigation_scan_to_spin[redis-accept]'
+      'tests/codegen/test_navigation.py::test_navigation_scan_to_spin[redis-reject-then-replan]'
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 build-package:
   image: ghcr.io/astral-sh/uv:python3.14-alpine

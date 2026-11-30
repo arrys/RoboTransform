@@ -6,11 +6,11 @@ controller Coordination {
 
   stm Producer {
     event request
-    event ready
+    event ready : int
     initial i0
     state Waiting {}
     state Produced {
-      entry ready
+      entry ready!7
     }
     transition initialize {
       from i0
@@ -24,8 +24,9 @@ controller Coordination {
   }
 
   stm Consumer {
-    event ready
+    event ready : int
     event response
+    var received : int = 0
     initial i0
     state Waiting {}
     state Consumed {
@@ -38,7 +39,7 @@ controller Coordination {
     transition consume {
       from Waiting
       to Consumed
-      trigger ready
+      trigger ready?received
     }
   }
 

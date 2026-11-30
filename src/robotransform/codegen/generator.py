@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from dataclasses import replace
 from importlib.resources import files
 
 from robotransform.aadl.model import (
@@ -10,6 +11,8 @@ from robotransform.aadl.model import (
 )
 from robotransform.codegen.names import _frame, _module_name, _validate_identifiers
 from robotransform.codegen.names import _python_identifier as _id
+from robotransform.codegen.navigation import CONFIG as NAVIGATION_CONFIG
+from robotransform.codegen.navigation import lower_navigation
 from robotransform.codegen.node import NodeCompiler
 from robotransform.codegen.types import _PRIMITIVE_TYPES, _render_data_type, _resolve_external_type
 
@@ -46,10 +49,13 @@ def generate(packages, options):
                                  "only data aliases without added fields are supported.")
             known[(name, classifier.category)].append((package, classifier))
     output = {"nodes/__init__.py": "", "rpio_expressions.py": files("robotransform.expressions").joinpath("helpers.py").read_text(encoding="utf-8")}
+    navigation = {package.name: projection for package in packages if (projection := lower_navigation(package))}
+    if navigation:
+        output["rpio_navigation.py"] = files("robotransform.codegen").joinpath("navigation_subprograms.py").read_text(encoding="utf-8")
     data_names = {}
     for package in packages:
         module = _module_name(package.name)
-        if module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'}:
+        if module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'} or (navigation and module == 'rpio_navigation'):
             raise ValueError(f"rpclpy: reserved generated module name {module!r}.")
         aliases = []
         type_imports = {}
@@ -179,7 +185,11 @@ def generate(packages, options):
             if len(canonical) == 1:
                 owner, candidate = next(iter(canonical.values()))
                 names[name] = _module_name(owner.name) + "." + _id(candidate.name)
-        compiler = NodeCompiler(package, classifier, implementation, names, options)
+        routines = ()
+        if package.name in navigation and classifier.name == package.name:
+            behaviour, routines = navigation[package.name]
+            implementation = replace(implementation, behavior=behaviour)
+        compiler = NodeCompiler(package, classifier, implementation, names, options, routines)
         bindings = []
         targets = {endpoint for endpoint in ports if endpoint[0] == path}
         for source in ports:
@@ -237,6 +247,8 @@ def generate(packages, options):
                                             for name in compiler.variables]},
             "Constants": {},
         }
+        if routines:
+            node_config["Navigation_Config"] = NAVIGATION_CONFIG
         config[path] = {"module": module, "class": class_name, "config": node_config}
         launcher.append(f"from {module} import {class_name} as {identifier}")
         constructors.append(f"{identifier}(settings[{path!r}]['config'])")

@@ -151,9 +151,12 @@ def _package_to_aadl(
                 feature = convert_operation_feature(operation)
                 component.features.setdefault(feature.name, feature)
 
-    def transition_guard(transition: object) -> Guard | None:
+    def transition_communication(transition: object) -> object | None:
         trigger = getattr(transition, "trigger", None)
-        communication = getattr(trigger, "trigger", None) if trigger else None
+        return getattr(trigger, "trigger", None)
+
+    def transition_guard(transition: object) -> Guard | None:
+        communication = transition_communication(transition)
         events = [aadl_name(communication.event)] if communication else []
         condition = getattr(transition, "condition", None)
         # textX gives us the word itself because this rule has no fields.
@@ -253,8 +256,13 @@ def _package_to_aadl(
                     return targets[name]
             return name
 
-        def transition_actions(source: str, destination: str, transition: object) -> list[Action]:
+        def transition_actions(
+            source: str, destination: str, transition: object, initial_steps: dict[str, list[Action]],
+        ) -> list[Action]:
             actions: list[Action] = []
+            communication = transition_communication(transition)
+            if getattr(communication, "type", None).__class__.__name__ == "InputType":
+                actions.append(behavior_renderer.communication_action(communication))
             source_lineage = state_lineage.get(source, (source,))
             destination_lineage = state_lineage.get(destination, (destination,))
             common = 0
@@ -265,8 +273,10 @@ def _package_to_aadl(
             for state_name in reversed(source_lineage[common:]):
                 actions.extend(exit_actions.get(state_name, []))
             actions.extend(behavior_renderer.statement_to_actions(getattr(transition, "action", None)))
-            for state_name in destination_lineage[common:]:
-                actions.extend(entry_actions.get(state_name, []))
+            for index, state_name in enumerate(destination_lineage):
+                if index >= common:
+                    actions.extend(entry_actions.get(state_name, []))
+                actions.extend(initial_steps.get(state_name, []))
             return actions
 
         collect_nodes(nodes, ())
@@ -278,6 +288,7 @@ def _package_to_aadl(
         initial_targets: set[str] = set()
         root_initial_targets: list[str] = []
         nested_initial_targets: dict[str, str] = {}
+        nested_initial_actions: dict[str, list[Action]] = {}
         transitions: list[BehaviorTransition] = []
 
         for transition, context in all_transitions:
@@ -296,7 +307,9 @@ def _package_to_aadl(
                 continue
             initial_targets.add(destination)
             if context:
-                nested_initial_targets[scoped_name(context)] = destination
+                parent = scoped_name(context)
+                nested_initial_targets[parent] = destination
+                nested_initial_actions[parent] = behavior_renderer.statement_to_actions(getattr(transition, "action", None))
             else:
                 root_initial_targets.append(destination)
 
@@ -310,7 +323,10 @@ def _package_to_aadl(
         for t, context in all_transitions:
             src = resolve_transition_endpoint(getattr(t, "source", ""), context)
             dst = resolve_transition_endpoint(getattr(t, "target", ""), context)
-            dst = initial_leaf(dst)
+            initial_steps = {}
+            while dst in nested_initial_targets and dst not in initial_steps:
+                initial_steps[dst] = nested_initial_actions[dst]
+                dst = nested_initial_targets[dst]
             if src in behavior_state_name_set and dst in terminal_state_name_set:
                 source_path = state_paths.get(src, (src,))
                 target_path = state_paths.get(dst, (dst,))
@@ -320,7 +336,7 @@ def _package_to_aadl(
                         break
                     common_depth += 1
                 guard = transition_guard(t)
-                actions = transition_actions(src, dst, t)
+                actions = transition_actions(src, dst, t, initial_steps)
                 deadline = None
                 if getattr(t, "deadline", None):
                     deadline = behavior_renderer.expression_to_aadl(t.deadline)

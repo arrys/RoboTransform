@@ -64,6 +64,11 @@ def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, beg
         from tests.codegen.models import example_model
         model = example_model()
     output = generate_python_from_aadl(model, PythonCodegenOptions(message_channels=message_channels))
+
+    return start_generated(tmp_path, monkeypatch, output, real=real, port=port, begin=begin)
+
+
+def start_generated(tmp_path, monkeypatch, output, *, real=False, host='127.0.0.1', port=6379, begin=True):
     for name, content in output.items():
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +100,7 @@ def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, beg
     nodes = {}
     for path, entry in settings.items():
         for manager in ('Knowledge_Config', 'Event_Manager_Config', 'Message_Manager_Config'):
-            entry['config'][manager]['port'] = port
+            entry['config'][manager].update(host=host, port=port)
         module = importlib.import_module(entry['module'])
         nodes[path.rsplit('.', 1)[-1]] = getattr(module, entry['class'])(entry['config'])
     knowledge = importlib.import_module('rpio_knowledge')

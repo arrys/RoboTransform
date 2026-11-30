@@ -1,6 +1,13 @@
 from __future__ import annotations
 
-from robotransform.aadl.model import AADLPackage, ComponentType, Port, SubprogramAccess, TypeReference
+from robotransform.aadl.model import (
+    AADLPackage,
+    ComponentType,
+    Port,
+    SubprogramAccess,
+    TypeReference,
+    sequence_payload_classifier,
+)
 
 
 def build_messages_package(packages: list[AADLPackage]) -> AADLPackage:
@@ -38,6 +45,8 @@ def collect_message_types(packages: list[AADLPackage]) -> set[str]:
             for feature in component_type.features.values():
                 if isinstance(feature, Port):
                     names.update(_message_type_names(feature.data_type))
+                    if payload := sequence_payload_classifier(feature.data_type):
+                        names.add(payload.split("::")[1])
                 elif isinstance(feature, SubprogramAccess):
                     for parameter in feature.parameters:
                         names.update(_message_type_names(parameter.data_type))
