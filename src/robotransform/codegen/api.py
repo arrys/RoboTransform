@@ -15,6 +15,11 @@ from robotransform.codegen.names import _module_name
 class PythonCodegenOptions:
     operation_placeholders: bool = False
     message_channels: bool = False
+    fully_generated: bool = False
+
+    def __post_init__(self):
+        if self.fully_generated and self.operation_placeholders:
+            raise ValueError("rpclpy: fully generated mode cannot use operation placeholders.")
 
 
 def generate_python_from_aadl(

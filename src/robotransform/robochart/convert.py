@@ -20,6 +20,7 @@ from robotransform.aadl.model import (
     DataField,
     ElseGuard,
     Guard,
+    OperationBody,
     Port,
     ProcessImplementation,
     ResetClock,
@@ -167,10 +168,10 @@ def _package_to_aadl(
             return None
         return ConditionGuard(condition=expression, dispatch_events=events)
 
-    def ensure_thread(sm: StateMachineDef) -> ThreadImplementation:
+    def ensure_thread(sm: StateMachineDef, *, operation: bool = False) -> ThreadImplementation:
         type_name = aadl_name(sm.name)
         impl_name = f"{type_name}.impl"
-        if impl_name in aadl_pkg.public_implementations:
+        if not operation and impl_name in aadl_pkg.public_implementations:
             return aadl_pkg.public_implementations[impl_name]
 
         thread_type = ComponentType(name=type_name, category="thread")
@@ -178,7 +179,8 @@ def _package_to_aadl(
         for ev in getattr(sm, "events", []):
             port = convert_event(ev)
             thread_type.features.setdefault(port.name, port)
-        register_type(thread_type)
+        if not operation:
+            register_type(thread_type)
 
         thread_impl = ThreadImplementation(name=impl_name, type_name=type_name)
 
@@ -287,6 +289,7 @@ def _package_to_aadl(
         terminal_state_name_set = behavior_state_name_set | final_names
         initial_targets: set[str] = set()
         root_initial_targets: list[str] = []
+        root_initial_actions: list[Action] = []
         nested_initial_targets: dict[str, str] = {}
         nested_initial_actions: dict[str, list[Action]] = {}
         transitions: list[BehaviorTransition] = []
@@ -311,6 +314,8 @@ def _package_to_aadl(
                 nested_initial_targets[parent] = destination
                 nested_initial_actions[parent] = behavior_renderer.statement_to_actions(getattr(transition, "action", None))
             else:
+                if not root_initial_targets:
+                    root_initial_actions = behavior_renderer.statement_to_actions(getattr(transition, "action", None))
                 root_initial_targets.append(destination)
 
         def initial_leaf(state_name: str) -> str:
@@ -380,14 +385,14 @@ def _package_to_aadl(
                     )
                 )
 
-        behavior = BehaviorSpecification()
+        behavior = BehaviorSpecification(initial_actions=root_initial_actions)
         if root_initial_targets:
             behavior.initial_state = initial_leaf(root_initial_targets[0])
         for var in getattr(sm, "variables", []):
             behavior_variable = convert_behavior_variable(var)
             classifier = str(behavior_variable.data_type).split("::")[-1]
             feature_names = {name.lower() for name in thread_type.features}
-            if isinstance(behavior_variable.data_type, str) and classifier.lower() in feature_names:
+            if not operation and isinstance(behavior_variable.data_type, str) and classifier.lower() in feature_names:
                 alias = aadl_id(f"{type_name}_{classifier}")
                 register_type(ComponentType(
                     name=alias,
@@ -434,8 +439,39 @@ def _package_to_aadl(
         behavior.transitions.extend(transitions)
         thread_impl.behavior = behavior
 
-        register_impl(thread_impl)
+        if not operation:
+            register_impl(thread_impl)
         return thread_impl
+
+    def register_operation(item, scope=""):
+        definition = getattr(item, "operation", item)
+        feature = convert_operation_feature(item)
+        name = scope + feature.name
+        if name in aadl_pkg.operations:
+            raise ValueError(f"{aadl_pkg.name}: duplicate operation {name}")
+        if definition.__class__.__name__ == "OperationRef":
+            aadl_pkg.operations[name] = aadl_qualified_name(definition.ref)
+            return
+        if definition.__class__.__name__ != "OperationDef":
+            return
+        behavior = ensure_thread(definition, operation=True).behavior
+        initial_nodes = {node.name.parts[-1] for node in definition.nodes if node.__class__.__name__ == "Initial"}
+        incoming = [transition for transition in definition.transitions if str(transition.source) in initial_nodes]
+        unsupported = [field for field in ("preconditions", "postconditions", "clocks") if getattr(definition, field, None)]
+        if any(node.__class__.__name__ == "ProbabilisticJunction" or getattr(node, "nodes", None)
+               or getattr(node, "transitions", None) for node in definition.nodes):
+            unsupported.append("nested or probabilistic states")
+        if (len(incoming) != 1 or any(getattr(incoming[0], field, None)
+                                      for field in ("trigger", "condition", "deadline", "reset"))):
+            unsupported.append("an operation requires one unconditional initial transition")
+        if any(getattr(getattr(t, "trigger", None), "probability", None) for t in definition.transitions):
+            unsupported.append("probabilistic transitions")
+        aadl_pkg.operations[name] = OperationBody(
+            feature.parameters, behavior,
+            initial_values={aadl_id(var.name): behavior_renderer.expression_to_aadl(var.initial)
+                            for var in definition.variables if getattr(var, "initial", None) is not None},
+            unsupported=unsupported,
+        )
 
     def connection_endpoint(component: object, event: object, subcomponents: set[str]) -> ConnectionEndpoint:
         component_name = aadl_name(component)
@@ -471,6 +507,7 @@ def _package_to_aadl(
         for op in getattr(controller, "operations", []):
             feature = convert_operation_feature(op)
             proc_type.features.setdefault(feature.name, feature)
+            register_operation(op, type_name + "::")
         register_type(proc_type)
 
         proc_impl = ProcessImplementation(name=impl_name, type_name=type_name)
@@ -644,6 +681,9 @@ def _package_to_aadl(
             for field in getattr(record, "fields", []) or []
         ]
         register_type(ComponentType(name=data_name, category="data", data_fields=data_fields))
+
+    for operation in getattr(rc_pkg, "operations", []):
+        register_operation(operation)
 
     for ctl in getattr(rc_pkg, "controllers", []):
         ensure_controller(ctl)

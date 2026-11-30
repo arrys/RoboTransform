@@ -1,3 +1,6 @@
+import pytest
+
+from robotransform.aadl.model import Skip
 from robotransform.robochart.convert import generate_aadl_bundle, generate_aadl_model
 from tests.paths import MODELS
 
@@ -30,3 +33,15 @@ def test_changed_navigation_behaviour_does_not_match_the_lowering():
     behaviour.transitions[0].guard.condition = "size(slidingProbLidarMasks) >= slidingWindowSize"
     assert "CalculateFullWindowMask" not in package.to_aadl()
 
+
+@pytest.mark.parametrize(("name", "subprogram"), [
+    ("Adaptation_Analyse", "CalculateFullWindowMask"),
+    ("Adaptation_Monitor", "AppendScan"),
+    ("Adaptation_Plan", "MeasureRotation"),
+    ("Adaptation_Legitimate", "CombineRotation"),
+])
+def test_navigation_lowering_preserves_new_initial_actions(name, subprogram):
+    package = next(item for item in generate_aadl_model(NAVIGATION) if item.name == name)
+    assert f"subprogram {subprogram}" in package.to_aadl()
+    package.public_implementations[f"{name}.impl"].behavior.initial_actions.append(Skip())
+    assert f"subprogram {subprogram}" not in package.to_aadl()

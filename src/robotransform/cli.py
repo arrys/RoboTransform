@@ -8,8 +8,11 @@ from robotransform.output import write_generated_files
 
 
 def _python_options(parser):
-    parser.add_argument("--operation-placeholders", action="store_true",
+    operations = parser.add_mutually_exclusive_group()
+    operations.add_argument("--operation-placeholders", action="store_true",
                         help="Generate editable operation regions; preserve existing bodies on regeneration.")
+    operations.add_argument("--fully-generated", action="store_true",
+                            help="Compile model-defined operations and reject unresolved operations.")
     parser.add_argument("--message-channels", action="store_true",
                         help="Use the rpclpy message manager for model port traffic.")
 
@@ -36,7 +39,8 @@ def main() -> None:
     try:
         if args.stage == "to-python":
             generated = generate_python_from_aadl(args.path, PythonCodegenOptions(
-                operation_placeholders=args.operation_placeholders, message_channels=args.message_channels))
+                operation_placeholders=args.operation_placeholders, message_channels=args.message_channels,
+                fully_generated=args.fully_generated))
         else:
             from robotransform.robochart.convert import generate_aadl_bundle
 

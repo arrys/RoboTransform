@@ -346,6 +346,7 @@ class BehaviorSpecification:
     states: List[BehaviorState] = field(default_factory=list)
     transitions: List[BehaviorTransition] = field(default_factory=list)
     initial_state: Optional[str] = None
+    initial_actions: List[Action] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
@@ -432,6 +433,14 @@ class SystemImplementation(ComponentImplementation):
 
 
 @dataclass
+class OperationBody:
+    parameters: List[SubprogramParameter]
+    behavior: BehaviorSpecification
+    initial_values: Dict[str, str] = field(default_factory=dict)
+    unsupported: List[str] = field(default_factory=list)
+
+
+@dataclass
 class AADLPackage:
     name: str
     with_packages: List[str] = field(default_factory=list)
@@ -439,6 +448,7 @@ class AADLPackage:
     public_implementations: Dict[str, ComponentImplementation] = field(default_factory=dict)
     private_types: Dict[str, ComponentType] = field(default_factory=dict)
     private_implementations: Dict[str, ComponentImplementation] = field(default_factory=dict)
+    operations: Dict[str, Union[OperationBody, str]] = field(default_factory=dict)
 
     def to_aadl(self) -> str:
         if self.name == "Adaptation_Legitimate":
