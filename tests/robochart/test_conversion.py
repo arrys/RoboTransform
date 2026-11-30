@@ -126,7 +126,7 @@ def test_navigation_conversion_preserves_architecture_and_behavior():
     files = {name: text for name, text in generate_aadl_bundle(navigation / "Navigation.rct").items() if name.endswith(".aadl")}
     # Generate from source so this test also works in a clean checkout.
     assert all(filename.endswith(".aadl") for filename in files)
-    assert "PerformVerification__ApplyRotation: initial state;" in files["Adaptation_Legitimate.aadl"]
+    assert "ApplyRotation, VerificationDone: state;" in files["Adaptation_Legitimate.aadl"]
 
     logical = "\n".join(files.values())
     assert logical.count("annex behavior_specification {**") == 7
@@ -142,7 +142,7 @@ def test_navigation_conversion_preserves_architecture_and_behavior():
     assert "s0: initial complete state;" in files["Control.aadl"]
     assert "WaitForSignal: complete state;" in files["Adaptation_Execute.aadl"]
     assert "Initialise: initial complete state;" not in files["Adaptation_Execute.aadl"]
-    assert "var_analysisComplete: Base_Types::Boolean;" in files["Adaptation_Analyse.aadl"]
+    assert "WindowUpdated, MaskCalculated, AnalysisComplete: state;" in files["Adaptation_Analyse.aadl"]
     assert "data Adaptation_Monitor_LaserScan extends messages::LaserScan" in files["Adaptation_Monitor.aadl"]
     assert "Data_Model" not in files["messages.aadl"]
 
@@ -250,10 +250,14 @@ def test_connected_controller_preserves_signal_path_in_aadl():
         transition, = behavior.transitions
         assert (transition.source, transition.destination) == ("Waiting", destination)
         assert transition.guard == ConditionGuard(dispatch_events=[trigger])
-        entry, = transition.actions
+        *trigger_actions, entry = transition.actions
+        assert [action.to_aadl() for action in trigger_actions] == (
+            ["-- receive ready?received;"] if component == "Consumer" else []
+        )
         assert isinstance(entry, Sequence) and entry.role == "entry"
         send, = entry.actions
-        assert isinstance(send, Send) and send.port == signal and send.value is None
+        assert isinstance(send, Send) and send.port == signal
+        assert send.value == ("7" if component == "Producer" else None)
         assert f"Waiting -[on dispatch {trigger}]-> {destination};" in aadl
 
 

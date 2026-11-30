@@ -20,6 +20,7 @@ from robotransform.aadl.model import (
     DataField,
     ElseGuard,
     Guard,
+    OperationBody,
     Port,
     ProcessImplementation,
     ResetClock,
@@ -151,9 +152,12 @@ def _package_to_aadl(
                 feature = convert_operation_feature(operation)
                 component.features.setdefault(feature.name, feature)
 
-    def transition_guard(transition: object) -> Guard | None:
+    def transition_communication(transition: object) -> object | None:
         trigger = getattr(transition, "trigger", None)
-        communication = getattr(trigger, "trigger", None) if trigger else None
+        return getattr(trigger, "trigger", None)
+
+    def transition_guard(transition: object) -> Guard | None:
+        communication = transition_communication(transition)
         events = [aadl_name(communication.event)] if communication else []
         condition = getattr(transition, "condition", None)
         # textX gives us the word itself because this rule has no fields.
@@ -164,10 +168,10 @@ def _package_to_aadl(
             return None
         return ConditionGuard(condition=expression, dispatch_events=events)
 
-    def ensure_thread(sm: StateMachineDef) -> ThreadImplementation:
+    def ensure_thread(sm: StateMachineDef, *, operation: bool = False) -> ThreadImplementation:
         type_name = aadl_name(sm.name)
         impl_name = f"{type_name}.impl"
-        if impl_name in aadl_pkg.public_implementations:
+        if not operation and impl_name in aadl_pkg.public_implementations:
             return aadl_pkg.public_implementations[impl_name]
 
         thread_type = ComponentType(name=type_name, category="thread")
@@ -175,7 +179,8 @@ def _package_to_aadl(
         for ev in getattr(sm, "events", []):
             port = convert_event(ev)
             thread_type.features.setdefault(port.name, port)
-        register_type(thread_type)
+        if not operation:
+            register_type(thread_type)
 
         thread_impl = ThreadImplementation(name=impl_name, type_name=type_name)
 
@@ -253,8 +258,13 @@ def _package_to_aadl(
                     return targets[name]
             return name
 
-        def transition_actions(source: str, destination: str, transition: object) -> list[Action]:
+        def transition_actions(
+            source: str, destination: str, transition: object, initial_steps: dict[str, list[Action]],
+        ) -> list[Action]:
             actions: list[Action] = []
+            communication = transition_communication(transition)
+            if getattr(communication, "type", None).__class__.__name__ == "InputType":
+                actions.append(behavior_renderer.communication_action(communication))
             source_lineage = state_lineage.get(source, (source,))
             destination_lineage = state_lineage.get(destination, (destination,))
             common = 0
@@ -265,8 +275,10 @@ def _package_to_aadl(
             for state_name in reversed(source_lineage[common:]):
                 actions.extend(exit_actions.get(state_name, []))
             actions.extend(behavior_renderer.statement_to_actions(getattr(transition, "action", None)))
-            for state_name in destination_lineage[common:]:
-                actions.extend(entry_actions.get(state_name, []))
+            for index, state_name in enumerate(destination_lineage):
+                if index >= common:
+                    actions.extend(entry_actions.get(state_name, []))
+                actions.extend(initial_steps.get(state_name, []))
             return actions
 
         collect_nodes(nodes, ())
@@ -277,7 +289,9 @@ def _package_to_aadl(
         terminal_state_name_set = behavior_state_name_set | final_names
         initial_targets: set[str] = set()
         root_initial_targets: list[str] = []
+        root_initial_actions: list[Action] = []
         nested_initial_targets: dict[str, str] = {}
+        nested_initial_actions: dict[str, list[Action]] = {}
         transitions: list[BehaviorTransition] = []
 
         for transition, context in all_transitions:
@@ -296,8 +310,12 @@ def _package_to_aadl(
                 continue
             initial_targets.add(destination)
             if context:
-                nested_initial_targets[scoped_name(context)] = destination
+                parent = scoped_name(context)
+                nested_initial_targets[parent] = destination
+                nested_initial_actions[parent] = behavior_renderer.statement_to_actions(getattr(transition, "action", None))
             else:
+                if not root_initial_targets:
+                    root_initial_actions = behavior_renderer.statement_to_actions(getattr(transition, "action", None))
                 root_initial_targets.append(destination)
 
         def initial_leaf(state_name: str) -> str:
@@ -310,7 +328,10 @@ def _package_to_aadl(
         for t, context in all_transitions:
             src = resolve_transition_endpoint(getattr(t, "source", ""), context)
             dst = resolve_transition_endpoint(getattr(t, "target", ""), context)
-            dst = initial_leaf(dst)
+            initial_steps = {}
+            while dst in nested_initial_targets and dst not in initial_steps:
+                initial_steps[dst] = nested_initial_actions[dst]
+                dst = nested_initial_targets[dst]
             if src in behavior_state_name_set and dst in terminal_state_name_set:
                 source_path = state_paths.get(src, (src,))
                 target_path = state_paths.get(dst, (dst,))
@@ -320,7 +341,7 @@ def _package_to_aadl(
                         break
                     common_depth += 1
                 guard = transition_guard(t)
-                actions = transition_actions(src, dst, t)
+                actions = transition_actions(src, dst, t, initial_steps)
                 deadline = None
                 if getattr(t, "deadline", None):
                     deadline = behavior_renderer.expression_to_aadl(t.deadline)
@@ -364,14 +385,14 @@ def _package_to_aadl(
                     )
                 )
 
-        behavior = BehaviorSpecification()
+        behavior = BehaviorSpecification(initial_actions=root_initial_actions)
         if root_initial_targets:
             behavior.initial_state = initial_leaf(root_initial_targets[0])
         for var in getattr(sm, "variables", []):
             behavior_variable = convert_behavior_variable(var)
             classifier = str(behavior_variable.data_type).split("::")[-1]
             feature_names = {name.lower() for name in thread_type.features}
-            if isinstance(behavior_variable.data_type, str) and classifier.lower() in feature_names:
+            if not operation and isinstance(behavior_variable.data_type, str) and classifier.lower() in feature_names:
                 alias = aadl_id(f"{type_name}_{classifier}")
                 register_type(ComponentType(
                     name=alias,
@@ -418,8 +439,39 @@ def _package_to_aadl(
         behavior.transitions.extend(transitions)
         thread_impl.behavior = behavior
 
-        register_impl(thread_impl)
+        if not operation:
+            register_impl(thread_impl)
         return thread_impl
+
+    def register_operation(item, scope=""):
+        definition = getattr(item, "operation", item)
+        feature = convert_operation_feature(item)
+        name = scope + feature.name
+        if name in aadl_pkg.operations:
+            raise ValueError(f"{aadl_pkg.name}: duplicate operation {name}")
+        if definition.__class__.__name__ == "OperationRef":
+            aadl_pkg.operations[name] = aadl_qualified_name(definition.ref)
+            return
+        if definition.__class__.__name__ != "OperationDef":
+            return
+        behavior = ensure_thread(definition, operation=True).behavior
+        initial_nodes = {node.name.parts[-1] for node in definition.nodes if node.__class__.__name__ == "Initial"}
+        incoming = [transition for transition in definition.transitions if str(transition.source) in initial_nodes]
+        unsupported = [field for field in ("preconditions", "postconditions", "clocks") if getattr(definition, field, None)]
+        if any(node.__class__.__name__ == "ProbabilisticJunction" or getattr(node, "nodes", None)
+               or getattr(node, "transitions", None) for node in definition.nodes):
+            unsupported.append("nested or probabilistic states")
+        if (len(incoming) != 1 or any(getattr(incoming[0], field, None)
+                                      for field in ("trigger", "condition", "deadline", "reset"))):
+            unsupported.append("an operation requires one unconditional initial transition")
+        if any(getattr(getattr(t, "trigger", None), "probability", None) for t in definition.transitions):
+            unsupported.append("probabilistic transitions")
+        aadl_pkg.operations[name] = OperationBody(
+            feature.parameters, behavior,
+            initial_values={aadl_id(var.name): behavior_renderer.expression_to_aadl(var.initial)
+                            for var in definition.variables if getattr(var, "initial", None) is not None},
+            unsupported=unsupported,
+        )
 
     def connection_endpoint(component: object, event: object, subcomponents: set[str]) -> ConnectionEndpoint:
         component_name = aadl_name(component)
@@ -455,6 +507,7 @@ def _package_to_aadl(
         for op in getattr(controller, "operations", []):
             feature = convert_operation_feature(op)
             proc_type.features.setdefault(feature.name, feature)
+            register_operation(op, type_name + "::")
         register_type(proc_type)
 
         proc_impl = ProcessImplementation(name=impl_name, type_name=type_name)
@@ -628,6 +681,9 @@ def _package_to_aadl(
             for field in getattr(record, "fields", []) or []
         ]
         register_type(ComponentType(name=data_name, category="data", data_fields=data_fields))
+
+    for operation in getattr(rc_pkg, "operations", []):
+        register_operation(operation)
 
     for ctl in getattr(rc_pkg, "controllers", []):
         ensure_controller(ctl)

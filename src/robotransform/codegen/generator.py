@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from dataclasses import replace
 from importlib.resources import files
 
 from robotransform.aadl.model import (
     Port,
+    TypeReference,
 )
 from robotransform.codegen.names import _frame, _module_name, _validate_identifiers
 from robotransform.codegen.names import _python_identifier as _id
+from robotransform.codegen.navigation import CONFIG as NAVIGATION_CONFIG
+from robotransform.codegen.navigation import lower_navigation
 from robotransform.codegen.node import NodeCompiler
 from robotransform.codegen.types import _PRIMITIVE_TYPES, _render_data_type, _resolve_external_type
 
@@ -28,7 +32,25 @@ def _implementation(package, classifier, selection=None):
     return candidates[0] if candidates else None
 
 
+def _payload_type(known, package, reference):
+    if isinstance(reference, TypeReference) and reference.collection_kind:
+        elements = reference.element_types or [reference.element_type or reference.name]
+        return (reference.collection_kind, tuple(reference.dimensions or ()),
+                tuple(_payload_type(known, package, item) for item in elements))
+    if reference is None:
+        return None
+    resolved = _resolve_external_type(known, reference, "data", package)
+    if resolved:
+        owner, classifier = resolved
+        if classifier.extends in _PRIMITIVE_TYPES:
+            return classifier.extends
+        return f"{owner.name}::{classifier.name}"
+    return str(reference)
+
+
 def generate(packages, options):
+    operation_catalog = {f"{package.name}::{name}": body for package in packages
+                         for name, body in package.operations.items()}
     known = defaultdict(list)
     classifiers = {}
     for package in packages:
@@ -46,10 +68,13 @@ def generate(packages, options):
                                  "only data aliases without added fields are supported.")
             known[(name, classifier.category)].append((package, classifier))
     output = {"nodes/__init__.py": "", "rpio_expressions.py": files("robotransform.expressions").joinpath("helpers.py").read_text(encoding="utf-8")}
+    navigation = {package.name: projection for package in packages if (projection := lower_navigation(package))}
+    if navigation:
+        output["rpio_navigation.py"] = files("robotransform.codegen").joinpath("navigation_subprograms.py").read_text(encoding="utf-8")
     data_names = {}
     for package in packages:
         module = _module_name(package.name)
-        if module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'}:
+        if module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'} or (navigation and module == 'rpio_navigation'):
             raise ValueError(f"rpclpy: reserved generated module name {module!r}.")
         aliases = []
         type_imports = {}
@@ -144,15 +169,28 @@ def generate(packages, options):
                         return path, value
                     return (path + "." + value.component if value.component else path, value.feature)
                 source, target = endpoint(connection.source), endpoint(connection.destination)
+                context = f"{path}.{connection.name} ({source[0]}.{source[1]} -> {target[0]}.{target[1]})"
+                if source not in ports or target not in ports:
+                    raise ValueError(f"rpclpy: unresolved connection endpoint at {context}.")
+                source_package, _, source_port = ports[source]
+                target_package, _, target_port = ports[target]
+                source_direction = "in" if source[0] == path else "out"
+                target_direction = "out" if target[0] == path else "in"
+                if (source_port.direction not in {source_direction, "in out"}
+                        or target_port.direction not in {target_direction, "in out"}
+                        or (connection.bidirectional and (source_port.direction != "in out"
+                                                          or target_port.direction != "in out"))):
+                    raise ValueError(f"rpclpy: incompatible port directions at {context}.")
+                if (source_port.port_category != target_port.port_category
+                        or _payload_type(known, source_package, source_port.data_type)
+                        != _payload_type(known, target_package, target_port.data_type)):
+                    raise ValueError(f"rpclpy: incompatible port payloads at {context}.")
                 edges[source].add(target)
                 if connection.bidirectional:
                     edges[target].add(source)
 
     for package, classifier in roots:
         visit(package, classifier, _module_name(package.name) + "." + _id(classifier.name), [])
-    for source, destinations in edges.items():
-        if source not in ports or any(target not in ports for target in destinations):
-            raise ValueError(f"rpclpy: unresolved connection endpoint at {source}.")
     namespace = "robotransform"
     config = {}
     knowledge_classes = set()
@@ -179,7 +217,14 @@ def generate(packages, options):
             if len(canonical) == 1:
                 owner, candidate = next(iter(canonical.values()))
                 names[name] = _module_name(owner.name) + "." + _id(candidate.name)
-        compiler = NodeCompiler(package, classifier, implementation, names, options)
+        routines = ()
+        if package.name in navigation and classifier.name == package.name:
+            behaviour, routines = navigation[package.name]
+            implementation = replace(implementation, behavior=behaviour)
+        parent = instances.get(path.rpartition(".")[0])
+        operation_scope = f"{parent[0].name}::{parent[1].name}" if parent and parent[1].category == "process" else package.name
+        compiler = NodeCompiler(package, classifier, implementation, names, options, routines,
+                                operation_catalog=operation_catalog, operation_scope=operation_scope)
         bindings = []
         targets = {endpoint for endpoint in ports if endpoint[0] == path}
         for source in ports:
@@ -237,6 +282,8 @@ def generate(packages, options):
                                             for name in compiler.variables]},
             "Constants": {},
         }
+        if routines:
+            node_config["Navigation_Config"] = NAVIGATION_CONFIG
         config[path] = {"module": module, "class": class_name, "config": node_config}
         launcher.append(f"from {module} import {class_name} as {identifier}")
         constructors.append(f"{identifier}(settings[{path!r}]['config'])")

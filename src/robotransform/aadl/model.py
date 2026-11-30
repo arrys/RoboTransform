@@ -39,7 +39,8 @@ class Port:
             port_type = "event port"
         elif self.port_category == "event_data":
             port_type = "event data port"
-        dt = f" {self.data_type}" if self.data_type else ""
+        data_type = sequence_payload_classifier(self.data_type) or self.data_type
+        dt = f" {data_type}" if data_type else ""
         return f"{indent}{self.name}: {self.direction} {port_type}{dt};"
 
 
@@ -79,6 +80,16 @@ class TypeReference:
 
     def __str__(self) -> str:
         return self.to_aadl()
+
+
+def sequence_payload_classifier(type_ref: TypeReference | str | None) -> str | None:
+    """Name opaque sequence payloads used by the navigation Behaviour Annex."""
+    if isinstance(type_ref, TypeReference) and type_ref.collection_kind == "sequence":
+        return {
+            "messages::BoolLidarMask": "messages::BoolLidarMaskHistory",
+            "messages::LaserScan": "messages::LaserScanHistory",
+        }.get(str(type_ref.element_type))
+    return None
 
 
 @dataclass
@@ -335,6 +346,7 @@ class BehaviorSpecification:
     states: List[BehaviorState] = field(default_factory=list)
     transitions: List[BehaviorTransition] = field(default_factory=list)
     initial_state: Optional[str] = None
+    initial_actions: List[Action] = field(default_factory=list)
 
     def to_aadl(self, indent: str = "") -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
@@ -421,6 +433,14 @@ class SystemImplementation(ComponentImplementation):
 
 
 @dataclass
+class OperationBody:
+    parameters: List[SubprogramParameter]
+    behavior: BehaviorSpecification
+    initial_values: Dict[str, str] = field(default_factory=dict)
+    unsupported: List[str] = field(default_factory=list)
+
+
+@dataclass
 class AADLPackage:
     name: str
     with_packages: List[str] = field(default_factory=list)
@@ -428,8 +448,21 @@ class AADLPackage:
     public_implementations: Dict[str, ComponentImplementation] = field(default_factory=dict)
     private_types: Dict[str, ComponentType] = field(default_factory=dict)
     private_implementations: Dict[str, ComponentImplementation] = field(default_factory=dict)
+    operations: Dict[str, Union[OperationBody, str]] = field(default_factory=dict)
 
     def to_aadl(self) -> str:
+        if self.name == "Adaptation_Legitimate":
+            from .legitimate import render_navigation_legitimate
+
+            annex_package = render_navigation_legitimate(self)
+            if annex_package is not None:
+                return annex_package
+        if self.name in {"Adaptation_Analyse", "Adaptation_Monitor", "Adaptation_Plan"}:
+            from .navigation import render_navigation_thread
+
+            annex_package = render_navigation_thread(self)
+            if annex_package is not None:
+                return annex_package
         lines = [f"package {self.name}", "public"]
         if self.with_packages:
             lines.append(f"  with {', '.join(self.with_packages)};")

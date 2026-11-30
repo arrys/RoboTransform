@@ -84,3 +84,25 @@ scoped names. For example:
 
 Nested transitions are resolved in their local state scope and emitted as Behavior Annex
 transitions between the flattened state names.
+
+Navigation verification
+-----------------------
+
+For the navigation example's ``Adaptation_Legitimate`` machine, the textual AADL
+export splits the two receives into dispatch steps. The thread waits for
+``verifyPlan``, ``lidarMasks``, and ``directions`` at separate complete states.
+It executes the rotation loop and sends ``planAccepted`` or ``planRejected``
+before returning to ``WaitForSignal``.
+
+The annex declares typed subprogram interfaces for selecting the initial mask
+and counting commands, combining rotated masks, and evaluating the result.
+The rpclpy backend supplies Python bodies for these interfaces and lowers the
+recognised annex to native callbacks. The lidar history ports use opaque
+sequence classifiers in textual AADL. The portable JSON model retains the
+RoboChart actions and types.
+
+The navigation Monitor, Analyse, and Plan exports use the same separation.
+Their annexes cover dispatch, receives, and publication of results. Typed
+subprogram interfaces carry scan and mask processing, the rotation sweeps,
+and configuration. These projections apply to the recognised navigation
+machines. Other machines with the same names use the general export.

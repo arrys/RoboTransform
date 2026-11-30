@@ -105,6 +105,8 @@ def _python_type(aadl_type: TypeReference | str, resolve_type=None, builtin_pref
 
 
 def _default_value(aadl_type: TypeReference | str) -> str:
+    if isinstance(aadl_type, TypeReference) and aadl_type.collection_kind == "sequence":
+        return "[]"
     python_type = _python_type(aadl_type)
     return {
         "bool": "False",

@@ -9,12 +9,18 @@ from robotransform.aadl.io import load_aadl
 from robotransform.aadl.model import AADLPackage
 from robotransform.codegen.generator import generate
 from robotransform.codegen.names import _module_name
+from robotransform.codegen.validation import validate_python_bundle
 
 
 @dataclass(frozen=True)
 class PythonCodegenOptions:
     operation_placeholders: bool = False
     message_channels: bool = False
+    fully_generated: bool = False
+
+    def __post_init__(self):
+        if self.fully_generated and self.operation_placeholders:
+            raise ValueError("rpclpy: fully generated mode cannot use operation placeholders.")
 
 
 def generate_python_from_aadl(
@@ -30,4 +36,6 @@ def generate_python_from_aadl(
     names = [_module_name(package.name) for package in packages]
     if len(set(names)) != len(names):
         raise ValueError("AADL package names collide in generated Python modules.")
-    return generate(packages, options or PythonCodegenOptions())
+    output = generate(packages, options or PythonCodegenOptions())
+    validate_python_bundle(output)
+    return output

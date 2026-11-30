@@ -26,6 +26,7 @@ _TYPES = {
         aadl.BehaviorSpecification, aadl.ComponentImplementation,
         aadl.ThreadImplementation, aadl.ProcessImplementation, aadl.SystemImplementation,
         aadl.Assignment, aadl.Send, aadl.Receive, aadl.CallOperation, aadl.Wait, aadl.ResetClock,
+        aadl.OperationBody,
     )
 }
 
@@ -75,6 +76,14 @@ def _decode(value):
         raise AADLModelError(f"Unknown AADL value type: {value['$type']!r}")
     expected = {f.name for f in fields(cls)}
     actual = value.keys() - {"$type"}
+    # Older version 3 documents predate operation bodies and initial actions.
+    for model_class, field, default in (
+        (aadl.AADLPackage, "operations", {}),
+        (aadl.BehaviorSpecification, "initial_actions", []),
+    ):
+        if cls is model_class and field not in actual:
+            value = {**value, field: default}
+            actual = actual | {field}
     if actual != expected:
         raise AADLModelError(f"Invalid {cls.__name__} fields: missing {expected - actual}, extra {actual - expected}")
     decoded = {key: _decode(item) for key, item in value.items() if key != "$type"}
