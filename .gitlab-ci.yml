@@ -50,6 +50,21 @@ test-connected-controller-redis:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
+test-full-suite-redis:
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
+  stage: test
+  allow_failure: false
+  services:
+    - name: redis:7.4-alpine
+      alias: full-suite-redis
+  variables:
+    ROBOTRANSFORM_SMOKE_REDIS_HOST: full-suite-redis
+  script:
+    - uv run --locked --group dev --with rpclpy==1.0.4 python -m tests.run_live_suite
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+
 build-package:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
   stage: build
