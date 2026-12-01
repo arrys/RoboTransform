@@ -2,6 +2,20 @@
 History
 =======
 
+0.1.4 (2026-12-01)
+------------------
+
+* Add ``--fully-generated`` to compile supported model-defined operations into
+  Python and report unresolved operations during generation.
+* Validate generated Python bundles, launcher bindings, and connected AADL
+  port directions and payload types.
+* Generate navigation callbacks for scan processing, planning, and plan
+  verification. Preserve payload bindings on RoboChart triggers and actions
+  on initial transitions.
+* Require live rpclpy and Redis smoke tests for both connected-controller
+  generation paths and for navigation acceptance and rejection with replanning.
+* Document navigation generation and how to reproduce the live smoke tests.
+
 0.1.3 (2026-11-26)
 ------------------
 
