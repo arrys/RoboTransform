@@ -89,7 +89,7 @@ runpy.run_path('main.py', run_name='__main__')
     pytest.param(MODEL.replace("calculate(5)", "calculate()"), "expects 1 arguments, got 0", id="arity"),
     pytest.param(MODEL.replace("Complete::report", "Complete::missing"), "lookup failed for 'Complete::missing'", id="alias"),
     pytest.param(MODEL.replace("sendResult(value + increment)", "calculate(value + increment)"), "recursive operation", id="recursion"),
-    pytest.param(MODEL.replace("entry result!value", "entry wait(1)"), "unsupported action Wait", id="wait"),
+    pytest.param(MODEL.replace("entry result!value", "entry result?value"), "unsupported action Receive", id="receive"),
     pytest.param(MODEL.replace("value + increment", "external(value)"), "unresolved function 'external'", id="expression"),
 ])
 def test_fully_generated_rejects_unusable_operations(source, diagnostic):

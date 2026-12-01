@@ -3,7 +3,7 @@ import ast
 from collections import defaultdict
 from graphlib import CycleError, TopologicalSorter
 
-from robotransform.aadl.model import Assignment, CallOperation, ConditionGuard, ElseGuard, If, Send, Sequence, Skip
+from robotransform.aadl.model import Assignment, CallOperation, ConditionGuard, ElseGuard, If, Send, Sequence, Skip, Wait
 from robotransform.codegen.names import _python_identifier as _id
 from robotransform.codegen.names import _validate_identifiers
 from robotransform.codegen.types import _default_value
@@ -83,7 +83,9 @@ class OperationCompiler:
             elif isinstance(action, Send):
                 lines.extend(self.node.send(action, local_names))
             elif isinstance(action, CallOperation):
-                lines.append(self.call(action, scope, local_names))
+                lines.append("yield from " + self.call(action, scope, local_names))
+            elif isinstance(action, Wait):
+                lines.append("yield " + self.node.expression(action.duration, local_names=local_names))
             elif not isinstance(action, Skip):
                 self.node.unsupported(f"operation {operation!r} uses unsupported action {type(action).__name__}")
         return lines
@@ -124,7 +126,8 @@ class OperationCompiler:
         def actions(items):
             return self._actions(items, scope, local_names, key)
 
-        body = [f"{local_names[var.name]} = {_default_value(var.data_type)}" for var in behavior.variables]
+        body = ["yield from ()"]  # Keep operations with no waits compatible with the same continuation protocol.
+        body.extend(f"{local_names[var.name]} = {_default_value(var.data_type)}" for var in behavior.variables)
         for variable, value in operation.initial_values.items():
             if variable not in local_names:
                 self.node.unsupported(f"operation {key!r} initializes undeclared variable {variable!r}")

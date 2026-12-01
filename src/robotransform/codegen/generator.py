@@ -68,13 +68,16 @@ def generate(packages, options):
                                  "only data aliases without added fields are supported.")
             known[(name, classifier.category)].append((package, classifier))
     output = {"nodes/__init__.py": "", "rpio_expressions.py": files("robotransform.expressions").joinpath("helpers.py").read_text(encoding="utf-8")}
+    if options.fully_generated:
+        output["rpio_timing.py"] = files("robotransform.codegen").joinpath("timing.py").read_text(encoding="utf-8")
     navigation = {package.name: projection for package in packages if (projection := lower_navigation(package))}
     if navigation:
         output["rpio_navigation.py"] = files("robotransform.codegen").joinpath("navigation_subprograms.py").read_text(encoding="utf-8")
     data_names = {}
     for package in packages:
         module = _module_name(package.name)
-        if module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'} or (navigation and module == 'rpio_navigation'):
+        if (module in {'main', 'nodes', 'rpio_expressions', 'rpio_knowledge'}
+                or (navigation and module == 'rpio_navigation') or (options.fully_generated and module == 'rpio_timing')):
             raise ValueError(f"rpclpy: reserved generated module name {module!r}.")
         aliases = []
         type_imports = {}
@@ -304,7 +307,7 @@ def generate(packages, options):
                      "            node.initialize()", "        for node in nodes:", "            Node.start(node)",
                      "        for node in nodes:", "            node.begin()", "        while True:",
                      "            time.sleep(1)", "    finally:", "        for node in reversed(nodes):",
-                     "            Node.shutdown(node)", "", "if __name__ == '__main__':", "    main()"])
+                     "            node.shutdown()", "", "if __name__ == '__main__':", "    main()"])
     output["main.py"] = "\n".join(launcher) + "\n"
     output["requirements.txt"] = "rpclpy>=1.0.1\n"
     return output

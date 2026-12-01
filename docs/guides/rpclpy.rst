@@ -35,10 +35,25 @@ from their RoboChart source to include operation bodies.
 
 This mode supports synchronous operations with flat, acyclic control flow
 that reaches a final state. Operation methods can use parameters and local
-variables, branch, send on the caller's output ports, and call other
+variables, branch, send on the caller's output ports, wait, and call other
 model-defined operations. Generation reports unresolved calls, invalid
-argument counts, recursion, and unsupported operation features such as waits,
-receives, and timed or event-triggered transitions.
+argument counts, recursion, receives, and timed or event-triggered transitions
+inside operation bodies.
+
+Timed state-machine actions
+---------------------------
+
+In fully generated mode, ``wait(seconds)`` suspends the current action
+sequence while the node continues to receive events. It resumes the
+sequence through the same rpclpy event listener. The duration is a finite,
+non-negative number of seconds.
+
+Use ``#clock`` to reset a state-machine clock, ``since(clock)`` to read
+its elapsed time, and ``sinceEntry(state)`` to read elapsed time since
+state entry. Clock readings use a monotonic timer. Guards involving clocks
+are rechecked at roughly 10 ms intervals while their required events are
+pending. Use thresholds such as ``sinceEntry(Waiting) >= 1`` to allow for
+timer and Redis delivery latency.
 
 Install the generated requirements, start Redis, and run ``python main.py``
 from the output directory. The generated program needs no operation callbacks
