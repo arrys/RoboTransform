@@ -30,6 +30,8 @@ from robotransform.codegen.types import _default_value
 from robotransform.expressions.compiler import compile_expression, parse_assignment_target
 from robotransform.expressions.helpers import _EXPRESSION_FUNCTIONS
 
+_CLOCK_HELPERS = {"robo_since": "_since", "robo_since_entry": "_since_entry"}
+
 
 def _action_key(action: Action) -> str:
     def semantic(value):
@@ -78,6 +80,7 @@ class NodeCompiler:
         self.operations = {name: feature for name, feature in classifier.features.items() if isinstance(feature, SubprogramAccess)}
         self.generated_operations = (OperationCompiler(self, operation_catalog or {}, operation_scope or package.name)
                                      if options.fully_generated else None)
+        self.timed_guards = set()
         all_actions = list(self.behavior.initial_actions)
         all_actions.extend(action for state in self.behavior.states
                            for action in (*state.entry_actions, *state.exit_actions, *state.during_actions))
@@ -95,17 +98,23 @@ class NodeCompiler:
         _validate_identifiers(self.variables, context + ' variables')
         for state in self.behavior.states:
             if state.during_actions:
-                self.unsupported("during actions require a scheduling API absent from this rpclpy client")
+                self.unsupported("during actions are unsupported by generated scheduling")
         for transition in self.behavior.transitions:
-            if transition.deadline is not None or transition.resets:
-                self.unsupported("transition deadlines and clocks require an rpclpy timer API")
+            if transition.deadline is not None:
+                self.unsupported("transition deadlines are unsupported by generated scheduling")
+            if transition.resets and not options.fully_generated:
+                self.unsupported("clock resets require fully generated timer support")
             if isinstance(transition.guard, ConditionGuard) and transition.guard.condition:
-                self.expression(transition.guard.condition)
+                _, reads_clock = self.expression(transition.guard.condition, guard=True)
+                if reads_clock:
+                    self.timed_guards.add(id(transition))
             for name in transition.guard.dispatch_events if transition.guard else []:
                 self.require_port(name, 'receive')
         for action in _walk(all_actions):
-            if isinstance(action, (Wait, ResetClock)) or action.deadline is not None:
-                self.unsupported("waits, clocks and action deadlines require an rpclpy timer API")
+            if action.deadline is not None:
+                self.unsupported("action deadlines are unsupported by generated scheduling")
+            if isinstance(action, (Wait, ResetClock)) and not options.fully_generated:
+                self.unsupported("waits and clock resets require fully generated timer support")
             if isinstance(action, (Send, Receive)):
                 self.require_port(action.port, 'send' if isinstance(action, Send) else 'receive')
 
@@ -126,15 +135,38 @@ class NodeCompiler:
     def read(self, cls):
         return f"self.read_knowledge(lambda: knowledge.{cls}(self._scope))"
 
-    def expression(self, source, owner=None, local_names=None):
+    def expression(self, source, owner=None, local_names=None, *, guard=False):
         compiler = self
+        operation_scope = local_names is not None
         local_names = local_names or {}
         compiled = ast.parse(compile_expression(source), mode="eval").body
         environment = compiled.args.args[0].arg
+        reads_clock = False
 
         class Names(ast.NodeTransformer):
             def visit_Call(self, node):
+                nonlocal reads_clock
                 func = node.func
+                if (isinstance(func, ast.Subscript) and isinstance(func.value, ast.Name)
+                        and func.value.id == environment and isinstance(func.slice, ast.Constant)
+                        and func.slice.value in _CLOCK_HELPERS):
+                    if not compiler.options.fully_generated or operation_scope:
+                        compiler.unsupported("clock expressions require fully generated state-machine timer support")
+                    reads_clock = True
+                    method = _CLOCK_HELPERS[func.slice.value]
+                    if method == "_since_entry":
+                        state = node.args[0].value.replace("::", "__")
+                        names = [item.name for item in compiler.behavior.states]
+                        matches = [name for name in names if name.endswith("__" + state)]
+                        if state not in names:
+                            if len(matches) != 1:
+                                compiler.unsupported(f"unknown or ambiguous state clock {state!r}")
+                            state = matches[0]
+                        node.args = [ast.Constant(state)]
+                    else:
+                        node.args = [ast.Constant(node.args[0].value.rsplit("::", 1)[-1])]
+                    node.func = ast.Attribute(value=ast.Name(id="self", ctx=ast.Load()), attr=method, ctx=ast.Load())
+                    return node
                 if (compiler.generated_operations is not None and isinstance(func, ast.Subscript)
                         and isinstance(func.value, ast.Name) and func.value.id == environment
                         and isinstance(func.slice, ast.Constant)):
@@ -167,7 +199,8 @@ class NodeCompiler:
                     return ast.parse(replacement, mode="eval").body
                 return self.generic_visit(node)
 
-        return ast.unparse(ast.fix_missing_locations(Names().visit(compiled.body)))
+        expression = ast.unparse(ast.fix_missing_locations(Names().visit(compiled.body)))
+        return (expression, reads_clock) if guard else expression
 
     def assignment(self, target, value, local_names=None):
         local_names = local_names or {}
@@ -252,15 +285,24 @@ class NodeCompiler:
                 self.method(resume, resume_body)
                 body.extend([f"self._awaiting = {action.port!r}", f"self._resume = self.{resume}", f"return self.{resume}()"])
                 break
+            if isinstance(action, Wait):
+                next_name = self.continuation(remaining, tail)
+                body.append(f"return self._schedule('_wait', {self.expression(action.duration)}, self.{next_name})")
+                break
             if isinstance(action, tuple) and action[0] == "code":
                 body.extend(action[1])
             elif isinstance(action, Assignment):
                 body.extend(self.assignment(action.target, self.expression(action.value)))
             elif isinstance(action, Send):
                 body.extend(self.send(action))
+            elif isinstance(action, ResetClock):
+                body.append(f"self._reset_clock({action.name!r})")
             elif isinstance(action, CallOperation):
                 if self.generated_operations is not None:
-                    body.append(self.generated_operations.call(action))
+                    next_name = self.continuation(remaining, tail)
+                    operation = self.generated_operations.call(action)
+                    body.append(f"return self._run_operation({operation}, self.{next_name})")
+                    break
                 else:
                     args = ", ".join(self.expression(arg) for arg in action.arguments)
                     local_name = action.name.rsplit("::", 1)[-1]
@@ -290,8 +332,11 @@ class NodeCompiler:
         output.extend(f"import {name}" for name in sorted({value.split('.')[0] for value in self.data_names.values()}))
         if self.navigation_routines:
             output.extend(["import messages as _navigation_types", "from rpio_navigation import NavigationSubprograms"])
+        if self.options.fully_generated:
+            output.append("from rpio_timing import TimedNode")
+        bases = "TimedNode, Node" if self.options.fully_generated else "Node"
         arguments = "self, config" if self.options.fully_generated else "self, config, operations=None"
-        output.extend(["", f"class {class_name}(Node):", f"    def __init__({arguments}):",
+        output.extend(["", f"class {class_name}({bases}):", f"    def __init__({arguments}):",
                        "        super().__init__(config=config)", "        self._scope = config['Scope']",
                        "        self._awaiting = None", "        self._resume = None", "        self._begun = False"])
         if not self.options.fully_generated:
@@ -318,18 +363,24 @@ class NodeCompiler:
         init.extend(f"self.write_knowledge(knowledge.{self.frame(name, 'Input')}(self._scope))" for name in self.ports)
         init.extend([f"item = knowledge.{phase_class}(self._scope)", f"item.value = {initial!r}", "self.write_knowledge(item)"])
         self.method("initialize", init)
-        initial_actions = [*behavior.initial_actions, *(action for state in states
-                           if state.name == initial or initial.startswith(state.name + "__")
-                           for action in state.entry_actions)]
+        initial_actions = list(behavior.initial_actions)
+        if self.options.fully_generated:
+            initial_actions.append(("code", [f"self._entered_phase(None, {initial!r})"]))
+        initial_actions.extend(action for state in states
+                               if state.name == initial or initial.startswith(state.name + "__")
+                               for action in state.entry_actions)
         initial_method = self.continuation(initial_actions, [f"self.publish_event(self._scope + '/continue/{initial}')"])
         self.method("begin", ["self.publish_event(self._scope + '/begin')"])
         self.method("on_begin", ["if self._begun:", "    return", "self._begun = True",
+                                  *(["self._initialize_time()"] if self.options.fully_generated else []),
                                  f"return self.{initial_method}()"], "self, message")
         ordered = sorted(enumerate(behavior.transitions), key=lambda item: isinstance(item[1].guard, ElseGuard))
         callbacks = {}
         for index, transition in ordered:
             keys = {_action_key(action) for action in transition.actions}
             actions = []
+            if self.options.fully_generated:
+                actions.append(("code", ["self._cancel_guard_check()"]))
             events = transition.guard.dispatch_events if transition.guard else []
             for name in events:
                 actions.append(("code", [f"item = {self.read(self.frame(name, 'Input'))}", "item.pending = False",
@@ -340,7 +391,15 @@ class NodeCompiler:
                     remaining = [action for action in state.exit_actions if _action_key(action) not in keys]
                     if remaining:
                         actions.append(("branch", _active("self._phase", state.name), remaining, []))
-            actions.extend(transition.actions)
+            steps = list(transition.actions)
+            if self.options.fully_generated:
+                entry_index = next((i for i, action in enumerate(steps) if action.role == "entry"), len(steps))
+                resets = {action.name for action in steps if isinstance(action, ResetClock)}
+                steps[entry_index:entry_index] = [
+                    *(ResetClock(clock) for clock in transition.resets if clock not in resets),
+                    ("code", [f"self._entered_phase(self._phase, {transition.destination!r})"]),
+                ]
+            actions.extend(steps)
             actions.append(("code", ["self._previous_phase = self._phase", f"self._phase = {transition.destination!r}"]))
             for state in states:
                 if transition.destination == state.name or transition.destination.startswith(state.name + "__"):
@@ -354,7 +413,9 @@ class NodeCompiler:
             tail.append(f"self.publish_event(self._scope + '/continue/{transition.destination}')")
             callbacks[index] = self.continuation(actions, tail)
         for state in states:
-            body = [f"if self._awaiting is not None or self._phase != {state.name!r}:", "    return"]
+            busy = "self._wait is not None or " if self.options.fully_generated else ""
+            body = [f"if {busy}self._awaiting is not None or self._phase != {state.name!r}:", "    return"]
+            timed_dispatch = []
             for index, transition in ordered:
                 if state.name != transition.source and not state.name.startswith(transition.source + "__"):
                     continue
@@ -362,9 +423,14 @@ class NodeCompiler:
                 if transition.guard:
                     terms.extend(f"{self.read(self.frame(name, 'Input'))}.pending" for name in transition.guard.dispatch_events)
                 if isinstance(transition.guard, ConditionGuard) and transition.guard.condition:
+                    if id(transition) in self.timed_guards:
+                        timed_dispatch.append(" and ".join(terms) or "True")
                     terms.append(self.expression(transition.guard.condition))
                 condition = " and ".join(f"({term})" for term in terms) or "True"
                 body.extend([f"if {condition}:", f"    return self.{callbacks[index]}()"])
+            if timed_dispatch:
+                body.extend([f"if {' or '.join(f'({terms})' for terms in timed_dispatch)}:",
+                             f"    self._schedule('_guard_check', 0.01, partial(self.on_continue_{_id(state.name)}, None))"])
             self.method("on_continue_" + _id(state.name), body, "self, message")
         for index, binding in enumerate(bindings):
             read_value = f"value = self.read_knowledge(lambda: knowledge.{binding['class']}(scope)).value"
@@ -380,6 +446,8 @@ class NodeCompiler:
             body.extend(["if self._begun and self._awaiting is None:", "    self.publish_event(self._scope + '/continue/' + self._phase)"])
             self.method(f"on_input_{index}", body, "self, message, scope")
         registrations = ["self.register_event_callback(self._scope + '/begin', self.on_begin)"]
+        if self.options.fully_generated:
+            registrations.append("self.register_event_callback(self._scope + '/timer', self._on_timer)")
         registrations.extend(f"self.register_event_callback(self._scope + '/continue/{state.name}', self.on_continue_{_id(state.name)})" for state in states)
         if self.options.message_channels and bindings:
             # Forward messages to the event listener so only one listener changes state.

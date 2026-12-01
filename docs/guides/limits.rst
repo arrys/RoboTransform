@@ -1,11 +1,9 @@
 What RoboTransform can’t do
 ===========================
 
-- **Run timed actions.** The saved AADL model keeps timing details, and the
-  readable AADL can show some of them as comments. Python generation stops
-  if a design uses waits, clocks, timed conditions, deadlines, or actions
-  that run during a state. The library used by the generated program has
-  no way to schedule them.
+- **Enforce deadlines or run during actions.** Python generation reports
+  deadlines and during actions as unsupported. Fully generated mode supports
+  waits and elapsed-time clocks with the scheduling described in :doc:`rpclpy`.
 - **Deliver every signal or value.** Redis keeps the latest shared value.
   If a sender writes twice before the receiver checks, the receiver may
   only see the second value. A disconnected receiver can miss signals.

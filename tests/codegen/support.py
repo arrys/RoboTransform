@@ -140,7 +140,7 @@ def wait_until(app, predicate):
 
 def stop(app):
     for node in reversed(list(app.nodes.values())):
-        app.Node.shutdown(node)
+        node.shutdown()
 
 
 def inject(app, target, port_name, value):
