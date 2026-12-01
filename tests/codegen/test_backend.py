@@ -305,25 +305,31 @@ def test_rpclpy_is_the_only_generator():
     assert not any(name.startswith('runtime/') for name in output)
 
 
-@pytest.mark.skipif(not os.environ.get('ROBOTRANSFORM_RPCLPY_PATH'), reason='Requires a real rpclpy checkout and Redis')
+@pytest.mark.skipif(
+    not (os.environ.get('ROBOTRANSFORM_SMOKE_REDIS_HOST') or os.environ.get('ROBOTRANSFORM_RPCLPY_PATH')),
+    reason='Requires real rpclpy and Redis',
+)
 @pytest.mark.parametrize('scenario', ['exchange', 'payload-free-event'])
 @pytest.mark.parametrize('channel', ['event', 'message'])
 def test_real_rpclpy_redis(tmp_path, scenario, channel):
     env = dict(os.environ)
-    env['PYTHONPATH'] = os.pathsep.join([env['ROBOTRANSFORM_RPCLPY_PATH'], str(ROOT),
-                                       str(ROOT / 'src')])
+    paths = [env.get('ROBOTRANSFORM_RPCLPY_PATH'), str(ROOT), str(ROOT / 'src'), env.get('PYTHONPATH')]
+    env['PYTHONPATH'] = os.pathsep.join(path for path in paths if path)
     code = '''
+import os
 import sys
 import pytest
 from pathlib import Path
 from tests.codegen.support import check_native_exchange, check_native_payload_free_event, load_generated
 directory, port = Path(sys.argv[1]), int(sys.argv[2])
+host = os.environ.get('ROBOTRANSFORM_SMOKE_REDIS_HOST', '127.0.0.1')
 message_channels = sys.argv[4] == 'message'
 with pytest.MonkeyPatch.context() as patch:
     if sys.argv[3] == 'exchange':
-        check_native_exchange(load_generated(directory, patch, real=True, port=port, message_channels=message_channels))
+        check_native_exchange(load_generated(directory, patch, real=True, host=host, port=port,
+                                             message_channels=message_channels))
     else:
-        check_native_payload_free_event(directory, patch, port, message_channels)
+        check_native_payload_free_event(directory, patch, port, message_channels, host=host)
 '''
     result = subprocess.run([sys.executable, '-c', code, str(tmp_path),
                              env.get('ROBOTRANSFORM_REDIS_PORT', '6379'), scenario, channel],

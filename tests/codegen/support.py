@@ -59,13 +59,14 @@ class FakeNode:
         return pickle.loads(self.values[cls().name])
 
 
-def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, begin=True, message_channels=False):
+def load_generated(tmp_path, monkeypatch, model=None, real=False, port=6379, begin=True, message_channels=False, *,
+                   host='127.0.0.1'):
     if model is None:
         from tests.codegen.models import example_model
         model = example_model()
     output = generate_python_from_aadl(model, PythonCodegenOptions(message_channels=message_channels))
 
-    return start_generated(tmp_path, monkeypatch, output, real=real, port=port, begin=begin)
+    return start_generated(tmp_path, monkeypatch, output, real=real, host=host, port=port, begin=begin)
 
 
 def start_generated(tmp_path, monkeypatch, output, *, real=False, host='127.0.0.1', port=6379, begin=True):
@@ -191,7 +192,7 @@ def check_native_exchange(app):
         stop(app)
 
 
-def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channels):
+def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channels, *, host='127.0.0.1'):
     from tests.codegen.models import nested_model
 
     model = nested_model()
@@ -201,7 +202,7 @@ def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channel
     behavior = model.public_implementations['Probe.impl'].behavior
     behavior.transitions[2].guard.condition = 'true'
     behavior.states[-1].entry_actions.append(Send('done'))
-    app = load_generated(tmp_path, monkeypatch, model=model, real=True, port=port, begin=False,
+    app = load_generated(tmp_path, monkeypatch, model=model, real=True, host=host, port=port, begin=False,
                          message_channels=message_channels)
     try:
         probe = app.nodes['Probe']

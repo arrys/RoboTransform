@@ -63,6 +63,14 @@ ROBOTRANSFORM_SMOKE_REDIS_HOST=127.0.0.1 uv run --locked --group dev --with rpcl
   'tests/codegen/test_navigation.py::test_navigation_scan_to_spin[redis-reject-then-replan]'
 ```
 
+The required `test-full-suite-redis` job runs on `main`, `dev`, and merge
+requests. It includes all test markers and fails if any test is skipped.
+Run the same suite against a local Redis service from a POSIX shell with:
+
+```console
+ROBOTRANSFORM_SMOKE_REDIS_HOST=127.0.0.1 uv run --locked --group dev --with rpclpy==1.0.4 python -m tests.run_live_suite
+```
+
 ## Export observations
 
 ```console
