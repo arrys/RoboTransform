@@ -2,6 +2,16 @@
 History
 =======
 
+0.1.5 (2026-12-01)
+------------------
+
+* Support nonblocking ``wait(...)`` in fully generated state-machine actions
+  and model-defined operations.
+* Translate clock resets, ``since(clock)``, and ``sinceEntry(state)`` into
+  monotonic clock readings and scheduled guard checks.
+* Test both RoboChart and saved AADL timing paths against real rpclpy and Redis.
+  Require the full live suite on ``main`` and ``dev`` with zero skipped tests.
+
 0.1.4 (2026-12-01)
 ------------------
 

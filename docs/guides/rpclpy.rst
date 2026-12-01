@@ -48,12 +48,31 @@ sequence while the node continues to receive events. It resumes the
 sequence through the same rpclpy event listener. The duration is a finite,
 non-negative number of seconds.
 
-Use ``#clock`` to reset a state-machine clock, ``since(clock)`` to read
-its elapsed time, and ``sinceEntry(state)`` to read elapsed time since
-state entry. Clock readings use a monotonic timer. Guards involving clocks
-are rechecked at roughly 10 ms intervals while their required events are
-pending. Use thresholds such as ``sinceEntry(Waiting) >= 1`` to allow for
-timer and Redis delivery latency.
+The RoboChart converter preserves waits and clock resets as structured actions
+in ``model.aadl.json``. The Python generator splits a state action sequence
+at each wait and emits a callback for the remaining actions. In a
+model-defined operation, the generated Python generator yields the duration,
+retaining its local variables until the node resumes it.
+
+The generated bundle includes ``rpio_timing.py``. It starts a Python timer
+for the requested delay. When the timer fires, it publishes an internal
+event on the node's ``<scope>/timer`` topic through rpclpy and Redis. The
+node's event listener checks that the timer is still current, then runs the
+next callback or resumes the operation. Incoming port messages can still
+update the node's input data while the action sequence is suspended. Node
+shutdown cancels pending timers.
+
+``#clock`` records a monotonic timestamp. ``since(clock)`` subtracts
+that timestamp from the current monotonic time. The node records state-entry
+timestamps for ``sinceEntry(state)`` in the same way. If a clock guard is
+false, the generator schedules another check at roughly 10 ms intervals
+while any events required by that guard are pending. A clock guard without
+an event trigger can therefore become true without new input.
+
+For example, a transition out of ``Waiting`` with the guard
+``sinceEntry(Waiting) >= 1`` can fire on the first guard check at or after
+one second. Timer scheduling and Redis delivery affect the actual time.
+Generation reports deadlines and ``during`` actions as unsupported.
 
 Install the generated requirements, start Redis, and run ``python main.py``
 from the output directory. The generated program needs no operation callbacks
