@@ -12,6 +12,7 @@ from robotransform.aadl.model import (
     ConditionGuard,
     Receive,
     Send,
+    sequence_payload_classifier,
 )
 from robotransform.aadl.navigation import render_navigation_thread
 
@@ -26,13 +27,14 @@ CONFIG = {
 }
 
 
-def lower_navigation(package):
+def lower_navigation(package, aadl_source=None):
     """Use the same recognised projection for AADL and Python navigation nodes."""
-    source = (render_navigation_legitimate(package) if package.name == "Adaptation_Legitimate"
-              else render_navigation_thread(package))
-    if source is None:
+    if aadl_source is None:
+        aadl_source = (render_navigation_legitimate(package) if package.name == "Adaptation_Legitimate"
+                       else render_navigation_thread(package))
+    if aadl_source is None:
         return None
-    declarations, annex = source.split("annex behavior_specification {**", 1)
+    declarations, annex = aadl_source.split("annex behavior_specification {**", 1)
     parameters = {
         name: re.findall(r": (in out|in|out) parameter ", features)
         for name, features in re.findall(r"  subprogram (\w+)\n    features\n(.*?)  end \1;", declarations, re.S)
@@ -67,6 +69,17 @@ def lower_navigation(package):
             if action.strip():
                 body.extend(_lower_action(action.strip(), f"navResult_{name}_{index}", routines, parameters))
         specification.transitions.append(BehaviorTransition(source_state, destination, condition, body))
+    features = package.public_types[package.name].features
+    received = {
+        action.target: features[action.port].data_type
+        for transition in specification.transitions
+        for action in transition.actions
+        if isinstance(action, Receive)
+    }
+    for variable in specification.variables:
+        payload = received.get(variable.name)
+        if sequence_payload_classifier(payload) == variable.data_type:
+            variable.data_type = payload
     bindings = tuple((name, re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()) for name in routines.values())
     return specification, bindings
 

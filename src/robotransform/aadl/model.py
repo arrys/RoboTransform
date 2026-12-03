@@ -457,7 +457,7 @@ class AADLPackage:
             annex_package = render_navigation_legitimate(self)
             if annex_package is not None:
                 return annex_package
-        if self.name in {"Adaptation_Analyse", "Adaptation_Monitor", "Adaptation_Plan"}:
+        if self.name in {"Adaptation_Analyse", "Adaptation_Monitor", "Adaptation_Plan", "Adaptation_Execute", "Adaptation_Knowledge"}:
             from .navigation import render_navigation_thread
 
             annex_package = render_navigation_thread(self)

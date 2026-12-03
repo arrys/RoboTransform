@@ -140,7 +140,9 @@ def test_navigation_conversion_preserves_architecture_and_behavior():
     assert "Turtlebot_lidar_to_ctrl_ref1_lidar: port Turtlebot.lidar -> ctrl_ref1.lidar;" in logical
     assert "sequence_toolkit" not in files["Types.aadl"]
     assert "s0: initial complete state;" in files["Control.aadl"]
-    assert "WaitForSignal: complete state;" in files["Adaptation_Execute.aadl"]
+    assert "WaitForSignal, SendOutputs: complete state;" in files["Adaptation_Execute.aadl"]
+    assert "directions?(directions_var); spinConfig!(directions_var); adaptationCompleted!" in files["Adaptation_Execute.aadl"]
+    assert "{ set_laserScans?(laserScans_var) };" in files["Adaptation_Knowledge.aadl"]
     assert "Initialise: initial complete state;" not in files["Adaptation_Execute.aadl"]
     assert "WindowUpdated, MaskCalculated, AnalysisComplete: state;" in files["Adaptation_Analyse.aadl"]
     assert "data Adaptation_Monitor_LaserScan extends messages::LaserScan" in files["Adaptation_Monitor.aadl"]

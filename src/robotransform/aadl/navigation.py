@@ -9,7 +9,7 @@ import hashlib
 import json
 from dataclasses import asdict
 
-from .model import AADLPackage
+from .model import AADLPackage, Receive, sequence_payload_classifier
 
 
 def _semantics(value):
@@ -58,7 +58,11 @@ def render_navigation_thread(package: AADLPackage) -> str | None:
                 f"    properties\n      Dispatch_Protocol => Aperiodic;\n  end {name};"
             )
         declarations.append(declaration)
-    declarations.extend([f"  thread implementation {name}.impl", "    subcomponents"])
+    declarations.append(f"  thread implementation {name}.impl")
+    if subprograms:
+        declarations.append("    subcomponents")
+    if behaviour is None:
+        behaviour = _knowledge_behaviour(package)
     declarations.extend(f"      {instance}: subprogram {kind};" for instance, kind, _, _ in subprograms)
     declarations.extend([behaviour.rstrip(), f"  end {name}.impl;", f"end {name};"])
     body = "\n".join(declarations)
@@ -231,10 +235,61 @@ _PLAN_BEHAVIOUR = """
     **};
 """
 
+_EXECUTE_BEHAVIOUR = """
+    annex behavior_specification {**
+      variables
+        directions_var: messages::SpinConfig;
+      states
+        Initialise: initial state;
+        WaitForSignal, SendOutputs: complete state;
+        FinishAdaptation: state;
+      transitions
+        startExecute: Initialise -[]-> WaitForSignal;
+        requestDirections: WaitForSignal -[on dispatch executePlan]-> SendOutputs { get_directions! };
+        sendDirections: SendOutputs -[on dispatch directions]-> FinishAdaptation {
+          directions?(directions_var); spinConfig!(directions_var); adaptationCompleted!
+        };
+        finishExecute: FinishAdaptation -[]-> WaitForSignal;
+    **};
+"""
+
+
+def _knowledge_behaviour(package):
+    classifier = package.public_types[package.name]
+    behaviour = package.public_implementations[f"{package.name}.impl"].behavior
+    variables = {}
+    transitions = []
+    for index, transition in enumerate(behaviour.transitions):
+        action, = transition.actions
+        port = classifier.features[action.port]
+        variable = getattr(action, "target", None) or action.value
+        variables.setdefault(variable, sequence_payload_classifier(port.data_type) or port.data_type)
+        operation = "?" if isinstance(action, Receive) else "!"
+        dispatch, = transition.guard.dispatch_events
+        transitions.append(
+            f"        t{index}: Knowledge -[on dispatch {dispatch}]-> Knowledge "
+            f"{{ {action.port}{operation}({variable}) }};"
+        )
+    return "\n".join([
+        "    annex behavior_specification {**", "      variables",
+        *(f"        {name}: {classifier};" for name, classifier in variables.items()),
+        "      states", "        Knowledge: initial complete state;", "      transitions",
+        *transitions, "    **};",
+    ])
+
+
 # Fingerprints include the structured actions, guards, interface and local types.
 # A changed source model keeps the normal projection rather than reusing a recipe
 # whose computation contracts may no longer represent its behaviour.
 _PROFILES = {
+    "Adaptation_Execute": (
+        "f2c6f5d08acd13a7b2e1c8cdc6295a84adebb690d25e34b32602cfd98d927a41",
+        (), (), _EXECUTE_BEHAVIOUR,
+    ),
+    "Adaptation_Knowledge": (
+        "e2b42d43f311587e403bc33465ca5b144b025f0a579de769742502792196d312",
+        (), (), None,
+    ),
     "Adaptation_Analyse": (
         "ee500d67f121a5fd3137c17371473d076cd46e5db8af41628243f5c973521291",
         ("ProbabilityWindow",), _ANALYSE, _ANALYSE_BEHAVIOUR,
