@@ -157,7 +157,7 @@ def inject(app, target, port_name, value):
         node.write_knowledge(frame)
         payload['knowledge'] = frame.name
     if message_channels:
-        node.message_manager.publish(binding['topic'], json.dumps(payload))
+        node.publish_message(binding['topic'], payload)
     else:
         node.publish_event(binding['topic'], payload)
 
@@ -222,6 +222,9 @@ def check_native_payload_free_event(tmp_path, monkeypatch, port, message_channel
         wait_until(app, lambda: bool(received))
         assert probe._phase == 'Finished'
         assert probe.var_value is None
-        assert 'knowledge' not in json.loads(received[0])
+        payload = json.loads(received[0])
+        assert 'knowledge' not in payload
+        assert payload.get('uid')
+        assert payload.get('timestamp')
     finally:
         stop(app)

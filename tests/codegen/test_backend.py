@@ -150,11 +150,13 @@ def test_missing_or_ambiguous_implementation_is_reported(selection, message):
         generate_python_from_aadl(implementation_selection_model(selection))
 
 
-def test_output_contains_no_custom_execution_runtime():
-    output = generate_python_from_aadl(example_model(), PythonCodegenOptions())
+@pytest.mark.parametrize("message_channels", [False, True], ids=["event", "message"])
+def test_output_contains_no_custom_execution_runtime(message_channels):
+    output = generate_python_from_aadl(example_model(), PythonCodegenOptions(message_channels=message_channels))
     forbidden = ('NodeSupport', 'ThreadStateMachine', 'StateMachineNode', 'EventPort', 'threading',
                  '_next_callback', 'connect_ports', 'build_nodes', 'def encode(', 'def decode(', 'pickle.',
-                 'while not self.stopping', 'Condition(', 'queue', 'rpclpy_backend')
+                 'while not self.stopping', 'Condition(', 'queue', 'rpclpy_backend',
+                 'import redis\n', 'from redis ', '.message_manager.publish(', '.event_manager.publish(')
     for name, source in output.items():
         if name.endswith('.py'):
             compile(source, name, 'exec')
@@ -163,6 +165,8 @@ def test_output_contains_no_custom_execution_runtime():
     assert not any(name.startswith('runtime/') for name in output)
     assert 'class Client(Node):' in output['nodes/redisexample_root_client.py']
     assert 'def register_callbacks(self):' in output['nodes/redisexample_root_client.py']
+    if message_channels:
+        assert 'self.publish_message(' in output['nodes/redisexample_root_client.py']
 
 
 def test_native_callbacks_preserve_entry_exit_and_guard_priority(tmp_path, monkeypatch):

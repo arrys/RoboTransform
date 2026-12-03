@@ -181,7 +181,7 @@ def test_during_action_can_be_interrupted_and_reentered(tmp_path, monkeypatch, c
         binding = next(item["property"] for item in worker.config[out_channel]["properties"]
                        if item["property"]["name"] == "delivered")
         frame = getattr(app.knowledge, binding["class"])
-        wait_until(app, lambda: worker.read_knowledge(lambda: frame(scope)).value == 42)
+        wait_until(app, lambda: getattr(worker.read_knowledge(lambda: frame(scope)), "value", None) == 42)
         assert worker.var_entries == 3
         assert worker.var_exits == 2
         assert worker.var_completed == 1

@@ -238,10 +238,8 @@ class NodeCompiler:
             body.extend([f"_output = knowledge.{cls}(self._scope)", f"_output.value = {value}",
                          "self.write_knowledge(_output)"])
             payload = "{'knowledge': _output.name}"
-        if self.options.message_channels:
-            body.append(f"self.message_manager.publish({topic}, _event_json.dumps({payload}))")
-        else:
-            body.append(f"self.publish_event({topic}, {payload})")
+        publish = "publish_message" if self.options.message_channels else "publish_event"
+        body.append(f"self.{publish}({topic}, {payload})")
         return body
 
     def method(self, name, body, arguments="self"):
