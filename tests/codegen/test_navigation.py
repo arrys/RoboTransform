@@ -12,13 +12,30 @@ from tests.paths import MODELS
 from .support import FakeNode, start_generated, stop, wait_until
 
 
-@pytest.fixture(scope="module")
-def navigation_files(tmp_path_factory):
+@pytest.fixture(scope="module", params=["json", "aadl"])
+def navigation_files(tmp_path_factory, request):
     folder = tmp_path_factory.mktemp("navigation_aadl")
     bundle = generate_aadl_bundle(MODELS / "navigation" / "Navigation.rct")
-    path = folder / "model.aadl.json"
-    path.write_text(bundle["model.aadl.json"], encoding="utf-8")
-    return generate_python_from_aadl(path)
+    json_path = folder / "model.aadl.json"
+    json_path.write_text(bundle["model.aadl.json"], encoding="utf-8")
+    expected = generate_python_from_aadl(json_path)
+    if request.param == "json":
+        return expected
+    aadl_path = folder / "textual"
+    aadl_path.mkdir()
+    for name, content in bundle.items():
+        if name.endswith(".aadl"):
+            (aadl_path / name).write_text(content, encoding="utf-8")
+    actual = generate_python_from_aadl(aadl_path)
+    assert actual == expected
+
+    execute = aadl_path / "Adaptation_Execute.aadl"
+    source = execute.read_text(encoding="utf-8")
+    changed = source.replace("; adaptationCompleted!", "")
+    assert changed != source
+    execute.write_text(changed, encoding="utf-8")
+    assert generate_python_from_aadl(aadl_path) != actual
+    return actual
 
 
 @pytest.mark.parametrize("blocked_index", [1, 0], ids=["accept", "reject-then-replan"])

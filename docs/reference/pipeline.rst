@@ -27,11 +27,24 @@ The bundle contains three kinds of files.
   holds details such as nested actions, timing, and collection types.
 - ``.trace.json`` files point back to the RoboChart source.
 
-You can move the JSON file to another machine and generate Python there
-without the RoboChart files. The Python generator reads the JSON model or
-AADL objects passed in from Python.
-When it reads the saved file, it checks that each transition points to
-states that exist and that the starting state exists too.
+You can also generate Python from a directory containing only the exported
+``.aadl`` files::
+
+   rt to-python output/aadl --output output/python
+
+The directory input reads component declarations, ports, subcomponents,
+and connections from the exported AADL packages. The six navigation
+threads also take their executable transitions and actions from their
+Behaviour Annexes.
+
+``RoboTransform_Codegen.aadl`` declares an AADL property set containing
+``Package_Order`` and ``Executable_Annexes``. Its ``Extra_Data`` record
+constants describe individual values that the declarations and annexes
+do not carry, such as collection element types and dimensions. For models
+outside the executable navigation annex profile, this includes actions
+and operation bodies that the exporter cannot yet emit as executable
+annex statements. This input supports the subset emitted by RoboTransform.
+The standalone ``model.aadl.json`` input remains supported.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.

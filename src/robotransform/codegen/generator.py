@@ -48,7 +48,7 @@ def _payload_type(known, package, reference):
     return str(reference)
 
 
-def generate(packages, options):
+def generate(packages, options, *, aadl_sources=None):
     operation_catalog = {f"{package.name}::{name}": body for package in packages
                          for name, body in package.operations.items()}
     known = defaultdict(list)
@@ -70,7 +70,12 @@ def generate(packages, options):
     output = {"nodes/__init__.py": "", "rpio_expressions.py": files("robotransform.expressions").joinpath("helpers.py").read_text(encoding="utf-8")}
     if options.fully_generated:
         output["rpio_timing.py"] = files("robotransform.codegen").joinpath("timing.py").read_text(encoding="utf-8")
-    navigation = {package.name: projection for package in packages if (projection := lower_navigation(package))}
+    aadl_sources = aadl_sources or {}
+    navigation = {
+        package.name: projection
+        for package in packages
+        if (projection := lower_navigation(package, aadl_sources.get(package.name)))
+    }
     if navigation:
         output["rpio_navigation.py"] = files("robotransform.codegen").joinpath("navigation_subprograms.py").read_text(encoding="utf-8")
     data_names = {}

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import TypeAlias
 
-from robotransform.aadl.io import dumps_aadl
+from robotransform.aadl.io import dumps_aadl, render_aadl_bundle
 from robotransform.aadl.messages import build_messages_package
 from robotransform.aadl.model import (
     AADLPackage,
@@ -782,7 +782,7 @@ def _package_trace(package: AADLPackage) -> dict[str, object]:
 def generate_aadl_bundle(rc_input: RoboChartInput, *, strict_imports: bool = False) -> dict[str, str]:
     """Generate split AADL model units together with RoboChart trace sidecars."""
     packages = generate_aadl_model(rc_input, strict_imports=strict_imports)
-    output = {f"{package.name}.aadl": package.to_aadl() + "\n" for package in packages}
+    output = render_aadl_bundle(packages)
     output.update({
         f"{package.name}.trace.json": json.dumps(_package_trace(package), indent=2) + "\n"
         for package in packages

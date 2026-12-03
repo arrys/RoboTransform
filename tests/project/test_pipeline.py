@@ -182,7 +182,7 @@ def test_pipeline_writes_output_for_multiple_model_files(tmp_path):
     aadl_dir = tmp_path / 'aadl'
     write_generated_files(aadl_dir, generate_aadl_bundle(Store(paths)))
     assert {path.name for path in aadl_dir.glob('*.aadl')} == {
-        'messages.aadl', *(path.stem + '.aadl' for path in paths),
+        'messages.aadl', 'RoboTransform_Codegen.aadl', *(path.stem + '.aadl' for path in paths),
     }
 
     python_dir = tmp_path / 'python'
