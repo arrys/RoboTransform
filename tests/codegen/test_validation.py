@@ -34,7 +34,7 @@ def test_generation_api_rejects_invalid_bundle(monkeypatch, damage, diagnostic):
             entry["config"]["eventIn"]["properties"][0]["property"]["class"] = "MissingFrame"
         output["config.json"] = json.dumps(config)
 
-    monkeypatch.setattr(api, "generate", lambda *_: output)
+    monkeypatch.setattr(api, "generate", lambda *_, **_options: output)
     with pytest.raises(ValueError, match=diagnostic):
         generate_python_from_aadl(generate_aadl_model(CONTROLLER))
 

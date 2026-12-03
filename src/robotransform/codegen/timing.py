@@ -13,6 +13,9 @@ class TimedNode:
         self._timing_token = 0
         self._wait = None
         self._guard_check = None
+        self._during_wait = None
+        self._during_started = False
+        self._during_resume = None
         self._clocks = {}
         self._entries = {}
 
@@ -61,7 +64,7 @@ class TimedNode:
             envelope = json.loads(message)
         except (TypeError, ValueError):
             return
-        if not isinstance(envelope, dict) or envelope.get("slot") not in ("_wait", "_guard_check"):
+        if not isinstance(envelope, dict) or envelope.get("slot") not in ("_wait", "_guard_check", "_during_wait"):
             return
         slot = envelope["slot"]
         with self._timing_lock:
@@ -72,23 +75,56 @@ class TimedNode:
             callback = current[2]
         callback()
 
-    def _cancel_guard_check(self):
+    def _cancel_timer(self, slot):
         with self._timing_lock:
-            if self._guard_check is not None:
-                self._guard_check[1].cancel()
-                self._guard_check = None
+            current = getattr(self, slot)
+            if current is not None:
+                current[1].cancel()
+                setattr(self, slot, None)
 
-    def _run_operation(self, operation, resume):
+    def _cancel_guard_check(self):
+        self._cancel_timer("_guard_check")
+
+    def _cancel_during(self):
+        self._cancel_timer("_during_wait")
+        self._during_started = False
+        self._during_resume = None
+
+    def _queue_during(self, callback=None):
+        if not self._timing_closed:
+            self._during_resume = callback
+            self.publish_event(self._scope + "/continue/" + self._phase)
+
+    def _schedule_during(self, delay, callback):
+        self._schedule("_during_wait", delay, partial(self._queue_during, callback))
+
+    def _continue_during(self, start):
+        if self._timing_closed:
+            return
+        if not self._during_started:
+            self._during_started = True
+            return start()
+        resume = self._during_resume
+        if resume is not None:
+            self._during_resume = None
+            return resume()
+
+    def _run_operation(self, operation, resume, *, during=False):
         try:
             delay = next(operation)
         except StopIteration:
+            if during:
+                return self._queue_during(resume)
             return resume()
-        self._schedule("_wait", delay, partial(self._run_operation, operation, resume))
+        if during:
+            self._schedule_during(delay, partial(self._run_operation, operation, resume, during=True))
+        else:
+            self._schedule("_wait", delay, partial(self._run_operation, operation, resume))
 
     def shutdown(self):
         with self._timing_lock:
             self._timing_closed = True
-            for slot in ("_wait", "_guard_check"):
+            for slot in ("_wait", "_guard_check", "_during_wait"):
                 current = getattr(self, slot)
                 if current is not None:
                     current[1].cancel()

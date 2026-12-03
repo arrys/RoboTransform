@@ -69,6 +69,15 @@ false, the generator schedules another check at roughly 10 ms intervals
 while any events required by that guard are pending. A clock guard without
 an event trigger can therefore become true without new input.
 
+A simple state's during action starts once per activation after its entry
+actions, when no outgoing transition is selected. Its waits and receives
+suspend independently of the transition action sequence. The event listener
+checks outgoing transitions before resuming the during action. An outgoing
+transition cancels the suspended action before exit, including when a
+self-transition then re-enters the state. Model output uses the configured
+rpclpy event or message channel, and action continuations use the node's
+event listener.
+
 For example, a transition out of ``Waiting`` with the guard
 ``sinceEntry(Waiting) >= 1`` can fire on the first guard check at or after
 one second. Timer scheduling and Redis delivery affect the actual time.

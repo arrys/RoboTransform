@@ -96,9 +96,12 @@ class NodeCompiler:
                         if isinstance(data_type, TypeReference) and data_type.collection_kind == "sequence":
                             self.variables[target.id] = data_type
         _validate_identifiers(self.variables, context + ' variables')
-        for state in self.behavior.states:
-            if state.during_actions:
-                self.unsupported("during actions are unsupported by generated scheduling")
+        self.during_states = {state.name: state for state in self.behavior.states if state.during_actions}
+        for name in self.during_states:
+            if not options.fully_generated:
+                self.unsupported("during actions require fully generated scheduling")
+            if any(state.name.startswith(name + "__") for state in self.behavior.states):
+                self.unsupported(f"during actions on composite state {name!r} are unsupported")
         for transition in self.behavior.transitions:
             if transition.deadline is not None:
                 self.unsupported("transition deadlines are unsupported by generated scheduling")
@@ -244,7 +247,7 @@ class NodeCompiler:
     def method(self, name, body, arguments="self"):
         self.methods.extend(["", f"    def {name}({arguments}):", *["        " + line for line in (body or ["pass"])]])
 
-    def continuation(self, actions, tail):
+    def continuation(self, actions, tail, *, during=False):
         """Compile receives into event continuations, without blocking a listener."""
         actions = list(actions)
         name = f"continue_{self.sequence}"
@@ -253,7 +256,7 @@ class NodeCompiler:
         for index, action in enumerate(actions):
             remaining = actions[index + 1:]
             if isinstance(action, Sequence):
-                nested = self.continuation([*action.actions, *remaining], tail)
+                nested = self.continuation([*action.actions, *remaining], tail, during=during)
                 body.append(f"return self.{nested}()")
                 break
             if isinstance(action, If) or (isinstance(action, tuple) and action[0] == "branch"):
@@ -262,15 +265,25 @@ class NodeCompiler:
                     yes, no = action.then_actions, action.else_actions
                 else:
                     _, condition, yes, no = action
-                yes_name = self.continuation([*yes, *remaining], tail)
-                no_name = self.continuation([*no, *remaining], tail)
+                yes_name = self.continuation([*yes, *remaining], tail, during=during)
+                no_name = self.continuation([*no, *remaining], tail, during=during)
                 body.extend([f"if {condition}:", f"    return self.{yes_name}()", f"return self.{no_name}()"])
                 break
             if isinstance(action, Receive):
                 resume = f"receive_{self.sequence}"
                 self.sequence += 1
-                next_name = self.continuation(remaining, tail)
+                next_name = self.continuation(remaining, tail, during=during)
                 cls = self.frame(action.port, "Input")
+                if during:
+                    self.method(resume, [
+                        f"_input = {self.read(cls)}", "if not _input.pending:",
+                        f"    self._during_resume = self.{resume}", "    return",
+                        "_input.pending = False", "self.write_knowledge(_input)",
+                        *self.assignment(action.target, "_input.value"),
+                        f"return self._queue_during(self.{next_name})",
+                    ])
+                    body.append(f"return self.{resume}()")
+                    break
                 resume_body = [f"_input = {self.read(cls)}", "if not (_input.pending or _input.reserved):", "    return",
                                "if _input.reserved:",
                                "    value = _input.reserved_value",
@@ -286,8 +299,12 @@ class NodeCompiler:
                 body.extend([f"self._awaiting = {action.port!r}", f"self._resume = self.{resume}", f"return self.{resume}()"])
                 break
             if isinstance(action, Wait):
-                next_name = self.continuation(remaining, tail)
-                body.append(f"return self._schedule('_wait', {self.expression(action.duration)}, self.{next_name})")
+                next_name = self.continuation(remaining, tail, during=during)
+                delay = self.expression(action.duration)
+                if during:
+                    body.append(f"return self._schedule_during({delay}, self.{next_name})")
+                else:
+                    body.append(f"return self._schedule('_wait', {delay}, self.{next_name})")
                 break
             if isinstance(action, tuple) and action[0] == "code":
                 body.extend(action[1])
@@ -299,9 +316,10 @@ class NodeCompiler:
                 body.append(f"self._reset_clock({action.name!r})")
             elif isinstance(action, CallOperation):
                 if self.generated_operations is not None:
-                    next_name = self.continuation(remaining, tail)
+                    next_name = self.continuation(remaining, tail, during=during)
                     operation = self.generated_operations.call(action)
-                    body.append(f"return self._run_operation({operation}, self.{next_name})")
+                    flag = ", during=True" if during else ""
+                    body.append(f"return self._run_operation({operation}, self.{next_name}{flag})")
                     break
                 else:
                     args = ", ".join(self.expression(arg) for arg in action.arguments)
@@ -310,6 +328,10 @@ class NodeCompiler:
                     body.append(f"self.op_{_id(name)}({args})")
             elif not isinstance(action, Skip):
                 self.unsupported(f"unsupported action {type(action).__name__}")
+            if during and remaining:
+                next_name = self.continuation(remaining, tail, during=True)
+                body.append(f"return self._queue_during(self.{next_name})")
+                break
         else:
             body.extend(tail)
         self.method(name, body)
@@ -381,6 +403,8 @@ class NodeCompiler:
             actions = []
             if self.options.fully_generated:
                 actions.append(("code", ["self._cancel_guard_check()"]))
+            if self.during_states:
+                actions.append(("code", ["self._cancel_during()"]))
             events = transition.guard.dispatch_events if transition.guard else []
             for name in events:
                 actions.append(("code", [f"item = {self.read(self.frame(name, 'Input'))}", "item.pending = False",
@@ -392,12 +416,22 @@ class NodeCompiler:
                     if remaining:
                         actions.append(("branch", _active("self._phase", state.name), remaining, []))
             steps = list(transition.actions)
+            reentered = self.during_states.get(transition.source) if transition.source == transition.destination else None
+            if reentered:
+                # The flattened representation omits exit/entry actions on direct self-transitions.
+                trigger_receive = bool(steps and isinstance(steps[0], Receive) and steps[0].port in events
+                                       and steps[0].role is None)
+                steps[int(trigger_receive):int(trigger_receive)] = [
+                    action for action in reentered.exit_actions if _action_key(action) not in keys
+                ]
+                steps.extend(action for action in reentered.entry_actions if _action_key(action) not in keys)
             if self.options.fully_generated:
                 entry_index = next((i for i, action in enumerate(steps) if action.role == "entry"), len(steps))
                 resets = {action.name for action in steps if isinstance(action, ResetClock)}
+                previous = repr(transition.source.rpartition("__")[0]) if reentered else "self._phase"
                 steps[entry_index:entry_index] = [
                     *(ResetClock(clock) for clock in transition.resets if clock not in resets),
-                    ("code", [f"self._entered_phase(self._phase, {transition.destination!r})"]),
+                    ("code", [f"self._entered_phase({previous}, {transition.destination!r})"]),
                 ]
             actions.extend(steps)
             actions.append(("code", ["self._previous_phase = self._phase", f"self._phase = {transition.destination!r}"]))
@@ -431,6 +465,9 @@ class NodeCompiler:
             if timed_dispatch:
                 body.extend([f"if {' or '.join(f'({terms})' for terms in timed_dispatch)}:",
                              f"    self._schedule('_guard_check', 0.01, partial(self.on_continue_{_id(state.name)}, None))"])
+            if state.name in self.during_states:
+                start = self.continuation(state.during_actions, ["return self._queue_during()"], during=True)
+                body.append(f"return self._continue_during(self.{start})")
             self.method("on_continue_" + _id(state.name), body, "self, message")
         for index, binding in enumerate(bindings):
             read_value = f"value = self.read_knowledge(lambda: knowledge.{binding['class']}(scope)).value"

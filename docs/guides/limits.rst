@@ -1,9 +1,10 @@
 What RoboTransform can’t do
 ===========================
 
-- **Enforce deadlines or run during actions.** Python generation reports
-  deadlines and during actions as unsupported. Fully generated mode supports
-  waits and elapsed-time clocks with the scheduling described in :doc:`rpclpy`.
+- **Enforce deadlines or run during actions on composite states.** Fully
+  generated mode supports waits, elapsed-time clocks, and during actions
+  on simple states. During actions inside operation definitions are
+  unsupported. See :doc:`rpclpy` for scheduling details.
 - **Deliver every signal or value.** Redis keeps the latest shared value.
   If a sender writes twice before the receiver checks, the receiver may
   only see the second value. A disconnected receiver can miss signals.
