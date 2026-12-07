@@ -10,7 +10,6 @@ import pytest
 import yaml
 
 import tasks
-from docs.development.benchmark import benchmark_function
 from tests.paths import ROOT
 
 
@@ -76,12 +75,3 @@ def test_docs_ci_and_lockfile_match_project_metadata():
     for job in ci.values():
         if isinstance(job, dict) and isinstance(job.get('image'), str) and job['image'].startswith('ghcr.io/astral-sh/uv:'):
             assert f'python{python}-' in job['image']
-
-
-def test_benchmark_accepts_one_sample_and_rejects_empty_runs():
-    result = benchmark_function(lambda: None, number_of_runs=1)
-    assert result['runs'] == 1
-    assert result['sigma'] == 0
-    assert result['outliers'] == []
-    with pytest.raises(ValueError, match='positive'):
-        benchmark_function(lambda: None, number_of_runs=0)

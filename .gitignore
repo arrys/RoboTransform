@@ -15,9 +15,6 @@ tests/*.aadl
 
 docs/_build/
 
-# Track the Typst sources so the PDFs can be rebuilt.
-docs/archive/documents/*.pdf
-
 tests/fixtures/models/**/aadl-gen/
 /tests/data/**/aadl-gen/
 # Keep output from old checkouts out of commits.

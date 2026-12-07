@@ -5,7 +5,7 @@ Source layout
 
    src/robotransform/
      robochart/      Reads RoboChart and builds the AADL model
-     aadl/           Defines the AADL model and reads and writes its JSON file
+     aadl/           Defines the AADL model and handles textual and JSON exports
      codegen/        Turns the AADL model into Python for rpclpy
      expressions/    Parses, compiles, and evaluates expressions
      cli.py          Handles terminal commands

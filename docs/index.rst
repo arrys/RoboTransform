@@ -48,4 +48,3 @@ code that turns its motors.
    development/setup
    development/writing
    development/source
-   development/benchmarks

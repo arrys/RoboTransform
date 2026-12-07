@@ -1,4 +1,4 @@
-"""Public Python-generation API; accepts only the portable AADL model."""
+"""Generate Python from AADL packages, an exported directory, or saved JSON."""
 from __future__ import annotations
 
 from dataclasses import dataclass
