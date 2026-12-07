@@ -141,21 +141,6 @@ release-package-pypi:
       allow_failure: true
 
 
-typst:
-  stage: build
-  image:
-    name: ghcr.io/typst/typst:latest
-    entrypoint: [""]
-  script:
-    - typst compile docs/archive/documents/main.typ main.pdf
-  artifacts:
-    paths:
-      - main.pdf
-  rules:
-    - if: $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
-      allow_failure: true
-
 build-docs:
   image: ghcr.io/astral-sh/uv:python3.14-alpine
   stage: build

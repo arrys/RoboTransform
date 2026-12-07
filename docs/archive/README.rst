@@ -1,11 +1,10 @@
 Archived material
 =================
 
-This directory holds research and presentation sources. The Typst draft and
-journal revision are also available in the private
-`Papers repository <https://git.rys.app/arrys/papers>`_.
+This directory holds archived presentation sources. The
+`Typst draft <https://git.rys.app/arrys/papers/-/tree/main/robotransform-model-transformations>`_
+and the `journal revision <https://git.rys.app/arrys/papers/-/tree/main/robosapiens-verified-adaptivity>`_
+are in the private Papers repository.
 
-Archived pages are excluded from the Sphinx site. Current behavior is documented
-in the guides, reference, and development sections. The paper build in GitLab
-CI uses ``documents/main.typ``. Start the ``typst`` job by hand when you need
-a fresh PDF.
+The Sphinx site documents current behaviour in the guides, reference, and
+development sections.
