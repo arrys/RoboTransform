@@ -2,6 +2,14 @@
 History
 =======
 
+0.1.6 (2026-12-07)
+------------------
+
+* Export executable Execute and Knowledge Behaviour Annexes in AADL bundles.
+* Generate Python directly from exported textual AADL bundles.
+* Schedule simple-state during actions through rpclpy and use its public API
+  to publish generated messages.
+
 0.1.5 (2026-12-01)
 ------------------
 
