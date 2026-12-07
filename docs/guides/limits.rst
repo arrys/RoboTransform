@@ -12,9 +12,9 @@ What RoboTransform can’t do
   drives motors, or does anything else specific to your robot. RoboTransform
   can :doc:`mark where that code goes <rpclpy>` and keep your edits when you
   generate the files again.
-- **Generate Python from an ordinary AADL text file.** Use
-  ``model.aadl.json`` or pass AADL objects from Python. The readable
-  ``.aadl`` files show the parts of the design and how they connect.
+- **Generate Python from arbitrary AADL.** The generator supports the
+  exported AADL directory, ``model.aadl.json``, and AADL package objects
+  passed through the Python API. See :doc:`/reference/pipeline`.
 
 The tests cover specific examples. How closely the generated program
 follows your design depends on which features the design uses.

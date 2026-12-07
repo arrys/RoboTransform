@@ -22,7 +22,7 @@ Run these two commands from the same folder.
 .. code-block:: console
 
    uv run --locked --no-dev rt to-aadl tests/fixtures/models/artificial/04_state_machine_basics.rct --output output/aadl
-   uv run --locked --no-dev rt to-python output/aadl/model.aadl.json --output output/python
+   uv run --locked --no-dev rt to-python output/aadl --output output/python
 
 The first command saves the plan in ``output/aadl``. You can read the
 ``.aadl`` files to see how the parts connect. The trace files tell you
@@ -31,8 +31,9 @@ If a transition names a state that does not exist, the command reports
 the transition and stops. Add ``--strict-imports`` to also stop when an
 imported file is missing.
 
-The second command reads the saved plan, ``model.aadl.json``, and puts the
-Python program in ``output/python``.
+The second command reads the exported AADL directory and writes the Python
+program to ``output/python``. You can also pass ``output/aadl/model.aadl.json``
+as the input. See :doc:`/reference/pipeline` for the bundle format.
 
 Run the program
 ---------------

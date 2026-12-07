@@ -81,7 +81,7 @@ event listener.
 For example, a transition out of ``Waiting`` with the guard
 ``sinceEntry(Waiting) >= 1`` can fire on the first guard check at or after
 one second. Timer scheduling and Redis delivery affect the actual time.
-Generation reports deadlines and ``during`` actions as unsupported.
+See :doc:`limits` for the restrictions on timed actions.
 
 Install the generated requirements, start Redis, and run ``python main.py``
 from the output directory. The generated program needs no operation callbacks

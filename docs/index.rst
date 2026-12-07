@@ -12,11 +12,11 @@ How it works
 
 1. You write the design in RoboChart, a language for describing how robots
    behave.
-2. RoboTransform makes a plan of the parts and how they connect. It uses a
-   format called AADL and saves the plan in ``model.aadl.json``.
-3. RoboTransform reads that file and writes Python code for the parts.
-   The code uses a Python library called rpclpy to pass signals and share
-   information.
+2. RoboTransform exports a bundle in AADL that describes the parts, their
+   connections, and their behaviour.
+3. RoboTransform generates Python from the exported AADL directory or its
+   ``model.aadl.json`` file. The generated code uses rpclpy to exchange
+   signals and share data.
 
 You write the code that controls your own robot's hardware, such as the
 code that turns its motors.
