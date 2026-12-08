@@ -161,6 +161,23 @@ build-docs:
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
 
+create-release:
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  stage: deploy
+  needs:
+    - job: release-package
+      artifacts: false
+    - job: release-package-pypi
+      artifacts: false
+  script:
+    - echo "Creating the GitLab release for ${CI_COMMIT_TAG}"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: RoboTransform $CI_COMMIT_TAG
+    description: 'See [History]($CI_PROJECT_URL/-/blob/$CI_COMMIT_TAG/HISTORY.rst) for release notes.'
+  rules:
+    - if: $CI_COMMIT_TAG
+
 deploy-docs:
   image: alpine:3
   stage: deploy
