@@ -41,9 +41,9 @@ What each part becomes
    * - Connection
      - AADL port connection
 
-Some actions appear as comments in the AADL. RoboTransform keeps these
-actions in the saved model so it can turn them into Python. See
-:doc:`/guides/limits` for the rules the generator supports.
+The Behavior Annex shows simple assignments and port actions as AADL.
+The ``Extra_Data`` property keeps actions and timing details that the annex
+export cannot express. See :doc:`/guides/limits` for what the generator supports.
 
 .. _small-controller-mapping:
 
@@ -58,8 +58,8 @@ the speed is zero. A ``stop`` event sends it back to ``Idle``.
 
 Run the first command in :doc:`../guides/quickstart` under “Make the plan and
 the code” to generate ``ArtificialStateMachine.aadl``. The output shows the
-ports, states, and transition guards. It shows the speed changes as comments.
-The saved JSON model keeps the actions that Python generation uses.
+ports, states, transition guards, and speed changes. This excerpt shows
+the Behaviour Annex.
 
 .. code-block:: text
 
@@ -69,7 +69,7 @@ The saved JSON model keeps the actions that Python generation uses.
      thread DriveLoop
        features
          start: in out event port;
-         stop: in out event port;
+         rc_stop: in out event port;
      end DriveLoop;
      thread implementation DriveLoop.impl
        annex behavior_specification {**
@@ -77,17 +77,24 @@ The saved JSON model keeps the actions that Python generation uses.
            speed: Base_Types::Integer;
 
          states
-           Idle: initial complete state;
+           initialise_variables: initial state;
+           Idle: complete state;
            Moving: complete state;
+           dispatch_guard_2: state;
 
          transitions
-           -- RoboChart action: speed := 10;
-           t0: Idle -[on dispatch start and (speed == 0)]-> Moving;
-           -- RoboChart action: speed := 0;
-           t1: Moving -[on dispatch stop]-> Idle;
+           initialise_values: initialise_variables -[]-> Idle { speed := 0 };
+           dispatch_0: Idle -[on dispatch start]-> dispatch_guard_2;
+           t0: dispatch_guard_2 -[speed = 0]-> Moving { speed := 10 };
+           t1: Moving -[on dispatch rc_stop]-> Idle { speed := 0 };
+           fallback_0: dispatch_guard_2 -[otherwise]-> Idle;
        **};
      end DriveLoop.impl;
    end ArtificialStateMachine;
+
+The AADL waits for ``start`` before checking the speed. If the check fails,
+it returns to ``Idle``. The exported port is called ``rc_stop`` because
+AADL gives ``stop`` a special meaning.
 
 Timing limits
 -------------

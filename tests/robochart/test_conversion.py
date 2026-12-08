@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from robotransform.aadl.io import loads_aadl
+from robotransform.aadl.io import load_aadl_bundle, loads_aadl
 from robotransform.aadl.model import Assignment, ConditionGuard, If, ResetClock, Send, Sequence, Wait
 from robotransform.robochart.convert import (
     _aadl_packages_from_input,
@@ -26,7 +26,7 @@ def test_missing_imports_are_available_through_the_public_api():
 
     assert error.value.paths == (missing,)
 
-def test_turtlebot_conversion():
+def test_turtlebot_conversion(tmp_path):
     datapath = MODELS / "turtlebot"
     store = Store([
         datapath / "Adaptation_Monitor.rct",
@@ -41,10 +41,13 @@ def test_turtlebot_conversion():
     logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
     assert "package messages" in messages
     assert "<textx:" not in logical
-    assert (
-        "-- RoboChart action: entry: get_laserScans; laserScans?laserScans_var; "
-        "set_laserScans!(laserScans_var ^ <laserScan_data>);"
-    ) in logical
+    for name, contents in bundle.items():
+        if name.endswith(".aadl"):
+            (tmp_path / name).write_text(contents, encoding="utf-8")
+    imported, _ = load_aadl_bundle(tmp_path)
+    assert [package.name for package in imported] == [
+        package.name for package in loads_aadl(bundle["model.aadl.json"])
+    ]
 
 
 def test_screw_conversion():
@@ -172,8 +175,8 @@ def test_state_machine_to_thread_behavior_annex():
     assert "Initialise: initial state;" in output
     assert "t0: Initialise -[]-> WaitForSignal;" in output
     assert "t1: WaitForSignal -[on dispatch executePlan]-> SendOutputs" in output
-    assert "-- RoboChart action: entry: get_directions; directions?directions_var; spinConfig!directions_var;" in output
-    assert "-- RoboChart action: event adaptationCompleted;" in output
+    assert "{ get_directions!; directions?(directions_var); spinConfig!(directions_var) };" in output
+    assert "{ adaptationCompleted! };" in output
 
 
 def test_typed_event_to_event_data_port():
@@ -260,7 +263,8 @@ def test_connected_controller_preserves_signal_path_in_aadl():
         send, = entry.actions
         assert isinstance(send, Send) and send.port == signal
         assert send.value == ("7" if component == "Producer" else None)
-        assert f"Waiting -[on dispatch {trigger}]-> {destination};" in aadl
+        actions = "ready!(7)" if component == "Producer" else "ready?(received); response!"
+        assert f"Waiting -[on dispatch {trigger}]-> {destination} {{ {actions} }};" in aadl
 
 
 def test_record_types_to_data_components():
@@ -671,6 +675,11 @@ def test_generate_aadl_model_preserves_structured_behavior_guards():
     assert transition.guard.dispatch_events == ["start"]
     assert transition.guard.condition == "speed == 0"
     assert transition.guard.to_expression() == "on dispatch start and (speed == 0)"
+    exported = aadl_package.to_aadl()
+    assert "initialise_variables -[]-> Idle { speed := 0 };" in exported
+    assert "Idle -[on dispatch start]-> dispatch_guard_2;" in exported
+    assert "t0: dispatch_guard_2 -[speed = 0]-> Moving;" in exported
+    assert "dispatch_guard_2 -[otherwise]-> Idle;" in exported
 
 
 def test_generate_aadl_model_preserves_transition_timing_metadata():
