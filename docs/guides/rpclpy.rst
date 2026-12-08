@@ -33,12 +33,12 @@ saved model. The Python API exposes the same mode through
 ``PythonCodegenOptions(fully_generated=True)``. Regenerate older AADL bundles
 from their RoboChart source to include operation bodies.
 
-This mode supports synchronous operations with flat, acyclic control flow
-that reaches a final state. Operation methods can use parameters and local
-variables, branch, send on the caller's output ports, wait, and call other
-model-defined operations. Generation reports unresolved calls, invalid
-argument counts, recursion, receives, and timed or event-triggered transitions
-inside operation bodies.
+An operation is a named task in the model. In this mode, each operation
+starts when called and must reach a final state without looping or using
+nested states. It can take inputs, store temporary values, choose a path,
+send a signal, wait, or call another operation. The generator reports missing
+operations and wrong input counts. It also reports calls that loop back to
+the same operation, receives, and transitions that wait for a timer or signal.
 
 Timed state-machine actions
 ---------------------------
@@ -48,35 +48,30 @@ sequence while the node continues to receive events. It resumes the
 sequence through the same rpclpy event listener. The duration is a finite,
 non-negative number of seconds.
 
-The RoboChart converter preserves waits and clock resets as structured actions
-in ``model.aadl.json``. The Python generator splits a state action sequence
-at each wait and emits a callback for the remaining actions. In a
-model-defined operation, the generated Python generator yields the duration,
-retaining its local variables until the node resumes it.
+The saved model records waits and clock resets. The Python generator splits
+a list of actions at each wait. It makes a function to run the remaining
+actions. An operation keeps its temporary values while it waits.
 
-The generated bundle includes ``rpio_timing.py``. It starts a Python timer
-for the requested delay. When the timer fires, it publishes an internal
-event on the node's ``<scope>/timer`` topic through rpclpy and Redis. The
-node's event listener checks that the timer is still current, then runs the
-next callback or resumes the operation. Incoming port messages can still
-update the node's input data while the action sequence is suspended. Node
-shutdown cancels pending timers.
+The file ``rpio_timing.py`` sets a Python timer. When time runs out, rpclpy
+and Redis send a signal on the node's ``<scope>/timer`` topic. A node is a
+running part of the program. It checks that the timer still applies before
+running the next action. The node can receive new data while it waits.
+Stopping the node cancels its timers.
 
-``#clock`` records a monotonic timestamp. ``since(clock)`` subtracts
-that timestamp from the current monotonic time. The node records state-entry
-timestamps for ``sinceEntry(state)`` in the same way. If a clock guard is
-false, the generator schedules another check at roughly 10 ms intervals
-while any events required by that guard are pending. A clock guard without
-an event trigger can therefore become true without new input.
+``#clock`` records a time on a clock that never goes backward. ``since(clock)`` tells you how
+much time has passed since that reset. ``sinceEntry(state)`` tells you how
+long ago the node entered a state. A guard is a rule that must pass before
+a transition can run. If a time guard is false, the node checks it again
+roughly every 10 milliseconds while any signals it needs are pending.
+A time guard that needs no signal can pass on its own.
 
-A simple state's during action starts once per activation after its entry
-actions, when no outgoing transition is selected. Its waits and receives
-suspend independently of the transition action sequence. The event listener
-checks outgoing transitions before resuming the during action. An outgoing
-transition cancels the suspended action before exit, including when a
-self-transition then re-enters the state. Model output uses the configured
-rpclpy event or message channel, and action continuations use the node's
-event listener.
+A simple state has no states inside it. Each time the node enters a simple
+state, it runs the entry actions first. If the node stays in that state,
+it starts the ``during`` action once. That action can pause while it waits
+for a signal or a timer. The node checks whether it should leave the state
+before it resumes the action. Leaving cancels the paused action, even when
+the node returns to the same state. The node sends model output on the
+channel chosen in its settings.
 
 For example, a transition out of ``Waiting`` with the guard
 ``sinceEntry(Waiting) >= 1`` can fire on the first guard check at or after

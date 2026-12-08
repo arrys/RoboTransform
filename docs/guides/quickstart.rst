@@ -27,8 +27,8 @@ Run these two commands from the same folder.
 The first command saves the plan in ``output/aadl``. You can read the
 ``.aadl`` files to see how the parts connect. The trace files tell you
 where each part of the plan came from in the RoboChart design.
-If a transition names a state that does not exist, the command reports
-the transition and stops. Add ``--strict-imports`` to also stop when an
+A transition is a step from one state to another. If it names a state
+that does not exist, the command points to the problem and stops. Add ``--strict-imports`` to also stop when an
 imported file is missing.
 
 The second command reads the exported AADL directory and writes the Python

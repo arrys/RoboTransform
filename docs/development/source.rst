@@ -1,5 +1,5 @@
-Source layout
-=============
+Where the code lives
+====================
 
 .. code-block:: text
 

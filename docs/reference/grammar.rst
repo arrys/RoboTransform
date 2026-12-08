@@ -1,15 +1,16 @@
 RoboChart grammar
 =================
 
-RoboChart files end in ``.rct``. A file starts with a package declaration.
+RoboChart files end in ``.rct``. Start each file by naming its package. A package groups related parts of a design.
 A package can define types, interfaces, controllers, and state machines.
 Use ``import`` to refer to names in another package.
 
 Types and interfaces
 --------------------
 
-This package defines a record for a goal, events that can carry data, and
-a function with rules for its input and result.
+This package has a record that groups the details of a goal. It also has
+signals that carry data and a function with rules for what goes in and what
+comes out.
 
 .. literalinclude:: ../../tests/fixtures/models/artificial/03_interfaces_functions.rct
    :language: text

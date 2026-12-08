@@ -1,8 +1,7 @@
 Expressions
 ===========
 
-The expression API compiles and evaluates RoboChart expressions independently of a
-complete model. Import it from ``robotransform.expressions``:
+An expression calculates a value. You can try one on its own with ``robotransform.expressions``:
 
 .. code-block:: python
 
@@ -12,24 +11,23 @@ complete model. Import it from ``robotransform.expressions``:
    result = evaluate_expression("if ready then 1 else 2 end", {"ready": True})
    assert result == 1
 
-``compile_expression`` returns Python lambda source accepting an explicit environment
-dictionary. ``evaluate_expression`` uses the same compiler and shared mathematical
-helpers. Supply model-specific names, functions, and record constructors through the
-environment.
+``compile_expression`` returns the code for a short Python function. The
+function takes a dictionary of names and values. ``evaluate_expression`` turns
+your expression into Python and runs it. Put any names, functions, or record
+builders your expression uses in the dictionary.
 
-Semantics and limits
+Rules and limits
 --------------------
 
-- Sequence and matrix indexing is one-based.
-- Set ranges include both bounds; descending ranges produce the empty set.
-- Boolean quantifiers use ``false`` and ``true`` by default. For other types,
-  give the quantifier a finite set of values to check.
-- Model-specific symbols and compound types need appropriate environment bindings.
-- Successful translation alone does not establish equivalence with RoboChart.
+- The first item in a sequence or matrix has index 1.
+- A set range includes both ends. If the start is above the end, the set is empty.
+- Tests such as “for all” and “there exists” use ``false`` and ``true`` by default. For other types,
+  give the test a finite set of values to check.
+- Give the dictionary a value for each name from your model.
+- Test the results to check that the Python code follows the RoboChart rules.
 
-Generated rpclpy callbacks contain compiled expressions. They do not depend on a
-deployed parser or AST interpreter. Statements follow the model parser and structured
-AADL action path described in :doc:`/reference/pipeline`.
+The generated Python functions run the translated expressions when signals
+arrive. For actions such as sending a signal, see :doc:`/reference/pipeline`.
 
 See :doc:`/development/setup` for how to run the tests and check which
 parts of the expression parser they cover.

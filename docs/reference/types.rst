@@ -25,7 +25,7 @@ values, a vector, and a matrix.
      }
    }
 
-AADL lowering
+Types in AADL
 -------------
 
 The converter maps common RoboChart types to AADL.
@@ -54,8 +54,9 @@ The converter maps common RoboChart types to AADL.
    * - typed event
      - ``event data port <type>``
 
-Collection and product-like types keep metadata in the intermediate AADL model through
-``TypeReference``, but the emitted AADL field type is approximated:
+A collection holds several values. A product groups values that can have
+different types. RoboTransform stores those details in a ``TypeReference``.
+The table shows the field types written to AADL.
 
 .. list-table::
    :header-rows: 1
@@ -79,12 +80,12 @@ Collection and product-like types keep metadata in the intermediate AADL model t
 The saved model keeps dimensions when the type has them. For example,
 the matrix in this model keeps both dimensions, ``[3, 3]``.
 
-Python lowering
+Types in Python
 ---------------
 
-Record types become Python dataclasses.
+Records become Python dataclasses, which give a name and a type to each field.
 
-The Python type mapper handles the structured ``TypeReference`` metadata:
+The Python generator reads the type details from ``TypeReference``.
 
 .. list-table::
    :header-rows: 1
@@ -112,6 +113,4 @@ The Python type mapper handles the structured ``TypeReference`` metadata:
    * - named local type
      - local Python class name
 
-The readable ``.aadl`` files can show a simpler field type. The saved
-``model.aadl.json`` keeps the collection shape, which the Python generator uses
-to tell a sequence, product, vector, and matrix apart.
+The generator uses the saved collection details to choose the right Python type.

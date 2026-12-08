@@ -1,5 +1,5 @@
-Conversion pipeline
-===================
+From RoboChart to Python
+========================
 
 The first command reads RoboChart and writes the AADL model. The second
 reads that model and writes a Python program.
@@ -20,27 +20,26 @@ Python generation separately from the RoboChart parser.
 The AADL bundle
 ---------------
 
-The bundle contains three kinds of files.
+An AADL bundle is a group of files that describe one design.
 
 - ``.aadl`` files show the parts of the design and how they connect.
 - ``model.aadl.json`` is a standalone generator input containing the complete
   model, including nested actions, timing, and collection types.
 - ``.trace.json`` files point back to the RoboChart source.
 
-With directory input, keep all exported ``.aadl`` files together.
-The generator reads component declarations, ports, subcomponents, and
-connections from those files. In the navigation model, it also reads
-executable transitions and actions for Monitor, Analyse, Plan, Execute,
-Knowledge, and Legitimate from their Behaviour Annexes.
+Keep the exported AADL files together. The generator reads the parts and
+their connections. It reads the ports where each part sends or receives data.
+For the six navigation threads, the Behavior Annex also gives it the code
+steps to generate.
 
-``RoboTransform_Codegen.aadl`` declares an AADL property set containing
-``Package_Order`` and ``Executable_Annexes``. Its ``Extra_Data`` record
-constants describe individual values that the declarations and annexes
-do not carry, such as collection element types and dimensions. For models
-outside the executable navigation annex profile, this includes actions
-and operation bodies that the exporter cannot yet emit as executable
-annex statements. This input supports the subset emitted by RoboTransform.
-The standalone ``model.aadl.json`` input remains supported.
+``RoboTransform_Codegen.aadl`` lists the packages in ``Package_Order`` and
+the packages with runnable annex steps in ``Executable_Annexes``.
+``Extra_Data`` stores details such as the number of rows and columns in a
+matrix. It also stores actions that the exporter cannot write as runnable
+annex steps.
+
+Use a fresh output folder if you rename or remove a package. Old AADL files
+in that folder can stop Python generation.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.
@@ -71,8 +70,8 @@ points to the ``Attempt`` state inside ``Recovering``::
 The ``state_machines`` summary counts the states and the moves between them.
 It also shows how many states are inside other states and how deep they go.
 
-Entry points
-------------
+Python functions
+----------------
 
 Import APIs from the modules that define them.
 
@@ -81,7 +80,7 @@ Import APIs from the modules that define them.
 - ``robotransform.codegen.api.generate_python_from_aadl`` accepts packages
   or a path to the exported AADL directory or ``model.aadl.json`` and returns
   named Python files.
-- ``robotransform.pipeline.generate_python`` composes both stages.
+- ``robotransform.pipeline.generate_python`` runs both steps.
 - ``robotransform.robochart.parser.Store`` loads multiple input files and their imports.
 - ``robotransform.output.write_generated_files`` writes a bundle, preserving
   operation implementations.

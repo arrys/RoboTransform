@@ -2,6 +2,13 @@
 History
 =======
 
+0.1.7 (2026-12-08)
+------------------
+
+* Rewrite the guides and reference in plain language.
+* Link the README to the published documentation and quickstart.
+* Remove the old benchmark tool, its CI job, and archived materials.
+
 0.1.6 (2026-12-07)
 ------------------
 

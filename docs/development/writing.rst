@@ -11,9 +11,8 @@ Structure
 - Put task instructions in ``guides/``.
 - Put definitions, mappings, and API details in ``reference/``.
 - Put contributor instructions and project status in ``development/``.
-- Keep paper and presentation sources in ``archive/``.
 
-Link to the page that owns a topic instead of repeating its explanation.
+Link to the page that explains the topic.
 Describe how the project works today.
 
 Formatting
@@ -35,8 +34,9 @@ cover indentation and line endings.
 Tone
 ----
 
-Ask before adding humor or Transformers references. Keep any approved humor
-brief and in introductory or contributor prose.
+Write for a reader who is 12. Explain new terms when they first appear.
+Use full stops and commas. Leave out em dashes and comparisons that do not
+help the reader understand the task.
 
 Build with warnings treated as errors before publishing. The command is in
 :doc:`/development/setup`.

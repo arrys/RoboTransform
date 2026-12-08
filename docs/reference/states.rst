@@ -1,9 +1,8 @@
 State machines
 ==============
 
-RoboChart state machines are parsed as ``StateMachineDef`` objects. Top-level
-state-machine elements are stored on the state machine itself. Nested state content is
-stored inside the parent ``State`` object.
+A state machine describes what a part can do and when it changes state.
+RoboTransform reads a RoboChart state machine into ``StateMachineDef`` objects. A state can hold smaller states. RoboTransform stores them inside the parent ``State`` object.
 
 For example:
 
@@ -67,14 +66,12 @@ The grammar rule responsible is ``State`` in
 - ``transitions+=Transition``
 - ``actions+=Action``
 
-This means nested states are not separate ``StateMachineDef`` objects. They are ordinary
-``State`` nodes contained by another ``State``.
 
-AADL lowering
--------------
+State names in AADL
+-------------------
 
-During conversion, nested states are flattened into Behavior Annex state names using
-scoped names. For example:
+AADL uses one list of states in the Behavior Annex. RoboTransform joins the
+parent and child names with two underscores.
 
 .. code-block:: text
 
@@ -82,8 +79,8 @@ scoped names. For example:
    Parent__ChildA
    Parent__ChildB
 
-Nested transitions are resolved in their local state scope and emitted as Behavior Annex
-transitions between the flattened state names.
+RoboTransform looks up the start and end of each transition inside its parent
+state. The AADL transition uses the joined names.
 
 Navigation verification
 -----------------------
@@ -94,15 +91,12 @@ export splits the two receives into dispatch steps. The thread waits for
 It executes the rotation loop and sends ``planAccepted`` or ``planRejected``
 before returning to ``WaitForSignal``.
 
-The annex declares typed subprogram interfaces for selecting the initial mask
-and counting commands, combining rotated masks, and evaluating the result.
-The rpclpy backend supplies Python bodies for these interfaces and lowers the
-recognised annex to native callbacks. The lidar history ports use opaque
-sequence classifiers in textual AADL. The portable JSON model retains the
-RoboChart actions and types.
+The annex lists what goes into and comes out of each helper function. These
+functions choose the first mask, count commands, combine rotated masks, and
+check the result. RoboTransform writes the Python functions and calls them
+when signals arrive. The AADL names the lidar history sequence types. The JSON
+file keeps the RoboChart actions and type details.
 
-The navigation Monitor, Analyse, and Plan exports use the same separation.
-Their annexes cover dispatch, receives, and publication of results. Typed
-subprogram interfaces carry scan and mask processing, the rotation sweeps,
-and configuration. These projections apply to the recognised navigation
-machines. Other machines with the same names use the general export.
+The Monitor, Analyse, and Plan annexes also show when signals arrive and
+when results go out. Their helpers process scans and masks, handle turns,
+and read settings. These rules apply to the supported navigation designs.

@@ -40,19 +40,21 @@ model behaves. Open the
 `CSP test file <https://github.com/UoY-RoboStar/navigation-case-study/blob/main/Concept/RoboChart/Adaptation_checks.csp>`_
 in FDR to run the checks.
 
-The navigation fixture can also run through the native rpclpy backend:
+You can generate and run Python from the navigation example in this project.
+Start Redis and install the generated requirements before running the program.
 
 .. code-block:: console
 
    rt to-aadl tests/fixtures/models/navigation/Navigation.rct --output output/navigation-aadl
    rt to-python output/navigation-aadl/model.aadl.json --output output/navigation-python
+   python -m pip install -r output/navigation-python/requirements.txt
    python output/navigation-python/main.py
 
 For the recognised navigation machines, generation includes Python implementations
-of the scan, mask, and rotation subprograms. The JSON configuration supplies the
-scan range limit, window length, thresholds, and optional mask behind the robot.
-A range outside the configured interval, including a non-finite reading, is marked
-as blocked. The default configuration is used by the simulated navigation tests.
+of the scan, mask, and rotation subprograms. The settings file gives the range limit, window length, and cutoffs for the
+scan. It can also tell the program to ignore part of the scan behind the
+robot. The program treats out-of-range readings, infinity, and missing
+numbers marked NaN as blocked. The simulated tests use the default settings.
 
 The live tests publish scans on the Control interface topic through rpclpy and
 check the commands produced by Execute. They cover direct acceptance and rejection

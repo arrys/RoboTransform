@@ -1,12 +1,12 @@
 Mapping rules
 =============
 
-RoboTransform first maps the parts of a RoboChart design and their
-connections to AADL. It then puts state-machine behavior in each thread’s
-Behavior Annex, the section that describes its states and transitions.
+RoboTransform gives each part and connection an AADL name. A state machine
+becomes an AADL thread. Its Behavior Annex lists the states and the steps
+that move the machine between them.
 
-Core mapping
-------------
+What each part becomes
+----------------------
 
 .. list-table::
    :header-rows: 1
@@ -24,12 +24,14 @@ Core mapping
      - ``thread`` type and implementation
    * - State, final node, or junction
      - Behavior Annex state. Final nodes and junctions become final and
-       intermediate states, respectively.
+       intermediate states. A junction joins paths between states.
    * - Transition
      - Behavior Annex transition. A trigger event becomes an ``on dispatch``
        guard.
-   * - Untyped or typed event
-     - ``in out event port`` or ``in out event data port``, respectively
+   * - Event without data
+     - ``in out event port``
+   * - Event with data
+     - ``in out event data port``
    * - Required or provided operation
      - ``requires subprogram access`` or ``provides subprogram access``
    * - State-machine variable
@@ -39,9 +41,9 @@ Core mapping
    * - Connection
      - AADL port connection
 
-The readable AADL uses comments for actions that it cannot express directly.
-The saved model keeps the actions for Python generation. AADL also captures
-only part of RoboChart’s rules for timing and how components interact.
+Some actions appear as comments in the AADL. RoboTransform keeps these
+actions in the saved model so it can turn them into Python. See
+:doc:`/guides/limits` for the rules the generator supports.
 
 .. _small-controller-mapping:
 
@@ -97,30 +99,29 @@ keeps and which designs can generate Python.
 Mapping details
 ---------------
 
-Naming and qualification
-~~~~~~~~~~~~~~~~~~~~~~~~
+Names
+~~~~~
 
 - Qualified names such as ``A::B::C`` are converted to AADL-friendly
   identifiers by using the last segment for local names and replacing
   unsupported characters with ``_``.
 
-- Connection names are derived from ``source_event`` and ``target_event`` to
-  keep them deterministic.
+- RoboTransform uses the names of the sending and receiving events to name
+  each connection.
 
 Ports and connections
 ~~~~~~~~~~~~~~~~~~~~~
 
-- Connections are emitted in the owning implementation. Endpoints are rendered
-  as ``component.port`` when the endpoint refers to a subcomponent; otherwise
-  the port name is used directly.
+- Each implementation lists the connections it owns. A port on a smaller
+  part uses the name ``component.port``. Other ports use their own name.
 
-- Bidirectional connections are emitted with ``<->``. Asynchronous flags are
-  currently ignored.
+- Bidirectional connections are emitted with ``<->``. The exporter ignores flags that mark a connection as asynchronous.
 
 States, threads, and transitions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- Nested states are flattened into scoped Behavior Annex states such as
+- RoboTransform joins parent and child names in the Behavior Annex. For
+  example, Child inside Parent becomes
   ``Parent__Child``. On a transition between nested states, entry and exit
   actions follow the boundary the transition crosses. A move between children
   runs the child actions. A move into or out of the parent also runs the
@@ -139,7 +140,6 @@ Types and data
 - Record types declared in the RoboChart package are emitted as local AADL
   ``data`` component types.
 
-- Variables become ``data`` subcomponents. If the variable type is defined in
-  the same package, the local data type name is used; otherwise the type is
-  mapped to ``messages::`` or ``Base_Types`` according to
-  ``type_to_aadl_type``.
+- Variables become ``data`` subcomponents. RoboTransform uses the local type
+  name when the type is defined in the same package. For other types,
+  ``type_to_aadl_type`` chooses a name under ``messages::`` or ``Base_Types``.
