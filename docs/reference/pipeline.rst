@@ -23,7 +23,7 @@ The AADL bundle
 The bundle contains three kinds of files.
 
 - ``.aadl`` files show the design and how its parts connect. Each file has a
-  ``robotransform_model`` annex that keeps its full model, including nested
+  ``model_metadata`` annex that keeps its full model, including nested
   actions, timing, and collection types.
 - ``model.aadl.json`` holds the same full model in one file.
 - ``.trace.json`` files point back to the RoboChart source.

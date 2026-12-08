@@ -40,7 +40,7 @@ Core mapping
      - AADL port connection
 
 The Behaviour Annex shows simple assignments and port actions as AADL.
-The separate ``robotransform_model`` annex keeps the full model, including
+The separate ``model_metadata`` annex keeps the full model, including
 actions and timing details that the Behaviour Annex export cannot express.
 
 .. _small-controller-mapping:

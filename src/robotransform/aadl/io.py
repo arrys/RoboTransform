@@ -139,7 +139,8 @@ def loads_aadl(source: str) -> list[aadl.AADLPackage]:
     return packages
 
 
-_ANNEX_START = "  annex robotransform_model {**\n"
+_ANNEX_START = "  annex model_metadata {**\n"
+_PREVIOUS_ANNEX_START = "  annex robotransform_model {**\n"
 _ANNEX_END = "\n  **};\n"
 
 
@@ -161,6 +162,8 @@ def load_aadl(path: str | Path) -> list[aadl.AADLPackage]:
     packages = []
     for file in files:
         source = file.read_text(encoding="utf-8")
+        if _ANNEX_START not in source:
+            source = source.replace(_PREVIOUS_ANNEX_START, _ANNEX_START, 1)
         _, start, annex = source.rpartition(_ANNEX_START)
         document, end, _ = annex.partition(_ANNEX_END)
         if not start or not end:
