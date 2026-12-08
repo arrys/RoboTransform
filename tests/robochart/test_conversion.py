@@ -674,6 +674,11 @@ def test_generate_aadl_model_preserves_structured_behavior_guards():
     assert transition.guard.dispatch_events == ["start"]
     assert transition.guard.condition == "speed == 0"
     assert transition.guard.to_expression() == "on dispatch start and (speed == 0)"
+    exported = aadl_package.to_aadl()
+    assert "initialise_variables -[]-> Idle { speed := 0 };" in exported
+    assert "Idle -[on dispatch start]-> dispatch_guard_2;" in exported
+    assert "t0: dispatch_guard_2 -[speed = 0]-> Moving;" in exported
+    assert "dispatch_guard_2 -[otherwise]-> Idle;" in exported
 
 
 def test_generate_aadl_model_preserves_transition_timing_metadata():

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Literal, Optional, Union
 
 ComponentCategory = Literal[
@@ -13,6 +13,11 @@ FeatureDirection = Literal["in", "out", "in out"]
 PortCategory = Literal["event", "event_data", "data"]
 SubprogramAccessDirection = Literal["requires", "provides"]
 TypeCollectionKind = Literal["scalar", "sequence", "vector", "matrix", "product"]
+
+
+def _port_name(name: str) -> str:
+    # AADL reserves stop for a thread's outgoing stop signal.
+    return "rc_stop" if name.lower() == "stop" else name
 
 
 @dataclass
@@ -41,7 +46,7 @@ class Port:
             port_type = "event data port"
         data_type = sequence_payload_classifier(self.data_type) or self.data_type
         dt = f" {data_type}" if data_type else ""
-        return f"{indent}{self.name}: {self.direction} {port_type}{dt};"
+        return f"{indent}{_port_name(self.name)}: {self.direction} {port_type}{dt};"
 
 
 @dataclass
@@ -121,8 +126,8 @@ class ConnectionEndpoint:
 
     def to_aadl(self) -> str:
         if self.component:
-            return f"{self.component}.{self.feature}"
-        return self.feature
+            return f"{self.component}.{_port_name(self.feature)}"
+        return _port_name(self.feature)
 
 
 @dataclass
@@ -301,14 +306,14 @@ def _annex_actions(actions: list[Action], names: dict[str, str]) -> list[str] | 
                     return None
                 result.append(f"{names.get(target.lower(), target)} := {expression}")
             case Send(port=port, value=None):
-                result.append(f"{port}!")
+                result.append(f"{_port_name(port)}!")
             case Send(port=port, value=value):
                 expression = _annex_expression(value, names)
                 if expression is None:
                     return None
-                result.append(f"{port}!({expression})")
+                result.append(f"{_port_name(port)}!({expression})")
             case Receive(port=port, target=target) if re.fullmatch(identifier, target):
-                result.append(f"{port}?({names.get(target.lower(), target)})")
+                result.append(f"{_port_name(port)}?({names.get(target.lower(), target)})")
             case Sequence(actions=children):
                 rendered = _annex_actions(children, names)
                 if rendered is None:
@@ -366,8 +371,16 @@ class BehaviorTransition:
         name: str = "transition",
         variable_names: dict[str, str] | None = None,
     ) -> str:
-        expression = self.guard.to_expression() if self.guard else ""
-        expression = expression.replace("/\\", " and ").replace("\\/", " or ")
+        expression = ""
+        if self.guard:
+            events = self.guard.dispatch_events
+            if events:
+                expression = "on dispatch " + " and ".join(map(_port_name, events))
+            elif isinstance(self.guard, ElseGuard):
+                expression = "otherwise"
+            else:
+                expression = self.guard.condition or ""
+        expression = expression.replace("/\\", " and ").replace("\\/", " or ").replace("==", "=")
         for original, replacement in (variable_names or {}).items():
             expression = re.sub(rf"\b{re.escape(original)}\b", replacement, expression, flags=re.IGNORECASE)
         guard = f" -[{expression}]-> "
@@ -385,36 +398,117 @@ class BehaviorSpecification:
     initial_state: Optional[str] = None
     initial_actions: List[Action] = field(default_factory=list)
 
-    def to_aadl(self, indent: str = "") -> str:
+    def to_aadl(self, indent: str = "", component_type: ComponentType | None = None) -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
         state_names = {state.name.lower() for state in self.states}
+        variables = {variable.name.lower(): variable for variable in self.variables}
+        if component_type:
+            for transition in self.transitions:
+                for action in _port_receives(transition.actions):
+                    port = component_type.features.get(action.port)
+                    if isinstance(port, Port) and port.data_type and re.fullmatch(r"[a-zA-Z]\w*", action.target):
+                        data_type = sequence_payload_classifier(port.data_type) or port.data_type
+                        variables.setdefault(action.target.lower(), BehaviorVariable(action.target, data_type))
         variable_names = {
             variable.name: f"var_{variable.name}" if variable.name.lower() in state_names else variable.name
-            for variable in self.variables
+            for variable in variables.values()
         }
-        if self.variables:
+        if variables:
             lines.append(f"{indent}  variables")
-            for variable in self.variables:
+            for variable in variables.values():
                 lines.append(f"{indent}    {variable_names[variable.name]}: {variable.data_type};")
             lines.append("")
-        if self.states:
+        states, transitions = self._annex_graph()
+        initial = self.initial_state or next((state.name for state in states if state.initial), None)
+        defaults = {"Base_Types::Boolean": "false", "Base_Types::Integer": "0", "Base_Types::Float": "0.0"}
+        initialization = [
+            Assignment(variable.name, defaults[str(variable.data_type)])
+            for variable in self.variables if str(variable.data_type) in defaults
+        ]
+        if initial and initialization:
+            used_names = {state.name.lower() for state in states} | set(variables)
+            name = "initialise_variables"
+            while name in used_names:
+                name += "_state"
+            states = [BehaviorState(name, initial=True), *(replace(state, initial=False) for state in states)]
+            transitions.insert(0, ("initialise_values", BehaviorTransition(name, initial, actions=initialization)))
+        if states:
             complete_states = {
                 transition.source
-                for transition in self.transitions
+                for _, transition in transitions
                 if transition.guard and transition.guard.dispatch_events
             }
-            if not self.transitions:
-                complete_states.update(state.name for state in self.states if state.initial)
+            sources = {transition.source for _, transition in transitions}
+            complete_states.update(state.name for state in states if state.name not in sources)
             lines.append(f"{indent}  states")
-            for state in self.states:
+            for state in states:
                 lines.append(state.to_aadl(indent + "    ", state.name in complete_states))
             lines.append("")
-        if self.transitions:
+        if transitions:
             lines.append(f"{indent}  transitions")
-        for index, transition in enumerate(self.transitions):
-            lines.append(transition.to_aadl(indent + "    ", f"t{index}", variable_names))
+        for name, transition in transitions:
+            lines.append(transition.to_aadl(indent + "    ", name, variable_names))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
+
+    def _annex_graph(self) -> tuple[list[BehaviorState], list[tuple[str, BehaviorTransition]]]:
+        # A dispatch condition can name ports, while a value guard belongs on an execution transition.
+        guarded = {
+            (transition.source, tuple(transition.guard.dispatch_events))
+            for transition in self.transitions
+            if isinstance(transition.guard, ConditionGuard) and transition.guard.condition
+            and transition.guard.dispatch_events
+        }
+        states = list(self.states)
+        transitions = []
+        dispatch_states = {}
+        dispatch_receives = {}
+        for key in guarded:
+            receives = [
+                (transition.actions[0].port, transition.actions[0].target)
+                if transition.actions and isinstance(transition.actions[0], Receive)
+                and transition.actions[0].port in key[1] else None
+                for transition in self.transitions
+                if transition.source == key[0] and transition.guard and tuple(transition.guard.dispatch_events) == key[1]
+            ]
+            if receives[0] is not None and all(receive == receives[0] for receive in receives):
+                dispatch_receives[key] = Receive(*receives[0])
+
+        used_names = {state.name.lower() for state in states} | {variable.name.lower() for variable in self.variables}
+        fallbacks = {}
+        for index, transition in enumerate(self.transitions):
+            guard = transition.guard
+            key = (transition.source, tuple(guard.dispatch_events) if guard else ())
+            if key not in guarded:
+                transitions.append((f"t{index}", transition))
+                continue
+            if key not in dispatch_states:
+                state_index = len(states)
+                while (name := f"dispatch_guard_{state_index}") in used_names:
+                    state_index += 1
+                used_names.add(name)
+                states.append(BehaviorState(name))
+                dispatch_states[key] = name
+                actions = [dispatch_receives[key]] if key in dispatch_receives else []
+                transitions.append((f"dispatch_{index}", BehaviorTransition(
+                    transition.source, name, ConditionGuard(dispatch_events=list(key[1])), actions,
+                )))
+                fallbacks[key] = (f"fallback_{index}", BehaviorTransition(name, transition.source, ElseGuard()))
+            if isinstance(guard, ElseGuard) or not guard.condition:
+                fallbacks.pop(key, None)
+            actions = transition.actions[1:] if key in dispatch_receives else transition.actions
+            transitions.append((f"t{index}", replace(
+                transition, source=dispatch_states[key], guard=replace(guard, dispatch_events=[]), actions=actions,
+            )))
+        return states, [*transitions, *fallbacks.values()]
+
+
+def _port_receives(actions: list[Action]):
+    for action in actions:
+        if isinstance(action, Receive):
+            yield action
+        elif isinstance(action, Sequence):
+            yield from _port_receives(action.actions)
 
 
 def _endpoint_to_aadl(endpoint: ConnectionEndpoint | str) -> str:
@@ -436,7 +530,7 @@ class ComponentImplementation:
     def to_aadl_header(self, indent: str = "") -> str:
         return f"{indent}{self.category} implementation {self.name}"
 
-    def to_aadl(self, indent: str = "") -> str:
+    def to_aadl(self, indent: str = "", component_type: ComponentType | None = None) -> str:
         lines = [self.to_aadl_header(indent)]
         if self.subcomponents:
             lines.append(f"{indent}  subcomponents")
@@ -451,7 +545,7 @@ class ComponentImplementation:
             for m in self.modes:
                 lines.append(m.to_aadl(indent + "    "))
         if self.behavior:
-            lines.append(self.behavior.to_aadl(indent + "  "))
+            lines.append(self.behavior.to_aadl(indent + "  ", component_type))
         lines.append(f"{indent}end {self.name};")
         return "\n".join(lines)
 
@@ -511,12 +605,12 @@ class AADLPackage:
         for t in self.public_types.values():
             lines.append(t.to_aadl("  "))
         for i in self.public_implementations.values():
-            lines.append(i.to_aadl("  "))
+            lines.append(i.to_aadl("  ", self.public_types.get(i.type_name)))
         if self.private_types or self.private_implementations:
             lines.append("private")
             for t in self.private_types.values():
                 lines.append(t.to_aadl("  "))
             for i in self.private_implementations.values():
-                lines.append(i.to_aadl("  "))
+                lines.append(i.to_aadl("  ", self.private_types.get(i.type_name) or self.public_types.get(i.type_name)))
         lines.append(f"end {self.name};")
         return "\n".join(lines)

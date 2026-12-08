@@ -67,7 +67,7 @@ the Behaviour Annex.
      thread DriveLoop
        features
          start: in out event port;
-         stop: in out event port;
+         rc_stop: in out event port;
      end DriveLoop;
      thread implementation DriveLoop.impl
        annex behavior_specification {**
@@ -75,15 +75,24 @@ the Behaviour Annex.
            speed: Base_Types::Integer;
 
          states
-           Idle: initial complete state;
+           initialise_variables: initial state;
+           Idle: complete state;
            Moving: complete state;
+           dispatch_guard_2: state;
 
          transitions
-           t0: Idle -[on dispatch start and (speed == 0)]-> Moving { speed := 10 };
-           t1: Moving -[on dispatch stop]-> Idle { speed := 0 };
+           initialise_values: initialise_variables -[]-> Idle { speed := 0 };
+           dispatch_0: Idle -[on dispatch start]-> dispatch_guard_2;
+           t0: dispatch_guard_2 -[speed = 0]-> Moving { speed := 10 };
+           t1: Moving -[on dispatch rc_stop]-> Idle { speed := 0 };
+           fallback_0: dispatch_guard_2 -[otherwise]-> Idle;
        **};
      end DriveLoop.impl;
    end ArtificialStateMachine;
+
+The AADL waits for ``start`` before checking the speed. If the check fails,
+it returns to ``Idle``. The exported port is called ``rc_stop`` because
+AADL gives ``stop`` a special meaning.
 
 Timing limits
 -------------
