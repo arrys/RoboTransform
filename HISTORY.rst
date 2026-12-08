@@ -2,6 +2,15 @@
 History
 =======
 
+0.1.8 (2026-12-08)
+------------------
+
+* Export typed operation calls in the Behavior Annex, including the
+  ``calculate(5)`` example.
+* Export event dispatch and value checks as separate transitions when needed.
+* Declare input payload variables and initialize simple variables in the
+  Behavior Annex.
+
 0.1.7 (2026-12-08)
 ------------------
 
