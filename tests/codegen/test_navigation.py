@@ -6,6 +6,7 @@ import os
 import pytest
 
 from robotransform.codegen.api import generate_python_from_aadl
+from robotransform.output import write_generated_files
 from robotransform.robochart.convert import generate_aadl_bundle
 from tests.paths import MODELS
 
@@ -16,9 +17,11 @@ from .support import FakeNode, start_generated, stop, wait_until
 def navigation_files(tmp_path_factory):
     folder = tmp_path_factory.mktemp("navigation_aadl")
     bundle = generate_aadl_bundle(MODELS / "navigation" / "Navigation.rct")
-    path = folder / "model.aadl.json"
-    path.write_text(bundle["model.aadl.json"], encoding="utf-8")
-    return generate_python_from_aadl(path)
+    write_generated_files(folder, bundle)
+    generated = generate_python_from_aadl(folder / "model.aadl.json")
+    (folder / "model.aadl.json").unlink()
+    assert generate_python_from_aadl(folder) == generated
+    return generated
 
 
 @pytest.mark.parametrize("blocked_index", [1, 0], ids=["accept", "reject-then-replan"])

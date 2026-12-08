@@ -51,7 +51,12 @@ def test_lossless_aadl_boundary(fixture, tmp_path):
     assert dumps_aadl(loads_aadl(serialized)) == serialized
     bundle = generate_aadl_bundle(fixture)
     for package in model:
-        assert bundle[f"{package.name}.aadl"] == package.to_aadl() + "\n"
+        name = f"{package.name}.aadl"
+        assert bundle[name] == package.to_aadl() + "\n"
+        (tmp_path / name).write_text(bundle[name], encoding="utf-8")
+    assert {package.name: package for package in load_aadl(tmp_path)} == {
+        package.name: package for package in model
+    }
     path = tmp_path / "model.aadl.json"
     path.write_text(bundle["model.aadl.json"], encoding="utf-8")
     assert load_aadl(path) == model
@@ -64,6 +69,7 @@ def test_lossless_aadl_boundary(fixture, tmp_path):
         assert 'rpclpy' in str(error)
     else:
         assert generated == generate_python(fixture)
+        assert generated == generate_python_from_aadl(tmp_path)
 
 
 def test_cli_stages_work_after_source_is_removed(tmp_path):
@@ -82,7 +88,8 @@ stm Counter {
     python = tmp_path / "python"
     subprocess.run([sys.executable, "-m", "robotransform", "to-aadl", str(model), "--output", str(aadl)], check=True)
     model.unlink()
-    subprocess.run([sys.executable, "-m", "robotransform", "to-python", str(aadl / "model.aadl.json"),
+    (aadl / "model.aadl.json").unlink()
+    subprocess.run([sys.executable, "-m", "robotransform", "to-python", str(aadl),
                     "--output", str(python)], check=True)
     assert (python / 'nodes' / 'counter_counter.py').is_file()
     assert (python / 'config.json').is_file()

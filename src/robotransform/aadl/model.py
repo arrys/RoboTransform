@@ -280,6 +280,45 @@ def _render_action(action: Action) -> str:
     raise TypeError(f"Unsupported action: {type(action).__name__}")
 
 
+def _annex_expression(expression: str, names: dict[str, str]) -> str | None:
+    # RoboChart collection and timing expressions need their original semantics.
+    term = r"(?:[a-zA-Z][a-zA-Z0-9_]*|[0-9]+(?:\.[0-9]+)?)"
+    if not re.fullmatch(rf"{term}(?:\s*[-+*/]\s*{term})*", expression.strip()):
+        return None
+    return re.sub(r"[a-zA-Z][a-zA-Z0-9_]*", lambda match: names.get(match[0].lower(), match[0]), expression)
+
+
+def _annex_actions(actions: list[Action], names: dict[str, str]) -> list[str] | None:
+    identifier = r"[a-zA-Z][a-zA-Z0-9_]*"
+    result = []
+    for action in actions:
+        if action.deadline is not None:
+            return None
+        match action:
+            case Assignment(target=target, value=value) if re.fullmatch(identifier, target):
+                expression = _annex_expression(value, names)
+                if expression is None:
+                    return None
+                result.append(f"{names.get(target.lower(), target)} := {expression}")
+            case Send(port=port, value=None):
+                result.append(f"{port}!")
+            case Send(port=port, value=value):
+                expression = _annex_expression(value, names)
+                if expression is None:
+                    return None
+                result.append(f"{port}!({expression})")
+            case Receive(port=port, target=target) if re.fullmatch(identifier, target):
+                result.append(f"{port}?({names.get(target.lower(), target)})")
+            case Sequence(actions=children):
+                rendered = _annex_actions(children, names)
+                if rendered is None:
+                    return None
+                result.extend(rendered)
+            case _:
+                return None
+    return result
+
+
 @dataclass
 class BehaviorVariable:
     name: str
@@ -332,12 +371,10 @@ class BehaviorTransition:
         for original, replacement in (variable_names or {}).items():
             expression = re.sub(rf"\b{re.escape(original)}\b", replacement, expression, flags=re.IGNORECASE)
         guard = f" -[{expression}]-> "
-        lines = []
-        for action in self.actions:
-            action_text = action.to_aadl().removeprefix("-- ")
-            lines.extend(f"{indent}-- RoboChart action: {part}" for part in action_text.splitlines())
-        lines.append(f"{indent}{name}: {self.source}{guard}{self.destination};")
-        return "\n".join(lines)
+        names = {original.lower(): replacement for original, replacement in (variable_names or {}).items()}
+        actions = _annex_actions(self.actions, names)
+        block = " { " + "; ".join(actions) + " }" if actions else ""
+        return f"{indent}{name}: {self.source}{guard}{self.destination}{block};"
 
 
 @dataclass
@@ -451,6 +488,11 @@ class AADLPackage:
     operations: Dict[str, Union[OperationBody, str]] = field(default_factory=dict)
 
     def to_aadl(self) -> str:
+        from robotransform.aadl.io import embed_aadl_model
+
+        return embed_aadl_model(self, self._render_aadl())
+
+    def _render_aadl(self) -> str:
         if self.name == "Adaptation_Legitimate":
             from .legitimate import render_navigation_legitimate
 

@@ -39,9 +39,9 @@ Core mapping
    * - Connection
      - AADL port connection
 
-The readable AADL uses comments for actions that it cannot express directly.
-The saved model keeps the actions for Python generation. AADL also captures
-only part of RoboChart’s rules for timing and how components interact.
+The Behaviour Annex shows simple assignments and port actions as AADL.
+The separate ``robotransform_model`` annex keeps the full model, including
+actions and timing details that the Behaviour Annex export cannot express.
 
 .. _small-controller-mapping:
 
@@ -56,8 +56,8 @@ the speed is zero. A ``stop`` event sends it back to ``Idle``.
 
 Run the first command in :doc:`../guides/quickstart` under “Make the plan and
 the code” to generate ``ArtificialStateMachine.aadl``. The output shows the
-ports, states, and transition guards. It shows the speed changes as comments.
-The saved JSON model keeps the actions that Python generation uses.
+ports, states, transition guards, and speed changes. This excerpt shows
+the Behaviour Annex.
 
 .. code-block:: text
 
@@ -79,10 +79,8 @@ The saved JSON model keeps the actions that Python generation uses.
            Moving: complete state;
 
          transitions
-           -- RoboChart action: speed := 10;
-           t0: Idle -[on dispatch start and (speed == 0)]-> Moving;
-           -- RoboChart action: speed := 0;
-           t1: Moving -[on dispatch stop]-> Idle;
+           t0: Idle -[on dispatch start and (speed == 0)]-> Moving { speed := 10 };
+           t1: Moving -[on dispatch stop]-> Idle { speed := 0 };
        **};
      end DriveLoop.impl;
    end ArtificialStateMachine;

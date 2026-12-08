@@ -7,7 +7,7 @@ reads that model and writes a Python program.
 .. code-block:: console
 
    rt to-aadl model.rct --output output/aadl
-   rt to-python output/aadl/model.aadl.json --output output/python
+   rt to-python output/aadl --output output/python
 
 Why AADL
 --------
@@ -22,16 +22,17 @@ The AADL bundle
 
 The bundle contains three kinds of files.
 
-- ``.aadl`` files show the parts of the design and how they connect.
-- ``model.aadl.json`` is the complete model used to generate Python. It also
-  holds details such as nested actions, timing, and collection types.
+- ``.aadl`` files show the design and how its parts connect. Each file has a
+  ``robotransform_model`` annex that keeps its full model, including nested
+  actions, timing, and collection types.
+- ``model.aadl.json`` holds the same full model in one file.
 - ``.trace.json`` files point back to the RoboChart source.
 
-You can move the JSON file to another machine and generate Python there
-without the RoboChart files. The Python generator reads the JSON model or
-AADL objects passed in from Python.
-When it reads the saved file, it checks that each transition points to
-states that exist and that the starting state exists too.
+You can generate Python from the exported AADL folder or pass
+``model.aadl.json`` directly. Both work without the RoboChart files.
+The Python generator reads the model annexes in the AADL folder and
+checks that they still match the generated AADL text. To change the
+design, edit the RoboChart model and export it again.
 
 See :doc:`mapping` for how RoboChart concepts are translated and
 :doc:`/development/source` for where to find the code.
@@ -70,7 +71,8 @@ Import APIs from the modules that define them.
 - ``robotransform.robochart.convert.generate_aadl_model`` returns AADL packages.
 - ``robotransform.robochart.convert.generate_aadl_bundle`` returns named files.
 - ``robotransform.codegen.api.generate_python_from_aadl`` accepts packages
-  or a path to ``model.aadl.json`` and returns named Python files.
+  or a path to the exported AADL folder or ``model.aadl.json`` and returns
+  named Python files.
 
 - ``robotransform.pipeline.generate_python`` composes both stages.
 - ``robotransform.robochart.parser.Store`` loads multiple input files and their imports.

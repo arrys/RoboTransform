@@ -139,5 +139,36 @@ def loads_aadl(source: str) -> list[aadl.AADLPackage]:
     return packages
 
 
+_ANNEX_START = "  annex robotransform_model {**\n"
+_ANNEX_END = "\n  **};\n"
+
+
+def embed_aadl_model(package: aadl.AADLPackage, source: str) -> str:
+    body, end = source.rsplit("\n", 1)
+    # An annex delimiter inside a source string would otherwise close the annex.
+    model = dumps_aadl([package]).rstrip().replace("**}", r"\u002a\u002a}")
+    return f"{body}\n{_ANNEX_START}{model}{_ANNEX_END}{end}"
+
+
 def load_aadl(path: str | Path) -> list[aadl.AADLPackage]:
-    return loads_aadl(Path(path).read_text(encoding="utf-8"))
+    path = Path(path)
+    if not path.is_dir() and path.suffix.lower() != ".aadl":
+        return loads_aadl(path.read_text(encoding="utf-8"))
+
+    files = sorted(path.glob("*.aadl")) if path.is_dir() else [path]
+    if not files:
+        raise AADLModelError(f"{path}: no AADL files found.")
+    packages = []
+    for file in files:
+        source = file.read_text(encoding="utf-8")
+        _, start, annex = source.rpartition(_ANNEX_START)
+        document, end, _ = annex.partition(_ANNEX_END)
+        if not start or not end:
+            raise AADLModelError(f"{file}: missing RoboTransform model annex.")
+        models = loads_aadl(document)
+        if len(models) != 1 or models[0].to_aadl() != source.rstrip("\n"):
+            raise AADLModelError(f"{file}: AADL text and model annex do not match. Export the model again.")
+        packages.extend(models)
+    if len({package.name for package in packages}) != len(packages):
+        raise AADLModelError("Duplicate AADL package names.")
+    return packages

@@ -24,13 +24,13 @@ def main() -> None:
     to_aadl.add_argument("path", type=Path)
     to_aadl.add_argument("--output", type=Path, required=True)
     to_aadl.add_argument("--strict-imports", action="store_true")
-    backend = commands.add_parser("to-python", help="Generate Python from model.aadl.json; no RoboChart source needed.")
+    backend = commands.add_parser("to-python", help="Generate Python from an exported AADL folder or model.aadl.json.")
     backend.add_argument("path", type=Path)
     backend.add_argument("--output", type=Path, required=True)
     _python_options(backend)
     args = parser.parse_args()
-    if not args.path.is_file():
-        parser.error(f"The input path does not exist or is not a file: {args.path.resolve()}.")
+    if not args.path.is_file() and not (args.stage == "to-python" and args.path.is_dir()):
+        parser.error(f"The input path does not exist or has the wrong type: {args.path.resolve()}.")
     input_errors = (OSError, ValueError, TypeError)
     if args.stage != "to-python":
         from textx.exceptions import TextXError

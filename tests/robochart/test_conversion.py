@@ -26,7 +26,9 @@ def test_missing_imports_are_available_through_the_public_api():
 
     assert error.value.paths == (missing,)
 
-def test_turtlebot_conversion():
+def test_turtlebot_conversion(tmp_path):
+    from robotransform.aadl.io import load_aadl
+
     datapath = MODELS / "turtlebot"
     store = Store([
         datapath / "Adaptation_Monitor.rct",
@@ -41,10 +43,12 @@ def test_turtlebot_conversion():
     logical = "\n".join(value for name, value in bundle.items() if name.endswith(".aadl") and name != "messages.aadl")
     assert "package messages" in messages
     assert "<textx:" not in logical
-    assert (
-        "-- RoboChart action: entry: get_laserScans; laserScans?laserScans_var; "
-        "set_laserScans!(laserScans_var ^ <laserScan_data>);"
-    ) in logical
+    for name, contents in bundle.items():
+        if name.endswith(".aadl"):
+            (tmp_path / name).write_text(contents, encoding="utf-8")
+    assert {package.name: package for package in load_aadl(tmp_path)} == {
+        package.name: package for package in loads_aadl(bundle["model.aadl.json"])
+    }
 
 
 def test_screw_conversion():
@@ -170,8 +174,8 @@ def test_state_machine_to_thread_behavior_annex():
     assert "Initialise: initial state;" in output
     assert "t0: Initialise -[]-> WaitForSignal;" in output
     assert "t1: WaitForSignal -[on dispatch executePlan]-> SendOutputs" in output
-    assert "-- RoboChart action: entry: get_directions; directions?directions_var; spinConfig!directions_var;" in output
-    assert "-- RoboChart action: event adaptationCompleted;" in output
+    assert "{ get_directions!; directions?(directions_var); spinConfig!(directions_var) };" in output
+    assert "{ adaptationCompleted! };" in output
 
 
 def test_typed_event_to_event_data_port():
@@ -258,7 +262,8 @@ def test_connected_controller_preserves_signal_path_in_aadl():
         send, = entry.actions
         assert isinstance(send, Send) and send.port == signal
         assert send.value == ("7" if component == "Producer" else None)
-        assert f"Waiting -[on dispatch {trigger}]-> {destination};" in aadl
+        actions = "ready!(7)" if component == "Producer" else "ready?(received); response!"
+        assert f"Waiting -[on dispatch {trigger}]-> {destination} {{ {actions} }};" in aadl
 
 
 def test_record_types_to_data_components():
