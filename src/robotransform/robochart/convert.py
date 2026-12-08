@@ -698,16 +698,7 @@ def _package_to_aadl(
     for mod in getattr(rc_pkg, "modules", []):
         ensure_module(mod)
 
-    rendered_elements = "\n".join(
-        element.to_aadl()
-        for collection in (
-            aadl_pkg.public_types,
-            aadl_pkg.public_implementations,
-            aadl_pkg.private_types,
-            aadl_pkg.private_implementations,
-        )
-        for element in collection.values()
-    )
+    rendered_elements = aadl_pkg.to_aadl()
     aadl_pkg.with_packages = [
         package
         for package in aadl_pkg.with_packages

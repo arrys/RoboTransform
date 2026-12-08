@@ -45,6 +45,21 @@ The Behavior Annex shows simple assignments and port actions as AADL.
 The ``Extra_Data`` property keeps actions and timing details that the annex
 export cannot express. See :doc:`/guides/limits` for what the generator supports.
 
+Operation calls
+---------------
+
+The RoboChart transition ``transition init { from i to Ready action calculate(5) }``
+calls ``calculate`` before entering ``Ready``. The export declares a subprogram
+with an integer input, adds it to the thread implementation, and writes the
+call in the Behavior Annex.
+
+.. code-block:: text
+
+   initialise_values: initialise_variables -[]-> Ready { calculate!(5) };
+
+The AADL call shows where the operation runs and what value it receives.
+``Extra_Data`` keeps the RoboChart operation body for code generation.
+
 .. _small-controller-mapping:
 
 Example translation

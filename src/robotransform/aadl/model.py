@@ -293,7 +293,9 @@ def _annex_expression(expression: str, names: dict[str, str]) -> str | None:
     return re.sub(r"[a-zA-Z][a-zA-Z0-9_]*", lambda match: names.get(match[0].lower(), match[0]), expression)
 
 
-def _annex_actions(actions: list[Action], names: dict[str, str]) -> list[str] | None:
+def _annex_actions(
+    actions: list[Action], names: dict[str, str], calls: dict[tuple[str, int], str],
+) -> list[str] | None:
     identifier = r"[a-zA-Z][a-zA-Z0-9_]*"
     result = []
     for action in actions:
@@ -314,8 +316,13 @@ def _annex_actions(actions: list[Action], names: dict[str, str]) -> list[str] | 
                 result.append(f"{_port_name(port)}!({expression})")
             case Receive(port=port, target=target) if re.fullmatch(identifier, target):
                 result.append(f"{_port_name(port)}?({names.get(target.lower(), target)})")
+            case CallOperation(name=name, arguments=arguments) if (name, len(arguments)) in calls:
+                rendered = [_annex_expression(argument, names) for argument in arguments]
+                if any(argument is None for argument in rendered):
+                    return None
+                result.append(f"{calls[name, len(arguments)]}!({', '.join(rendered)})")
             case Sequence(actions=children):
-                rendered = _annex_actions(children, names)
+                rendered = _annex_actions(children, names, calls)
                 if rendered is None:
                     return None
                 result.extend(rendered)
@@ -370,6 +377,7 @@ class BehaviorTransition:
         indent: str = "",
         name: str = "transition",
         variable_names: dict[str, str] | None = None,
+        calls: dict[tuple[str, int], str] | None = None,
     ) -> str:
         expression = ""
         if self.guard:
@@ -385,7 +393,7 @@ class BehaviorTransition:
             expression = re.sub(rf"\b{re.escape(original)}\b", replacement, expression, flags=re.IGNORECASE)
         guard = f" -[{expression}]-> "
         names = {original.lower(): replacement for original, replacement in (variable_names or {}).items()}
-        actions = _annex_actions(self.actions, names)
+        actions = _annex_actions(self.actions, names, calls or {})
         block = " { " + "; ".join(actions) + " }" if actions else ""
         return f"{indent}{name}: {self.source}{guard}{self.destination}{block};"
 
@@ -398,13 +406,25 @@ class BehaviorSpecification:
     initial_state: Optional[str] = None
     initial_actions: List[Action] = field(default_factory=list)
 
-    def to_aadl(self, indent: str = "", component_type: ComponentType | None = None) -> str:
+    def _startup_actions(self, initial: str | None) -> list[Action]:
+        return [
+            *self.initial_actions,
+            *(action for state in self.states if initial == state.name or (initial or "").startswith(state.name + "__")
+              for action in state.entry_actions),
+        ]
+
+    def to_aadl(
+        self, indent: str = "", component_type: ComponentType | None = None,
+        calls: dict[tuple[str, int], str] | None = None,
+    ) -> str:
         lines = [f"{indent}annex behavior_specification {{**"]
         state_names = {state.name.lower() for state in self.states}
         variables = {variable.name.lower(): variable for variable in self.variables}
         if component_type:
             for transition in self.transitions:
-                for action in _port_receives(transition.actions):
+                for action in _annex_sequence(transition.actions):
+                    if not isinstance(action, Receive):
+                        continue
                     port = component_type.features.get(action.port)
                     if isinstance(port, Port) and port.data_type and re.fullmatch(r"[a-zA-Z]\w*", action.target):
                         data_type = sequence_payload_classifier(port.data_type) or port.data_type
@@ -425,6 +445,13 @@ class BehaviorSpecification:
             Assignment(variable.name, defaults[str(variable.data_type)])
             for variable in self.variables if str(variable.data_type) in defaults
         ]
+        if calls:
+            startup = self._startup_actions(initial)
+            names = {original.lower(): replacement for original, replacement in variable_names.items()}
+            has_call = any(isinstance(action, CallOperation) and (action.name, len(action.arguments)) in calls
+                           for action in _annex_sequence(startup))
+            if has_call and _annex_actions(startup, names, calls) is not None:
+                initialization.extend(startup)
         if initial and initialization:
             used_names = {state.name.lower() for state in states} | set(variables)
             name = "initialise_variables"
@@ -447,7 +474,7 @@ class BehaviorSpecification:
         if transitions:
             lines.append(f"{indent}  transitions")
         for name, transition in transitions:
-            lines.append(transition.to_aadl(indent + "    ", name, variable_names))
+            lines.append(transition.to_aadl(indent + "    ", name, variable_names, calls))
         lines.append(f"{indent}**}};")
         return "\n".join(lines)
 
@@ -503,12 +530,12 @@ class BehaviorSpecification:
         return states, [*transitions, *fallbacks.values()]
 
 
-def _port_receives(actions: list[Action]):
+def _annex_sequence(actions: list[Action]):
     for action in actions:
-        if isinstance(action, Receive):
+        if isinstance(action, Sequence):
+            yield from _annex_sequence(action.actions)
+        else:
             yield action
-        elif isinstance(action, Sequence):
-            yield from _port_receives(action.actions)
 
 
 def _endpoint_to_aadl(endpoint: ConnectionEndpoint | str) -> str:
@@ -530,12 +557,17 @@ class ComponentImplementation:
     def to_aadl_header(self, indent: str = "") -> str:
         return f"{indent}{self.category} implementation {self.name}"
 
-    def to_aadl(self, indent: str = "", component_type: ComponentType | None = None) -> str:
+    def to_aadl(
+        self, indent: str = "", component_type: ComponentType | None = None,
+        subprograms: dict[tuple[str, int], tuple[str, str]] | None = None,
+    ) -> str:
         lines = [self.to_aadl_header(indent)]
-        if self.subcomponents:
+        if self.subcomponents or subprograms:
             lines.append(f"{indent}  subcomponents")
             for s in self.subcomponents.values():
                 lines.append(s.to_aadl(indent + "    "))
+            for name, classifier in (subprograms or {}).values():
+                lines.append(f"{indent}    {name}: subprogram {classifier};")
         if self.connections:
             lines.append(f"{indent}  connections")
             for c in self.connections:
@@ -545,7 +577,8 @@ class ComponentImplementation:
             for m in self.modes:
                 lines.append(m.to_aadl(indent + "    "))
         if self.behavior:
-            lines.append(self.behavior.to_aadl(indent + "  ", component_type))
+            calls = {key: name for key, (name, _) in (subprograms or {}).items()}
+            lines.append(self.behavior.to_aadl(indent + "  ", component_type, calls))
         lines.append(f"{indent}end {self.name};")
         return "\n".join(lines)
 
@@ -581,6 +614,88 @@ class AADLPackage:
     private_implementations: Dict[str, ComponentImplementation] = field(default_factory=dict)
     operations: Dict[str, Union[OperationBody, str]] = field(default_factory=dict)
 
+    def _operation_body(self, name: str, owner: str | None) -> OperationBody | None:
+        seen = set()
+        while True:
+            if name.startswith(self.name + "::"):
+                name = name.removeprefix(self.name + "::")
+                owner = None
+            scoped = f"{owner}::{name}" if owner else name
+            key = scoped if scoped in self.operations else name
+            if key in seen:
+                return None
+            seen.add(key)
+            operation = self.operations.get(key)
+            if not isinstance(operation, str):
+                return operation
+            owner, _, _ = key.rpartition("::")
+            name = operation
+
+    def _operation_subprograms(self):
+        declarations = []
+        instances = {}
+        types = self.public_types | self.private_types
+        implementations = self.public_implementations | self.private_implementations
+        classifiers = {name.lower() for name in types}
+        owners = {}
+        for implementation in implementations.values():
+            if implementation.category == "process":
+                for part in implementation.subcomponents.values():
+                    if part.category == "thread":
+                        thread = part.component_type.removeprefix(self.name + "::")
+                        owners.setdefault(thread, set()).add(implementation.type_name)
+
+        for implementation in implementations.values():
+            behavior = implementation.behavior
+            if implementation.category != "thread" or behavior is None:
+                continue
+            thread_owners = owners.get(implementation.type_name, set())
+            owner, = thread_owners if len(thread_owners) == 1 else (None,)
+            component_type = types.get(implementation.type_name)
+            used_names = {name.lower() for name in implementation.subcomponents}
+            used_names.update(item.name.lower() for item in [*behavior.states, *behavior.variables])
+            if component_type:
+                used_names.update(name.lower() for name in component_type.features)
+            calls = {}
+            initial = behavior.initial_state or next((state.name for state in behavior.states if state.initial), None)
+            sequences = [behavior._startup_actions(initial), *(edge.actions for edge in behavior.transitions)]
+            for actions in sequences:
+                for action in _annex_sequence(actions):
+                    if not isinstance(action, CallOperation):
+                        continue
+                    key = (action.name, len(action.arguments))
+                    if (key in calls or action.deadline is not None
+                            or (len(thread_owners) > 1 and "::" not in action.name)
+                            or any(_annex_expression(argument, {}) is None for argument in action.arguments)):
+                        continue
+                    operation = self._operation_body(action.name, owner)
+                    if not operation or len(operation.parameters) != len(action.arguments):
+                        continue
+                    if any(
+                        not re.fullmatch(r"\w+(?:::\w+)?", str(parameter.data_type))
+                        or (isinstance(parameter.data_type, TypeReference)
+                            and parameter.data_type.collection_kind != "scalar")
+                        for parameter in operation.parameters
+                    ):
+                        continue
+                    instance = action.name.rsplit("::", 1)[-1]
+                    while instance.lower() in used_names:
+                        instance += "_call"
+                    used_names.add(instance.lower())
+                    classifier = f"{implementation.name.replace('.', '_')}_{instance}_operation"
+                    while classifier.lower() in classifiers:
+                        classifier += "_type"
+                    classifiers.add(classifier.lower())
+                    lines = [f"  subprogram {classifier}"]
+                    if operation.parameters:
+                        lines.append("    features")
+                        lines.extend(f"      {p.name}: in parameter {p.data_type};" for p in operation.parameters)
+                    declarations.extend([*lines, f"  end {classifier};"])
+                    calls[key] = (instance, classifier)
+            if calls:
+                instances[implementation.name] = calls
+        return declarations, instances
+
     def to_aadl(self) -> str:
         if self.name == "Adaptation_Legitimate":
             from .legitimate import render_navigation_legitimate
@@ -597,15 +712,18 @@ class AADLPackage:
         lines = [f"package {self.name}", "public"]
         if self.with_packages:
             lines.append(f"  with {', '.join(self.with_packages)};")
+        declarations, subprograms = self._operation_subprograms()
+        lines.extend(declarations)
         for t in self.public_types.values():
             lines.append(t.to_aadl("  "))
         for i in self.public_implementations.values():
-            lines.append(i.to_aadl("  ", self.public_types.get(i.type_name)))
+            lines.append(i.to_aadl("  ", self.public_types.get(i.type_name), subprograms.get(i.name)))
         if self.private_types or self.private_implementations:
             lines.append("private")
             for t in self.private_types.values():
                 lines.append(t.to_aadl("  "))
             for i in self.private_implementations.values():
-                lines.append(i.to_aadl("  ", self.private_types.get(i.type_name) or self.public_types.get(i.type_name)))
+                component_type = self.private_types.get(i.type_name) or self.public_types.get(i.type_name)
+                lines.append(i.to_aadl("  ", component_type, subprograms.get(i.name)))
         lines.append(f"end {self.name};")
         return "\n".join(lines)

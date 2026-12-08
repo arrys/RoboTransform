@@ -12,7 +12,6 @@ from robotransform.pipeline import generate_python
 from robotransform.robochart.convert import generate_aadl_model
 from tests.codegen.support import FakeNode
 
-
 MODEL = """package Complete
 operation report(value: int) {
   initial i
@@ -42,7 +41,7 @@ controller Coordination {
 """
 
 
-@pytest.mark.parametrize("input_kind", ["robochart", "saved-aadl"])
+@pytest.mark.parametrize("input_kind", ["robochart", "saved-aadl", "text-aadl"])
 def test_fully_generated_launcher_runs_in_clean_directory(tmp_path, input_kind):
     out = tmp_path / "application"
     if input_kind == "robochart":
@@ -54,7 +53,16 @@ def test_fully_generated_launcher_runs_in_clean_directory(tmp_path, input_kind):
         subprocess.run([sys.executable, "-m", "robotransform", "to-aadl", str(model), "--output", str(aadl)],
                        check=True, capture_output=True, text=True)
         model.unlink()
-        subprocess.run([sys.executable, "-m", "robotransform", "to-python", str(aadl / "model.aadl.json"),
+        if input_kind == "text-aadl":
+            exported = (aadl / "Complete.aadl").read_text(encoding="utf-8")
+            assert "value: in parameter Base_Types::Integer;" in exported
+            assert "calculate: subprogram Worker_impl_calculate_operation;" in exported
+            assert "initialise_variables -[]-> Ready { calculate!(5) };" in exported
+            (aadl / "model.aadl.json").unlink()
+            source = aadl
+        else:
+            source = aadl / "model.aadl.json"
+        subprocess.run([sys.executable, "-m", "robotransform", "to-python", str(source),
                         "--output", str(out), "--fully-generated"], check=True, capture_output=True, text=True)
 
     # Supply the transport in the test process and execute the emitted entry point as __main__.
